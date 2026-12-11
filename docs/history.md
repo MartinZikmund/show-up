@@ -4,9 +4,22 @@ The History tab lists every program you have started and the bonus workouts you 
 
 ## What it shows
 
-- **Programs**: active ones first (newest first), then ended ones by when they ended. Each card has the program's accent strip, a status chip (Active, Finished, Stopped), `Day 23 of 63 · 21 crossed`, the longest streak (`StreakCalculator.Longest`), and the dates. Active programs link to their Calendar and, when any workout has metrics, to their Results. Ended programs are read-only: no links yet.
+- **Programs**: active ones first (newest first), then ended ones by when they ended. Each card has the program's accent strip, a status chip (Active, Finished, Stopped), `Day 23 of 63 · 21 crossed`, the longest streak (`StreakCalculator.Longest`), and the dates. Active programs link to their Calendar and, when any workout has metrics, to their Results. Ended programs are read-only: no links yet. A program whose crosses were all marked in bulk (backfilled) carries a small *Added later* note.
 - **Bonus workouts**: grouped by month (culture month names), newest first.
 - **Layout**: one column below 1008 px, programs and bonus workouts side by side above it.
+
+## Adding a program you finished
+
+**Add a program you finished** (next to Statistics) records a program done before the app: pick the program, the
+track (shown when there is more than one), the start and the finish date (`FinishedProgramDialogViewModel`). Picking a
+track fits the start to its length before the finish; the finish is never after today, and a finish before the start
+blocks saving. Dates that don't cover the track's length get a warning but still save.
+
+`IActiveEnrollmentService.AddFinishedAsync` writes it in one transaction (`ITrackingRepository.AddFinishedEnrollmentAsync`):
+an enrollment already ended as `Finished` on the finish date (`EndedAt` = local noon of that day), and every required
+session crossed as backfilled, dated start + day and clamped to the finish. It is never selected, never running, and never
+counts against Free's one running program. Free can add one; it shows under the existing Free rule below (behind the
+Pro gate while another program is current).
 
 ## Free and Pro
 

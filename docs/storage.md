@@ -35,6 +35,7 @@ Add a new numbered step there; never edit a shipped one.
 | 4 | `ReminderEntity`, `CustomProgramEntity` and `SyncedSettingEntity` (frozen DDL, one transaction) |
 | 5 | `sync_state` (pull cursors per table and account) and `SyncPending` on every synced table, existing rows pending; see [sync.md](./sync.md) |
 | 6 | `catalog_cache_state` and `catalog_cache_program`: the newest downloaded catalog and every program revision ever downloaded, see [catalog-delivery.md](./catalog-delivery.md) |
+| 7 | `CompletionEntity.Backfilled` (`integer not null default 0`): a cross marked in bulk for a day done before the app, see [programs.md](./programs.md#starting-a-program-already-under-way). Existing rows were crossed live |
 
 ## WebAssembly: the async file system catch
 

@@ -80,6 +80,9 @@ the same setting, the same note). Both rows are kept and synced; reads already p
 earliest; notes, results, settings: newest by `UpdatedAt` then `Id`), so the UI shows one cross. Uncrossing
 tombstones every live completion of that session, and the next note or setting write tombstones the extra rows.
 
+**Backfilled crosses** (storage v7) are ordinary completion rows with `backfilled = true`, so they sync like any
+other. The server column defaults to `false`: a row pushed by an older client counts as a live cross.
+
 **Settings seeds.** A synced setting with no value yet is seeded with `UpdatedAt` = 1970-01-01
 (`ISyncedSettings.SeedAsync`), so a default written at startup never beats the value the account already has.
 

@@ -25,16 +25,37 @@ string days = localizer.Format("ProgramDays", 3); // looks up ProgramDays_One / 
 `ProgramDetailViewModel.OnNavigatedTo(programId)` loads the latest revision. The first track is
 selected; a `SelectorBar` appears when there is more than one. The week preview shows each day's
 workouts joined with " + ", optional sessions marked "(optional)". The start date defaults to today
-and can go back 30 days, so a program already under way can be caught up.
+and can go back as far as the selected track is long (so today is at most its last day): a program
+already under way can be caught up.
 
 `StartAsync` starts the program alongside the running ones for Pro. Free with a program running
 (or anyone restarting a program that's already running) gets "End {current} and start {new}?" and
 `IActiveEnrollmentService.ReplaceAsync` ends the old one as `Abandoned`; Free also sees an "Unlock Pro
 to run several programs" link under Start. Either way the new program is selected and the page
 switches to the Calendar section.
-Declining changes nothing. The start date is clamped to 30 days back and a year ahead, and a failed
+Declining changes nothing. The start date is clamped to the track's length back and a year ahead, and a failed
 end or enroll logs and shows an error dialog instead of crashing. An unknown program id shows a
 not-found message with Start disabled.
+
+## Starting a program already under way
+
+A start date before today asks how far you've got (`ICatchUpPrompt`, `CatchUpDialogViewModel`), before anything is
+written: **Mark every day before today as done**, **Up to day N** (a number box that starts at yesterday's day), or
+**Leave them empty**. Cancel starts nothing. After the program starts, `IActiveEnrollmentService.CatchUpAsync(id, days)`
+crosses every required session of the first `days` days in one repository call
+(`ITrackingRepository.BackfillAsync`, one transaction); optional sessions stay empty and sessions already crossed are
+kept. Each cross is dated by that day's place on the calendar and stored with `Backfilled = true`: no ink (the marker X
+is drawn), no cross moment, no milestone. If that write fails the program still runs; a dialog says the days weren't
+marked and they can be crossed by hand.
+
+```csharp
+using ShowUp.Core.Tracking;
+
+var started = await enrollments.EnrollAsync(program, track, start);
+await enrollments.CatchUpAsync(started.Id, days: 14); // days 1-14 done, today is day 15
+```
+
+Backfilled crosses count like any other in statistics, streaks and History.
 
 Community-verified programs show a note and a "Report an issue" link that opens a prefilled GitHub
 issue ("Calendar issue: <program>"). See [catalog.md](./catalog.md) for the verification levels.
