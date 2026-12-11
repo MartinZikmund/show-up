@@ -1712,4 +1712,45 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   <data name="FinishedProgramDuplicateMessageFormat" xml:space="preserve">
     <value>{0} with these dates is already in your history.</value>
   </data>
+  <data name="TrackingModeHeader" xml:space="preserve">
+    <value>Tracking</value>
+  </data>
+  <data name="TrackingModeLenient" xml:space="preserve">
+    <value>Lenient</value>
+  </data>
+  <data name="TrackingModeStrict" xml:space="preserve">
+    <value>Strict</value>
+  </data>
+  <data name="TrackingModeLenientDescription" xml:space="preserve">
+    <value>Cross off any past day and shift the schedule. One missed day a week won't break your streak.</value>
+  </data>
+  <data name="TrackingModeStrictDescription" xml:space="preserve">
+    <value>Only today counts, and yesterday until noon. Every missed day breaks your streak, and the schedule can't shift over it.</value>
+  </data>
+  <data name="TrackingModeDialogTitle" xml:space="preserve">
+    <value>Tracking mode</value>
+  </data>
+  <data name="TrackingModeDialogNote" xml:space="preserve">
+    <value>The new mode applies from today. Earlier days keep the result they had.</value>
+  </data>
+  <data name="TrackingModeDialogConfirm" xml:space="preserve">
+    <value>Change</value>
+  </data>
+  <data name="CalendarTrackingMode" xml:space="preserve">
+    <value>Tracking mode</value>
+  </data>
+  <data name="CalendarTrackingModeFormat" xml:space="preserve">
+    <value>Tracking mode: {0}</value>
+    <comment>{0} the mode, Lenient or Strict. Screen reader name of the calendar's mode button.</comment>
+  </data>
+  <data name="ShiftStrictTitle" xml:space="preserve">
+    <value>Strict mode doesn't shift</value>
+  </data>
+  <data name="ShiftStrictMessage" xml:space="preserve">
+    <value>A missed day sits behind today, and strict mode never shifts the schedule over a missed day. To shift, switch this program to lenient first.</value>
+  </data>
+  <data name="CalendarDayLocked" xml:space="preserve">
+    <value>can't be crossed off any more</value>
+    <comment>Part of a calendar day's screen reader name: a strict-mode day that is past its cut-off.</comment>
+  </data>
 </root>

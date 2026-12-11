@@ -1712,4 +1712,43 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   <data name="FinishedProgramDuplicateMessageFormat" xml:space="preserve">
     <value>{0} s t&#283;mito daty u&#382; ve va&#353;&#237; historii je.</value>
   </data>
+  <data name="TrackingModeHeader" xml:space="preserve">
+    <value>Re&#382;im sledov&#225;n&#237;</value>
+  </data>
+  <data name="TrackingModeLenient" xml:space="preserve">
+    <value>M&#237;rn&#253;</value>
+  </data>
+  <data name="TrackingModeStrict" xml:space="preserve">
+    <value>P&#345;&#237;sn&#253;</value>
+  </data>
+  <data name="TrackingModeLenientDescription" xml:space="preserve">
+    <value>Od&#353;krtnout jde kter&#253;koli minul&#253; den a pl&#225;n jde posunout. Jeden zme&#353;kan&#253; den za t&#253;den va&#353;i &#345;adu nep&#345;eru&#353;&#237;.</value>
+  </data>
+  <data name="TrackingModeStrictDescription" xml:space="preserve">
+    <value>Po&#269;&#237;t&#225; se jen dne&#353;ek a v&#269;erej&#353;ek do poledne. Ka&#382;d&#253; zme&#353;kan&#253; den p&#345;eru&#353;&#237; &#345;adu a pl&#225;n p&#345;es n&#283;j nejde posunout.</value>
+  </data>
+  <data name="TrackingModeDialogTitle" xml:space="preserve">
+    <value>Re&#382;im sledov&#225;n&#237;</value>
+  </data>
+  <data name="TrackingModeDialogNote" xml:space="preserve">
+    <value>Nov&#253; re&#382;im plat&#237; ode dne&#353;ka. D&#345;&#237;v&#283;j&#353;&#237; dny si nechaj&#237; v&#253;sledek, jak&#253; m&#283;ly.</value>
+  </data>
+  <data name="TrackingModeDialogConfirm" xml:space="preserve">
+    <value>Zm&#283;nit</value>
+  </data>
+  <data name="CalendarTrackingMode" xml:space="preserve">
+    <value>Re&#382;im sledov&#225;n&#237;</value>
+  </data>
+  <data name="CalendarTrackingModeFormat" xml:space="preserve">
+    <value>Re&#382;im sledov&#225;n&#237;: {0}</value>
+  </data>
+  <data name="ShiftStrictTitle" xml:space="preserve">
+    <value>P&#345;&#237;sn&#253; re&#382;im neposouv&#225;</value>
+  </data>
+  <data name="ShiftStrictMessage" xml:space="preserve">
+    <value>Za dne&#353;kem je zme&#353;kan&#253; den a p&#345;&#237;sn&#253; re&#382;im p&#345;es zme&#353;kan&#253; den pl&#225;n nikdy neposouv&#225;. Pokud chcete posouvat, p&#345;epn&#283;te nejd&#345;&#237;v program na m&#237;rn&#253; re&#382;im.</value>
+  </data>
+  <data name="CalendarDayLocked" xml:space="preserve">
+    <value>u&#382; nejde od&#353;krtnout</value>
+  </data>
 </root>

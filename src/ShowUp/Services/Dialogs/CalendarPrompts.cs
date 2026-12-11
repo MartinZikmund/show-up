@@ -1,3 +1,5 @@
+using ShowUp.Controls;
+using ShowUp.Core.Tracking;
 using ShowUp.Services.Localization;
 
 namespace ShowUp.Services.Dialogs;
@@ -43,6 +45,38 @@ public sealed class CalendarPrompts(IDialogCoordinator dialogCoordinator, IXamlR
 
         var result = await dialogCoordinator.ShowAsync(dialog);
         return result == ContentDialogResult.Primary && IsValidShift(days.Value) ? (int)Math.Round(days.Value) : null;
+    }
+
+    public async Task<TrackingMode?> AskTrackingModeAsync(TrackingMode current)
+    {
+        TrackingModePicker picker = new() { Mode = current };
+        ContentDialog dialog = new()
+        {
+            Title = Localizer.Instance["TrackingModeDialogTitle"],
+            Content = new StackPanel
+            {
+                MaxWidth = 440,
+                Spacing = 16,
+                Children =
+                {
+                    picker,
+                    new TextBlock
+                    {
+                        Text = Localizer.Instance["TrackingModeDialogNote"],
+                        TextWrapping = TextWrapping.Wrap,
+                        Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"],
+                    },
+                },
+            },
+            PrimaryButtonText = Localizer.Instance["TrackingModeDialogConfirm"],
+            CloseButtonText = Localizer.Instance["Cancel"],
+            DefaultButton = ContentDialogButton.Primary,
+            XamlRoot = xamlRootProvider.XamlRoot,
+        };
+        AutomationProperties.SetAutomationId(dialog, "TrackingModeDialog");
+
+        var result = await dialogCoordinator.ShowAsync(dialog);
+        return result == ContentDialogResult.Primary ? picker.Mode : null;
     }
 
     private static bool IsValidShift(double value) => !double.IsNaN(value) && value >= 1 && value <= MaxShiftDays;

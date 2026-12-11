@@ -98,6 +98,18 @@
                                 <TextBlock x:Name="NotesButtonText" Text="{markup:Localize Key=CalendarProgramNotes}" />
                             </StackPanel>
                         </Button>
+                        <!--  Strict or lenient from today on  -->
+                        <Button
+                            AutomationProperties.AutomationId="CalendarTrackingModeButton"
+                            AutomationProperties.Name="{x:Bind ViewModel.ModeButtonName, Mode=OneWay}"
+                            Command="{x:Bind ViewModel.ChangeModeCommand, Mode=OneWay}"
+                            IsEnabled="{x:Bind ViewModel.IsEditable, Mode=OneWay}"
+                            ToolTipService.ToolTip="{markup:Localize Key=CalendarTrackingMode}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon FontSize="16" Glyph="{x:Bind controls:ProgramCalendarControl.ModeGlyph(ViewModel.IsStrict), Mode=OneWay}" />
+                                <TextBlock x:Name="ModeButtonText" Text="{x:Bind ViewModel.ModeText, Mode=OneWay}" />
+                            </StackPanel>
+                        </Button>
                         <Button
                             x:Name="ShiftButton"
                             AutomationProperties.AutomationId="ShiftScheduleButton"
@@ -219,6 +231,7 @@
                         <Setter Target="ResultsButtonText.Visibility" Value="Collapsed" />
                         <Setter Target="NotesButtonText.Visibility" Value="Collapsed" />
                         <Setter Target="LongestStreakText.Visibility" Value="Collapsed" />
+                        <Setter Target="ModeButtonText.Visibility" Value="Collapsed" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="Narrow">
@@ -230,6 +243,7 @@
                         <Setter Target="ShiftButtonText.Visibility" Value="Collapsed" />
                         <Setter Target="ResultsButtonText.Visibility" Value="Collapsed" />
                         <Setter Target="NotesButtonText.Visibility" Value="Collapsed" />
+                        <Setter Target="ModeButtonText.Visibility" Value="Collapsed" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="Wide">
