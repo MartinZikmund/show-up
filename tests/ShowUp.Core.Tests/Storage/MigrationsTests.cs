@@ -14,7 +14,7 @@ public class MigrationsTests : StorageTestBase
 
         int version = await connection.ExecuteScalarAsync<int>("PRAGMA user_version");
 
-        version.Should().Be(Migrations.LatestVersion).And.Be(6);
+        version.Should().Be(Migrations.LatestVersion).And.Be(7);
     }
 
     [TestMethod]
@@ -172,10 +172,33 @@ public class MigrationsTests : StorageTestBase
 
             await Migrations.ApplyAsync(connection);
 
-            (await connection.ExecuteScalarAsync<int>("PRAGMA user_version")).Should().Be(6);
+            (await connection.ExecuteScalarAsync<int>("PRAGMA user_version")).Should().Be(Migrations.LatestVersion);
             (await connection.ExecuteScalarAsync<int>("""SELECT "DayIndex" FROM "CompletionEntity" WHERE "Id" = 'c1'""")).Should().Be(3);
             (await connection.QueryScalarsAsync<string>("""SELECT "name" FROM pragma_table_info('catalog_cache_state')""")).Should().Equal("Id", "Version", "WorkoutsJson");
             (await connection.QueryScalarsAsync<string>("""SELECT "name" FROM pragma_table_info('catalog_cache_program')""")).Should().Equal("ProgramId", "Revision", "Version", "Json");
+        }
+        finally
+        {
+            await connection.CloseAsync();
+            File.Delete(path);
+        }
+    }
+
+    [TestMethod]
+    public async Task Migrate_V6ToV7_AddsBackfilledFalseAndKeepsData()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"showup-v6-{Guid.NewGuid():N}.db");
+        SQLiteAsyncConnection connection = new(path);
+        try
+        {
+            await Migrations.ApplyAsync(connection, targetVersion: 6);
+            await connection.ExecuteAsync("""INSERT INTO "CompletionEntity" ("Id", "DayIndex", "InkJson") VALUES ('c1', 3, '[]')""");
+
+            await Migrations.ApplyAsync(connection);
+
+            (await connection.ExecuteScalarAsync<int>("PRAGMA user_version")).Should().Be(7);
+            (await connection.ExecuteScalarAsync<string>("""SELECT "InkJson" FROM "CompletionEntity" WHERE "Id" = 'c1'""")).Should().Be("[]");
+            (await connection.ExecuteScalarAsync<int>("""SELECT "Backfilled" FROM "CompletionEntity" WHERE "Id" = 'c1'""")).Should().Be(0);
         }
         finally
         {

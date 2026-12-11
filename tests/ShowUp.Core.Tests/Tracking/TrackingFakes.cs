@@ -152,6 +152,56 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         }
     }
 
+    public List<(Guid Enrollment, IReadOnlyList<BackfillSession> Sessions)> Backfills { get; } = [];
+
+    public Task BackfillAsync(Guid enrollmentId, IReadOnlyList<BackfillSession> sessions)
+    {
+        if (sessions.Any(s => !CrossingPolicy.CanCross(s.Date, Today)))
+        {
+            throw new InvalidOperationException("Future day.");
+        }
+
+        Backfills.Add((enrollmentId, sessions));
+        AddBackfilled(enrollmentId, sessions);
+        return Task.CompletedTask;
+    }
+
+    public Task<EnrollmentEntity> AddFinishedEnrollmentAsync(
+        string programId, int revision, string trackId, DateOnly startDate, DateOnly endDate, IReadOnlyList<BackfillSession> sessions)
+    {
+        if (endDate < startDate || endDate > Today)
+        {
+            throw new ArgumentOutOfRangeException(nameof(endDate));
+        }
+
+        EnrollmentEntity entity = new()
+        {
+            Id = Guid.NewGuid(),
+            ProgramId = programId,
+            ProgramRevision = revision,
+            TrackId = trackId,
+            StartDate = startDate,
+            CreatedAt = time.GetUtcNow(),
+            EndedAt = new DateTimeOffset(endDate.ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero),
+            EndReason = EnrollmentEndReason.Finished,
+        };
+        _enrollments.Add(entity);
+        Backfills.Add((entity.Id, sessions));
+        AddBackfilled(entity.Id, sessions);
+        return Task.FromResult(entity);
+    }
+
+    private void AddBackfilled(Guid enrollmentId, IEnumerable<BackfillSession> sessions)
+    {
+        foreach (var s in sessions)
+        {
+            if (!_completions.Any(c => c.Enrollment == enrollmentId && c.Completion.DayIndex == s.DayIndex && c.Completion.SessionIndex == s.SessionIndex))
+            {
+                _completions.Add((enrollmentId, new(s.DayIndex, s.SessionIndex, Guid.NewGuid(), s.Date, null, time.GetUtcNow(), Backfilled: true)));
+            }
+        }
+    }
+
     public Task UncrossSessionAsync(Guid enrollmentId, int dayIndex, int sessionIndex)
     {
         _completions.RemoveAll(c => c.Enrollment == enrollmentId && c.Completion.DayIndex == dayIndex && c.Completion.SessionIndex == sessionIndex);

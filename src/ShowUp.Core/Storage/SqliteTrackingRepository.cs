@@ -113,6 +113,83 @@ public sealed class SqliteTrackingRepository(
         await InsertAsync(connection, entity);
     }
 
+    public async Task BackfillAsync(Guid enrollmentId, IReadOnlyList<BackfillSession> sessions)
+    {
+        ArgumentNullException.ThrowIfNull(sessions);
+        DateOnly today = Today;
+        foreach (var session in sessions)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(session.DayIndex);
+            ArgumentOutOfRangeException.ThrowIfNegative(session.SessionIndex);
+            if (!CrossingPolicy.CanCross(session.Date, today))
+            {
+                throw new InvalidOperationException($"Cannot cross a future day ({session.Date}).");
+            }
+        }
+
+        var connection = await ConnectAsync();
+        await connection.RunInTransactionAsync(c =>
+        {
+            if (c.Find<EnrollmentEntity>(enrollmentId) is not { } row || !IsVisible(row) || row.EndedAt is not null)
+            {
+                throw new InvalidOperationException($"Enrollment {enrollmentId} does not exist or is not active.");
+            }
+
+            var crossed = Query<CompletionEntity>(c, x => x.EnrollmentId == enrollmentId).Select(x => (x.DayIndex, x.SessionIndex)).ToHashSet();
+            InsertBackfilled(c, enrollmentId, sessions.Where(s => !crossed.Contains((s.DayIndex, s.SessionIndex))));
+        });
+    }
+
+    public async Task<EnrollmentEntity> AddFinishedEnrollmentAsync(
+        string programId, int revision, string trackId, DateOnly startDate, DateOnly endDate, IReadOnlyList<BackfillSession> sessions)
+    {
+        ArgumentNullException.ThrowIfNull(sessions);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(endDate, Today);
+        ArgumentOutOfRangeException.ThrowIfLessThan(endDate, startDate);
+        foreach (var session in sessions)
+        {
+            ArgumentOutOfRangeException.ThrowIfNegative(session.DayIndex, nameof(sessions));
+            ArgumentOutOfRangeException.ThrowIfNegative(session.SessionIndex, nameof(sessions));
+            if (session.Date < startDate || session.Date > endDate)
+            {
+                throw new ArgumentOutOfRangeException(nameof(sessions), session.Date, "A session falls outside the program's dates.");
+            }
+        }
+
+        var connection = await ConnectAsync();
+        var entity = Stamp(new EnrollmentEntity
+        {
+            ProgramId = programId,
+            ProgramRevision = revision,
+            TrackId = trackId,
+            StartDate = startDate,
+            EndedAt = LocalNoonUtc(endDate),
+            EndReason = EnrollmentEndReason.Finished,
+        });
+        await connection.RunInTransactionAsync(c =>
+        {
+            Insert(c, entity);
+            InsertBackfilled(c, entity.Id, sessions.DistinctBy(s => (s.DayIndex, s.SessionIndex)));
+        });
+        return entity;
+    }
+
+    private void InsertBackfilled(SQLiteConnection connection, Guid enrollmentId, IEnumerable<BackfillSession> sessions)
+    {
+        foreach (var session in sessions)
+        {
+            Insert(connection, Stamp(new CompletionEntity
+            {
+                EnrollmentId = enrollmentId,
+                DayIndex = session.DayIndex,
+                SessionIndex = session.SessionIndex,
+                CompletedOn = session.Date,
+                CompletedAt = UtcNow,
+                Backfilled = true,
+            }));
+        }
+    }
+
     public async Task UncrossSessionAsync(Guid enrollmentId, int dayIndex, int sessionIndex)
     {
         var connection = await ConnectAsync();
@@ -138,7 +215,7 @@ public sealed class SqliteTrackingRepository(
             .Select(g => g.OrderBy(c => c.CompletedAt).ThenBy(c => c.Id.ToString("D"), StringComparer.Ordinal).First())
             .OrderBy(c => c.DayIndex)
             .ThenBy(c => c.SessionIndex)
-            .Select(c => new CompletedSession(c.DayIndex, c.SessionIndex, c.Id, c.CompletedOn, c.InkJson, c.CompletedAt))
+            .Select(c => new CompletedSession(c.DayIndex, c.SessionIndex, c.Id, c.CompletedOn, c.InkJson, c.CompletedAt, c.Backfilled))
             .ToList();
     }
 
