@@ -25,7 +25,6 @@ public sealed record WeekPreview(string Label, string PhaseName, IReadOnlyList<D
 public partial class ProgramDetailViewModel : ViewModelBase
 {
     private const string IssueUrl = "https://github.com/MartinZikmund/show-up/issues/new";
-    private const int MaxDaysBack = 30;
     private const int MaxDaysAhead = 365;
 
     private readonly IStringLocalizer _localizer;
@@ -41,6 +40,7 @@ public partial class ProgramDetailViewModel : ViewModelBase
     private readonly ICustomProgramService _customPrograms;
     private readonly IMessenger _messenger;
     private readonly ILauncherService _launcher;
+    private readonly ICatchUpPrompt _catchUp;
     private string? _programId;
     private SynchronizationContext? _context;
     private readonly ILogger<ProgramDetailViewModel> _logger;
@@ -64,6 +64,7 @@ public partial class ProgramDetailViewModel : ViewModelBase
         ICustomProgramService customPrograms,
         IMessenger messenger,
         ILauncherService launcher,
+        ICatchUpPrompt catchUp,
         ILogger<ProgramDetailViewModel> logger)
     {
         _localizer = localizer;
@@ -79,6 +80,7 @@ public partial class ProgramDetailViewModel : ViewModelBase
         _customPrograms = customPrograms;
         _messenger = messenger;
         _launcher = launcher;
+        _catchUp = catchUp;
         _logger = logger;
         StartDate = _time.GetLocalNow();
     }
@@ -174,8 +176,12 @@ public partial class ProgramDetailViewModel : ViewModelBase
 
     public Uri ReportIssueUri => new($"{IssueUrl}?title={Uri.EscapeDataString($"Calendar issue: {Program?.Name}")}");
 
-    /// <summary>Early enough to catch up on a program already under way.</summary>
-    public DateTimeOffset MinStartDate => _time.GetLocalNow().AddDays(-MaxDaysBack);
+    /// <summary>As far back as the track is long, so a program already under way can be caught up (today is at most its last day).</summary>
+    public DateTimeOffset MinStartDate => _time.GetLocalNow().AddDays(1 - Math.Max(TrackDayCount, 1));
+
+    private int TrackDayCount => SelectedTrack is { } track ? _catalog.GetTrackDays(track).Count : 0;
+
+    private DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
     public DateTimeOffset MaxStartDate => _time.GetLocalNow().AddDays(MaxDaysAhead);
 
@@ -350,23 +356,45 @@ public partial class ProgramDetailViewModel : ViewModelBase
                 }
             }
 
+            var start = ClampedStartDate();
+            int pastDays = Math.Min(Today.DayNumber - start.DayNumber, TrackDayCount);
+            int daysToMark = 0;
+            if (pastDays > 0)
+            {
+                if (await _catchUp.AskAsync(program.Name, pastDays) is not { } answer)
+                {
+                    return;
+                }
+
+                daysToMark = answer;
+            }
+
+            ActiveEnrollment started;
             try
             {
-                var start = ClampedStartDate();
-                if (replaced is null)
-                {
-                    await _enrollments.EnrollAsync(program, track, start);
-                }
-                else
-                {
-                    await _enrollments.ReplaceAsync(replaced.Id, EnrollmentEndReason.Abandoned, program, track, start);
-                }
+                started = replaced is null
+                    ? await _enrollments.EnrollAsync(program, track, start)
+                    : await _enrollments.ReplaceAsync(replaced.Id, EnrollmentEndReason.Abandoned, program, track, start);
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Starting program {ProgramId} failed.", program.Id);
                 await _dialogs.ShowAsync(_localizer["ProgramStartFailedTitle"], _localizer["ProgramStartFailedMessage"]);
                 return;
+            }
+
+            if (daysToMark > 0)
+            {
+                try
+                {
+                    await _enrollments.CatchUpAsync(started.Id, daysToMark);
+                }
+                catch (Exception ex)
+                {
+                    // The program runs either way; the days can still be crossed by hand.
+                    _logger.LogError(ex, "Marking the first {Days} days of {ProgramId} failed.", daysToMark, program.Id);
+                    await _dialogs.ShowAsync(_localizer["ProgramCatchUpFailedTitle"], _localizer["ProgramCatchUpFailedMessage"]);
+                }
             }
 
             _navigator.NavigateToSection(NavigationSection.Calendar);
@@ -426,6 +454,7 @@ public partial class ProgramDetailViewModel : ViewModelBase
     partial void OnSelectedTrackChanged(ProgramTrack? value)
     {
         StartCommand.NotifyCanExecuteChanged();
+        OnPropertyChanged(nameof(MinStartDate));
         WeekPreviews = value is null ? [] : BuildWeeks(value);
         TrackSummary = value is null
             ? ""

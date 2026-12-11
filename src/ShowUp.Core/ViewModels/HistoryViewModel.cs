@@ -9,6 +9,7 @@ using ShowUp.Core.Navigation;
 using ShowUp.Core.Services;
 using ShowUp.Core.Storage;
 using ShowUp.Core.Tracking;
+using ShowUp.Services.Dialogs;
 
 namespace ShowUp.Core.ViewModels;
 
@@ -32,9 +33,13 @@ public sealed record HistoryProgramViewModel(
     string DatesText,
     bool HasResults,
     string CalendarAutomationName,
-    string ResultsAutomationName)
+    string ResultsAutomationName,
+    string AddedLaterText = "")
 {
     public bool IsActive => Status == HistoryStatus.Active;
+
+    /// <summary>Every cross was marked in bulk: a program from before the app.</summary>
+    public bool IsAddedLater => AddedLaterText.Length > 0;
 
     public bool ShowResultsLink => IsActive && HasResults;
 
@@ -46,7 +51,9 @@ public sealed record HistoryProgramViewModel(
 
     public string ResultsAutomationId => $"HistoryResults_{EnrollmentId}";
 
-    public string AutomationName => $"{Name}, {StatusText}, {ProgressText}, {CrossedText}, {BestText}, {DatesText}";
+    public string AutomationName => IsAddedLater
+        ? $"{Name}, {StatusText}, {ProgressText}, {CrossedText}, {BestText}, {DatesText}, {AddedLaterText}"
+        : $"{Name}, {StatusText}, {ProgressText}, {CrossedText}, {BestText}, {DatesText}";
 }
 
 public sealed record HistoryBonusViewModel(string Title, string DurationText, string DateText, string AutomationName);
@@ -69,6 +76,9 @@ public partial class HistoryViewModel : ViewModelBase
     private readonly IMessenger _messenger;
     private readonly IStringLocalizer _localizer;
     private readonly TimeProvider _time;
+    private readonly IFinishedProgramDialog _finishedDialog;
+    private readonly IDialogService _dialogs;
+    private readonly ILogger<HistoryViewModel> _logger;
     private readonly LiveRefresher _live;
     private readonly SemaphoreSlim _loadGate = new(1, 1);
 
@@ -81,6 +91,8 @@ public partial class HistoryViewModel : ViewModelBase
         IMessenger messenger,
         IStringLocalizer localizer,
         TimeProvider time,
+        IFinishedProgramDialog finishedDialog,
+        IDialogService dialogs,
         ILogger<HistoryViewModel> logger)
     {
         _enrollments = enrollments;
@@ -91,6 +103,9 @@ public partial class HistoryViewModel : ViewModelBase
         _messenger = messenger;
         _localizer = localizer;
         _time = time;
+        _finishedDialog = finishedDialog;
+        _dialogs = dialogs;
+        _logger = logger;
         _live = new(time, logger, "Loading the history failed.", LoadAsync, now => now.Date.AddDays(1) - now.DateTime);
         PageTitle = localizer["History"];
     }
@@ -221,6 +236,26 @@ public partial class HistoryViewModel : ViewModelBase
     [RelayCommand]
     private void OpenStats() => _navigation.Navigate<StatsViewModel>();
 
+    /// <summary>Records a program finished before the app; the page reloads on the tracking message.</summary>
+    [RelayCommand]
+    private async Task AddFinishedAsync()
+    {
+        if (await _finishedDialog.ShowAsync() is not { } entry)
+        {
+            return;
+        }
+
+        try
+        {
+            await _enrollments.AddFinishedAsync(entry.Program, entry.Track, entry.StartDate, entry.EndDate);
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Adding finished program {ProgramId} failed.", entry.Program.Id);
+            await _dialogs.ShowAsync(_localizer["FinishedProgramFailedTitle"], _localizer["FinishedProgramFailedMessage"]);
+        }
+    }
+
     private HistoryProgramViewModel ToProgram(ActiveEnrollment active, IReadOnlyList<CompletedSession> completions, IReadOnlyDictionary<string, Workout> workouts, DateOnly today)
     {
         var enrollment = active.Enrollment;
@@ -268,7 +303,8 @@ public partial class HistoryViewModel : ViewModelBase
             dates,
             hasResults,
             _localizer["HistoryCalendarNameFormat", active.Program.Name].Value,
-            _localizer["HistoryResultsNameFormat", active.Program.Name].Value);
+            _localizer["HistoryResultsNameFormat", active.Program.Name].Value,
+            completions.Count > 0 && completions.All(c => c.Backfilled) ? _localizer["HistoryAddedLater"].Value : "");
     }
 
     private IReadOnlyList<HistoryMonthViewModel> GroupByMonth(IReadOnlyList<BonusWorkoutEntity> bonuses) =>

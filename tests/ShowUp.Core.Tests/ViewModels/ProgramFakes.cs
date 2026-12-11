@@ -259,3 +259,31 @@ internal sealed class RecordingDialogService : IDialogService
 
     public Task<ContentDialogResult> ShowAsync(ContentDialog contentDialog) => Task.FromResult(ContentDialogResult.Primary);
 }
+
+internal sealed class RecordingCatchUpPrompt : ICatchUpPrompt
+{
+    public List<(string Program, int PastDays)> Asked { get; } = [];
+
+    /// <summary>Days to mark (0 leaves them empty, the default); null cancels.</summary>
+    public int? Result { get; set; } = 0;
+
+    public Task<int?> AskAsync(string programName, int pastDays)
+    {
+        Asked.Add((programName, pastDays));
+        return Task.FromResult(Result);
+    }
+}
+
+internal sealed class StubFinishedProgramDialog : IFinishedProgramDialog
+{
+    public int Shown { get; private set; }
+
+    /// <summary>What the user entered; null cancels.</summary>
+    public FinishedProgramEntry? Result { get; set; }
+
+    public Task<FinishedProgramEntry?> ShowAsync()
+    {
+        Shown++;
+        return Task.FromResult(Result);
+    }
+}
