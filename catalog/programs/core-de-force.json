@@ -1,6 +1,6 @@
 {
   "id": "core-de-force",
-  "revision": 1,
+  "revision": 2,
   "name": "Core De Force",
   "family": "Core De Force",
   "description": "Joel Freeman and Jericho McMatthews' MMA-inspired 30-day program: punch-and-kick cardio rounds mixed with bodyweight strength, core finishers, and an active recovery day every week.",
@@ -13,6 +13,10 @@
       "confirms": "Official Beachbody 30-Day Calendar (Original), days 1-30"
     },
     {
+      "url": "https://bodiblog.wpenginepowered.com/wp-content/uploads/2017/12/CORE-DE-FORCE-Hybrid-Workout-Calendar.pdf",
+      "confirms": "Official Beachbody 30-Day Hybrid calendar, days 1-30, mixing Core De Force with Insanity, Focus T25, P90X, P90X2, P90X3 and Insanity: The Asylum workouts. The 5-minute nightly Relief routine is not encoded"
+    },
+    {
       "url": "https://www.bodi.com/blog/workout-logs-and-schedules",
       "confirms": "Bodi blog page that links the calendar PDFs"
     },
@@ -21,7 +25,7 @@
       "confirms": "Coach copy of the same calendar, identical days (corroboration only)"
     }
   ],
-  "verifiedOn": "2026-11-21",
+  "verifiedOn": "2026-12-11",
   "tracks": [
     {
       "id": "original",
@@ -276,6 +280,277 @@
                   "sessions": [
                     {
                       "workoutId": "core-de-force-active-recovery"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-power"
+                    },
+                    {
+                      "workoutId": "core-de-force-core-kinetics"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-plyo"
+                    },
+                    {
+                      "workoutId": "core-de-force-core-kinetics"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hybrid",
+      "name": "Hybrid",
+      "phases": [
+        {
+          "name": "30-Day Hybrid",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-speed"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "insanity-cardio-power-resistance"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-speed"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-half-and-half"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-shred"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-hammer-power"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-active-recovery"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-shred"
+                    },
+                    {
+                      "workoutId": "core-de-force-core-kinetics"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-total-body-circuit"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-shred"
+                    },
+                    {
+                      "workoutId": "core-de-force-core-kinetics"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-8x8"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-power"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-chisel-agility"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-yoga-flex"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-power"
+                    },
+                    {
+                      "workoutId": "p90x-ab-ripper-x"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "insanity-asylum-strength"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-power"
+                    },
+                    {
+                      "workoutId": "core-de-force-core-kinetics"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-grab-bag-power"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-plyo"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "p90x3-agility-x"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-active-recovery"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-plyo"
+                    },
+                    {
+                      "workoutId": "core-de-force-core-kinetics"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "insanity-asylum-2-back-6-pack"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-plyo"
+                    },
+                    {
+                      "workoutId": "p90x2-x2-ab-ripper"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-half-and-half-harder"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-speed"
+                    },
+                    {
+                      "workoutId": "core-de-force-core-kinetics"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "core-de-force-mma-shred"
+                    },
+                    {
+                      "workoutId": "core-de-force-core-kinetics"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-stretch"
                     }
                   ]
                 }
