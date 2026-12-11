@@ -1,0 +1,52 @@
+﻿<ContentDialog
+    x:Class="ShowUp.Views.CatchUpDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:markup="using:ShowUp.Markup"
+    Title="{markup:Localize Key=CatchUpTitle}"
+    AutomationProperties.AutomationId="CatchUpDialog"
+    CloseButtonText="{markup:Localize Key=Cancel}"
+    DefaultButton="Primary"
+    PrimaryButtonText="{markup:Localize Key=CatchUpConfirm}">
+
+    <StackPanel MinWidth="320" Spacing="12">
+        <TextBlock x:Name="MessageText" TextWrapping="Wrap" />
+        <RadioButton
+            x:Name="AllOption"
+            AutomationProperties.AutomationId="CatchUpAll"
+            Checked="Option_Checked"
+            Content="{markup:Localize Key=CatchUpAll}"
+            GroupName="CatchUp" />
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <RadioButton
+                x:Name="UpToOption"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="CatchUpUpTo"
+                Checked="Option_Checked"
+                Content="{markup:Localize Key=CatchUpUpTo}"
+                GroupName="CatchUp" />
+            <NumberBox
+                x:Name="DayBox"
+                MinWidth="120"
+                VerticalAlignment="Center"
+                AutomationProperties.AutomationId="CatchUpDayBox"
+                AutomationProperties.Name="{markup:Localize Key=CatchUpDayName}"
+                Minimum="1"
+                SmallChange="1"
+                SpinButtonPlacementMode="Inline"
+                ValidationMode="InvalidInputOverwritten"
+                ValueChanged="DayBox_ValueChanged" />
+        </StackPanel>
+        <RadioButton
+            x:Name="NoneOption"
+            AutomationProperties.AutomationId="CatchUpNone"
+            Checked="Option_Checked"
+            Content="{markup:Localize Key=CatchUpNone}"
+            GroupName="CatchUp" />
+        <TextBlock
+            Foreground="{ThemeResource MutedTextBrush}"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Text="{markup:Localize Key=CatchUpNote}"
+            TextWrapping="Wrap" />
+    </StackPanel>
+</ContentDialog>

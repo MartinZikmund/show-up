@@ -1,0 +1,66 @@
+﻿<ContentDialog
+    x:Class="ShowUp.Views.FinishedProgramDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:markup="using:ShowUp.Markup"
+    Title="{markup:Localize Key=FinishedProgramTitle}"
+    AutomationProperties.AutomationId="FinishedProgramDialog"
+    CloseButtonText="{markup:Localize Key=Cancel}"
+    DefaultButton="Primary"
+    IsPrimaryButtonEnabled="False"
+    PrimaryButtonText="{markup:Localize Key=FinishedProgramConfirm}">
+
+    <StackPanel MinWidth="320" Spacing="16">
+        <TextBlock
+            Foreground="{ThemeResource MutedTextBrush}"
+            Text="{markup:Localize Key=FinishedProgramIntro}"
+            TextWrapping="Wrap" />
+        <ComboBox
+            x:Name="ProgramBox"
+            HorizontalAlignment="Stretch"
+            AutomationProperties.AutomationId="FinishedProgramBox"
+            DisplayMemberPath="Name"
+            Header="{markup:Localize Key=FinishedProgramProgram}"
+            PlaceholderText="{markup:Localize Key=FinishedProgramPlaceholder}"
+            SelectionChanged="ProgramBox_SelectionChanged" />
+        <ComboBox
+            x:Name="TrackBox"
+            HorizontalAlignment="Stretch"
+            AutomationProperties.AutomationId="FinishedTrackBox"
+            DisplayMemberPath="Name"
+            Header="{markup:Localize Key=FinishedProgramTrack}"
+            SelectionChanged="TrackBox_SelectionChanged" />
+        <Grid ColumnSpacing="12">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <CalendarDatePicker
+                x:Name="StartPicker"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="FinishedStartPicker"
+                DateChanged="StartPicker_DateChanged"
+                Header="{markup:Localize Key=FinishedProgramStart}" />
+            <CalendarDatePicker
+                x:Name="EndPicker"
+                Grid.Column="1"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="FinishedEndPicker"
+                DateChanged="EndPicker_DateChanged"
+                Header="{markup:Localize Key=FinishedProgramEnd}" />
+        </Grid>
+        <TextBlock
+            x:Name="DateErrorText"
+            AutomationProperties.AutomationId="FinishedDateError"
+            AutomationProperties.LiveSetting="Assertive"
+            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Text="{markup:Localize Key=FinishedProgramDateError}"
+            TextWrapping="Wrap" />
+        <InfoBar
+            x:Name="SpanWarning"
+            AutomationProperties.AutomationId="FinishedSpanWarning"
+            IsClosable="False"
+            Severity="Warning" />
+    </StackPanel>
+</ContentDialog>

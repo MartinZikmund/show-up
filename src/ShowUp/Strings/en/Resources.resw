@@ -476,7 +476,7 @@
     <value>Pick a date</value>
   </data>
   <data name="ProgramStartDateHint" xml:space="preserve">
-    <value>Already under way? Pick the day you really started, up to 30 days back.</value>
+    <value>Already under way? Pick the day you really started, as far back as the program is long.</value>
   </data>
   <data name="ProgramStart" xml:space="preserve">
     <value>Start program</value>
@@ -1627,5 +1627,77 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   </data>
   <data name="WorkoutWatch" xml:space="preserve">
     <value>Watch</value>
+  </data>
+  <data name="ProgramCatchUpFailedTitle" xml:space="preserve">
+    <value>Couldn't mark the earlier days</value>
+  </data>
+  <data name="ProgramCatchUpFailedMessage" xml:space="preserve">
+    <value>The program has started, but the days before today weren't marked. You can still cross them off on the calendar.</value>
+  </data>
+  <data name="CatchUpTitle" xml:space="preserve">
+    <value>How far have you got?</value>
+  </data>
+  <data name="CatchUpMessageFormat" xml:space="preserve">
+    <value>Today is day {0} of {1}. Which days before today did you already do?</value>
+  </data>
+  <data name="CatchUpAll" xml:space="preserve">
+    <value>Mark every day before today as done</value>
+  </data>
+  <data name="CatchUpUpTo" xml:space="preserve">
+    <value>Up to day</value>
+  </data>
+  <data name="CatchUpDayName" xml:space="preserve">
+    <value>Last day done</value>
+  </data>
+  <data name="CatchUpNone" xml:space="preserve">
+    <value>Leave them empty</value>
+  </data>
+  <data name="CatchUpNote" xml:space="preserve">
+    <value>Marked days count like any other cross, just without the celebration. Optional sessions stay empty.</value>
+  </data>
+  <data name="CatchUpConfirm" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="FinishedProgramTitle" xml:space="preserve">
+    <value>Add a program you finished</value>
+  </data>
+  <data name="FinishedProgramIntro" xml:space="preserve">
+    <value>For a program you finished before you had the app. Every workout in it is marked as done.</value>
+  </data>
+  <data name="FinishedProgramProgram" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="FinishedProgramPlaceholder" xml:space="preserve">
+    <value>Pick a program</value>
+  </data>
+  <data name="FinishedProgramTrack" xml:space="preserve">
+    <value>Track</value>
+  </data>
+  <data name="FinishedProgramStart" xml:space="preserve">
+    <value>Started</value>
+  </data>
+  <data name="FinishedProgramEnd" xml:space="preserve">
+    <value>Finished</value>
+  </data>
+  <data name="FinishedProgramDateError" xml:space="preserve">
+    <value>The finish can't be before the start.</value>
+  </data>
+  <data name="FinishedProgramSpanWarningFormat" xml:space="preserve">
+    <value>Your dates cover {0}, but this track is {1}. You can still add it.</value>
+  </data>
+  <data name="FinishedProgramConfirm" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="FinishedProgramFailedTitle" xml:space="preserve">
+    <value>Couldn't add the program</value>
+  </data>
+  <data name="FinishedProgramFailedMessage" xml:space="preserve">
+    <value>Something went wrong while saving it. Please try again.</value>
+  </data>
+  <data name="HistoryAddFinished" xml:space="preserve">
+    <value>Add a program you finished</value>
+  </data>
+  <data name="HistoryAddedLater" xml:space="preserve">
+    <value>Added later</value>
   </data>
 </root>
