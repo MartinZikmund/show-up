@@ -1,6 +1,6 @@
 # Catalog verification
 
-Adversarial pass on 2026-11-21: each program was re-checked cell by cell against its source (official PDFs rendered and compared, community pages saved and cross-read). Programs with `official` verification match a published calendar; `community` ones match at least two independent public pages. Held programs are listed in [docs/catalog.md](../docs/catalog.md).
+Adversarial pass on 2026-11-21 (Hal Higdon and Caroline Girvan programs added and checked on 2026-12-11): each program was re-checked cell by cell against its source (official PDFs rendered and compared, community pages saved and cross-read). Programs with `official` verification match a published calendar; `community` ones match at least two independent public pages. Held programs are listed in [docs/catalog.md](../docs/catalog.md).
 
 | Program | Tracks (days) | Level | Primary sources | Verifier notes / fixes |
 |---|---|---|---|---|
@@ -25,6 +25,16 @@ Adversarial pass on 2026-11-21: each program was re-checked cell by cell against
 | couch-to-5k | main (63) | official | [NHS plan](https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan/) | Every interval matches. Weekday layout (Run/Rest/Run/Rest/Run/Rest/Rest) is ours |
 | squat-challenge-30 | main (30) | community | [lattelounge](https://www.lattelounge.co.uk/the-30-day-squat-challenge/), [checkli](https://www.checkli.com/checklists/30dayfitness/30-day-squat-challenge) | Three sources agree on all 30 days |
 | seven-minute-workout-30 | main (30) | community | [Cleveland Clinic](https://health.clevelandclinic.org/7-minute-workout), [Top End Sports](https://www.topendsports.com/fitness/programs/7min-workout.htm) | Circuit sourced. The 30-day daily repetition is a product decision |
+| higdon-novice-5k | main (56) | official | [Hal Higdon Novice 5K](https://www.halhigdon.com/training-programs/5k-training/novice-5k/) | Miles table read from the page HTML, 2026-12-11. "Rest or run/walk" is rest with the run/walk as alternate |
+| higdon-intermediate-5k | main (56) | official | [Hal Higdon Intermediate 5K](https://www.halhigdon.com/training-programs/5k-training/intermediate-5k/) | Miles table, all 8 weeks. Week 4 Sunday is the printed "5K Test" |
+| higdon-novice-10k | main (56) | official | [Hal Higdon Novice 10K](https://www.halhigdon.com/training-programs/10k-training/novice-10k/) | Miles table, all 8 weeks. Final Sunday is "10K Run" |
+| higdon-intermediate-10k | main (56) | official | [Hal Higdon Intermediate 10K](https://www.halhigdon.com/training-programs/10k-training/intermediate-10k/) | Miles table, all 8 weeks. Monday is a run in this plan |
+| higdon-novice-1-half-marathon | main (84) | official | [Hal Higdon Novice 1 Half Marathon](https://www.halhigdon.com/training-programs/half-marathon-training/novice-1-half-marathon/) | Miles table, all 12 weeks. "N mi run or cross" is the run with cross-training as alternate; "Rest or easy run" is rest with the easy run as alternate |
+| higdon-novice-1-marathon | main (126) | official | [Hal Higdon Novice 1 Marathon](https://www.halhigdon.com/training-programs/marathon-training/novice-1-marathon/) | Miles table, all 18 weeks. Saturday cells are bare numbers (long run in miles); Sunday is "Cross" |
+| epic-heat | main (70) | official | [EPIC Heat guide, p. 39](https://carolinegirvan.com/epic-heat-program.pdf) | All 10 weeks. Cell text read by position from the PDF (week labels sit under each row). Thursday "Rest day / active rest day" is rest with an active rest alternate. 30 minutes each, per the guide cover |
+| epic-i | main (70) | official | [EPIC program guide, p. 25](https://carolinegirvan.com/epic-program.pdf) | All 10 weeks, Monday to Sunday. Source typo "ISOMETIRC", "DYMANIC" fixed in workout names |
+| epic-iii | main (70) | official | [EPIC III guide, p. 41](https://carolinegirvan.com/epic3guide.pdf) | All 10 weeks. Thursday "Active / rest day" is rest with an active rest alternate |
+| epic-endgame | main (70) | official | [EPIC Endgame guide, p. 43](https://carolinegirvan.com/endgame-guide.pdf) | All 10 weeks. Thursday "Active / rest day" is rest with an active rest alternate |
 
 Durations for the older Insanity workout ids (Pure Cardio, Plyometric Cardio Circuit, Cardio Recovery, Cardio Abs, Fit Test) come from earlier reference data and are not printed on the official calendar.
 
