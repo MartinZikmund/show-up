@@ -55,11 +55,20 @@ public sealed partial class ProgramCalendarControl : UserControl
         DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
         {
             _scrollQueued = false;
-            if (ViewModel is { Weeks.Count: > 0 } viewModel && viewModel.CurrentWeekIndex is var week and > 0 && IsLoaded)
+            if (ViewModel is { Weeks.Count: > 0 } viewModel && viewModel.ShouldScrollToCurrentWeek && IsLoaded)
             {
+                int week = viewModel.CurrentWeekIndex;
                 var element = WeeksRepeater.TryGetElement(week) ?? WeeksRepeater.GetOrCreateElement(week);
                 element.UpdateLayout();
-                element.StartBringIntoView(new BringIntoViewOptions { VerticalAlignmentRatio = 0, AnimationDesired = false });
+
+                // A little lead so the week isn't glued to the top edge.
+                const double lead = 24;
+                element.StartBringIntoView(new BringIntoViewOptions
+                {
+                    VerticalAlignmentRatio = 0,
+                    AnimationDesired = false,
+                    TargetRect = new Windows.Foundation.Rect(0, -lead, element.ActualSize.X, element.ActualSize.Y + lead),
+                });
             }
         });
     }

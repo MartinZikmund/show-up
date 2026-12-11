@@ -77,6 +77,9 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         PageTitle = localizer["Calendar"];
     }
 
+    /// <summary>Opening on the current week scrolls the header away, so not while a banner (read-only, finish) has something to say.</summary>
+    public bool ShouldScrollToCurrentWeek => CurrentWeekIndex > 0 && !CanFinish && !IsReadOnly;
+
     public ObservableCollection<CalendarWeekViewModel> Weeks { get; } = [];
 
     /// <summary>The week to open on: today's, else the first (not started) or last (over).</summary>
