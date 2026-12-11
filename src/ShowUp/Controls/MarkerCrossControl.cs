@@ -34,7 +34,7 @@ public sealed partial class MarkerCrossControl : Control
     private const string InkPartName = "PART_Ink";
     private const int PartsPerStroke = 3;
     private const double BaseThickness = 9;
-    private const double UnderStrokeWidthRatio = 1.35;
+    private const double UnderStrokeWidthRatio = 1.2;
 
     // Ink texture: a thin, faint streak riding off-centre inside the main stroke.
     private const double TextureWidthRatio = 0.35;

@@ -6,14 +6,14 @@ using ShowUp.Services.Marking;
 namespace ShowUp.Controls;
 
 /// <summary>
-/// Renders user ink with the marker look: per stroke a 1.35× bleed (all bleeds underneath) and the main line at 90%,
-/// width <c>9 × max(0.6, min(w, h) / 96) × pen thickness</c>, smoothed with midpoint quadratics (<see cref="InkPath"/>).
+/// Renders user ink with the marker look: per stroke a 1.2× bleed (all bleeds underneath) and the main line at 90%,
+/// width <c>9 × max(0.6, min(w, h) / 96) × pen thickness</c>, flat-capped, smoothed with midpoint quadratics (<see cref="InkPath"/>).
 /// </summary>
 public sealed partial class InkView : Grid
 {
     private const double BaseThickness = 9;
     private const double ReferenceCellSize = 96;
-    private const double UnderStrokeWidthRatio = 1.35;
+    private const double UnderStrokeWidthRatio = 1.2;
     private const double MainOpacity = 0.9;
 
     public static readonly DependencyProperty MarkerBrushProperty = DependencyProperty.Register(
@@ -152,21 +152,31 @@ public sealed partial class InkView : Grid
         }
 
         // Geometry can't be shared between two Paths, so each gets its own.
-        under.Data = ToGeometry(path);
-        main.Data = ToGeometry(path);
+        // A flat cap draws nothing for a tap, so a tap becomes a thickness-long dab.
+        under.Data = ToGeometry(path, thickness);
+        main.Data = ToGeometry(path, thickness);
         under.StrokeThickness = thickness * UnderStrokeWidthRatio;
         main.StrokeThickness = thickness;
     }
 
     private static Path CreatePath() => new()
     {
-        StrokeStartLineCap = PenLineCap.Round,
-        StrokeEndLineCap = PenLineCap.Round,
-        StrokeLineJoin = PenLineJoin.Round,
+        StrokeStartLineCap = PenLineCap.Flat,
+        StrokeEndLineCap = PenLineCap.Flat,
+        StrokeLineJoin = PenLineJoin.Bevel,
     };
 
-    private static PathGeometry ToGeometry(InkPath path)
+    private static PathGeometry ToGeometry(InkPath path, double thickness)
     {
+        if (path.IsDot)
+        {
+            PathFigure dab = new() { StartPoint = new(path.Start.X - thickness / 2, path.Start.Y), IsClosed = false, IsFilled = false };
+            dab.Segments.Add(new LineSegment { Point = new(path.Start.X + thickness / 2, path.Start.Y) });
+            PathGeometry dot = new();
+            dot.Figures.Add(dab);
+            return dot;
+        }
+
         PathFigure figure = new() { StartPoint = path.Start, IsClosed = false, IsFilled = false };
         foreach (var (control, end) in path.Curves)
         {

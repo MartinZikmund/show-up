@@ -202,44 +202,50 @@
                             x:Name="PART_FirstUnder"
                             Opacity="{TemplateBinding BleedOpacity}"
                             Stroke="{TemplateBinding BleedBrush}"
-                            StrokeDashCap="Round"
-                            StrokeEndLineCap="Round"
-                            StrokeStartLineCap="Round" />
+                            StrokeDashCap="Flat"
+                            StrokeEndLineCap="Flat"
+                            StrokeLineJoin="Bevel"
+                            StrokeStartLineCap="Flat" />
                         <Path
                             x:Name="PART_SecondUnder"
                             Opacity="{TemplateBinding BleedOpacity}"
                             Stroke="{TemplateBinding BleedBrush}"
-                            StrokeDashCap="Round"
-                            StrokeEndLineCap="Round"
-                            StrokeStartLineCap="Round" />
+                            StrokeDashCap="Flat"
+                            StrokeEndLineCap="Flat"
+                            StrokeLineJoin="Bevel"
+                            StrokeStartLineCap="Flat" />
                         <Path
                             x:Name="PART_First"
                             Opacity="0.9"
                             Stroke="{TemplateBinding MarkerBrush}"
-                            StrokeDashCap="Round"
-                            StrokeEndLineCap="Round"
-                            StrokeStartLineCap="Round" />
+                            StrokeDashCap="Flat"
+                            StrokeEndLineCap="Flat"
+                            StrokeLineJoin="Bevel"
+                            StrokeStartLineCap="Flat" />
                         <Path
                             x:Name="PART_Second"
                             Opacity="0.9"
                             Stroke="{TemplateBinding MarkerBrush}"
-                            StrokeDashCap="Round"
-                            StrokeEndLineCap="Round"
-                            StrokeStartLineCap="Round" />
+                            StrokeDashCap="Flat"
+                            StrokeEndLineCap="Flat"
+                            StrokeLineJoin="Bevel"
+                            StrokeStartLineCap="Flat" />
                         <Path
                             x:Name="PART_FirstTexture"
                             Opacity="0.5"
                             Stroke="{TemplateBinding MarkerBrush}"
-                            StrokeDashCap="Round"
-                            StrokeEndLineCap="Round"
-                            StrokeStartLineCap="Round" />
+                            StrokeDashCap="Flat"
+                            StrokeEndLineCap="Flat"
+                            StrokeLineJoin="Bevel"
+                            StrokeStartLineCap="Flat" />
                         <Path
                             x:Name="PART_SecondTexture"
                             Opacity="0.5"
                             Stroke="{TemplateBinding MarkerBrush}"
-                            StrokeDashCap="Round"
-                            StrokeEndLineCap="Round"
-                            StrokeStartLineCap="Round" />
+                            StrokeDashCap="Flat"
+                            StrokeEndLineCap="Flat"
+                            StrokeLineJoin="Bevel"
+                            StrokeStartLineCap="Flat" />
                         <!--  The user's own drawn crosses (Inks)  -->
                         <controls:InkView
                             x:Name="PART_Ink"
