@@ -174,6 +174,11 @@ delete from auth.users where id = (select auth.uid());
   ever holds user files needs its cleanup here too.
 - Calling it twice is harmless (the second deletes nothing). Another device's still-valid access token can no longer
   write (the `user_id` foreign key fails), and its refresh is rejected, which signs it out.
+- **Ship order:** push this migration to the hosted project (`supabase db push`) **before** shipping a build with the
+  Delete account button. Without the function the call fails with `PGRST202` and nothing is deleted.
+- **Security Advisor:** the hosted dashboard's advisor may flag `delete_my_account` as a `SECURITY DEFINER` function
+  executable by `authenticated` (lint `0029`). That is the point of it, and accepted on purpose for the reasons above.
+  The CI advisors step only fails on errors, and this one is a warning.
 
 ## Tests
 
@@ -211,6 +216,9 @@ generation, so it is trim and AOT safe. It only knows what the app needs.
   (`POST /auth/v1/token?grant_type=refresh_token`), `SignOutAsync` (`POST /auth/v1/logout?scope=local`, best effort,
   the local session is always cleared). The Magic Link and Confirm signup email templates must include `{{ .Token }}` or
   users get a link instead of a code. `Current` is the `Session`; `SessionChanged` fires on sign-in, refresh and sign-out.
+  `ForgetSessionAsync` clears the session locally without the logout call (after the account was deleted).
+  `EndReason` is the GoTrue error code of the refresh that ended the session (`user_not_found` means the account is
+  gone), set before `SessionChanged`; null after a sign-in or a sign-out the user asked for.
 - Refresh is proactive (the access token expires within 60 s) and reactive (a 401 refreshes once and retries once).
   Concurrent callers share one refresh (a caller that cancels only stops waiting). Only a real GoTrue rejection
   signs the device out: HTTP 400, 401 or 403 with `error_code` `refresh_token_not_found`, `refresh_token_already_used`,

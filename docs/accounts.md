@@ -74,25 +74,42 @@ the app asks first: **Sync now** (signs out once everything went up), **Sign out
 ## Deleting the account
 
 Settings → Account → **Delete account**, after a confirmation (Cancel is the default button) that says what goes: the
-account and everything synced to it, from the server and this device; the other devices are signed out. It also says a
-store subscription isn't cancelled by this and has to be cancelled in the store. App Store guideline 5.1.1(v) and
-Google Play both require deletion from inside an app that creates accounts.
+account and everything synced to it, from the server and this device; the other devices will be signed out (within an
+hour, or when they next go online). It also says a store subscription isn't cancelled by this and has to be cancelled
+in the store. App Store guideline 5.1.1(v) and Google Play both require deletion from inside an app that creates
+accounts. One confirmation, no re-authentication: neither store asks for one.
 
 `AccountService.DeleteAccountAsync`:
 
-1. `POST /rest/v1/rpc/delete_my_account` as the user. The function deletes the caller's `auth.users` row and every
-   synced table's rows go with it (`on delete cascade`); see [supabase.md](./supabase.md#deleting-an-account). If this
-   fails (offline, server error), **nothing local is touched** and the error shows on the card.
-2. Sign out: the tokens are cleared.
-3. The usual switch to signed out (above): pending personalization is flushed into the account, then the scope moves,
+1. The account id goes into the pending-purge list (`AccountService.PendingPurgeKey` in preferences) **before** the
+   server call, so a kill or a lost response can't leave its rows behind.
+2. `POST /rest/v1/rpc/delete_my_account` as the user. The function deletes the caller's `auth.users` row and every
+   synced table's rows go with it (`on delete cascade`); see [supabase.md](./supabase.md#deleting-an-account). If the
+   server answers with an error, the transaction rolled back: the id leaves the list, **nothing local is touched** and
+   the error shows on the card. If no answer came (offline, timeout, 502/503/504), it may or may not have been deleted:
+   the id stays in the list and the error shows.
+3. The session is cleared locally (`ISupabaseAuth.ForgetSessionAsync`, no network logout: the session died with the
+   account).
+4. The usual switch to signed out (above): pending personalization is flushed into the account, then the scope moves,
    so nothing can write to the deleted account any more.
-4. `ILocalDataClaim.DeleteAccountRowsAsync`: in one transaction, every row of that account in every synced table
-   (tombstones too) and its pull cursors in `sync_state`. Signed-out rows and other accounts' rows stay. A failure here
-   is logged, not shown: the account is gone and its leftover rows are invisible to every other account.
+5. The purge: `ILocalDataClaim.DeleteAccountRowsAsync` deletes, in one transaction, every row of that account in every
+   synced table (tombstones too) and its pull cursors in `sync_state`; then the id leaves the list. Signed-out rows and
+   other accounts' rows stay. A failure is logged, not shown (the account is gone and its rows are invisible to every
+   other account) and retried.
+
+The purge runs for every listed id that isn't the signed-in account, at startup (`RestoreAsync`) and after every
+account switch. So:
+
+- **Killed after the server deleted:** the next start purges (or, if the dead session was still saved, the purge runs
+  once that session ends, which its first refresh does).
+- **Answer lost:** the dead session ends at its next refresh and the purge follows. If instead a refresh **succeeds**,
+  the account exists after all and its id leaves the list.
+- **Deleted on another device:** a refresh this device's session gets rejected with `user_not_found`
+  (`ISupabaseAuth.EndReason`) lists the account, so its rows go too. Any other rejection (a revoked session) keeps
+  them.
 
 Not removed: the few per-account preference keys (last synced time, the Pro cache, the selected program), keyed by an id
-that never comes back. Another device that was signed in keeps its own copy of the rows, hidden; it is signed out
-when its session next refreshes (the refresh token went with the account).
+that never comes back.
 
 The debug **Simulate sign-in** server deletes the simulated account's rows from its in-memory tables, so the flow can be
 tried without a hosted project.
