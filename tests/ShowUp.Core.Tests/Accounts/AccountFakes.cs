@@ -24,6 +24,8 @@ internal sealed class FakeSupabaseAuth : ISupabaseAuth
 
     public Session? Current { get; private set; }
 
+    public string? EndReason { get; private set; }
+
     public Session? Saved { get; set; }
 
     public SupabaseException? SendError { get; set; }
@@ -60,6 +62,7 @@ internal sealed class FakeSupabaseAuth : ISupabaseAuth
 
         Session session = new("access", "refresh", DateTimeOffset.MaxValue, UserIdOf(email), email);
         Current = session;
+        EndReason = null;
         SessionChanged?.Invoke(this, session);
         return Task.FromResult(session);
     }
@@ -76,15 +79,35 @@ internal sealed class FakeSupabaseAuth : ISupabaseAuth
         }
 
         Current = null;
+        EndReason = null;
+        SessionChanged?.Invoke(this, null);
+        return Task.CompletedTask;
+    }
+
+    public int ForgetCalls { get; private set; }
+
+    public Task ForgetSessionAsync(CancellationToken ct = default)
+    {
+        ForgetCalls++;
+        Current = null;
+        EndReason = null;
         SessionChanged?.Invoke(this, null);
         return Task.CompletedTask;
     }
 
     /// <summary>What a refresh token the server revoked does: signed out without anyone asking.</summary>
-    public void ForceSignOut()
+    public void ForceSignOut(string? reason = "refresh_token_not_found")
     {
         Current = null;
+        EndReason = reason;
         SessionChanged?.Invoke(this, null);
+    }
+
+    /// <summary>A refresh the server accepted: proof the account still exists.</summary>
+    public void Refreshed()
+    {
+        Current = Current! with { AccessToken = "access-2" };
+        SessionChanged?.Invoke(this, Current);
     }
 
     public Task<string?> GetAccessTokenAsync(CancellationToken ct = default) => Task.FromResult(Current?.AccessToken);
@@ -99,15 +122,28 @@ internal sealed class FakeAccountRest : ISupabaseRest
 
     public Exception? CallError { get; set; }
 
+    /// <summary>The server commits the call, then <see cref="CallError"/> or <see cref="Hang"/> decide what the app hears.</summary>
+    public bool CommitsBeforeFailing { get; set; }
+
+    /// <summary>A response that never arrives (the app is killed while waiting).</summary>
+    public TaskCompletionSource? Hang { get; set; }
+
+    public List<string> Committed { get; } = [];
+
     public Task CallAsync(string function, CancellationToken ct = default)
     {
-        if (CallError is not null)
+        Calls.Add(function);
+        if (CommitsBeforeFailing || (CallError is null && Hang is null))
         {
-            return Task.FromException(CallError);
+            Committed.Add(function);
         }
 
-        Calls.Add(function);
-        return Task.CompletedTask;
+        if (Hang is not null)
+        {
+            return Hang.Task;
+        }
+
+        return CallError is not null ? Task.FromException(CallError) : Task.CompletedTask;
     }
 
     public Task<IReadOnlyList<T>> UpsertAsync<T>(string table, IReadOnlyList<T> rows, JsonTypeInfo<T> typeInfo, CancellationToken ct = default) =>
@@ -127,7 +163,8 @@ internal static class AccountTestFactory
         ILocalDataClaim? claim = null,
         IEntitlementService? entitlements = null,
         UserScope? scope = null,
-        ISupabaseRest? rest = null)
+        ISupabaseRest? rest = null,
+        IPreferences? preferences = null)
     {
         WeakReferenceMessenger messenger = new();
         FakeCatalogService catalog = new();
@@ -138,6 +175,7 @@ internal static class AccountTestFactory
             scope ?? new UserScope(),
             entitlements ?? new FakeEntitlementService(),
             claim ?? new NoProgressClaim(),
+            preferences ?? new MemoryPreferences(),
             new SyncedPersonalization(new FakeSyncedSettings(), new MemoryPreferences(), messenger, NullLogger<SyncedPersonalization>.Instance),
             new DataChangeAnnouncer(enrollments, catalog, messenger),
             TimeProvider.System,

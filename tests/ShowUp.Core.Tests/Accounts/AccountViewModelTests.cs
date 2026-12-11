@@ -335,6 +335,18 @@ public sealed class AccountViewModelTests
     }
 
     [TestMethod]
+    public async Task DeleteAccount_LocalPurgeFails_IsNotShown()
+    {
+        await SignedInAsync();
+        _claim.DeleteError = new InvalidOperationException("database is locked");
+
+        await _viewModel.DeleteAccountCommand.ExecuteAsync(null);
+
+        _viewModel.HasError.Should().BeFalse("the account is gone; what's left here is invisible and retried at the next start");
+        _viewModel.IsSignedIn.Should().BeFalse();
+    }
+
+    [TestMethod]
     public async Task DeleteAccount_Cancelled_KeepsTheAccount()
     {
         await SignedInAsync();
@@ -421,8 +433,15 @@ public sealed class AccountViewModelTests
 
         public List<string> DeletedFor { get; } = [];
 
+        public Exception? DeleteError { get; set; }
+
         public Task<int> DeleteAccountRowsAsync(string userId)
         {
+            if (DeleteError is not null)
+            {
+                return Task.FromException<int>(DeleteError);
+            }
+
             DeletedFor.Add(userId);
             return Task.FromResult(1);
         }
