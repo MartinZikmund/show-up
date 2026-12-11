@@ -1583,10 +1583,10 @@
     <value>Smazat</value>
   </data>
   <data name="AccountDeleteTitle" xml:space="preserve">
-    <value>Smazat váš účet?</value>
+    <value>Smazat účet?</value>
   </data>
   <data name="AccountDeleteMessage" xml:space="preserve">
-    <value>Váš účet a vše, co je s ním synchronizované (programy, odškrtnuté dny, poznámky, výsledky, připomínky, vlastní programy a nastavení), se smaže ze serveru i z tohoto zařízení a vaše ostatní zařízení se odhlásí. Nelze to vrátit zpět.
+    <value>Váš účet a vše, co je s ním synchronizované (programy, odškrtnuté dny, poznámky, výsledky, připomínky, vlastní programy a nastavení), se smaže ze serveru i z tohoto zařízení. Vaše ostatní zařízení se odhlásí (do hodiny, nebo až se příště připojí). Nelze to vrátit zpět.
 
 Co jste na tomto zařízení zaznamenali bez přihlášení, tu zůstane.
 

@@ -1586,7 +1586,7 @@
     <value>Delete your account?</value>
   </data>
   <data name="AccountDeleteMessage" xml:space="preserve">
-    <value>Your account and everything synced to it (programs, crosses, notes, results, reminders, your own programs and settings) are deleted from the server and from this device, and your other devices are signed out. This can't be undone.
+    <value>Your account and everything synced to it (programs, crosses, notes, results, reminders, your own programs and settings) are deleted from the server and from this device. Your other devices will be signed out (within an hour, or when they next go online). This can't be undone.
 
 What you tracked on this device while signed out stays here.
 
