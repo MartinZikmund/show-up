@@ -145,11 +145,35 @@ included, pulls the winning row again on its next sync.
   `select, insert, update` on user tables; `anon` and `service_role` get nothing on user tables;
   catalog tables are `select` for `anon` and `authenticated`, and full access for `service_role` only
   (the publish job). This works whether or not the project auto-exposes new tables.
-- **No privileged functions in exposed schemas.** Trigger functions live in the `private` schema
+- **One privileged function in an exposed schema.** Trigger functions live in the `private` schema
   (not in `api.schemas`), are `SECURITY INVOKER` with an empty `search_path`, and have `EXECUTE`
-  revoked from `public`, `anon` and `authenticated`.
+  revoked from `public`, `anon` and `authenticated`. The only `SECURITY DEFINER` function in `public` is
+  `delete_my_account()` (below); a schema guard test fails on any other, or on one `anon` can execute or
+  that has a non-empty `search_path`.
 - **The app ships the publishable key only.** Never the secret/`service_role` key. Authorization never
   reads `user_metadata`.
+
+## Deleting an account
+
+`public.delete_my_account()` (migration `20261211153017_delete_my_account.sql`) is what the app's
+**Delete account** calls (`POST /rest/v1/rpc/delete_my_account`, see [accounts.md](./accounts.md#deleting-the-account)):
+
+```sql
+delete from auth.users where id = (select auth.uid());
+```
+
+- **Why `SECURITY DEFINER`:** `authenticated` has no privileges on `auth.users`, and the client must never need the
+  secret key. The function runs as its owner (`postgres`).
+- **Why that's safe:** no arguments, so a caller can't name another user; `auth.uid()` comes from the verified JWT
+  and is null without one (nothing deleted); `set search_path = ''` and schema-qualified names, so nothing can be
+  shadowed; `EXECUTE` is revoked from `public`, `anon`, `authenticated` and `service_role`, then granted to
+  `authenticated` only.
+- **What goes:** the `auth.users` row, and through `on delete cascade` its identities, sessions and refresh tokens and
+  every row of the nine user tables. No storage cleanup: the only bucket (`catalog-heroes`) holds published catalog
+  art, never user files. A new user table must keep `references auth.users (id) on delete cascade`, and a bucket that
+  ever holds user files needs its cleanup here too.
+- Calling it twice is harmless (the second deletes nothing). Another device's still-valid access token can no longer
+  write (the `user_id` foreign key fails), and its refresh is rejected, which signs it out.
 
 ## Tests
 
@@ -166,8 +190,12 @@ included, pulls the winning row again on its next sync.
   `storage.objects` policy for `anon`/`authenticated`; neither can upload or list.
 - `schema_security_test.sql`: the exact table list, RLS everywhere, no `DELETE`/`ALL` policies, no
   user-table privileges for `anon`/`service_role`, no `DELETE`/`TRUNCATE` for `authenticated`, no
-  `SECURITY DEFINER` in `public`, the trigger on every user table, every user-table policy
+  `SECURITY DEFINER` in `public` but `delete_my_account` (never executable by `anon`, empty `search_path`), the trigger on every user table, every user-table policy
   `TO authenticated`, `auth.uid()` in `USING` (SELECT/UPDATE) and in `WITH CHECK` (INSERT/UPDATE).
+- `delete_my_account_test.sql`: the function is `SECURITY DEFINER` with an empty `search_path`; `anon`,
+  `service_role` and `PUBLIC` can't execute it, `authenticated` can; anon calling it is denied; without a `sub` it
+  deletes nobody; user A calling it removes A from `auth.users` and A's rows from all nine tables, twice is harmless,
+  and user B and B's rows are untouched.
 
 ## The client
 
@@ -198,6 +226,8 @@ generation, so it is trim and AOT safe. It only knows what the app needs.
   only it reads `server_updated_at=gte.<cursor>` (the overlap), with the last row's id too it resumes strictly after
   that `(server_updated_at, id)`. Timestamps are sent as UTC, truncated to microseconds. No `user_id` filter: RLS
   scopes the rows. Row records that have an `Id` property must be `partial` (Uno's key-equality analyzer, KE0001).
+- `CallAsync(function)` posts `{}` to `/rest/v1/rpc/{function}` as the user (same 401 refresh-and-retry) and ignores
+  the result; the app calls only `delete_my_account`.
 - Failures are `SupabaseException` with a `Kind` (`Network`, `InvalidCode`, `Unauthorized`, `RateLimited` with
   `RetryAfter`, `Validation`, `Server`, ...), the HTTP status and the server's error code. It never contains tokens,
   and nothing in the client logs them.

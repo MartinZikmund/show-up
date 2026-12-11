@@ -31,10 +31,11 @@ when a limit is exceeded, a heading is missing, or the description does not end 
 
 These are not done, and each one blocks a store:
 
-1. **Deleting an account from inside the app.** Apple and Google both require it for an app that lets you create an
-   account. The app has sign-in and sign-out, and no delete (#95).
-2. **Privacy policy and terms at a public URL**, signed off. `docs/privacy.md` and `docs/terms.md` are drafts written
-   from what the code does; they have a contact address to fill in.
-3. **Screenshots.** None are captured yet. They should come from a seeded database, not from hand-made data: phone
+1. **Privacy policy and terms at a public URL**, signed off. `docs/privacy.md` and `docs/terms.md` are drafts written
+   from what the code does; they have a contact address to fill in. Google Play's Data safety form also asks for a
+   web link where people can request account deletion without the app: the privacy page's "Deleting your data"
+   section (the email route) is that link once it's public. In-app deletion itself is done (#95, see
+   [accounts.md](../docs/accounts.md#deleting-the-account)).
+2. **Screenshots.** None are captured yet. They should come from a seeded database, not from hand-made data: phone
    (390 × 844) and desktop (1280 × 800) for Today, Calendar mid-program, the cross moment, Programs and Statistics (#96).
-4. **The app icon** and an age rating questionnaire per store.
+3. **The app icon** and an age rating questionnaire per store.

@@ -13,7 +13,11 @@ Settings → Account, hidden when the build has no Supabase project (`SupabaseOp
   so focus stays) while a call runs. "Send a new code" waits 30 s after each code. Errors are localized (not an
   email, wrong or expired code, rate limited, can't reach the server) and announced to screen readers, also when one
   error replaces another.
-- **Signed in:** the email, **Sign out**, and the sync row: its status ("Last synced 5 minutes ago", "Offline — will retry", ...) and **Sync now** (see [sync.md](./sync.md)).
+- **Signed in:** the email, **Sign out**, the sync row (its status, "Last synced 5 minutes ago", "Offline — will retry",
+  ..., and **Sync now**, see [sync.md](./sync.md)), and **Delete account**.
+
+Progress and errors show under the cards, so a call that fails while signed in (a sign-out that couldn't sync, a delete
+that couldn't reach the server) is visible too.
 
 The card is `AccountViewModel` (Core), exposed as `SettingsViewModel.Account`. The flow behind it is `AccountService`.
 
@@ -66,6 +70,32 @@ offered them, and can never upload them.
 
 Nothing local is deleted. If `ISyncStatus.HasUnsyncedChangesAsync()` says some changes haven't reached the account,
 the app asks first: **Sync now** (signs out once everything went up), **Sign out anyway** or **Cancel**. After sign-out the scope is signed out again and the signed-out rows are back.
+
+## Deleting the account
+
+Settings → Account → **Delete account**, after a confirmation (Cancel is the default button) that says what goes: the
+account and everything synced to it, from the server and this device; the other devices are signed out. It also says a
+store subscription isn't cancelled by this and has to be cancelled in the store. App Store guideline 5.1.1(v) and
+Google Play both require deletion from inside an app that creates accounts.
+
+`AccountService.DeleteAccountAsync`:
+
+1. `POST /rest/v1/rpc/delete_my_account` as the user. The function deletes the caller's `auth.users` row and every
+   synced table's rows go with it (`on delete cascade`); see [supabase.md](./supabase.md#deleting-an-account). If this
+   fails (offline, server error), **nothing local is touched** and the error shows on the card.
+2. Sign out: the tokens are cleared.
+3. The usual switch to signed out (above): pending personalization is flushed into the account, then the scope moves,
+   so nothing can write to the deleted account any more.
+4. `ILocalDataClaim.DeleteAccountRowsAsync`: in one transaction, every row of that account in every synced table
+   (tombstones too) and its pull cursors in `sync_state`. Signed-out rows and other accounts' rows stay. A failure here
+   is logged, not shown: the account is gone and its leftover rows are invisible to every other account.
+
+Not removed: the few per-account preference keys (last synced time, the Pro cache, the selected program), keyed by an id
+that never comes back. Another device that was signed in keeps its own copy of the rows, hidden; it is signed out
+when its session next refreshes (the refresh token went with the account).
+
+The debug **Simulate sign-in** server deletes the simulated account's rows from its in-memory tables, so the flow can be
+tried without a hosted project.
 
 ## Trying it without a Supabase project
 
