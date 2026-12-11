@@ -19,7 +19,7 @@ phones and as a popup on wider windows. The feel reference is
 | `Strokes` | 0 | 0 = empty, 1 = "/" (top-left to bottom-right), 2 = full X |
 | `Seed` | 0 | Picks the wobble. Use `MarkerGeometry.SeedFrom(completionId)` so a cross looks the same forever |
 | `MarkerBrush` | `{ThemeResource MarkerBrush}` | Red on paper, chalk on the dark theme |
-| `StrokeThicknessScale` | 1 | Multiplies the computed width |
+| `StrokeThicknessScale` | 1 | Multiplies the computed width (on top of the global pen thickness) |
 | `AnimateChanges` | true | Animate increases; decreases always redraw instantly |
 | `Inks` | null | The user's drawn crosses (`InkCodec` JSON), one per session crossed by drawing |
 | `BleedBrush` | `{ThemeResource MarkerBleedBrush}` | Colour of the wider bleed under each stroke |
@@ -37,8 +37,8 @@ A mixed day (some sessions auto, some drawn) draws both. Set `Strokes` from
   sessions, one auto = "/");
 - drawn sessions only ever add ink, so a day crossed entirely by hand shows no generated strokes.
 
-Each stroke is three `Path`s: the main line at `9 × min(w, h) / 96` (never below 0.6×, then a
-seeded ±8% per stroke from `MarkerGeometry.WidthFactor`) at 90% opacity; a 1.35× wider bleed,
+Each stroke is three `Path`s: the main line at `9 × min(w, h) / 96` (never below 0.6×, times the pen thickness, then a
+seeded ±8% per stroke from `MarkerGeometry.WidthFactor`) at 90% opacity; a 1.2× wider bleed,
 drawn underneath both strokes, in `MarkerBleedBrush` at `MarkerBleedOpacity` (marker red at 35% on paper and in high contrast; on the chalkboard a dust tone tinted toward the board, `#6B6F72` at 35%, because chalk white at 35% read as a grey rim; it stays translucent so a drawn stroke's bleed never cuts the X under it); and a thin (0.35×) streak at 50%, offset sideways by 0.2× the
 width, for ink texture. No filters, so it costs the same on every head. An increase animates
 `StrokeDashOffset` over 180 ms with ease-out, the second stroke 90 ms after the first on a 0 → 2
@@ -81,7 +81,11 @@ that has an auto "/" completes the X).
 - **The square.** `InkPad` (`Controls/InkPad.cs`) covers the big cell. It captures one pointer
   (finger, pen, or the left mouse button), normalizes points to 0..1 and feeds an `InkSession`.
   Moves under 0.004 are dropped. Strokes render live through `InkView`: midpoint quadratic smoothing
-  (`InkPath.Smooth`), width `9 × max(0.6, min(w, h) / 96)`, main at 90% over a 1.35× bleed.
+  (`InkPath.Smooth`), width `9 × max(0.6, min(w, h) / 96)` times the pen thickness, main at 90% over a 1.2× bleed. Caps are flat and joins
+  bevelled, on drawn ink and the generated X alike, so the stroke reads as a sharp marker, not a felt-tip blob.
+- **Pen color and thickness.** The dialog has a swatch row and a Thin/Medium/Thick row (`PenPicker`). Both write the
+  global settings (see [theme.md](./theme.md)), so what you pick is also what Settings shows and what the generated X uses.
+  `InkScore` only sees normalized points, so a thin pen counts exactly like a thick one.
 - **When it counts.** `InkScore.Of` is the prototype formula: total length `len`, spread
   `len > 0.2 ? min(Δx / 0.4, Δy / 0.4, 1) : 0`, score `min(len / 0.75, 1) × 0.6 + spread × 0.4`.
   It counts at 1: a big diagonal, an X or a scribble do; a short tick or a flat horizontal line

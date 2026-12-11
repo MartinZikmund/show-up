@@ -295,6 +295,23 @@
                 </StackPanel>
             </toolkit:SettingsCard>
 
+            <toolkit:SettingsCard Description="{markup:Localize Key=PenThicknessDescription}" Header="{markup:Localize Key=PenThickness}">
+                <toolkit:SettingsCard.HeaderIcon>
+                    <FontIcon Glyph="&#xE70F;" />
+                </toolkit:SettingsCard.HeaderIcon>
+                <ComboBox
+                    AutomationProperties.AutomationId="PenThicknessComboBox"
+                    AutomationProperties.Name="{markup:Localize Key=PenThickness}"
+                    ItemsSource="{x:Bind ViewModel.PenThicknessOptions}"
+                    SelectedItem="{x:Bind ViewModel.PenThickness, Mode=TwoWay}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="marking:PenThickness">
+                            <TextBlock Text="{x:Bind Converter={StaticResource EnumLocalizationConverter}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </toolkit:SettingsCard>
+
             <toolkit:SettingsCard Description="{markup:Localize Key=CrossMomentDescription}" Header="{markup:Localize Key=CrossMoment}">
                 <toolkit:SettingsCard.HeaderIcon>
                     <FontIcon Glyph="&#xE73E;" />
