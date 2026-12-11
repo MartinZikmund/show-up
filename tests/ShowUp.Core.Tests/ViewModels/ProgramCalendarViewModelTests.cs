@@ -631,6 +631,116 @@ public sealed class ProgramCalendarViewModelTests
         _navigator.Sections.Should().BeEmpty();
     }
 
+    [TestMethod]
+    public async Task CrossNext_StrictDayBeforeYesterday_ShakesAndDoesNotWrite()
+    {
+        var viewModel = await LoadStrictAsync(_today.AddDays(-2), "run", "run", "run");
+        var old = Day(viewModel, 0);
+
+        await viewModel.CrossNextCommand.ExecuteAsync(old);
+
+        _repository.Crosses.Should().BeEmpty();
+        old.ShakeRequested.Should().BeTrue();
+        old.IsLocked.Should().BeTrue();
+        Day(viewModel, 1).IsLocked.Should().BeFalse("yesterday stays open until noon");
+    }
+
+    [TestMethod]
+    public async Task Load_StrictAtNoon_LocksYesterday()
+    {
+        var viewModel = await LoadStrictAsync(_today.AddDays(-1), "run", "run");
+
+        _time.Advance(TimeSpan.FromHours(2) + TimeSpan.FromSeconds(2));
+
+        Day(viewModel, 0).IsLocked.Should().BeTrue();
+        Day(viewModel, 0).AutomationName.Should().Contain("CalendarDayLocked");
+    }
+
+    [TestMethod]
+    public async Task CrossNext_LenientOldDay_Crosses()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-5), "run", "run", "run", "run", "run", "run");
+
+        await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 0));
+
+        _repository.Crosses.Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task ShiftSchedule_StrictWithAMissedDay_ExplainsWithoutAsking()
+    {
+        _prompts.ShiftDays = 2;
+        var viewModel = await LoadStrictAsync(_today.AddDays(-1), "run", "run", "run");
+
+        await viewModel.ShiftScheduleCommand.ExecuteAsync(null);
+
+        _dialogs.Shown.Should().Equal("ShiftStrictTitle");
+        _prompts.ShiftAsks.Should().Be(0);
+        _repository.ShiftCalls.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task ChangeMode_ToStrict_AppliesFromToday()
+    {
+        _prompts.ModeAnswer = TrackingMode.Strict;
+        var viewModel = await LoadAsync(_today.AddDays(-2), "run", "run", "run");
+
+        await viewModel.ChangeModeCommand.ExecuteAsync(null);
+
+        viewModel.Mode.Should().Be(TrackingMode.Strict);
+        viewModel.ModeText.Should().Be("TrackingModeStrict");
+        Day(viewModel, 0).IsLocked.Should().BeFalse("days before the switch keep lenient rules");
+    }
+
+    [TestMethod]
+    public async Task ChangeMode_Cancelled_ChangesNothing()
+    {
+        var viewModel = await LoadAsync(_today, "run");
+
+        await viewModel.ChangeModeCommand.ExecuteAsync(null);
+
+        viewModel.Mode.Should().Be(TrackingMode.Lenient);
+        (await _repository.GetActiveEnrollmentsAsync()).Single().ModeHistory.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task Streak_BackfilledDays_CountInBothModes()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-3), "run", "run", "run", "run");
+        await _service!.CatchUpAsync(_enrollmentId, 3);
+        await viewModel.RefreshAsync();
+
+        viewModel.CurrentStreak.Should().Be(3);
+
+        _prompts.ModeAnswer = TrackingMode.Strict;
+        await viewModel.ChangeModeCommand.ExecuteAsync(null);
+
+        viewModel.CurrentStreak.Should().Be(3);
+    }
+
+    [TestMethod]
+    public async Task Streak_LenientMissedDay_IsGraced()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-2), "run", "run", "run");
+        await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 0));
+        await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 2));
+
+        viewModel.CurrentStreak.Should().Be(2);
+        viewModel.LongestStreak.Should().Be(2);
+    }
+
+    private async Task<ProgramCalendarViewModel> LoadStrictAsync(DateOnly start, params string[] days)
+    {
+        var program = TestCatalog.Program("p", 1, days);
+        var viewModel = CreateViewModel(new FakeCatalogService(program));
+        var enrollment = await _repository.EnrollAsync("p", 1, "t", start);
+        // Strict all along, as if it was chosen on the start date.
+        enrollment.Mode = TrackingMode.Strict;
+        _enrollmentId = enrollment.Id;
+        await viewModel.LoadAsync();
+        return viewModel;
+    }
+
     private async Task<ProgramCalendarViewModel> LoadAsync(DateOnly start, params string[] days)
     {
         var program = TestCatalog.Program("p", 1, days);
@@ -703,11 +813,14 @@ public sealed class ProgramCalendarViewModelTests
 
         public Task<IReadOnlyList<BonusWorkoutEntity>> GetBonusWorkoutsAsync(Guid enrollmentId) => inner.GetBonusWorkoutsAsync(enrollmentId);
 
-        public Task<ActiveEnrollment> EnrollAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate) =>
-            inner.EnrollAsync(program, track, startDate);
+        public Task<ActiveEnrollment> EnrollAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient) =>
+            inner.EnrollAsync(program, track, startDate, mode);
 
-        public Task<ActiveEnrollment> ReplaceAsync(Guid enrollmentId, EnrollmentEndReason reason, WorkoutProgram program, ProgramTrack track, DateOnly startDate) =>
-            inner.ReplaceAsync(enrollmentId, reason, program, track, startDate);
+        public Task<ActiveEnrollment> ReplaceAsync(
+            Guid enrollmentId, EnrollmentEndReason reason, WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient) =>
+            inner.ReplaceAsync(enrollmentId, reason, program, track, startDate, mode);
+
+        public Task SetModeAsync(Guid enrollmentId, TrackingMode mode) => Write(() => inner.SetModeAsync(enrollmentId, mode));
 
         public Task EndAsync(Guid enrollmentId, EnrollmentEndReason reason) => Write(() => inner.EndAsync(enrollmentId, reason));
 
@@ -754,6 +867,16 @@ public sealed class ProgramCalendarViewModelTests
     {
         public int? ShiftDays { get; set; }
 
-        public Task<int?> AskShiftDaysAsync() => Task.FromResult(ShiftDays);
+        public int ShiftAsks { get; private set; }
+
+        public TrackingMode? ModeAnswer { get; set; }
+
+        public Task<int?> AskShiftDaysAsync()
+        {
+            ShiftAsks++;
+            return Task.FromResult(ShiftDays);
+        }
+
+        public Task<TrackingMode?> AskTrackingModeAsync(TrackingMode current) => Task.FromResult(ModeAnswer);
     }
 }

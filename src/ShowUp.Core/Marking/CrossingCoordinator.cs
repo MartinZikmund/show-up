@@ -1,6 +1,6 @@
 using ShowUp.Core.Services;
-using ShowUp.Services.Settings;
 using ShowUp.Core.Tracking;
+using ShowUp.Services.Settings;
 
 namespace ShowUp.Core.Marking;
 
@@ -8,6 +8,7 @@ namespace ShowUp.Core.Marking;
 /// <param name="EnrollmentId">The enrollment the day belongs to; several programs can run at once.</param>
 /// <param name="DaySeed">The marker seed of the day's earliest completion; unused for a day's first cross.</param>
 /// <param name="AllStatuses">Every day of the enrollment, for the streak the cross moment shows.</param>
+/// <param name="Rules">The enrollment's tracking mode right now, for that streak.</param>
 public sealed record CrossTarget(
     Guid EnrollmentId,
     int DayIndex,
@@ -18,7 +19,7 @@ public sealed record CrossTarget(
     DayStatus Status,
     IReadOnlyList<DayStatus> AllStatuses,
     IReadOnlyList<CompletedSession> DayCompletions,
-    DateOnly Today);
+    TrackingRules Rules);
 
 /// <summary>What the caller does around the write: guard its own refresh echo, reload, and hold marks still while a moment plays.</summary>
 public sealed record CrossHooks(Func<Func<Task>, Task> Write, Func<Task> Refresh, Action<bool> SetAnimateMarks);
@@ -63,7 +64,7 @@ public sealed class CrossingCoordinator(
                     await written.Task;
                     await enrollments.FinishAsync(target.EnrollmentId);
                 }
-                : null,
+            : null,
         };
 
         async Task WriteAsync(Func<Task> write)
@@ -145,6 +146,6 @@ public sealed class CrossingCoordinator(
             seed,
             after.CompletedSessions.Count(i => !after.OptionalSessions.Contains(i)),
             after.RequiredCount,
-            StreakCalculator.Current(statusesAfter, target.Today));
+            StreakCalculator.Current(statusesAfter, target.Rules));
     }
 }

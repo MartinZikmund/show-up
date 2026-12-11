@@ -14,7 +14,7 @@ public class MigrationsTests : StorageTestBase
 
         int version = await connection.ExecuteScalarAsync<int>("PRAGMA user_version");
 
-        version.Should().Be(Migrations.LatestVersion).And.Be(7);
+        version.Should().Be(Migrations.LatestVersion).And.Be(8);
     }
 
     [TestMethod]
@@ -194,11 +194,35 @@ public class MigrationsTests : StorageTestBase
             await Migrations.ApplyAsync(connection, targetVersion: 6);
             await connection.ExecuteAsync("""INSERT INTO "CompletionEntity" ("Id", "DayIndex", "InkJson") VALUES ('c1', 3, '[]')""");
 
-            await Migrations.ApplyAsync(connection);
+            await Migrations.ApplyAsync(connection, targetVersion: 7);
 
             (await connection.ExecuteScalarAsync<int>("PRAGMA user_version")).Should().Be(7);
             (await connection.ExecuteScalarAsync<string>("""SELECT "InkJson" FROM "CompletionEntity" WHERE "Id" = 'c1'""")).Should().Be("[]");
             (await connection.ExecuteScalarAsync<int>("""SELECT "Backfilled" FROM "CompletionEntity" WHERE "Id" = 'c1'""")).Should().Be(0);
+        }
+        finally
+        {
+            await connection.CloseAsync();
+            File.Delete(path);
+        }
+    }
+
+    [TestMethod]
+    public async Task Migrate_V7ToV8_AddsLenientModeAndKeepsData()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"showup-v7-{Guid.NewGuid():N}.db");
+        SQLiteAsyncConnection connection = new(path);
+        try
+        {
+            await Migrations.ApplyAsync(connection, targetVersion: 7);
+            await connection.ExecuteAsync("""INSERT INTO "EnrollmentEntity" ("Id", "ProgramId", "StartDayNumber") VALUES ('e1', 'insanity', 739000)""");
+
+            await Migrations.ApplyAsync(connection);
+
+            (await connection.ExecuteScalarAsync<int>("PRAGMA user_version")).Should().Be(8);
+            (await connection.ExecuteScalarAsync<string>("""SELECT "ProgramId" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().Be("insanity");
+            (await connection.ExecuteScalarAsync<int>("""SELECT "Mode" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().Be(0);
+            (await connection.ExecuteScalarAsync<string?>("""SELECT "ModeHistory" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().BeNull();
         }
         finally
         {

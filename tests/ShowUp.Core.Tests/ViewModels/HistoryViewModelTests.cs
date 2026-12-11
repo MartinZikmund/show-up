@@ -115,7 +115,7 @@ public sealed class HistoryViewModelTests
         var program = viewModel.Programs.Should().ContainSingle().Subject;
         program.ProgressText.Should().Be("TodayDayFormat(5,7)");
         program.CrossedText.Should().Be("HistoryCrossedFormat(4)");
-        program.BestText.Should().Be("CalendarLongestStreakFormat(3)");
+        program.BestText.Should().Be("CalendarLongestStreakFormat(4)", "lenient forgives the one missed day that week");
         program.DatesText.Should().Be("HistoryStartedFormat(11/17/2026)");
     }
 
@@ -273,6 +273,8 @@ public sealed class HistoryViewModelTests
         {
             await _repository.CrossSessionAsync(first.Id, day, 0, _today.AddDays(day - 10));
         }
+
+        first.Mode = TrackingMode.Strict;
 
         await _repository.ReplaceEnrollmentAsync(first.Id, EnrollmentEndReason.Abandoned, "old", 1, "t", _today);
         var viewModel = Create();

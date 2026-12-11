@@ -136,7 +136,17 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
 
     public bool IsReadOnly(ActiveEnrollment enrollment) => ReadOnlyIds.Contains(enrollment.Id);
 
-    public Task<ActiveEnrollment> EnrollAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate)
+    public TrackingMode? EnrolledMode { get; private set; }
+
+    public List<(Guid Enrollment, TrackingMode Mode)> ModeChanges { get; } = [];
+
+    public Task SetModeAsync(Guid enrollmentId, TrackingMode mode)
+    {
+        ModeChanges.Add((enrollmentId, mode));
+        return Task.CompletedTask;
+    }
+
+    public Task<ActiveEnrollment> EnrollAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
     {
         if (EnrollFailure is not null)
         {
@@ -145,10 +155,12 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
 
         Calls.Add("Enroll");
         Enrolled = (program, track, startDate);
+        EnrolledMode = mode;
         return Task.FromResult(new ActiveEnrollment(new EnrollmentEntity { Id = Guid.NewGuid() }, program, track, new EnrollmentCalendar(startDate, 1, [])));
     }
 
-    public Task<ActiveEnrollment> ReplaceAsync(Guid enrollmentId, EnrollmentEndReason reason, WorkoutProgram program, ProgramTrack track, DateOnly startDate)
+    public Task<ActiveEnrollment> ReplaceAsync(
+        Guid enrollmentId, EnrollmentEndReason reason, WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
     {
         if (EndFailure is not null)
         {
@@ -164,6 +176,7 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
         EndReason = reason;
         ReplacedId = enrollmentId;
         Enrolled = (program, track, startDate);
+        EnrolledMode = mode;
         All.RemoveAll(e => e.Id == enrollmentId);
         return Task.FromResult(new ActiveEnrollment(new EnrollmentEntity { Id = Guid.NewGuid() }, program, track, new EnrollmentCalendar(startDate, 1, [])));
     }

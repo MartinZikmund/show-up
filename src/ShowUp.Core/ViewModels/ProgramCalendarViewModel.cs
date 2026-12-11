@@ -39,6 +39,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     private IReadOnlyList<ScheduleDay> _trackDays = [];
     private IReadOnlyDictionary<string, Workout> _workouts = new Dictionary<string, Workout>();
     private ActiveEnrollment? _active;
+    private ModeTimeline _modes = new(TrackingMode.Lenient, []);
     private DateOnly _loadedToday;
     private bool _syncingSelection;
     private readonly LiveRefresher _live;
@@ -73,7 +74,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         _journalDialogs = journalDialogs;
         _navigation = navigation;
         _logger = logger;
-        _live = new(time, logger, "Refreshing the program calendar failed.", RefreshAsync, now => now.Date.AddDays(1) - now.DateTime);
+        _live = new(time, logger, "Refreshing the program calendar failed.", RefreshAsync, UntilNextChange);
         PageTitle = localizer["Calendar"];
     }
 
@@ -162,6 +163,20 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         }
     }
 
+    /// <summary>The selected program's mode today; changed from the header (<see cref="ChangeModeCommand"/>).</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsStrict))]
+    public partial TrackingMode Mode { get; private set; }
+
+    public bool IsStrict => Mode == TrackingMode.Strict;
+
+    [ObservableProperty]
+    public partial string ModeText { get; private set; } = "";
+
+    /// <summary>"Tracking mode: Strict", for screen readers (the button may show only its icon).</summary>
+    [ObservableProperty]
+    public partial string ModeButtonName { get; private set; } = "";
+
     [ObservableProperty]
     public partial int CurrentStreak { get; private set; }
 
@@ -175,6 +190,12 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     public partial string LongestStreakText { get; private set; } = "";
 
     private DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+
+    private TrackingRules Rules => TrackingRules.For(_modes, _time);
+
+    // Midnight moves today; noon closes a strict yesterday.
+    private static TimeSpan UntilNextChange(DateTimeOffset now) =>
+        (now.TimeOfDay < TrackingRules.StrictYesterdayCutoff ? now.Date + TrackingRules.StrictYesterdayCutoff : now.Date.AddDays(1)) - now.DateTime;
 
     public override void ViewLoaded()
     {
@@ -241,6 +262,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
                 RebuildWeeks(active.Track, statuses.Count);
             }
 
+            _modes = ModeTimeline.Of(active.Enrollment);
+            var rules = Rules;
             var completionsByDay = completions.ToLookup(c => c.DayIndex);
             var bonusesByDate = bonuses.GroupBy(b => b.Date).ToDictionary(g => g.Key, g => g.Count());
             foreach (var status in statuses)
@@ -250,7 +273,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
                     [.. completionsByDay[status.DayIndex]],
                     [.. _trackDays[status.DayIndex].Sessions.Select(s => WorkoutName(s.WorkoutId))],
                     bonusesByDate.GetValueOrDefault(status.Date),
-                    today);
+                    today,
+                    rules.CanCross(status.Date));
             }
 
             _active = active;
@@ -260,8 +284,12 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             SyncPrograms(all, active);
             IsReadOnly = _enrollments.IsReadOnly(active);
             CanFinish = MilestoneDetector.IsProgramComplete(statuses);
-            CurrentStreak = StreakCalculator.Current(statuses, today);
-            LongestStreak = StreakCalculator.Longest(statuses, today);
+            Mode = rules.Mode;
+            ModeText = _localizer[Mode == TrackingMode.Strict ? "TrackingModeStrict" : "TrackingModeLenient"].Value;
+            ModeButtonName = _localizer["CalendarTrackingModeFormat", ModeText].Value;
+            var streaks = StreakCalculator.Of(statuses, rules);
+            CurrentStreak = streaks.Current;
+            LongestStreak = streaks.Longest;
             StreakText = _localizer["CrossMomentStreakFormat", CurrentStreak].Value;
             LongestStreakText = _localizer["CalendarLongestStreakFormat", LongestStreak].Value;
             HasEnrollment = true;
@@ -282,7 +310,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             return;
         }
 
-        if (day.IsFuture || IsReadOnly)
+        if (!Rules.CanCross(day.Date) || IsReadOnly)
         {
             day.RequestShake();
             return;
@@ -305,7 +333,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
             var dayCompletions = _completions.Where(c => c.DayIndex == day.DayIndex).ToList();
             await _crossing.CrossAsync(
-                new CrossTarget(_active.Id, day.DayIndex, session, SessionName(day.DayIndex, session), day.IsToday, day.Seed, status, _statuses, dayCompletions, Today),
+                new CrossTarget(_active.Id, day.DayIndex, session, SessionName(day.DayIndex, session), day.IsToday, day.Seed, status, _statuses, dayCompletions, Rules),
                 new CrossHooks(_live.WriteAsync, RefreshAsync, animate => day.AnimateMarks = animate));
         }
         catch (InvalidOperationException)
@@ -434,11 +462,22 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         }
     }
 
-    /// <summary>Pushes the rest of the program back from today; crossed days stay put.</summary>
+    /// <summary>Pushes the rest of the program back from today; crossed days stay put. Strict won't shift over a missed day.</summary>
     [RelayCommand]
     private async Task ShiftScheduleAsync()
     {
-        if (_active is not { } active || IsReadOnly || await _prompts.AskShiftDaysAsync() is not { } days)
+        if (_active is not { } active || IsReadOnly)
+        {
+            return;
+        }
+
+        if (!Rules.CanShift(_statuses))
+        {
+            await _dialogs.ShowAsync(_localizer["ShiftStrictTitle"], _localizer["ShiftStrictMessage"]);
+            return;
+        }
+
+        if (await _prompts.AskShiftDaysAsync() is not { } days)
         {
             return;
         }
@@ -451,6 +490,27 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         {
             // Nothing left to shift: every remaining day is crossed, or the program is over.
             await _dialogs.ShowAsync(_localizer["ShiftFailedTitle"], _localizer["ShiftFailedMessage"]);
+        }
+
+        await RefreshAsync();
+    }
+
+    /// <summary>Strict or lenient from today on; earlier days keep the result they had.</summary>
+    [RelayCommand]
+    private async Task ChangeModeAsync()
+    {
+        if (_active is not { } active || IsReadOnly || await _prompts.AskTrackingModeAsync(Mode) is not { } mode || mode == Mode)
+        {
+            return;
+        }
+
+        try
+        {
+            await _live.WriteAsync(() => _enrollments.SetModeAsync(active.Id, mode));
+        }
+        catch (InvalidOperationException)
+        {
+            // Ended or went read-only under the page; the refresh shows what's true now.
         }
 
         await RefreshAsync();
@@ -473,6 +533,10 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         _syncingSelection = false;
         IsReadOnly = false;
         CanFinish = false;
+        _modes = new(TrackingMode.Lenient, []);
+        Mode = TrackingMode.Lenient;
+        ModeText = "";
+        ModeButtonName = "";
         CurrentStreak = 0;
         LongestStreak = 0;
         StreakText = "";

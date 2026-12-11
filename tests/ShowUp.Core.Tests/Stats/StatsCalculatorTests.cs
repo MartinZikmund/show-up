@@ -154,7 +154,7 @@ public sealed class StatsCalculatorTests
     {
         DayStatus[] restOnly = [Day(0, rest: true), Day(1, rest: true)];
 
-        var comparison = StatsCalculator.Compare(Guid.NewGuid(), "P", restOnly, _today, _today);
+        var comparison = StatsCalculator.Compare(Guid.NewGuid(), "P", restOnly, _today, Rules(TrackingMode.Strict));
 
         (comparison.ScheduledDays, comparison.CrossedDays, comparison.CompletionRate).Should().Be((0, 0, 0d));
     }
@@ -166,9 +166,19 @@ public sealed class StatsCalculatorTests
         DayStatus[] statuses = [Day(0, done: true), Day(1), Day(2, rest: true), Day(3, done: true), Day(4), Day(5)];
         var id = Guid.NewGuid();
 
-        var comparison = StatsCalculator.Compare(id, "P", statuses, through: _today, _today);
+        var comparison = StatsCalculator.Compare(id, "P", statuses, through: _today, Rules(TrackingMode.Strict));
 
         comparison.Should().Be(new ProgramComparison(id, "P", CrossedDays: 2, ScheduledDays: 3, LongestStreak: 1, CompletionRate: 2d / 3));
+    }
+
+    [TestMethod]
+    public void Compare_Lenient_BestStreakUsesTheWeeksGraceDay()
+    {
+        DayStatus[] statuses = [Day(0, done: true), Day(1), Day(2, rest: true), Day(3, done: true)];
+
+        var comparison = StatsCalculator.Compare(Guid.NewGuid(), "P", statuses, through: _today, Rules(TrackingMode.Lenient, DayOfWeek.Sunday));
+
+        comparison.LongestStreak.Should().Be(2, "one missed day in a week is forgiven");
     }
 
     [TestMethod]
@@ -176,10 +186,13 @@ public sealed class StatsCalculatorTests
     {
         DayStatus[] statuses = [Day(0, done: true), Day(1, done: true), Day(2), Day(3)];
 
-        var comparison = StatsCalculator.Compare(Guid.NewGuid(), "P", statuses, through: _today.AddDays(-2), _today);
+        var comparison = StatsCalculator.Compare(Guid.NewGuid(), "P", statuses, through: _today.AddDays(-2), Rules(TrackingMode.Strict));
 
         (comparison.ScheduledDays, comparison.CrossedDays, comparison.CompletionRate).Should().Be((2, 2, 1d));
     }
+
+    private static TrackingRules Rules(TrackingMode mode, DayOfWeek firstDayOfWeek = DayOfWeek.Monday) =>
+        new(new ModeTimeline(mode, []), _today.ToDateTime(new TimeOnly(18, 0)), firstDayOfWeek);
 
     private static StatsSummary Build(ActivityEntry[] entries, DayOfWeek firstDayOfWeek = DayOfWeek.Monday) =>
         StatsCalculator.Build(entries, [], _today, firstDayOfWeek, weeks: 12, heatmapWeeks: 26);

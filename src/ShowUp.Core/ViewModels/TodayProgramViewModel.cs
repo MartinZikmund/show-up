@@ -9,6 +9,9 @@ public sealed partial class TodayProgramViewModel(Guid enrollmentId) : Observabl
 
     public string AutomationId => $"TodayProgram_{EnrollmentId:N}";
 
+    /// <summary>The program's strict and lenient periods, for its streak.</summary>
+    internal ModeTimeline Modes { get; set; } = new(TrackingMode.Lenient, []);
+
     [ObservableProperty]
     public partial string ProgramName { get; internal set; } = "";
 

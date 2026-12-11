@@ -83,19 +83,22 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
     /// <summary>When set, crosses wait for it, so a test can tap again while a write is in flight.</summary>
     public TaskCompletionSource? CrossGate { get; set; }
 
+    public TimeProvider Time => time;
+
     private DateOnly Today => DateOnly.FromDateTime(time.GetLocalNow().DateTime);
 
     /// <summary>The next enroll or replace throws, the way a failing insert does.</summary>
     public bool FailEnroll { get; set; }
 
-    public async Task<EnrollmentEntity> ReplaceEnrollmentAsync(Guid endEnrollmentId, EnrollmentEndReason reason, string programId, int revision, string trackId, DateOnly startDate)
+    public async Task<EnrollmentEntity> ReplaceEnrollmentAsync(
+        Guid endEnrollmentId, EnrollmentEndReason reason, string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
     {
-        var created = await EnrollAsync(programId, revision, trackId, startDate);
+        var created = await EnrollAsync(programId, revision, trackId, startDate, mode);
         await EndEnrollmentAsync(endEnrollmentId, reason);
         return created;
     }
 
-    public Task<EnrollmentEntity> EnrollAsync(string programId, int revision, string trackId, DateOnly startDate)
+    public Task<EnrollmentEntity> EnrollAsync(string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
     {
         if (FailEnroll)
         {
@@ -111,8 +114,21 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
             StartDate = startDate,
             CreatedAt = time.GetUtcNow(),
         };
+        var modes = ModeTimeline.Starting(mode, startDate, Today);
+        entity.Mode = modes.Current;
+        entity.ModeHistory = modes.FormatHistory();
         _enrollments.Add(entity);
         return Task.FromResult(entity);
+    }
+
+    public Task SetModeAsync(Guid enrollmentId, TrackingMode mode)
+    {
+        var row = _enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null)
+            ?? throw new InvalidOperationException("Not active.");
+        var modes = ModeTimeline.Of(row).SwitchTo(mode, Today, row.StartDate);
+        row.Mode = modes.Current;
+        row.ModeHistory = modes.FormatHistory();
+        return Task.CompletedTask;
     }
 
     public Task<IReadOnlyList<EnrollmentEntity>> GetActiveEnrollmentsAsync() =>
@@ -290,7 +306,8 @@ internal static class TestEnrollments
         CommunityToolkit.Mvvm.Messaging.IMessenger messenger,
         ISyncedSettings? settings = null,
         ShowUp.Core.Entitlements.IEntitlementService? entitlements = null,
-        ShowUp.Services.Settings.IAppPreferences? preferences = null) =>
+        ShowUp.Services.Settings.IAppPreferences? preferences = null,
+        TimeProvider? time = null) =>
         new(
             repository,
             catalog,
@@ -298,5 +315,6 @@ internal static class TestEnrollments
             preferences ?? new ShowUp.Core.Tests.ViewModels.FakeAppPreferences(),
             entitlements ?? new ShowUp.Core.Tests.Entitlements.FakeEntitlementService { IsPro = true },
             messenger,
+            time ?? (repository as FakeTrackingRepository)?.Time ?? TimeProvider.System,
             Microsoft.Extensions.Logging.Abstractions.NullLogger<ActiveEnrollmentService>.Instance);
 }

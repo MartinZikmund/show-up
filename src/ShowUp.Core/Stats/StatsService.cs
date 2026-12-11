@@ -50,7 +50,7 @@ public sealed class StatsService(IActiveEnrollmentService enrollments, ICatalogS
                     record.Calendar,
                     completions.Select(c => (c.DayIndex, c.SessionIndex)).ToHashSet());
                 var through = record.Enrollment.EndedAt is { } ended && LocalDateOf(ended) < today ? LocalDateOf(ended) : today;
-                programs.Add(StatsCalculator.Compare(record.Id, record.Program.Name, statuses, through, today));
+                programs.Add(StatsCalculator.Compare(record.Id, record.Program.Name, statuses, through, TrackingRules.For(record, time)));
             }
         }
 

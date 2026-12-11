@@ -56,12 +56,13 @@ public static class StatsCalculator
     }
 
     /// <param name="through">The last day that counts: today for a running program, the day it ended otherwise.</param>
-    public static ProgramComparison Compare(Guid enrollmentId, string name, IReadOnlyList<DayStatus> statuses, DateOnly through, DateOnly today)
+    /// <param name="rules">The program's tracking mode, for its best streak.</param>
+    public static ProgramComparison Compare(Guid enrollmentId, string name, IReadOnlyList<DayStatus> statuses, DateOnly through, TrackingRules rules)
     {
         var due = statuses.Where(s => s.Date <= through && !s.CountsAsRest).ToList();
         int crossed = due.Count(s => s.Progress == DayProgress.Complete);
         double rate = due.Count == 0 ? 0 : (double)crossed / due.Count;
-        return new ProgramComparison(enrollmentId, name, crossed, due.Count, StreakCalculator.Longest(statuses, today), rate);
+        return new ProgramComparison(enrollmentId, name, crossed, due.Count, StreakCalculator.Longest(statuses, rules), rate);
     }
 
     private static DateOnly WeekStart(DateOnly date, DayOfWeek firstDayOfWeek) =>

@@ -18,6 +18,43 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
     }
 
     [TestMethod]
+    public async Task Enroll_StrictWithAPastStart_StoresLenientUntilToday()
+    {
+        var repo = CreateRepository();
+
+        var created = await repo.EnrollAsync("p", 1, "t", new DateOnly(2026, 12, 1), TrackingMode.Strict);
+
+        var stored = (await repo.GetActiveEnrollmentsAsync()).Single(e => e.Id == created.Id);
+        stored.Mode.Should().Be(TrackingMode.Strict);
+        ModeTimeline.Of(stored).Should().Be(new ModeTimeline(TrackingMode.Strict, [new(TrackingMode.Lenient, _today)]));
+    }
+
+    [TestMethod]
+    public async Task SetMode_StoresTheSwitchAndMarksTheRowForSync()
+    {
+        var (repo, e) = await EnrolledAsync();
+        await (await Db.GetConnectionAsync()).ExecuteAsync("""UPDATE "EnrollmentEntity" SET "SyncPending" = 0""");
+
+        await repo.SetModeAsync(e.Id, TrackingMode.Strict);
+
+        var stored = (await repo.GetActiveEnrollmentsAsync()).Single();
+        ModeTimeline.Of(stored).On(_today.AddDays(-1)).Should().Be(TrackingMode.Lenient);
+        ModeTimeline.Of(stored).On(_today).Should().Be(TrackingMode.Strict);
+        stored.SyncPending.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task SetMode_EndedEnrollment_Throws()
+    {
+        var (repo, e) = await EnrolledAsync();
+        await repo.EndEnrollmentAsync(e.Id, EnrollmentEndReason.Abandoned);
+
+        Func<Task> act = () => repo.SetModeAsync(e.Id, TrackingMode.Strict);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [TestMethod]
     public async Task CrossSession_FutureDay_Throws()
     {
         var (repo, e) = await EnrolledAsync();

@@ -1,0 +1,54 @@
+using System.Globalization;
+using ShowUp.Core.Storage;
+
+namespace ShowUp.Core.Tracking;
+
+/// <summary>
+/// What strict and lenient mean for one enrollment at one moment: which days can be crossed, whether the schedule
+/// can shift, and what the streak forgives (docs/tracking-modes.md). Calendar, Today, shifting and statistics all
+/// ask this one type. Every day follows the mode that was on for its date.
+/// </summary>
+/// <param name="localNow">The local wall clock; the strict cut-off for yesterday is noon of it.</param>
+public sealed class TrackingRules(ModeTimeline modes, DateTime localNow, DayOfWeek firstDayOfWeek)
+{
+    /// <summary>In strict mode yesterday can be crossed until this local time.</summary>
+    public static readonly TimeSpan StrictYesterdayCutoff = TimeSpan.FromHours(12);
+
+    public static TrackingRules For(ModeTimeline modes, TimeProvider time, CultureInfo? culture = null) =>
+        new(modes, time.GetLocalNow().DateTime, (culture ?? CultureInfo.CurrentCulture).DateTimeFormat.FirstDayOfWeek);
+
+    public static TrackingRules For(EnrollmentEntity enrollment, TimeProvider time, CultureInfo? culture = null) =>
+        For(ModeTimeline.Of(enrollment), time, culture);
+
+    public static TrackingRules For(ActiveEnrollment enrollment, TimeProvider time) => For(enrollment.Enrollment, time);
+
+    public ModeTimeline Modes { get; } = modes;
+
+    public DateOnly Today { get; } = DateOnly.FromDateTime(localNow);
+
+    /// <summary>The mode in effect today.</summary>
+    public TrackingMode Mode => Modes.On(Today);
+
+    /// <summary>Strict never offers marking days done in bulk.</summary>
+    public bool OffersCatchUp => Mode == TrackingMode.Lenient;
+
+    public TrackingMode ModeOn(DateOnly date) => Modes.On(date);
+
+    public bool CanCross(DateOnly date) =>
+        CrossingPolicy.CanCross(date, Today) && (ModeOn(date) == TrackingMode.Lenient || IsStrictOpen(date));
+
+    /// <summary>Not over yet: today, or a strict yesterday before noon. An open day doesn't break a streak.</summary>
+    public bool IsOpen(DateOnly date) => date == Today || (ModeOn(date) == TrackingMode.Strict && IsStrictOpen(date));
+
+    /// <summary>Strict refuses to shift while a strict training day behind today isn't done.</summary>
+    public bool CanShift(IReadOnlyList<DayStatus> days) =>
+        !days.Any(d => d.Date < Today && ModeOn(d.Date) == TrackingMode.Strict && !d.CountsAsRest && d.Progress != DayProgress.Complete);
+
+    /// <summary>Lenient forgives one missed training day per calendar week, starting on the culture's first day.</summary>
+    public bool HasGrace(DateOnly date) => ModeOn(date) == TrackingMode.Lenient;
+
+    public DateOnly WeekOf(DateOnly date) => date.AddDays(-((7 + (int)date.DayOfWeek - (int)firstDayOfWeek) % 7));
+
+    private bool IsStrictOpen(DateOnly date) =>
+        date == Today || (date == Today.AddDays(-1) && localNow.TimeOfDay < StrictYesterdayCutoff);
+}

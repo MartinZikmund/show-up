@@ -63,19 +63,21 @@ public interface IActiveEnrollmentService
     Task<IReadOnlyList<BonusWorkoutEntity>> GetBonusWorkoutsAsync(Guid enrollmentId);
 
     /// <summary>Starts a program alongside the active ones and selects it. Free with an active program throws: use <see cref="ReplaceAsync"/>.</summary>
-    Task<ActiveEnrollment> EnrollAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate);
+    /// <param name="mode">Strict with a start before today governs from today (<see cref="ModeTimeline.Starting"/>).</param>
+    Task<ActiveEnrollment> EnrollAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient);
 
     /// <summary>
     /// Ends <paramref name="enrollmentId"/> and starts a new one atomically: a failed start leaves the old one active.
     /// The new one is selected, and becomes primary if the old one was. A read-only enrollment throws <see cref="EnrollmentReadOnlyException"/>.
     /// </summary>
-    Task<ActiveEnrollment> ReplaceAsync(Guid enrollmentId, EnrollmentEndReason reason, WorkoutProgram program, ProgramTrack track, DateOnly startDate);
+    Task<ActiveEnrollment> ReplaceAsync(
+        Guid enrollmentId, EnrollmentEndReason reason, WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient);
 
     Task EndAsync(Guid enrollmentId, EnrollmentEndReason reason);
 
     /// <summary>
     /// Marks the first <paramref name="days"/> days as done before the app, in one write: every required session crossed as
-    /// backfilled on its scheduled date (optional ones stay empty). No cross moment, no milestone.
+    /// backfilled on its scheduled date (optional ones stay empty). No cross moment, no milestone. Strict throws: it never offers this.
     /// </summary>
     Task CatchUpAsync(Guid enrollmentId, int days);
 
@@ -90,13 +92,17 @@ public interface IActiveEnrollmentService
     /// <returns>False, with nothing changed, while a day is still open.</returns>
     Task<bool> FinishAsync(Guid enrollmentId);
 
+    /// <summary>Switches strict or lenient from today on; earlier days keep the mode they had. A read-only enrollment throws.</summary>
+    Task SetModeAsync(Guid enrollmentId, TrackingMode mode);
+
+    /// <summary>A day the mode won't let be crossed (future, or a closed strict day) throws <see cref="InvalidOperationException"/>.</summary>
     /// <param name="inkJson">The drawn cross (<c>InkCodec</c> JSON), or null for the marker X.</param>
     /// <param name="completionId">The new completion's id, generated up front so the cross moment can use its seed.</param>
     Task CrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex, string? inkJson = null, Guid? completionId = null);
 
     Task UncrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex);
 
-    /// <summary>Pushes the schedule back from <paramref name="fromDate"/>; crossed days never move.</summary>
+    /// <summary>Pushes the schedule back from <paramref name="fromDate"/>; crossed days never move. Strict with a missed day behind today throws.</summary>
     Task ShiftAsync(Guid enrollmentId, DateOnly fromDate, int days);
 
     /// <summary>Bonus workouts on any day in the range, with or without an enrollment.</summary>

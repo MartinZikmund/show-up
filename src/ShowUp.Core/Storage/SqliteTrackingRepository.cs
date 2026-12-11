@@ -11,31 +11,19 @@ public sealed class SqliteTrackingRepository(
 {
     private const int MaxShiftDays = 30;
 
-    public async Task<EnrollmentEntity> EnrollAsync(string programId, int revision, string trackId, DateOnly startDate)
+    public async Task<EnrollmentEntity> EnrollAsync(string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
     {
         var connection = await ConnectAsync();
-        var entity = Stamp(new EnrollmentEntity
-        {
-            ProgramId = programId,
-            ProgramRevision = revision,
-            TrackId = trackId,
-            StartDate = startDate,
-        });
+        var entity = Stamp(NewEnrollment(programId, revision, trackId, startDate, mode));
         await InsertAsync(connection, entity);
         return entity;
     }
 
     public async Task<EnrollmentEntity> ReplaceEnrollmentAsync(
-        Guid endEnrollmentId, EnrollmentEndReason reason, string programId, int revision, string trackId, DateOnly startDate)
+        Guid endEnrollmentId, EnrollmentEndReason reason, string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
     {
         var connection = await ConnectAsync();
-        var entity = Stamp(new EnrollmentEntity
-        {
-            ProgramId = programId,
-            ProgramRevision = revision,
-            TrackId = trackId,
-            StartDate = startDate,
-        });
+        var entity = Stamp(NewEnrollment(programId, revision, trackId, startDate, mode));
         await connection.RunInTransactionAsync(c =>
         {
             if (c.Find<EnrollmentEntity>(endEnrollmentId) is { } old && IsVisible(old))
@@ -79,6 +67,44 @@ public sealed class SqliteTrackingRepository(
             row.EndReason = reason;
             Touch(c, row);
         });
+    }
+
+    public async Task SetModeAsync(Guid enrollmentId, TrackingMode mode)
+    {
+        DateOnly today = Today;
+        var connection = await ConnectAsync();
+        // Read inside the write: a sync may have replaced the row since any earlier read.
+        await connection.RunInTransactionAsync(c =>
+        {
+            if (c.Find<EnrollmentEntity>(enrollmentId) is not { } row || !IsVisible(row) || row.EndedAt is not null)
+            {
+                throw new InvalidOperationException($"Enrollment {enrollmentId} does not exist or is not active.");
+            }
+
+            var modes = ModeTimeline.Of(row).SwitchTo(mode, today, row.StartDate);
+            if (modes.Current == row.Mode && modes.FormatHistory() == row.ModeHistory)
+            {
+                return;
+            }
+
+            row.Mode = modes.Current;
+            row.ModeHistory = modes.FormatHistory();
+            Touch(c, row);
+        });
+    }
+
+    private EnrollmentEntity NewEnrollment(string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode)
+    {
+        var modes = ModeTimeline.Starting(mode, startDate, Today);
+        return new()
+        {
+            ProgramId = programId,
+            ProgramRevision = revision,
+            TrackId = trackId,
+            StartDate = startDate,
+            Mode = modes.Current,
+            ModeHistory = modes.FormatHistory(),
+        };
     }
 
     public async Task CrossSessionAsync(Guid enrollmentId, int dayIndex, int sessionIndex, DateOnly dayDate, string? inkJson = null, Guid? completionId = null)
