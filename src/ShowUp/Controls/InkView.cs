@@ -1,12 +1,13 @@
 using Microsoft.UI.Xaml.Shapes;
 using Path = Microsoft.UI.Xaml.Shapes.Path;
 using ShowUp.Core.Marking;
+using ShowUp.Services.Marking;
 
 namespace ShowUp.Controls;
 
 /// <summary>
 /// Renders user ink with the marker look: per stroke a 1.35× bleed (all bleeds underneath) and the main line at 90%,
-/// width <c>9 × max(0.6, min(w, h) / 96)</c>, smoothed with midpoint quadratics (<see cref="InkPath"/>).
+/// width <c>9 × max(0.6, min(w, h) / 96) × pen thickness</c>, smoothed with midpoint quadratics (<see cref="InkPath"/>).
 /// </summary>
 public sealed partial class InkView : Grid
 {
@@ -42,6 +43,12 @@ public sealed partial class InkView : Grid
         Children.Add(_under);
         Children.Add(_main);
         SizeChanged += (_, _) => Redraw();
+        Loaded += (_, _) =>
+        {
+            PenThicknessScale.Changed += OnPenThicknessChanged;
+            Redraw();
+        };
+        Unloaded += (_, _) => PenThicknessScale.Changed -= OnPenThicknessChanged;
     }
 
     public Brush? MarkerBrush
@@ -93,7 +100,9 @@ public sealed partial class InkView : Grid
         SetGeometry(_strokes.Count - 1, Thickness);
     }
 
-    private double Thickness => BaseThickness * Math.Max(0.6, Math.Min(ActualWidth, ActualHeight) / ReferenceCellSize);
+    private double Thickness => BaseThickness * Math.Max(0.6, Math.Min(ActualWidth, ActualHeight) / ReferenceCellSize) * PenThicknessScale.Current;
+
+    private void OnPenThicknessChanged(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(Redraw);
 
     private void Redraw()
     {

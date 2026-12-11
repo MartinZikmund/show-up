@@ -3,6 +3,7 @@ using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
 using Path = Microsoft.UI.Xaml.Shapes.Path;
 using ShowUp.Core.Marking;
+using ShowUp.Services.Marking;
 
 namespace ShowUp.Controls;
 
@@ -79,7 +80,16 @@ public sealed partial class MarkerCrossControl : Control
     public MarkerCrossControl()
     {
         SizeChanged += (_, _) => OnSizeChanged();
-        Unloaded += (_, _) => StopAnimations();
+        Loaded += (_, _) =>
+        {
+            PenThicknessScale.Changed += OnPenThicknessChanged;
+            RedrawLanding();
+        };
+        Unloaded += (_, _) =>
+        {
+            PenThicknessScale.Changed -= OnPenThicknessChanged;
+            StopAnimations();
+        };
     }
 
     /// <summary>Raised when the strokes from the last increase have finished drawing (immediately when not animated).</summary>
@@ -216,7 +226,12 @@ public sealed partial class MarkerCrossControl : Control
             return;
         }
 
-        // Geometry is size-dependent; a resize mid-animation just lands the X.
+        RedrawLanding();
+    }
+
+    // Geometry is size- and width-dependent; a redraw mid-animation just lands the X and must still say it did.
+    private void RedrawLanding()
+    {
         var wasAnimating = _running.Count > 0;
         Redraw();
         if (wasAnimating)
@@ -224,6 +239,8 @@ public sealed partial class MarkerCrossControl : Control
             StrokesDrawn?.Invoke(this, null);
         }
     }
+
+    private void OnPenThicknessChanged(object? sender, EventArgs e) => DispatcherQueue.TryEnqueue(RedrawLanding);
 
     private void Redraw()
     {
@@ -373,7 +390,7 @@ public sealed partial class MarkerCrossControl : Control
 
         var (first, second) = MarkerGeometry.ForCell(Seed, width, height);
         strokes = [first, second];
-        var thickness = BaseThickness * Math.Max(0.6, Math.Min(width, height) / ReferenceCellSize) * StrokeThicknessScale;
+        var thickness = BaseThickness * Math.Max(0.6, Math.Min(width, height) / ReferenceCellSize) * StrokeThicknessScale * PenThicknessScale.Current;
 
         for (var i = 0; i < 2; i++)
         {
