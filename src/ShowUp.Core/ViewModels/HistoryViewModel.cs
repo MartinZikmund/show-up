@@ -125,6 +125,14 @@ public partial class HistoryViewModel : ViewModelBase
     [ObservableProperty]
     public partial bool ShowEmptyState { get; private set; }
 
+    /// <summary>What was just added (and, when Free hides it, where it went).</summary>
+    [ObservableProperty]
+    public partial string AddedNotice { get; private set; } = "";
+
+    /// <summary>Two-way with the notice's close button.</summary>
+    [ObservableProperty]
+    public partial bool ShowAddedNotice { get; set; }
+
     public bool HasPrograms => Programs.Count > 0;
 
     public bool HasBonuses => BonusMonths.Count > 0;
@@ -245,15 +253,29 @@ public partial class HistoryViewModel : ViewModelBase
             return;
         }
 
+        ShowAddedNotice = false;
+        Guid added;
         try
         {
-            await _enrollments.AddFinishedAsync(entry.Program, entry.Track, entry.StartDate, entry.EndDate);
+            added = await _enrollments.AddFinishedAsync(entry.Program, entry.Track, entry.StartDate, entry.EndDate);
+        }
+        catch (DuplicateFinishedProgramException)
+        {
+            await _dialogs.ShowAsync(_localizer["FinishedProgramDuplicateTitle"], _localizer["FinishedProgramDuplicateMessageFormat", entry.Program.Name]);
+            return;
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Adding finished program {ProgramId} failed.", entry.Program.Id);
             await _dialogs.ShowAsync(_localizer["FinishedProgramFailedTitle"], _localizer["FinishedProgramFailedMessage"]);
+            return;
         }
+
+        // Free shows only the current program, so say where an added one went instead of letting it vanish.
+        await LoadAsync();
+        var shown = Programs.Any(p => p.EnrollmentId == added);
+        AddedNotice = _localizer[shown ? "FinishedProgramAddedFormat" : "FinishedProgramAddedProFormat", entry.Program.Name].Value;
+        ShowAddedNotice = true;
     }
 
     private HistoryProgramViewModel ToProgram(ActiveEnrollment active, IReadOnlyList<CompletedSession> completions, IReadOnlyDictionary<string, Workout> workouts, DateOnly today)
@@ -304,7 +326,7 @@ public partial class HistoryViewModel : ViewModelBase
             hasResults,
             _localizer["HistoryCalendarNameFormat", active.Program.Name].Value,
             _localizer["HistoryResultsNameFormat", active.Program.Name].Value,
-            completions.Count > 0 && completions.All(c => c.Backfilled) ? _localizer["HistoryAddedLater"].Value : "");
+            enrollment.EndedAt is not null && completions.Count > 0 && completions.All(c => c.Backfilled) ? _localizer["HistoryAddedLater"].Value : "");
     }
 
     private IReadOnlyList<HistoryMonthViewModel> GroupByMonth(IReadOnlyList<BonusWorkoutEntity> bonuses) =>

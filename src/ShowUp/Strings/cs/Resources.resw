@@ -1700,4 +1700,16 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   <data name="HistoryAddedLater" xml:space="preserve">
     <value>P&#345;id&#225;no dodate&#269;n&#283;</value>
   </data>
+  <data name="FinishedProgramAddedFormat" xml:space="preserve">
+    <value>P&#345;id&#225;no: {0}.</value>
+  </data>
+  <data name="FinishedProgramAddedProFormat" xml:space="preserve">
+    <value>P&#345;id&#225;no: {0}. Cel&#225; historie je v Pro.</value>
+  </data>
+  <data name="FinishedProgramDuplicateTitle" xml:space="preserve">
+    <value>U&#382; ho m&#225;te</value>
+  </data>
+  <data name="FinishedProgramDuplicateMessageFormat" xml:space="preserve">
+    <value>{0} s t&#283;mito daty u&#382; ve va&#353;&#237; historii je.</value>
+  </data>
 </root>

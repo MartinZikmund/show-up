@@ -215,6 +215,12 @@
                 </Button>
             </StackPanel>
 
+            <InfoBar
+                AutomationProperties.AutomationId="HistoryAddedNotice"
+                IsOpen="{x:Bind ViewModel.ShowAddedNotice, Mode=TwoWay}"
+                Message="{x:Bind ViewModel.AddedNotice, Mode=OneWay}"
+                Severity="Success" />
+
             <StackPanel
                 AutomationProperties.AutomationId="HistoryEmpty"
                 Spacing="4"

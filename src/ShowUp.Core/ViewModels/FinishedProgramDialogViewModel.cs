@@ -12,6 +12,7 @@ public sealed partial class FinishedProgramDialogViewModel : ObservableObject
 {
     private readonly Func<ProgramTrack, int> _trackDays;
     private readonly IStringLocalizer _localizer;
+    private bool _startPicked;
 
     public FinishedProgramDialogViewModel(IEnumerable<WorkoutProgram> programs, Func<ProgramTrack, int> trackDays, DateOnly today, IStringLocalizer localizer)
     {
@@ -52,7 +53,7 @@ public sealed partial class FinishedProgramDialogViewModel : ObservableObject
     public bool HasDateError => EndDate < StartDate;
 
     /// <summary>The dates don't cover the track's length: allowed, but worth a second look.</summary>
-    public bool ShowSpanWarning => SelectedTrack is not null && !HasDateError && SpanDays != TrackDays;
+    public bool ShowSpanWarning => TrackDays > 0 && !HasDateError && SpanDays != TrackDays;
 
     public string SpanWarningText => ShowSpanWarning
         ? _localizer["FinishedProgramSpanWarningFormat", _localizer.Format("ProgramDays", SpanDays), _localizer.Format("ProgramDays", TrackDays)].Value
@@ -65,6 +66,7 @@ public sealed partial class FinishedProgramDialogViewModel : ObservableObject
     /// <summary>A cleared picker hands back null: the start fits the track again.</summary>
     public void SetStartDate(DateOnly? date)
     {
+        _startPicked = date is not null;
         if (date is { } d)
         {
             StartDate = d;
@@ -75,8 +77,15 @@ public sealed partial class FinishedProgramDialogViewModel : ObservableObject
         }
     }
 
-    /// <summary>A cleared or future end falls back to today.</summary>
-    public void SetEndDate(DateOnly? date) => EndDate = date is { } d && d <= Today ? d : Today;
+    /// <summary>A cleared or future end falls back to today; a start the user hasn't picked follows it.</summary>
+    public void SetEndDate(DateOnly? date)
+    {
+        EndDate = date is { } d && d <= Today ? d : Today;
+        if (!_startPicked)
+        {
+            FitStart();
+        }
+    }
 
     public FinishedProgramEntry ToEntry() =>
         CanSave && SelectedProgram is { } program && SelectedTrack is { } track
@@ -89,6 +98,7 @@ public sealed partial class FinishedProgramDialogViewModel : ObservableObject
     {
         if (value is not null)
         {
+            _startPicked = false;
             FitStart();
         }
     }

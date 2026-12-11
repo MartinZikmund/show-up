@@ -1700,4 +1700,16 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   <data name="HistoryAddedLater" xml:space="preserve">
     <value>Added later</value>
   </data>
+  <data name="FinishedProgramAddedFormat" xml:space="preserve">
+    <value>Added {0}.</value>
+  </data>
+  <data name="FinishedProgramAddedProFormat" xml:space="preserve">
+    <value>Added {0}. Your full history is in Pro.</value>
+  </data>
+  <data name="FinishedProgramDuplicateTitle" xml:space="preserve">
+    <value>Already added</value>
+  </data>
+  <data name="FinishedProgramDuplicateMessageFormat" xml:space="preserve">
+    <value>{0} with these dates is already in your history.</value>
+  </data>
 </root>

@@ -31,6 +31,7 @@ public interface ITrackingRepository
     /// <summary>
     /// Stores a program finished before the app in one transaction: an enrollment already ended as finished on
     /// <paramref name="endDate"/>, with its sessions crossed as backfilled. Dates outside start..end, or an end after today, throw.
+    /// The same program, track, start and finish already finished throws <see cref="DuplicateFinishedProgramException"/>.
     /// </summary>
     Task<EnrollmentEntity> AddFinishedEnrollmentAsync(
         string programId, int revision, string trackId, DateOnly startDate, DateOnly endDate, IReadOnlyList<BackfillSession> sessions);

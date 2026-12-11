@@ -166,8 +166,16 @@ public sealed class SqliteTrackingRepository(
             EndedAt = LocalNoonUtc(endDate),
             EndReason = EnrollmentEndReason.Finished,
         });
+        int startDay = startDate.DayNumber;
         await connection.RunInTransactionAsync(c =>
         {
+            // Read inside the write, so a double tap can't record the same program twice.
+            if (Query<EnrollmentEntity>(c, e => e.ProgramId == programId && e.TrackId == trackId && e.StartDayNumber == startDay)
+                .Any(e => e.EndReason == EnrollmentEndReason.Finished && e.EndedAt is { } ended && LocalDateOf(ended) == endDate))
+            {
+                throw new DuplicateFinishedProgramException();
+            }
+
             Insert(c, entity);
             InsertBackfilled(c, entity.Id, sessions.DistinctBy(s => (s.DayIndex, s.SessionIndex)));
         });

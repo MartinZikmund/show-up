@@ -11,5 +11,9 @@ public sealed record CompletedSession(
     DateTimeOffset CompletedAt = default,
     bool Backfilled = false);
 
+/// <summary>The same program, track, start and finish was already recorded as finished.</summary>
+public sealed class DuplicateFinishedProgramException()
+    : InvalidOperationException("This finished program is already recorded.");
+
 /// <summary>A session to mark as done in bulk, on the day it was scheduled.</summary>
 public readonly record struct BackfillSession(int DayIndex, int SessionIndex, DateOnly Date);

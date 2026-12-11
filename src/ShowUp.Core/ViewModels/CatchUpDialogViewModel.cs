@@ -39,11 +39,12 @@ public sealed partial class CatchUpDialogViewModel : ObservableObject
     public int DaysToMark => Choice switch
     {
         CatchUpChoice.All => PastDays,
-        CatchUpChoice.UpTo when IsValidDay => (int)Math.Round(UpToDay),
+        CatchUpChoice.UpTo when IsValidDay => (int)UpToDay,
         _ => 0,
     };
 
-    private bool IsValidDay => !double.IsNaN(UpToDay) && UpToDay >= 1 && UpToDay <= PastDays;
+    // Whole days only: a typed 2.5 is refused, not rounded.
+    private bool IsValidDay => double.IsInteger(UpToDay) && UpToDay >= 1 && UpToDay <= PastDays;
 
     partial void OnUpToDayChanged(double value) => Choice = CatchUpChoice.UpTo;
 }

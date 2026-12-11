@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using ShowUp.Core.ViewModels;
+using Windows.Globalization.NumberFormatting;
 
 namespace ShowUp.Views;
 
@@ -14,6 +15,13 @@ public sealed partial class CatchUpDialog : ContentDialog
 
         MessageText.Text = message;
         DayBox.Maximum = viewModel.PastDays;
+        // Whole days: a typed 2.5 shows as 3 instead of being rounded behind the user's back.
+        DayBox.NumberFormatter = new DecimalFormatter
+        {
+            FractionDigits = 0,
+            IntegerDigits = 1,
+            NumberRounder = new IncrementNumberRounder { Increment = 1, RoundingAlgorithm = RoundingAlgorithm.RoundHalfUp },
+        };
         viewModel.PropertyChanged += ViewModel_PropertyChanged;
         Unloaded += (_, _) => viewModel.PropertyChanged -= ViewModel_PropertyChanged;
         Apply();
