@@ -406,6 +406,18 @@ public sealed class HistoryViewModelTests
     }
 
     [TestMethod]
+    public async Task ActiveProgramAllCaughtUp_HasNoNote()
+    {
+        var enrollment = await _repository.EnrollAsync("new", 1, "t", _today.AddDays(-2));
+        await _repository.BackfillAsync(enrollment.Id, [new(0, 0, _today.AddDays(-2)), new(1, 0, _today.AddDays(-1))]);
+        var viewModel = Create();
+
+        await viewModel.LoadAsync();
+
+        viewModel.Programs.Single().IsAddedLater.Should().BeFalse();
+    }
+
+    [TestMethod]
     public async Task ProgramWithNothingCrossed_HasNoNote()
     {
         await _repository.EnrollAsync("new", 1, "t", _today);
@@ -429,6 +441,38 @@ public sealed class HistoryViewModelTests
         stored.ProgramId.Should().Be("old");
         stored.EndReason.Should().Be(EnrollmentEndReason.Finished);
         _dialogs.Shown.Should().BeEmpty();
+        viewModel.ShowAddedNotice.Should().BeTrue();
+        viewModel.AddedNotice.Should().Be("FinishedProgramAddedFormat(Program old r1)");
+        viewModel.Programs.Should().ContainSingle(p => p.EnrollmentId == stored.Id);
+    }
+
+    [TestMethod]
+    public async Task AddFinished_FreeWithARunningProgram_SaysWhereItWent()
+    {
+        _entitlements.IsPro = false;
+        await _repository.EnrollAsync("new", 1, "t", _today);
+        var program = (await _catalog.GetProgramAsync("old"))!;
+        _finishedDialog.Result = new(program, program.Tracks[0], _today.AddDays(-60), _today.AddDays(-54));
+        var viewModel = Create();
+
+        await viewModel.AddFinishedCommand.ExecuteAsync(null);
+
+        viewModel.AddedNotice.Should().Be("FinishedProgramAddedProFormat(Program old r1)");
+        viewModel.ShowGate.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task AddFinished_SameAgain_SaysItIsAlreadyThere()
+    {
+        var program = (await _catalog.GetProgramAsync("old"))!;
+        _finishedDialog.Result = new(program, program.Tracks[0], _today.AddDays(-60), _today.AddDays(-54));
+        var viewModel = Create();
+        await viewModel.AddFinishedCommand.ExecuteAsync(null);
+
+        await viewModel.AddFinishedCommand.ExecuteAsync(null);
+
+        (await _repository.GetAllEnrollmentsAsync()).Should().ContainSingle();
+        _dialogs.Shown.Should().ContainSingle().Which.Title.Should().Be("FinishedProgramDuplicateTitle");
     }
 
     [TestMethod]

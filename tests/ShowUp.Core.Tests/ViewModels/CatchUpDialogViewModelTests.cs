@@ -35,7 +35,8 @@ public sealed class CatchUpDialogViewModelTests
     [DataRow(0)]
     [DataRow(11)]
     [DataRow(double.NaN)]
-    public void UpTo_OutOfRange_CannotConfirm(double day)
+    [DataRow(2.5)]
+    public void UpTo_OutOfRangeOrNotWhole_CannotConfirm(double day)
     {
         CatchUpDialogViewModel viewModel = new(10) { Choice = CatchUpChoice.UpTo };
 

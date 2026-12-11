@@ -397,6 +397,32 @@ public sealed class ActiveEnrollmentServiceTests
     }
 
     [TestMethod]
+    public async Task CatchUp_ShiftedSchedule_UsesTheShiftedDates()
+    {
+        var active = await EnrollAsync("o", daysAgo: 5);
+        await _service.ShiftAsync(active.Id, _today.AddDays(-4), 2);
+
+        await _service.CatchUpAsync(active.Id, 3);
+
+        _repository.Backfills.Single().Sessions.Select(s => s.Date)
+            .Should().Equal(_today.AddDays(-5), _today.AddDays(-2), _today.AddDays(-1));
+    }
+
+    [TestMethod]
+    public async Task CatchUp_ReadOnlyEnrollment_Throws()
+    {
+        var a = await EnrollAsync("p", daysAgo: 2);
+        var b = await EnrollAsync("o", daysAgo: 2);
+        await _service.SetPrimaryAsync(a.Id);
+        _entitlements.SetPro(false);
+
+        Func<Task> act = () => _service.CatchUpAsync(b.Id, 2);
+
+        await act.Should().ThrowAsync<EnrollmentReadOnlyException>();
+        _repository.Backfills.Should().BeEmpty();
+    }
+
+    [TestMethod]
     public async Task CatchUp_MoreDaysThanTheTrack_StopsAtItsEnd()
     {
         var active = await EnrollAsync("q", daysAgo: 5);

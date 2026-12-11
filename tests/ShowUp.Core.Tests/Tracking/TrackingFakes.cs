@@ -174,6 +174,12 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
             throw new ArgumentOutOfRangeException(nameof(endDate));
         }
 
+        if (_enrollments.Any(e => e.ProgramId == programId && e.TrackId == trackId && e.StartDate == startDate
+            && e.EndReason == EnrollmentEndReason.Finished && e.EndedAt is { } ended && DateOnly.FromDateTime(ended.UtcDateTime) == endDate))
+        {
+            throw new DuplicateFinishedProgramException();
+        }
+
         EnrollmentEntity entity = new()
         {
             Id = Guid.NewGuid(),

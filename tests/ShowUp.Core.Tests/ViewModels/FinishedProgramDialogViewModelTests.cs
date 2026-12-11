@@ -77,12 +77,50 @@ public sealed class FinishedProgramDialogViewModelTests
     {
         var viewModel = Create();
         viewModel.SelectedProgram = _tenDays;
+        viewModel.SetStartDate(_today.AddDays(-5));
 
         viewModel.SetEndDate(_today.AddDays(-10));
 
         viewModel.HasDateError.Should().BeTrue();
         viewModel.ShowSpanWarning.Should().BeFalse();
         viewModel.CanSave.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void NewFinish_StartUntouched_RefitsTheStart()
+    {
+        var viewModel = Create();
+        viewModel.SelectedProgram = _tenDays;
+
+        viewModel.SetEndDate(_today.AddDays(-30));
+
+        viewModel.StartDate.Should().Be(_today.AddDays(-39));
+        viewModel.ShowSpanWarning.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void NewFinish_StartPicked_KeepsTheStart()
+    {
+        var viewModel = Create();
+        viewModel.SelectedProgram = _tenDays;
+        viewModel.SetStartDate(_today.AddDays(-50));
+
+        viewModel.SetEndDate(_today.AddDays(-30));
+
+        viewModel.StartDate.Should().Be(_today.AddDays(-50));
+    }
+
+    [TestMethod]
+    public void EmptyTrack_NoSpanWarning()
+    {
+        var empty = _tenDays with { Id = "e", Name = "Empty", Tracks = [new ProgramTrack("t", "Track", [])] };
+        FinishedProgramDialogViewModel viewModel = new([empty], track => track.Days.Count, _today, new FakeStringLocalizer());
+
+        viewModel.SelectedProgram = empty;
+        viewModel.SetStartDate(_today.AddDays(-3));
+
+        viewModel.ShowSpanWarning.Should().BeFalse();
+        viewModel.SpanWarningText.Should().BeEmpty();
     }
 
     [TestMethod]

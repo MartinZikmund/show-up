@@ -613,6 +613,65 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
         (await repo.GetAllEnrollmentsAsync()).Should().BeEmpty();
     }
 
+    [TestMethod]
+    public async Task Backfill_WriteFailsMidway_WritesNothing()
+    {
+        var (repo, e) = await EnrolledAsync();
+        await RefuseCompletionOnDayAsync(1);
+
+        Func<Task> act = () => repo.BackfillAsync(e.Id, [new(0, 0, new DateOnly(2026, 12, 1)), new(1, 0, new DateOnly(2026, 12, 2))]);
+
+        await act.Should().ThrowAsync<Exception>();
+        (await repo.GetCompletionsAsync(e.Id)).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task AddFinished_WriteFailsMidway_WritesNothing()
+    {
+        var repo = CreateRepository();
+        await RefuseCompletionOnDayAsync(1);
+
+        Func<Task> act = () => repo.AddFinishedEnrollmentAsync(
+            "p", 1, "t", new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 2), [new(0, 0, new DateOnly(2025, 1, 1)), new(1, 0, new DateOnly(2025, 1, 2))]);
+
+        await act.Should().ThrowAsync<Exception>();
+        (await repo.GetAllEnrollmentsAsync()).Should().BeEmpty();
+        var connection = await Db.GetConnectionAsync();
+        (await connection.Table<CompletionEntity>().CountAsync()).Should().Be(0);
+    }
+
+    [TestMethod]
+    public async Task AddFinished_SameProgramTrackAndDates_IsRefused()
+    {
+        var repo = CreateRepository();
+        await repo.AddFinishedEnrollmentAsync("p", 1, "t", new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 2), [new(0, 0, new DateOnly(2025, 1, 1))]);
+
+        Func<Task> again = () => repo.AddFinishedEnrollmentAsync("p", 2, "t", new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 2), [new(0, 0, new DateOnly(2025, 1, 1))]);
+
+        await again.Should().ThrowAsync<DuplicateFinishedProgramException>();
+        (await repo.GetAllEnrollmentsAsync()).Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task AddFinished_OtherDates_IsAllowed()
+    {
+        var repo = CreateRepository();
+        await repo.AddFinishedEnrollmentAsync("p", 1, "t", new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 2), []);
+
+        await repo.AddFinishedEnrollmentAsync("p", 1, "t", new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 3), []);
+
+        (await repo.GetAllEnrollmentsAsync()).Should().HaveCount(2);
+    }
+
+    private async Task RefuseCompletionOnDayAsync(int dayIndex)
+    {
+        var connection = await Db.GetConnectionAsync();
+        await connection.ExecuteAsync($"""
+            CREATE TRIGGER "RefuseDay" BEFORE INSERT ON "CompletionEntity" WHEN NEW."DayIndex" = {dayIndex}
+            BEGIN SELECT RAISE(ABORT, 'insert refused'); END
+            """);
+    }
+
     private Task InsertCompletionAsync(Guid enrollmentId, string deviceId) =>
         InsertCompletionAsync(enrollmentId, deviceId, Guid.NewGuid(), Time.GetUtcNow());
 
