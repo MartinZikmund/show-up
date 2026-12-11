@@ -11,7 +11,10 @@
         Header="{markup:Localize Key=TrackingModeHeader}"
         SelectedIndex="0"
         SelectionChanged="Options_SelectionChanged">
-        <RadioButton AutomationProperties.AutomationId="TrackingModeLenient" AutomationProperties.Name="{markup:Localize Key=TrackingModeLenient}">
+        <RadioButton
+            AutomationProperties.AutomationId="TrackingModeLenient"
+            AutomationProperties.HelpText="{markup:Localize Key=TrackingModeLenientDescription}"
+            AutomationProperties.Name="{markup:Localize Key=TrackingModeLenient}">
             <StackPanel Spacing="2">
                 <TextBlock Text="{markup:Localize Key=TrackingModeLenient}" />
                 <TextBlock
@@ -21,7 +24,10 @@
                     TextWrapping="Wrap" />
             </StackPanel>
         </RadioButton>
-        <RadioButton AutomationProperties.AutomationId="TrackingModeStrict" AutomationProperties.Name="{markup:Localize Key=TrackingModeStrict}">
+        <RadioButton
+            AutomationProperties.AutomationId="TrackingModeStrict"
+            AutomationProperties.HelpText="{markup:Localize Key=TrackingModeStrictDescription}"
+            AutomationProperties.Name="{markup:Localize Key=TrackingModeStrict}">
             <StackPanel Spacing="2">
                 <TextBlock Text="{markup:Localize Key=TrackingModeStrict}" />
                 <TextBlock
