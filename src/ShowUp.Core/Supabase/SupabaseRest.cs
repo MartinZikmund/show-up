@@ -83,7 +83,19 @@ public sealed class SupabaseRest(HttpClient http, SupabaseOptions options, IAcce
         }
     }
 
-    private async Task<IReadOnlyList<T>> SendAsync<T>(Func<HttpRequestMessage> build, JsonTypeInfo<T> typeInfo, CancellationToken ct)
+    public Task CallAsync(string function, CancellationToken ct = default) =>
+        SendAsync(
+            () => new HttpRequestMessage(HttpMethod.Post, $"{options.Url}/rest/v1/rpc/{Uri.EscapeDataString(function)}")
+            {
+                Content = new StringContent("{}", Encoding.UTF8, "application/json"),
+            },
+            EnsureSuccessAsync,
+            ct);
+
+    private Task<IReadOnlyList<T>> SendAsync<T>(Func<HttpRequestMessage> build, JsonTypeInfo<T> typeInfo, CancellationToken ct) =>
+        SendAsync(build, (response, token) => ReadAsync(response, typeInfo, token), ct);
+
+    private async Task<TResult> SendAsync<TResult>(Func<HttpRequestMessage> build, Func<HttpResponseMessage, CancellationToken, Task<TResult>> read, CancellationToken ct)
     {
         if (!options.IsConfigured)
         {
@@ -99,10 +111,10 @@ public sealed class SupabaseRest(HttpClient http, SupabaseOptions options, IAcce
             string retryToken = await tokens.RefreshAfterRejectionAsync(token, ct)
                 ?? throw new SupabaseException(SupabaseErrorKind.NotSignedIn, "The session has ended. Sign in again.");
             using HttpResponseMessage retry = await SendOnceAsync(build, retryToken, ct);
-            return await ReadAsync(retry, typeInfo, ct);
+            return await read(retry, ct);
         }
 
-        return await ReadAsync(response, typeInfo, ct);
+        return await read(response, ct);
     }
 
     private async Task<HttpResponseMessage> SendOnceAsync(Func<HttpRequestMessage> build, string token, CancellationToken ct)
@@ -119,6 +131,9 @@ public sealed class SupabaseRest(HttpClient http, SupabaseOptions options, IAcce
             throw SupabaseErrors.Network(ex);
         }
     }
+
+    private static async Task<bool> EnsureSuccessAsync(HttpResponseMessage response, CancellationToken ct) =>
+        response.IsSuccessStatusCode ? true : throw await SupabaseErrors.FromResponseAsync(response, ct);
 
     private static async Task<IReadOnlyList<T>> ReadAsync<T>(HttpResponseMessage response, JsonTypeInfo<T> typeInfo, CancellationToken ct)
     {

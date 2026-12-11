@@ -1573,4 +1573,26 @@
   <data name="StatsKindNameNoTime" xml:space="preserve">
     <value>{0}. Workouts: {1}.</value>
   </data>
+  <data name="AccountDeleteHeader" xml:space="preserve">
+    <value>Delete account</value>
+  </data>
+  <data name="AccountDeleteDescription" xml:space="preserve">
+    <value>Deletes the account and everything synced to it. This can't be undone.</value>
+  </data>
+  <data name="AccountDeleteButton" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="AccountDeleteTitle" xml:space="preserve">
+    <value>Delete your account?</value>
+  </data>
+  <data name="AccountDeleteMessage" xml:space="preserve">
+    <value>Your account and everything synced to it (programs, crosses, notes, results, reminders, your own programs and settings) are deleted from the server and from this device, and your other devices are signed out. This can't be undone.
+
+What you tracked on this device while signed out stays here.
+
+Deleting the account doesn't cancel a Pro subscription: cancel it in the store you bought it from.</value>
+  </data>
+  <data name="AccountDeleteConfirm" xml:space="preserve">
+    <value>Delete account</value>
+  </data>
 </root>

@@ -153,6 +153,21 @@
                     </StackPanel>
                 </toolkit:SettingsCard>
 
+                <toolkit:SettingsCard
+                    AutomationProperties.AutomationId="AccountDeleteCard"
+                    Description="{markup:Localize Key=AccountDeleteDescription}"
+                    Header="{markup:Localize Key=AccountDeleteHeader}"
+                    Visibility="{x:Bind ViewModel.Account.IsSignedIn, Mode=OneWay}">
+                    <toolkit:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE74D;" />
+                    </toolkit:SettingsCard.HeaderIcon>
+                    <Button
+                        AutomationProperties.AutomationId="AccountDeleteButton"
+                        AutomationProperties.Name="{markup:Localize Key=AccountDeleteHeader}"
+                        Command="{x:Bind ViewModel.Account.DeleteAccountCommand}"
+                        Content="{markup:Localize Key=AccountDeleteButton}" />
+                </toolkit:SettingsCard>
+
                 <!--  Below the cards, so a call that fails while signed in (sign-out, delete) shows too  -->
                 <ProgressBar
                     AutomationProperties.AutomationId="AccountBusyIndicator"

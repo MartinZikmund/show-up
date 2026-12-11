@@ -15,7 +15,11 @@ public sealed class AccountService
     /// <summary>A store that doesn't answer must not hold the switch (and the UI) hostage.</summary>
     public static readonly TimeSpan StoreUserTimeout = TimeSpan.FromSeconds(10);
 
+    /// <summary>The server function that deletes the caller's account; supabase/migrations, docs/accounts.md.</summary>
+    public const string DeleteAccountFunction = "delete_my_account";
+
     private readonly ISupabaseAuth _auth;
+    private readonly ISupabaseRest _rest;
     private readonly UserScope _scope;
     private readonly IEntitlementService _entitlements;
     private readonly ILocalDataClaim _claim;
@@ -30,6 +34,7 @@ public sealed class AccountService
 
     public AccountService(
         ISupabaseAuth auth,
+        ISupabaseRest rest,
         UserScope scope,
         IEntitlementService entitlements,
         ILocalDataClaim claim,
@@ -40,6 +45,7 @@ public sealed class AccountService
         Func<bool> isAvailable)
     {
         _auth = auth;
+        _rest = rest;
         _scope = scope;
         _entitlements = entitlements;
         _claim = claim;
@@ -123,6 +129,40 @@ public sealed class AccountService
         {
             await _auth.SignOutAsync();
             await SwitchToAsync(null);
+        }
+        finally
+        {
+            await EndInteractiveAsync();
+        }
+    }
+
+    /// <summary>
+    /// Deletes the account on the server (every synced row goes with it), then this account's rows on this device; the
+    /// signed-out rows stay. If the server call fails, nothing local is touched and the error is thrown.
+    /// </summary>
+    public async Task DeleteAccountAsync()
+    {
+        Interlocked.Increment(ref _interactive);
+        try
+        {
+            var userId = _auth.Current?.UserId
+                ?? throw new SupabaseException(SupabaseErrorKind.NotSignedIn, "Sign in to delete the account.");
+            await _rest.CallAsync(DeleteAccountFunction);
+            _logger.LogInformation("The account was deleted on the server.");
+
+            await _auth.SignOutAsync();
+            // Switch first: the flush lands in the account and goes with it, and nothing can write to it afterwards.
+            await SwitchToAsync(null);
+            try
+            {
+                var deleted = await _claim.DeleteAccountRowsAsync(userId);
+                _logger.LogInformation("Deleted {Count} local rows of the deleted account.", deleted);
+            }
+            catch (Exception ex)
+            {
+                // The account is gone; what's left here is invisible to every other account.
+                _logger.LogError(ex, "Deleting the local rows of the deleted account failed.");
+            }
         }
         finally
         {

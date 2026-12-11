@@ -29,4 +29,7 @@ public interface ISupabaseRest
     /// must be a total order (e.g. <c>id.asc</c>) so offset paging is stable.
     /// </summary>
     Task<IReadOnlyList<T>> SelectAsync<T>(string table, string? filter, string order, int offset, int limit, JsonTypeInfo<T> typeInfo, CancellationToken ct = default);
+
+    /// <summary><c>POST /rest/v1/rpc/{function}</c> with no arguments, as the signed-in user; the result is ignored.</summary>
+    Task CallAsync(string function, CancellationToken ct = default);
 }

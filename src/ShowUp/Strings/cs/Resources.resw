@@ -1573,4 +1573,26 @@
   <data name="StatsKindNameNoTime" xml:space="preserve">
     <value>{0}. Tréninky: {1}.</value>
   </data>
+  <data name="AccountDeleteHeader" xml:space="preserve">
+    <value>Smazat účet</value>
+  </data>
+  <data name="AccountDeleteDescription" xml:space="preserve">
+    <value>Smaže účet a vše, co je s ním synchronizované. Nelze to vrátit zpět.</value>
+  </data>
+  <data name="AccountDeleteButton" xml:space="preserve">
+    <value>Smazat</value>
+  </data>
+  <data name="AccountDeleteTitle" xml:space="preserve">
+    <value>Smazat váš účet?</value>
+  </data>
+  <data name="AccountDeleteMessage" xml:space="preserve">
+    <value>Váš účet a vše, co je s ním synchronizované (programy, odškrtnuté dny, poznámky, výsledky, připomínky, vlastní programy a nastavení), se smaže ze serveru i z tohoto zařízení a vaše ostatní zařízení se odhlásí. Nelze to vrátit zpět.
+
+Co jste na tomto zařízení zaznamenali bez přihlášení, tu zůstane.
+
+Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho koupili.</value>
+  </data>
+  <data name="AccountDeleteConfirm" xml:space="preserve">
+    <value>Smazat účet</value>
+  </data>
 </root>

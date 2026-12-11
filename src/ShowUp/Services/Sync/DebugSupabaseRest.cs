@@ -30,5 +30,7 @@ public sealed class DebugSupabaseRest(ISupabaseRest real, DebugSupabaseAuth auth
 
     public Task<IReadOnlyList<T>> SelectAsync<T>(string table, string? filter, string order, int offset, int limit, JsonTypeInfo<T> typeInfo, CancellationToken ct = default) =>
         real.SelectAsync(table, filter, order, offset, limit, typeInfo, ct);
+
+    public Task CallAsync(string function, CancellationToken ct = default) => Target.CallAsync(function, ct);
 }
 #endif
