@@ -1,16 +1,25 @@
+using ShowUp.Core.Achievements;
 using ShowUp.Core.Tracking;
 
 namespace ShowUp.Core.Marking;
 
 /// <summary>The cross moment's text: "Day 10 of 60", "9-day streak" (null at 0) and the progress line.</summary>
+/// <param name="Achievement">"Badge earned: 7-day streak" (several titles joined); null when the cross earned none.</param>
 /// <param name="Milestone">"Week 3 done", "Month 1 done" or the program line; null when the cross finished nothing bigger than its day.</param>
-public sealed record CrossMomentCaption(string Day, string? Streak, string Progress, string? Milestone = null)
+public sealed record CrossMomentCaption(string Day, string? Streak, string Progress, string? Milestone = null, string? Achievement = null)
 {
     /// <summary>The caption line as screen readers should hear it: plain text, no icon.</summary>
     public string Headline => Streak is null ? Day : $"{Day}, {Streak}";
 
     /// <summary>One sentence for the live-region announcement.</summary>
-    public string Announcement => Milestone is null ? $"{Headline}. {Progress}" : $"{Milestone}. {Headline}. {Progress}";
+    public string Announcement
+    {
+        get
+        {
+            var line = Milestone is null ? $"{Headline}. {Progress}" : $"{Milestone}. {Headline}. {Progress}";
+            return Achievement is null ? line : line.EndsWith('.') ? $"{line} {Achievement}" : $"{line}. {Achievement}";
+        }
+    }
 
     public static CrossMomentCaption Create(CrossMomentInfo info, IStringLocalizer localizer)
     {
@@ -32,6 +41,10 @@ public sealed record CrossMomentCaption(string Day, string? Streak, string Progr
             _ => null,
         };
 
-        return new(day, streak, progress, milestone);
+        var achievement = info.Achievements is { Count: > 0 } earned
+            ? localizer["CrossMomentAchievementFormat", string.Join(", ", earned.Select(a => localizer[a.TitleKey].Value))].Value
+            : null;
+
+        return new(day, streak, progress, milestone, achievement);
     }
 }

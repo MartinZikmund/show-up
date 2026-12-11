@@ -206,6 +206,15 @@
                 </Button>
                 <Button
                     HorizontalAlignment="Left"
+                    AutomationProperties.AutomationId="HistoryAchievementsButton"
+                    Command="{x:Bind ViewModel.OpenAchievementsCommand, Mode=OneTime}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="16" Glyph="&#xEB95;" />
+                        <TextBlock Text="{markup:Localize Key=Achievements}" />
+                    </StackPanel>
+                </Button>
+                <Button
+                    HorizontalAlignment="Left"
                     AutomationProperties.AutomationId="HistoryAddFinishedButton"
                     Command="{x:Bind ViewModel.AddFinishedCommand, Mode=OneTime}">
                     <StackPanel Orientation="Horizontal" Spacing="8">

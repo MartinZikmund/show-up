@@ -8,6 +8,7 @@ using ShowUp.Core.Marking;
 using ShowUp.Core.Messages;
 using ShowUp.Core.Reminders;
 using ShowUp.Core.Services;
+using ShowUp.Core.Achievements;
 using ShowUp.Core.Stats;
 using ShowUp.Core.Storage;
 using ShowUp.Core.Supabase;
@@ -222,6 +223,7 @@ public partial class App : Application, IApplication
         services.AddSingleton<IJournalService, JournalService>();
         services.AddSingleton<IScheduleQuery, ScheduleQuery>();
         services.AddSingleton<IStatsService, StatsService>();
+        services.AddSingleton<IAchievementService, AchievementService>();
         services.AddSingleton<LapseCoordinator>();
         RegisterReminderScheduler(services);
         services.AddSingleton<IReminderDayProvider, ReminderDayProvider>();
@@ -260,6 +262,7 @@ public partial class App : Application, IApplication
             service.RegisterView(typeof(Views.ProgramResultsView), typeof(ProgramResultsViewModel));
             service.RegisterView(typeof(Views.HistoryView), typeof(HistoryViewModel));
             service.RegisterView(typeof(Views.StatsView), typeof(StatsViewModel));
+            service.RegisterView(typeof(Views.AchievementsView), typeof(AchievementsViewModel));
             service.RegisterView(typeof(Views.SettingsView), typeof(SettingsViewModel));
             service.RegisterView(typeof(Views.ProView), typeof(ProViewModel));
             service.RegisterView(typeof(Views.RemindersView), typeof(RemindersViewModel));
@@ -280,6 +283,7 @@ public partial class App : Application, IApplication
         services.AddTransient<LogResultsViewModel>();
         services.AddTransient<HistoryViewModel>();
         services.AddTransient<StatsViewModel>();
+        services.AddTransient<AchievementsViewModel>();
         services.AddTransient<SettingsViewModel>();
         services.AddTransient<AccountViewModel>();
         services.AddTransient<CreditsViewModel>();

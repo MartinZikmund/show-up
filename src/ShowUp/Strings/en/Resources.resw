@@ -1802,4 +1802,100 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   <data name="DayDetailUncrossFinal" xml:space="preserve">
     <value>Strict mode won't let you cross this off again.</value>
   </data>
+  <data name="Achievement_FirstCross_Title" xml:space="preserve">
+    <value>First cross</value>
+  </data>
+  <data name="Achievement_FirstCross_Description" xml:space="preserve">
+    <value>Cross off your first session live in the app.</value>
+  </data>
+  <data name="Achievement_FirstWeek_Title" xml:space="preserve">
+    <value>First full week</value>
+  </data>
+  <data name="Achievement_FirstWeek_Description" xml:space="preserve">
+    <value>Cross off every training day of a week.</value>
+  </data>
+  <data name="Achievement_FirstPhase_Title" xml:space="preserve">
+    <value>First phase</value>
+  </data>
+  <data name="Achievement_FirstPhase_Description" xml:space="preserve">
+    <value>Finish a whole phase of a program.</value>
+  </data>
+  <data name="Achievement_FirstProgram_Title" xml:space="preserve">
+    <value>Program finished</value>
+  </data>
+  <data name="Achievement_FirstProgram_Description" xml:space="preserve">
+    <value>Cross off every session of a program.</value>
+  </data>
+  <data name="Achievement_Streak7_Title" xml:space="preserve">
+    <value>7-day streak</value>
+  </data>
+  <data name="Achievement_Streak7_Description" xml:space="preserve">
+    <value>Hit 7 training days in a row.</value>
+  </data>
+  <data name="Achievement_Streak30_Title" xml:space="preserve">
+    <value>30-day streak</value>
+  </data>
+  <data name="Achievement_Streak30_Description" xml:space="preserve">
+    <value>Hit 30 training days in a row.</value>
+  </data>
+  <data name="Achievement_Streak100_Title" xml:space="preserve">
+    <value>100-day streak</value>
+  </data>
+  <data name="Achievement_Streak100_Description" xml:space="preserve">
+    <value>Hit 100 training days in a row.</value>
+  </data>
+  <data name="Achievement_PerfectPhase_Title" xml:space="preserve">
+    <value>Never missed</value>
+  </data>
+  <data name="Achievement_PerfectPhase_Description" xml:space="preserve">
+    <value>Finish a phase with every training day crossed on its day.</value>
+  </data>
+  <data name="Achievement_Workouts10_Title" xml:space="preserve">
+    <value>10 workouts</value>
+  </data>
+  <data name="Achievement_Workouts10_Description" xml:space="preserve">
+    <value>Do 10 workouts in total.</value>
+  </data>
+  <data name="Achievement_Workouts50_Title" xml:space="preserve">
+    <value>50 workouts</value>
+  </data>
+  <data name="Achievement_Workouts50_Description" xml:space="preserve">
+    <value>Do 50 workouts in total.</value>
+  </data>
+  <data name="Achievement_Workouts100_Title" xml:space="preserve">
+    <value>100 workouts</value>
+  </data>
+  <data name="Achievement_Workouts100_Description" xml:space="preserve">
+    <value>Do 100 workouts in total.</value>
+  </data>
+  <data name="Achievement_Workouts500_Title" xml:space="preserve">
+    <value>500 workouts</value>
+  </data>
+  <data name="Achievement_Workouts500_Description" xml:space="preserve">
+    <value>Do 500 workouts in total.</value>
+  </data>
+  <data name="Achievement_Bonus10_Title" xml:space="preserve">
+    <value>10 bonus workouts</value>
+  </data>
+  <data name="Achievement_Bonus10_Description" xml:space="preserve">
+    <value>Log 10 workouts outside your program.</value>
+  </data>
+  <data name="Achievements" xml:space="preserve">
+    <value>Achievements</value>
+  </data>
+  <data name="AchievementsSummary" xml:space="preserve">
+    <value>{0} of {1} earned</value>
+  </data>
+  <data name="AchievementEarnedOn" xml:space="preserve">
+    <value>Earned {0}</value>
+  </data>
+  <data name="AchievementLocked" xml:space="preserve">
+    <value>Locked</value>
+  </data>
+  <data name="AchievementAutomationName" xml:space="preserve">
+    <value>{0}, {1}. {2}</value>
+  </data>
+  <data name="CrossMomentAchievementFormat" xml:space="preserve">
+    <value>Badge earned: {0}</value>
+  </data>
 </root>
