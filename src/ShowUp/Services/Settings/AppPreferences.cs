@@ -93,6 +93,12 @@ public sealed class AppPreferences : IAppPreferences
         set => _synced.MarkerColor = value;
     }
 
+    public PenThickness PenThickness
+    {
+        get => _synced.PenThickness;
+        set => _synced.PenThickness = value;
+    }
+
     public UnitSystem UnitSystem
     {
         get => _synced.UnitSystem;

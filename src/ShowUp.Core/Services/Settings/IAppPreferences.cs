@@ -27,6 +27,9 @@ public interface IAppPreferences
     /// <summary>Synced.</summary>
     MarkerColor MarkerColor { get; set; }
 
+    /// <summary>Synced. How thick the marker draws, drawn and generated alike.</summary>
+    PenThickness PenThickness { get; set; }
+
     /// <summary>Synced. Kg/km or lb/mi for logged results; seeded from the region the first time it's read.</summary>
     UnitSystem UnitSystem { get; set; }
 

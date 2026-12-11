@@ -114,6 +114,8 @@ internal sealed class FakeAppPreferences : IAppPreferences
 
     public MarkerColor MarkerColor { get; set; }
 
+    public PenThickness PenThickness { get; set; } = PenThickness.Medium;
+
     public UnitSystem UnitSystem { get; set; }
 
     public bool LastKnownPro { get; set; }
