@@ -850,18 +850,6 @@
   <data name="ProFeaturePersonalizationPro" xml:space="preserve">
     <value>Libovolná</value>
   </data>
-  <data name="ProFeatureSync" xml:space="preserve">
-    <value>Cloudová synchronizace</value>
-  </data>
-  <data name="ProFeatureSyncFree" xml:space="preserve">
-    <value>Jen toto zařízení</value>
-  </data>
-  <data name="ProFeatureSyncPro" xml:space="preserve">
-    <value>Všechna vaše zařízení</value>
-  </data>
-  <data name="ProFeatureSyncSoon" xml:space="preserve">
-    <value>Již brzy</value>
-  </data>
   <data name="ProOffersHeader" xml:space="preserve">
     <value>Vyberte si, jak přejít na Pro</value>
   </data>
@@ -1458,9 +1446,6 @@
   </data>
   <data name="SyncStatusSignInAgain" xml:space="preserve">
     <value>Pro synchronizaci se znovu přihlaste</value>
-  </data>
-  <data name="SyncStatusPaused" xml:space="preserve">
-    <value>Pozastaveno · Synchronizace je funkce Pro</value>
   </data>
   <data name="SyncStatusFailed" xml:space="preserve">
     <value>Synchronizace se nezdařila – zkusím to znovu</value>

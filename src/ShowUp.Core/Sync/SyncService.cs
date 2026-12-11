@@ -13,8 +13,6 @@ public enum SyncState
     Off,
     SignedOut,
 
-    /// <summary>Signed in without Pro: nothing syncs, nothing is deleted.</summary>
-    Paused,
     Idle,
     Syncing,
 
@@ -47,7 +45,6 @@ public sealed class SyncService : ISyncStatus, IDisposable
     private readonly SyncEngine _engine;
     private readonly ShowUpDatabase _db;
     private readonly IUserScope _scope;
-    private readonly IEntitlementService _entitlements;
     private readonly DataChangeAnnouncer _announcer;
     private readonly IPreferences _preferences;
     private readonly TimeProvider _time;
@@ -69,7 +66,6 @@ public sealed class SyncService : ISyncStatus, IDisposable
         SyncEngine engine,
         ShowUpDatabase db,
         IUserScope scope,
-        IEntitlementService entitlements,
         DataChangeAnnouncer announcer,
         IPreferences preferences,
         TimeProvider time,
@@ -79,7 +75,6 @@ public sealed class SyncService : ISyncStatus, IDisposable
         _engine = engine;
         _db = db;
         _scope = scope;
-        _entitlements = entitlements;
         _announcer = announcer;
         _preferences = preferences;
         _time = time;
@@ -112,7 +107,6 @@ public sealed class SyncService : ISyncStatus, IDisposable
                 _started = true;
                 _db.LocalChanged += OnLocalChanged;
                 _scope.Changed += OnScopeChanged;
-                _entitlements.Changed += OnEntitlementsChanged;
             }
         }
 
@@ -147,7 +141,6 @@ public sealed class SyncService : ISyncStatus, IDisposable
     {
         _db.LocalChanged -= OnLocalChanged;
         _scope.Changed -= OnScopeChanged;
-        _entitlements.Changed -= OnEntitlementsChanged;
         _debounce.Dispose();
         _retry.Dispose();
     }
@@ -255,17 +248,12 @@ public sealed class SyncService : ISyncStatus, IDisposable
 
     private SyncState? Gate()
     {
-        if (!FeatureGate.IsAvailable(ProFeature.CloudSync, _availability))
+        if (!_availability.IsAvailable)
         {
             return SyncState.Off;
         }
 
-        if (_scope.CurrentUserId is null)
-        {
-            return SyncState.SignedOut;
-        }
-
-        return FeatureGate.CanUse(ProFeature.CloudSync, _entitlements.IsPro) ? null : SyncState.Paused;
+        return _scope.CurrentUserId is null ? SyncState.SignedOut : null;
     }
 
     private void ScheduleRetry(TimeSpan? retryAfter)
@@ -295,19 +283,6 @@ public sealed class SyncService : ISyncStatus, IDisposable
 
         Interlocked.Exchange(ref _failures, 0);
         _ = RequestSyncAsync();
-    }
-
-    private void OnEntitlementsChanged(object? sender, EventArgs e)
-    {
-        var gated = Gate();
-        if (gated is not null)
-        {
-            SetState(gated.Value);
-        }
-        else if (_state is SyncState.Paused)
-        {
-            _ = RequestSyncAsync();
-        }
     }
 
     private void SetState(SyncState state)

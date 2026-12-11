@@ -1,6 +1,6 @@
 # Accounts
 
-Signing in is optional. The app works fully signed out; an account is what cross-device sync (Pro) hangs off.
+Signing in is optional. The app works fully signed out; an account is what cross-device sync (Free) hangs off.
 Sign-in is an emailed 6-digit code through Supabase Auth (see [supabase.md](./supabase.md) for the client and where
 tokens live).
 
@@ -13,8 +13,7 @@ Settings → Account, hidden when the build has no Supabase project (`SupabaseOp
   so focus stays) while a call runs. "Send a new code" waits 30 s after each code. Errors are localized (not an
   email, wrong or expired code, rate limited, can't reach the server) and announced to screen readers, also when one
   error replaces another.
-- **Signed in:** the email, **Sign out**, and the sync row: its status ("Last synced 5 minutes ago", "Offline — will retry",
-  "Paused · Sync is a Pro feature", ...) and **Sync now** (see [sync.md](./sync.md)).
+- **Signed in:** the email, **Sign out**, and the sync row: its status ("Last synced 5 minutes ago", "Offline — will retry", ...) and **Sync now** (see [sync.md](./sync.md)).
 
 The card is `AccountViewModel` (Core), exposed as `SettingsViewModel.Account`. The flow behind it is `AccountService`.
 

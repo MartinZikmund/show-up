@@ -155,7 +155,6 @@ public partial class AccountViewModel : ObservableObject
             SyncState.Syncing => _localizer["SyncStatusSyncing"],
             SyncState.Offline => _localizer["SyncStatusOffline"],
             SyncState.SignInAgain => _localizer["SyncStatusSignInAgain"],
-            SyncState.Paused => _localizer["SyncStatusPaused"],
             SyncState.Failed => _localizer["SyncStatusFailed"],
             _ when _sync.LastSyncedAt is { } at => _localizer["SyncLastSyncedFormat", DescribeAgo(at)],
             _ => _localizer["SyncStatusNever"],
