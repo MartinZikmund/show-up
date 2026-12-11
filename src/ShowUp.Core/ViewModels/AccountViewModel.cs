@@ -282,9 +282,9 @@ public partial class AccountViewModel : ObservableObject
         ErrorText = null;
     }
 
-    private bool CanSignOut() => !IsBusy;
+    private bool CanUseAccount() => !IsBusy;
 
-    [RelayCommand(CanExecute = nameof(CanSignOut))]
+    [RelayCommand(CanExecute = nameof(CanUseAccount))]
     private async Task SignOutAsync()
     {
         await RunAsync(async () =>
@@ -318,7 +318,7 @@ public partial class AccountViewModel : ObservableObject
         Update();
     }
 
-    [RelayCommand(CanExecute = nameof(CanSignOut))]
+    [RelayCommand(CanExecute = nameof(CanUseAccount))]
     private async Task DeleteAccountAsync()
     {
         var answer = await _confirmation.ConfirmDestructiveAsync(

@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using MZikmund.Toolkit.WinUI.Services;
 using ShowUp.Core.Entitlements;
 using ShowUp.Core.Messages;
 using ShowUp.Core.Storage;
@@ -18,11 +19,15 @@ public sealed class AccountService
     /// <summary>The server function that deletes the caller's account; supabase/migrations, docs/accounts.md.</summary>
     public const string DeleteAccountFunction = "delete_my_account";
 
+    /// <summary>Accounts deleted (or maybe deleted) on the server whose local rows still have to go.</summary>
+    public const string PendingPurgeKey = "AccountPendingPurge";
+
     private readonly ISupabaseAuth _auth;
     private readonly ISupabaseRest _rest;
     private readonly UserScope _scope;
     private readonly IEntitlementService _entitlements;
     private readonly ILocalDataClaim _claim;
+    private readonly IPreferences _preferences;
     private readonly SyncedPersonalization _personalization;
     private readonly DataChangeAnnouncer _announcer;
     private readonly TimeProvider _time;
@@ -30,7 +35,9 @@ public sealed class AccountService
     private readonly Func<bool> _isAvailable;
     private readonly SynchronizationContext? _context = SynchronizationContext.Current;
     private readonly SemaphoreSlim _switchGate = new(1, 1);
+    private readonly Lock _purgeGate = new();
     private int _interactive;
+    private string? _deleting;
 
     public AccountService(
         ISupabaseAuth auth,
@@ -38,6 +45,7 @@ public sealed class AccountService
         UserScope scope,
         IEntitlementService entitlements,
         ILocalDataClaim claim,
+        IPreferences preferences,
         SyncedPersonalization personalization,
         DataChangeAnnouncer announcer,
         TimeProvider time,
@@ -49,6 +57,7 @@ public sealed class AccountService
         _scope = scope;
         _entitlements = entitlements;
         _claim = claim;
+        _preferences = preferences;
         _personalization = personalization;
         _announcer = announcer;
         _time = time;
@@ -82,6 +91,9 @@ public sealed class AccountService
         {
             await SetStoreUserAsync(session.UserId);
         }
+
+        // A delete the app was killed in the middle of.
+        await PurgePendingAsync();
     }
 
     public Task SendCodeAsync(string email) => _auth.SendCodeAsync(email.Trim());
@@ -140,6 +152,11 @@ public sealed class AccountService
     /// Deletes the account on the server (every synced row goes with it), then this account's rows on this device; the
     /// signed-out rows stay. If the server call fails, nothing local is touched and the error is thrown.
     /// </summary>
+    /// <remarks>
+    /// The purge is recorded before the server call, so a kill or a lost response can't leave the rows behind: it runs
+    /// at the next start, or once the dead session ends. Cleared when the server answers with an error, or when a later
+    /// refresh proves the account still exists.
+    /// </remarks>
     public async Task DeleteAccountAsync()
     {
         Interlocked.Increment(ref _interactive);
@@ -147,22 +164,29 @@ public sealed class AccountService
         {
             var userId = _auth.Current?.UserId
                 ?? throw new SupabaseException(SupabaseErrorKind.NotSignedIn, "Sign in to delete the account.");
-            await _rest.CallAsync(DeleteAccountFunction);
-            _logger.LogInformation("The account was deleted on the server.");
-
-            await _auth.SignOutAsync();
-            // Switch first: the flush lands in the account and goes with it, and nothing can write to it afterwards.
-            await SwitchToAsync(null);
+            Volatile.Write(ref _deleting, userId);
+            MarkPurge(userId);
             try
             {
-                var deleted = await _claim.DeleteAccountRowsAsync(userId);
-                _logger.LogInformation("Deleted {Count} local rows of the deleted account.", deleted);
+                await _rest.CallAsync(DeleteAccountFunction);
             }
-            catch (Exception ex)
+            catch (SupabaseException ex) when (ex.StatusCode is { } status && status is not (502 or 503 or 504))
             {
-                // The account is gone; what's left here is invisible to every other account.
-                _logger.LogError(ex, "Deleting the local rows of the deleted account failed.");
+                // The server answered, so the transaction rolled back: the account is still there.
+                UnmarkPurge(userId);
+                throw;
             }
+            finally
+            {
+                Volatile.Write(ref _deleting, null);
+            }
+
+            _logger.LogInformation("The account was deleted on the server.");
+
+            // No network logout: the session died with the account.
+            await _auth.ForgetSessionAsync();
+            // The switch flushes pending settings into the account first, then purges it.
+            await SwitchToAsync(null);
         }
         finally
         {
@@ -207,6 +231,8 @@ public sealed class AccountService
                 {
                     _announcer.Announce();
                 }
+
+                await PurgePendingAsync();
             }
         }
         finally
@@ -215,6 +241,73 @@ public sealed class AccountService
         }
 
         Raise(() => Changed?.Invoke(this, EventArgs.Empty));
+    }
+
+    // Every account marked for purge but the signed-in one. A failure is logged and retried at the next switch or start.
+    private async Task PurgePendingAsync()
+    {
+        foreach (var userId in PendingPurges())
+        {
+            if (userId == _scope.CurrentUserId)
+            {
+                continue;
+            }
+
+            try
+            {
+                var deleted = await _claim.DeleteAccountRowsAsync(userId);
+                UnmarkPurge(userId);
+                _logger.LogInformation("Deleted {Count} local rows of a deleted account.", deleted);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Deleting the local rows of a deleted account failed; retrying later.");
+            }
+        }
+    }
+
+    private string[] PendingPurges()
+    {
+        lock (_purgeGate)
+        {
+            return ReadPurges();
+        }
+    }
+
+    private string[] ReadPurges() => _preferences.Get(PendingPurgeKey, "").Split('\n', StringSplitOptions.RemoveEmptyEntries);
+
+    private void MarkPurge(string userId)
+    {
+        lock (_purgeGate)
+        {
+            var pending = ReadPurges();
+            if (!pending.Contains(userId))
+            {
+                _preferences.Set(PendingPurgeKey, string.Join('\n', pending.Append(userId)));
+            }
+        }
+    }
+
+    private void UnmarkPurge(string userId)
+    {
+        lock (_purgeGate)
+        {
+            var pending = ReadPurges();
+            if (!pending.Contains(userId))
+            {
+                return;
+            }
+
+            var rest = pending.Where(id => id != userId).ToArray();
+            if (rest.Length == 0)
+            {
+                _preferences.Remove(PendingPurgeKey);
+            }
+            else
+            {
+                _preferences.Set(PendingPurgeKey, string.Join('\n', rest));
+            }
+        }
     }
 
     private async Task SetStoreUserAsync(string? userId)
@@ -245,6 +338,18 @@ public sealed class AccountService
     // Our own sign-in and sign-out switch themselves; this catches the rest, e.g. a refresh token the server revoked.
     private void OnSessionChanged(object? sender, Session? session)
     {
+        // A refresh the server accepted: the account exists, whatever a lost delete response left behind.
+        if (session is not null && session.UserId != Volatile.Read(ref _deleting))
+        {
+            UnmarkPurge(session.UserId);
+        }
+
+        // Deleted elsewhere (another device, or a delete whose response never arrived): its rows go too.
+        if (session is null && _auth.EndReason == "user_not_found" && _scope.CurrentUserId is { } gone)
+        {
+            MarkPurge(gone);
+        }
+
         if (Volatile.Read(ref _interactive) > 0)
         {
             return;
