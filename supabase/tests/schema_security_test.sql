@@ -36,8 +36,8 @@ $$, 'authenticated cannot DELETE or TRUNCATE any public table');
 
 select is_empty($$
   select p.proname from pg_proc p
-  where p.pronamespace = 'public'::regnamespace and p.prosecdef and p.proname <> 'delete_my_account'
-$$, 'no SECURITY DEFINER functions in public but delete_my_account');
+  where p.pronamespace = 'public'::regnamespace and p.prosecdef and p.oid <> 'public.delete_my_account()'::regprocedure
+$$, 'no SECURITY DEFINER functions in public but delete_my_account() (no overloads)');
 
 select is_empty($$
   select p.proname from pg_proc p
