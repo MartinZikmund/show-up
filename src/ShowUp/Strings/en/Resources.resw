@@ -172,9 +172,6 @@
   <data name="RateAppMessage" xml:space="preserve">
     <value>If you enjoy using this app, would you mind taking a moment to rate it? Your feedback helps us improve!</value>
   </data>
-  <data name="Today" xml:space="preserve">
-    <value>Today</value>
-  </data>
   <data name="Calendar" xml:space="preserve">
     <value>Calendar</value>
   </data>

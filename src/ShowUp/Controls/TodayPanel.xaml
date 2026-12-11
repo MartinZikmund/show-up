@@ -12,7 +12,7 @@
         <StackPanel Spacing="4">
             <TextBlock
                 AutomationProperties.AutomationId="TodayGreeting"
-                AutomationProperties.HeadingLevel="Level1"
+                AutomationProperties.HeadingLevel="Level2"
                 Style="{StaticResource SectionHeaderTextBlockStyle}"
                 Text="{x:Bind ViewModel.Greeting, Mode=OneWay}" />
         </StackPanel>

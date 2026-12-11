@@ -77,7 +77,7 @@ public sealed partial class WindowShell : Page, IWindowShell
         _lapseWatch = ServiceProvider.GetRequiredService<LapseCoordinator>().Attach(ServiceProvider.GetRequiredService<IPrimaryProgramPrompt>());
     }
 
-    // A tapped notification opens Today; heads without OS notifications get a banner instead.
+    // A tapped notification opens the Calendar (Today lives there); heads without OS notifications get a banner instead.
     private void WatchReminders()
     {
         var messenger = ServiceProvider.GetRequiredService<IMessenger>();

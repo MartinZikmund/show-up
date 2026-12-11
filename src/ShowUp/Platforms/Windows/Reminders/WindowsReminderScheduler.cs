@@ -52,6 +52,7 @@ public sealed class WindowsReminderScheduler(ILogger<WindowsReminderScheduler> l
 
     private static void Route(AppNotificationActivatedEventArgs args, IMessenger messenger)
     {
+        // "today" is kept: toasts already scheduled carry it.
         if (args.Arguments.TryGetValue("action", out var action) && action == "today")
         {
             messenger.Send(new ReminderOpenedMessage());
