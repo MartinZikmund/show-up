@@ -51,6 +51,17 @@ public sealed class WindowShellViewModelTests
     }
 
     [TestMethod]
+    public void NavigateToSection_AlreadyCurrentButOnSubPage_Navigates()
+    {
+        FakeNavigationService navigation = new() { CurrentSection = NavigationSection.Calendar, CanGoBack = true };
+        WindowShellViewModel viewModel = new(navigation, new FakeStringLocalizer());
+
+        viewModel.NavigateToSection(NavigationSection.Calendar);
+
+        navigation.NavigatedViewModels.Should().Equal(typeof(ProgramCalendarViewModel));
+    }
+
+    [TestMethod]
     public void NavigateToSection_AnySection_ClearsBackStack()
     {
         FakeNavigationService navigation = new();
