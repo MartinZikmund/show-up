@@ -17,6 +17,8 @@ These are ours, not the source's:
 - **10 Rounds** has two rest days after each five-workout week; the official calendar only says "rest two days a week".
 - **Couch to 5K** is our weekday layout of the NHS plan: Run, Rest, Run, Rest, Run, Rest, Rest.
 - **P90X2** uses the official minimum phase lengths.
+- **Hal Higdon** plans use the miles tables. His "rest or run/walk", "run or cross" and "rest or easy run" days are the first option with the other as an alternate. Cross-training days are a generic "Cross-training" workout.
+- **Caroline Girvan EPIC** plans have one workout per scheduled day (named as printed in her guide). "Rest day / active rest day" is rest with an active rest alternate.
 
 ## File format
 
@@ -36,7 +38,7 @@ Open an issue with the [bug report template](https://github.com/MartinZikmund/sh
 
 ## Programs
 
-Official: Insanity, Insanity MAX:30, Insanity Asylum Vol. 1 and 2, Insanity Unhinged (100 and 50 day), P90X2, P90X3 (Classic, Lean, Mass, Doubles, Elite), 21 Day Fix (Standard, Doubles), 21 Day Fix Extreme, Body Beast (Huge, Lean), Focus T25 (Alpha + Beta), LIIFT4, 9 Week Control Freak, Hip Hop Abs, Core De Force (Original), 10 Rounds, Couch to 5K.
+Official: Insanity, Insanity MAX:30, Insanity Asylum Vol. 1 and 2, Insanity Unhinged (100 and 50 day), P90X2, P90X3 (Classic, Lean, Mass, Doubles, Elite), 21 Day Fix (Standard, Doubles), 21 Day Fix Extreme, Body Beast (Huge, Lean), Focus T25 (Alpha + Beta), LIIFT4, 9 Week Control Freak, Hip Hop Abs, Core De Force (Original), 10 Rounds, Couch to 5K, Hal Higdon (Novice 5K, Intermediate 5K, Novice 10K, Intermediate 10K, Novice 1 Half Marathon, Novice 1 Marathon), Caroline Girvan (EPIC Heat, EPIC I, EPIC III, EPIC Endgame).
 
 Community: Shaun Week, P90X (Classic), 30-Day Squat Challenge, 7-Minute Workout (30 days).
 
@@ -53,3 +55,5 @@ Tracked as issues labelled `catalog`:
 - 30-day plank and push-up challenges: sources disagree.
 - Hip Hop Abs 30-day calendar.
 - 21 Day Fix Real Time.
+- EPIC II (Caroline Girvan): Week 10 Friday is printed "to be confirmed" ([#109](https://github.com/MartinZikmund/show-up/issues/109)).
+- PiYo, Shift Shop, 22 Minute Hard Corps, 4 Weeks for Every Body, Transform :20, Morning Meltdown 100: no accessible official calendar ([#110](https://github.com/MartinZikmund/show-up/issues/110)).
