@@ -17,6 +17,9 @@ These are ours, not the source's:
 - **10 Rounds** has two rest days after each five-workout week; the official calendar only says "rest two days a week".
 - **Couch to 5K** is our weekday layout of the NHS plan: Run, Rest, Run, Rest, Run, Rest, Rest.
 - **P90X2** uses the official minimum phase lengths.
+- **80 Day Obsession** has ten Sundays the calendar leaves unnumbered (after Day 20), so its 80 numbered days run over 90 calendar days. Workout lengths change weekly, so only the recovery workouts carry one.
+- **21 Day Fix Real Time** encodes the calendar's "Bonus" 10-minute ab workouts as optional sessions.
+- **Ab Maximizer** and **Hybrid** are extra tracks on Insanity MAX:30 and Core De Force. Where the calendar says to do Ab Attack:10 if you lack a workout, that is an alternate.
 - **Hal Higdon** plans use the miles tables. His "rest or run/walk", "run or cross" and "rest or easy run" days are the first option with the other as an alternate. Cross-training days are a generic "Cross-training" workout.
 - **Caroline Girvan EPIC** plans have one workout per scheduled day (named as printed in her guide). "Rest day / active rest day" is rest with an active rest alternate.
 
@@ -38,7 +41,7 @@ Open an issue with the [bug report template](https://github.com/MartinZikmund/sh
 
 ## Programs
 
-Official: Insanity, Insanity MAX:30, Insanity Asylum Vol. 1 and 2, Insanity Unhinged (100 and 50 day), P90X2, P90X3 (Classic, Lean, Mass, Doubles, Elite), 21 Day Fix (Standard, Doubles), 21 Day Fix Extreme, Body Beast (Huge, Lean), Focus T25 (Alpha + Beta), LIIFT4, 9 Week Control Freak, Hip Hop Abs, Core De Force (Original), 10 Rounds, Couch to 5K, Hal Higdon (Novice 5K, Intermediate 5K, Novice 10K, Intermediate 10K, Novice 1 Half Marathon, Novice 1 Marathon), Caroline Girvan (EPIC Heat, EPIC I, EPIC III, EPIC Endgame).
+Official: Insanity, Insanity MAX:30 (Max Out, Ab Maximizer), Insanity Asylum Vol. 1 and 2, Insanity Unhinged (100 and 50 day), P90X2, P90X3 (Classic, Lean, Mass, Doubles, Elite), 21 Day Fix (Standard, Doubles), 21 Day Fix Extreme, 21 Day Fix Real Time (Standard, Doubles), 80 Day Obsession, Body Beast (Huge, Lean), Focus T25 (Alpha + Beta), LIIFT4, 9 Week Control Freak, Hip Hop Abs, Core De Force (Original, Hybrid), 10 Rounds, Couch to 5K, Hal Higdon (Novice 5K, Intermediate 5K, Novice 10K, Intermediate 10K, Novice 1 Half Marathon, Novice 1 Marathon), Caroline Girvan (EPIC Heat, EPIC I, EPIC III, EPIC Endgame).
 
 Community: Shaun Week, P90X (Classic), 30-Day Squat Challenge, 7-Minute Workout (30 days).
 
@@ -48,12 +51,10 @@ Tracked as issues labelled `catalog`:
 
 - P90X Lean: sources disagree on Day 5 of the recovery weeks and the official PDF is blank.
 - P90X Doubles and P90X3 Elite Doubles: no official week-by-week source.
-- Core De Force Hybrid and Deluxe.
-- T25 Gamma: no official calendar found.
-- 80 Day Obsession.
-- Insanity MAX:30 Ab Maximizer variant.
+- Core De Force Deluxe: no official calendar reachable (BODi program materials need a login).
+- T25 Gamma: no official calendar found; the two community calendars disagree on a Friday double.
+- Insanity (original) Ab Maximizer and Deluxe swaps.
 - 30-day plank and push-up challenges: sources disagree.
 - Hip Hop Abs 30-day calendar.
-- 21 Day Fix Real Time.
 - EPIC II (Caroline Girvan): Week 10 Friday is printed "to be confirmed" ([#109](https://github.com/MartinZikmund/show-up/issues/109)).
 - PiYo, Shift Shop, 22 Minute Hard Corps, 4 Weeks for Every Body, Transform :20, Morning Meltdown 100: no accessible official calendar ([#110](https://github.com/MartinZikmund/show-up/issues/110)).

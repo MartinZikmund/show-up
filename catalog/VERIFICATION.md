@@ -5,7 +5,7 @@ Adversarial pass on 2026-11-21 (Hal Higdon and Caroline Girvan programs added an
 | Program | Tracks (days) | Level | Primary sources | Verifier notes / fixes |
 |---|---|---|---|---|
 | insanity | classic (63) | official | [Calendar PDF](https://bodiblog.wpenginepowered.com/wp-content/uploads/2017/12/INSANITY-Workout-Calendar.pdf) | All 63 cells match. Ab Maximizer page and Deluxe swaps not encoded |
-| insanity-max-30 | max-out (56) | official | [Calendar PDF](https://bodiblog.wpenginepowered.com/wp-content/uploads/2024/10/insanity-max30-workout-calendar.pdf) | All 8 weeks match. Ab Maximizer variant not encoded |
+| insanity-max-30 | max-out (56), ab-maximizer (56) | official | [Calendar PDF](https://bodiblog.wpenginepowered.com/wp-content/uploads/2024/10/insanity-max30-workout-calendar.pdf) | All 8 weeks match on both pages. Ab Maximizer (verified 2026-12-11): Ab Attack:10 on Mon/Wed/Sat of weeks 2-4, Max Out Abs and 360 Abs on Mon/Wed of weeks 3-4, Pulse every Saturday, Cardio Challenge on the last Saturday. The calendar says to do Ab Attack:10 when you lack Max Out Abs or 360 Abs, encoded as alternates. The Insanity (original) Ab Maximizer page is still not encoded |
 | insanity-asylum-vol-1 | classic (30) | official | [Calendar PDF](https://bodiblog.wpenginepowered.com/wp-content/uploads/2024/10/Insanity-the-asylum-workout-calendar-pdf.pdf) | Matches. "Game Day / Overtime" kept as 2 sessions |
 | insanity-asylum-vol-2 | classic (28) | official | [Calendar PDF](https://bodiblog.wpenginepowered.com/wp-content/uploads/2024/10/the-asylum-volume-2-workout-calendar.pdf) | Matches. Week 1 Monday is Agility Tutorial + X Trainer |
 | insanity-unhinged | 100-day, 50-day | official | [BODi program materials](https://www.bodi.com/app/programs/insanity-unhinged/program-materials) | Both PDFs match every day. 50-day "Part 1/2" phase names are ours |
@@ -20,8 +20,10 @@ Adversarial pass on 2026-11-21 (Hal Higdon and Caroline Girvan programs added an
 | liift4 | main (56) | official | [Calendar PDF](https://bodiblog.wpenginepowered.com/wp-content/uploads/2017/12/LIIFT4-Workout-Calendar.pdf) | Matches |
 | 9-week-control-freak | main (63) | official | [Calendar PDF](https://bodiblog.wpenginepowered.com/wp-content/uploads/2017/12/9-Week-Control-Freak-Workout-Calendar.pdf) | Matches the 2020 calendar |
 | hip-hop-abs | 8-week (56) | official | [Coaching guide](https://images.beachbody.com/coach-office/downloads/toolkit/hha/hha_weekly_coaching_guide.pdf) | All 8 weekly lists match |
-| core-de-force | original (30) | official | [Calendar PDF](https://bodiblog.wpenginepowered.com/wp-content/uploads/2017/12/CORE-DE-FORCE-Calendar-Workout-Schedule.pdf) | Days 1-30 match. Hybrid and Deluxe not included |
+| core-de-force | original (30), hybrid (30) | official | [Calendar PDF](https://bodiblog.wpenginepowered.com/wp-content/uploads/2017/12/CORE-DE-FORCE-Calendar-Workout-Schedule.pdf), [Hybrid PDF](https://bodiblog.wpenginepowered.com/wp-content/uploads/2017/12/CORE-DE-FORCE-Hybrid-Workout-Calendar.pdf) | Days 1-30 match. Hybrid (verified 2026-12-11, rendered and read cell by cell) reuses catalogued Insanity, Asylum, T25, P90X, P90X2 and P90X3 workouts; seven Core De Force exclusives and Master's Hammer and Chisel workouts are new ids. The nightly 5-minute Relief routine is not encoded. Deluxe not included (no official calendar reachable) |
 | 10-rounds | main (42) | official | [Calendar PDF](https://bodiblog.wpenginepowered.com/wp-content/uploads/2017/12/10-Rounds-Workout-Calendar.pdf) | Fixed: two rest days added after each 5-workout week (PDF: "rest two days a week"); their placement is our choice |
+| 21-day-fix-real-time | standard, doubles (21) | official | [Real Time calendar PDF](https://bodiblog.wpenginepowered.com/wp-content/uploads/2017/12/21-Day-Fix-REAL-TIME-Workout-Calendar.pdf) | Verified 2026-12-11 against the rendered PDF. Bonus 10-Minute Fix for Abs on Days 3, 5, 9, 12 encoded `optional`. Doubles Days 15-21 match. Own workout ids (the Real Time order differs from 21 Day Fix; TheTVDB's order is not the official one) |
+| 80-day-obsession | main (90 calendar days: 80 numbered + 10 unnumbered rest Sundays) | official | [Calendar PDF](https://bodiblog.wpenginepowered.com/wp-content/uploads/2017/12/80-Day-Obsession-Workout-Calendar.pdf) | Verified 2026-12-11 against the rendered 4-page PDF (Phase 1-3 and Peak Week). Sundays after Day 20 carry no day number on the calendar, so the 80 days span 90 calendar days; Day 7 and 14 are Roll & Release and Stretch & Release. Lengths differ every week (27-62 min), so only the two recovery workouts have a `durationMinutes` |
 | couch-to-5k | main (63) | official | [NHS plan](https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/couch-to-5k-running-plan/) | Every interval matches. Weekday layout (Run/Rest/Run/Rest/Run/Rest/Rest) is ours |
 | squat-challenge-30 | main (30) | community | [lattelounge](https://www.lattelounge.co.uk/the-30-day-squat-challenge/), [checkli](https://www.checkli.com/checklists/30dayfitness/30-day-squat-challenge) | Three sources agree on all 30 days |
 | seven-minute-workout-30 | main (30) | community | [Cleveland Clinic](https://health.clevelandclinic.org/7-minute-workout), [Top End Sports](https://www.topendsports.com/fitness/programs/7min-workout.htm) | Circuit sourced. The 30-day daily repetition is a product decision |
@@ -35,6 +37,21 @@ Adversarial pass on 2026-11-21 (Hal Higdon and Caroline Girvan programs added an
 | epic-i | main (70) | official | [EPIC program guide, p. 25](https://carolinegirvan.com/epic-program.pdf) | All 10 weeks, Monday to Sunday. Source typo "ISOMETIRC", "DYMANIC" fixed in workout names |
 | epic-iii | main (70) | official | [EPIC III guide, p. 41](https://carolinegirvan.com/epic3guide.pdf) | All 10 weeks. Thursday "Active / rest day" is rest with an active rest alternate |
 | epic-endgame | main (70) | official | [EPIC Endgame guide, p. 43](https://carolinegirvan.com/endgame-guide.pdf) | All 10 weeks. Thursday "Active / rest day" is rest with an active rest alternate |
+
+## Durations (workout lengths)
+
+Added 2026-12-11 for #88. Official source, or two independent sources that agree; everything else stays empty. 180 of 270 non-rest workouts had none; coverage is now 126 of 294 (the new programs add 25 workouts).
+
+| Workouts | Minutes | Level | Sources |
+|---|---|---|---|
+| Asylum Vol. 1: Fit Test, Speed & Agility, Vertical Plyo, Relief, Strength, Game Day, Overtime, Back to Core | 25, 45, 40, 25, 50, 60, 15, 45 | official | [Asylum fitness guide](https://cdn.sanity.io/files/eonsdgcj/production/5a06a17beb16dd99df1145539f5d9ecd2c27898f.pdf) ("Approx. min.") |
+| MAX:30 Pulse | 20 | official | [Max Out guide](https://cdn.sanity.io/files/eonsdgcj/production/540d8e66e9d573cf70867c4f1d5d86bbbaf95ba0.pdf) ("TRT 20 min.") |
+| P90X3 X3 Ab Ripper, Fit Test | 15, 40 | official | [P90X3 Fitness Guide](https://res.cloudinary.com/beachbody/image/upload/v1421088101/P90X3_FitnessGuide_P90X3FitnessGuide_ofpctw.pdf) ("15-minute trunk burner"; Fit Test "takes approximately 40 minutes") |
+| P90X2: all 12 workouts | 53-68 | community | [Sorey](https://soreyfitness.com/fitness/p90x2) and [TheTVDB](https://thetvdb.com/series/p90x2/seasons/dvd/2) agree on every one |
+| Asylum Vol. 2 X Trainer | 50 | community | Sorey and [TheTVDB](https://www.thetvdb.com/series/insanity-the-asylum/seasons/official/4) |
+| Insanity Cardio Power & Resistance, Max Interval Plyo | 40, 55 | community | [Healthline](https://www.healthline.com/health/insanity-workout), [Sorey](https://soreyfitness.com/fitness/insanity-calendar-schedule), SquatWolf |
+
+Left empty on purpose: LIIFT4 and Body Beast (only Sorey lists lengths, and LIIFT4 lengths differ by week), Hip Hop Abs (the sources differ on Total Body Burn: 40 vs 45), P90X (Yoga X 90 vs 92, no per-workout official list), Asylum Vol. 2 Upper Elite (Sorey 25 vs TheTVDB 60) and Agility Tutorial (one source), Insanity Max Interval Circuit, Max Cardio Conditioning and Max Recovery (Healthline, Sorey and the older reference data disagree), 10 Rounds, 9 Week Control Freak, Unhinged, Shaun Week (no source found), squat challenge sets (not workouts with a length), Cold Start (no stated length). BODi's per-workout pages need a login.
 
 Durations for the older Insanity workout ids (Pure Cardio, Plyometric Cardio Circuit, Cardio Recovery, Cardio Abs, Fit Test) come from earlier reference data and are not printed on the official calendar.
 

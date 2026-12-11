@@ -1,0 +1,413 @@
+{
+  "id": "21-day-fix-real-time",
+  "revision": 1,
+  "name": "21 Day Fix Real Time",
+  "family": "21 Day Fix Real Time",
+  "description": "The Real Time version of 21 Day Fix: a different 30-minute workout every day for three weeks, a week-to-week progression and bonus 10-minute ab workouts twice a week for the first two weeks, with an optional doubles week.",
+  "heroImage": "Assets/heroes/21-day-fix-real-time.jpg",
+  "accentColor": "#7B57B5",
+  "verification": "official",
+  "sources": [
+    {
+      "url": "https://bodiblog.wpenginepowered.com/wp-content/uploads/2017/12/21-Day-Fix-REAL-TIME-Workout-Calendar.pdf",
+      "confirms": "Official Beachbody 21 Day Fix REAL TIME calendar: all 21 days, the bonus 10-Minute Fix for Abs on Days 3, 5, 9 and 12 (encoded optional) and the doubles option for Days 15-21"
+    },
+    {
+      "url": "https://www.bodi.com/blog/workout-logs-and-schedules",
+      "confirms": "Bodi blog page that links the calendar PDF"
+    }
+  ],
+  "verifiedOn": "2026-12-11",
+  "tracks": [
+    {
+      "id": "standard",
+      "name": "Standard",
+      "phases": [
+        {
+          "name": "Weeks 1-3",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-lower-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-upper-fix"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-pilates-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-cardio-fix"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-dirty-30"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-yoga-fix"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-cardio-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-dirty-30"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-upper-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-yoga-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-lower-fix"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-pilates-fix"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-lower-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-upper-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-pilates-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-cardio-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-dirty-30"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-yoga-fix"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "doubles",
+      "name": "With Doubles (Days 15-21)",
+      "phases": [
+        {
+          "name": "Weeks 1-3",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-lower-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-upper-fix"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-pilates-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-cardio-fix"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-dirty-30"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-yoga-fix"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-cardio-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-dirty-30"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-upper-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-yoga-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-lower-fix"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-pilates-fix"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-lower-fix"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-pilates-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-10-minute-fix-abs"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-upper-fix"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-cardio-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-pilates-fix"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-cardio-fix"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-upper-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-dirty-30"
+                    },
+                    {
+                      "workoutId": "21-day-fix-real-time-lower-fix"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "21-day-fix-real-time-yoga-fix"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
