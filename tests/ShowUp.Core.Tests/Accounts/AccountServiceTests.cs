@@ -5,6 +5,7 @@ using ShowUp.Core.Accounts;
 using ShowUp.Core.Marking;
 using ShowUp.Core.Messages;
 using ShowUp.Core.Storage;
+using ShowUp.Core.Supabase;
 using ShowUp.Core.Tests.Entitlements;
 using ShowUp.Core.Tests.Storage;
 using ShowUp.Core.Tests.Tracking;
@@ -19,6 +20,7 @@ public sealed class AccountServiceTests : StorageTestBase
     private const string Bob = "bob@example.com";
 
     private readonly FakeSupabaseAuth _auth = new();
+    private readonly FakeAccountRest _rest = new();
     private readonly UserScope _scope = new();
     private readonly FakeEntitlementService _entitlements = new() { IsPro = true };
     private readonly WeakReferenceMessenger _messenger = new();
@@ -52,6 +54,7 @@ public sealed class AccountServiceTests : StorageTestBase
 
     private AccountService Create(ILocalDataClaim? claim = null) => new(
         _auth,
+        _rest,
         _scope,
         _entitlements,
         claim ?? new SqliteLocalDataClaim(Db, Time, Device),
@@ -373,6 +376,81 @@ public sealed class AccountServiceTests : StorageTestBase
         await reloaded.Task.WaitAsync(TimeSpan.FromSeconds(5));
     }
 
+    [TestMethod]
+    public async Task DeleteAccount_AsksTheServerToDeleteTheAccount()
+    {
+        await _account.SignInAsync(Alice, FakeSupabaseAuth.GoodCode, Answer(yes: true));
+
+        await _account.DeleteAccountAsync();
+
+        _rest.Calls.Should().Equal(AccountService.DeleteAccountFunction);
+    }
+
+    [TestMethod]
+    public async Task DeleteAccount_DeletesOnlyThisAccountsLocalRows()
+    {
+        await _tracking.EnrollAsync("signed-out", 1, "t", new DateOnly(2026, 12, 1));
+        await _account.SignInAsync(Bob, FakeSupabaseAuth.GoodCode, Answer(yes: false));
+        await _tracking.EnrollAsync("bob", 1, "t", new DateOnly(2026, 12, 1));
+        await _account.SignOutAsync();
+        await _account.SignInAsync(Alice, FakeSupabaseAuth.GoodCode, Answer(yes: false));
+        var alices = await _tracking.EnrollAsync("alice", 1, "t", new DateOnly(2026, 12, 1));
+        await _tracking.CrossSessionAsync(alices.Id, 0, 0, new DateOnly(2026, 12, 1));
+        _personalization.MarkerColor = MarkerColor.Blue;
+
+        await _account.DeleteAccountAsync();
+
+        var alice = FakeSupabaseAuth.UserIdOf(Alice);
+        (await AllRowsAsync<EnrollmentEntity>()).Select(e => e.UserId).Should().BeEquivalentTo([null, FakeSupabaseAuth.UserIdOf(Bob)]);
+        (await AllRowsAsync<CompletionEntity>()).Should().BeEmpty();
+        (await AllRowsAsync<SyncedSettingEntity>()).Should().NotContain(s => s.UserId == alice, "a pending setting is flushed before the rows go, not after");
+    }
+
+    [TestMethod]
+    public async Task DeleteAccount_SignsOutOnceAndShowsTheSignedOutRows()
+    {
+        await _tracking.EnrollAsync("signed-out", 1, "t", new DateOnly(2026, 12, 1));
+        await _account.SignInAsync(Alice, FakeSupabaseAuth.GoodCode, Answer(yes: false));
+        var announced = 0;
+        _messenger.Register<DataChangedMessage>(this, (_, _) => announced++);
+
+        await _account.DeleteAccountAsync();
+
+        _account.Current.Should().BeNull();
+        _scope.CurrentUserId.Should().BeNull();
+        _entitlements.Users.Should().EndWith((string?)null);
+        announced.Should().Be(1);
+        _account.SessionEnded.Should().BeFalse("the user ended it");
+        (await _tracking.GetActiveEnrollmentsAsync()).Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task DeleteAccount_ServerFails_TouchesNothingLocal()
+    {
+        await _account.SignInAsync(Alice, FakeSupabaseAuth.GoodCode, Answer(yes: false));
+        await _tracking.EnrollAsync("alice", 1, "t", new DateOnly(2026, 12, 1));
+        _rest.CallError = new SupabaseException(SupabaseErrorKind.Network, "offline");
+        var announced = 0;
+        _messenger.Register<DataChangedMessage>(this, (_, _) => announced++);
+
+        var act = () => _account.DeleteAccountAsync();
+
+        (await act.Should().ThrowAsync<SupabaseException>()).Which.Kind.Should().Be(SupabaseErrorKind.Network);
+        _account.Current.Should().NotBeNull();
+        _scope.CurrentUserId.Should().Be(FakeSupabaseAuth.UserIdOf(Alice));
+        (await AllRowsAsync<EnrollmentEntity>()).Should().ContainSingle().Which.UserId.Should().Be(FakeSupabaseAuth.UserIdOf(Alice));
+        announced.Should().Be(0);
+    }
+
+    [TestMethod]
+    public async Task DeleteAccount_SignedOut_Throws()
+    {
+        var act = () => _account.DeleteAccountAsync();
+
+        (await act.Should().ThrowAsync<SupabaseException>()).Which.Kind.Should().Be(SupabaseErrorKind.NotSignedIn);
+        _rest.Calls.Should().BeEmpty();
+    }
+
     private static async Task WaitUntilAsync(Func<bool> condition)
     {
         using CancellationTokenSource timeout = new(TimeSpan.FromSeconds(5));
@@ -390,5 +468,7 @@ public sealed class AccountServiceTests : StorageTestBase
         public Task<AnonymousProgress> GetAnonymousProgressAsync() => Task.FromResult(new AnonymousProgress(1, 0, 0));
 
         public Task<int> ClaimAsync(string userId) => throw new InvalidOperationException("database is locked");
+
+        public Task<int> DeleteAccountRowsAsync(string userId) => throw new InvalidOperationException("database is locked");
     }
 }

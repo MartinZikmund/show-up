@@ -15,11 +15,12 @@ public sealed class AccountViewModelTests
     private readonly FakeSyncStatus _sync = new();
     private readonly RecordingConfirmation _confirmation = new();
     private readonly FakeClaim _claim = new();
+    private readonly FakeAccountRest _rest = new();
     private readonly AccountViewModel _viewModel;
 
     public AccountViewModelTests()
     {
-        _viewModel = AccountTestFactory.CreateViewModel(AccountTestFactory.CreateService(_auth, _claim), _sync, _confirmation);
+        _viewModel = AccountTestFactory.CreateViewModel(AccountTestFactory.CreateService(_auth, _claim, rest: _rest), _sync, _confirmation);
         _viewModel.Activate();
     }
 
@@ -317,6 +318,49 @@ public sealed class AccountViewModelTests
     public void NormalizeCode_Pasted_KeepsSixDigits(string? input, string? expected) =>
         AccountViewModel.NormalizeCode(input).Should().Be(expected);
 
+    [TestMethod]
+    public async Task DeleteAccount_Confirmed_DeletesAndShowsTheSignedOutCard()
+    {
+        await SignedInAsync();
+
+        await _viewModel.DeleteAccountCommand.ExecuteAsync(null);
+
+        _confirmation.Destructive.Should().Equal("AccountDeleteTitle");
+        _rest.Calls.Should().ContainSingle();
+        _claim.DeletedFor.Should().Equal(FakeSupabaseAuth.UserIdOf("alice@example.com"));
+        _viewModel.IsSignedIn.Should().BeFalse();
+        _viewModel.IsEnteringEmail.Should().BeTrue();
+        _viewModel.Email.Should().BeEmpty();
+        _viewModel.HasError.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task DeleteAccount_Cancelled_KeepsTheAccount()
+    {
+        await SignedInAsync();
+        _confirmation.Result = ConfirmationResult.Denied;
+
+        await _viewModel.DeleteAccountCommand.ExecuteAsync(null);
+
+        _rest.Calls.Should().BeEmpty();
+        _claim.DeletedFor.Should().BeEmpty();
+        _viewModel.IsSignedIn.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task DeleteAccount_Offline_ShowsTheErrorAndKeepsEverything()
+    {
+        await SignedInAsync();
+        _rest.CallError = new SupabaseException(SupabaseErrorKind.Network, "offline");
+
+        await _viewModel.DeleteAccountCommand.ExecuteAsync(null);
+
+        _viewModel.ErrorText.Should().Be("AccountErrorNetwork");
+        _viewModel.IsSignedIn.Should().BeTrue();
+        _viewModel.IsBusy.Should().BeFalse();
+        _claim.DeletedFor.Should().BeEmpty();
+    }
+
     private async Task CodeSentAsync()
     {
         _viewModel.Email = "alice@example.com";
@@ -351,6 +395,14 @@ public sealed class AccountViewModelTests
             Choices.Add(title);
             return Task.FromResult(Choice);
         }
+
+        public List<string> Destructive { get; } = [];
+
+        public Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm)
+        {
+            Destructive.Add(title);
+            return Task.FromResult(Result);
+        }
     }
 
     private sealed class FakeClaim : ILocalDataClaim
@@ -364,6 +416,14 @@ public sealed class AccountViewModelTests
         public Task<int> ClaimAsync(string userId)
         {
             ClaimedFor.Add(userId);
+            return Task.FromResult(1);
+        }
+
+        public List<string> DeletedFor { get; } = [];
+
+        public Task<int> DeleteAccountRowsAsync(string userId)
+        {
+            DeletedFor.Add(userId);
             return Task.FromResult(1);
         }
     }

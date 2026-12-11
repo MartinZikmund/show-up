@@ -182,6 +182,8 @@ internal sealed class FaultyRest(ISupabaseRest inner) : ISupabaseRest
     public Task<IReadOnlyList<T>> SelectAsync<T>(string table, string? filter, string order, int offset, int limit, JsonTypeInfo<T> typeInfo, CancellationToken ct = default) =>
         inner.SelectAsync(table, filter, order, offset, limit, typeInfo, ct);
 
+    public Task CallAsync(string function, CancellationToken ct = default) => inner.CallAsync(function, ct);
+
     private async Task<IReadOnlyList<T>> WithExtrasAsync<T>(Task<IReadOnlyList<T>> page) => [.. await page, .. ExtraRows.OfType<T>()];
 
     private int Count(string op, string table) => _calls[(op, table)] = _calls.GetValueOrDefault((op, table)) + 1;

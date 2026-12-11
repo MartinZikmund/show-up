@@ -1,4 +1,5 @@
 using System.Diagnostics.CodeAnalysis;
+using System.Text.Json.Serialization.Metadata;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging.Abstractions;
 using MZikmund.Toolkit.WinUI.Services;
@@ -91,19 +92,49 @@ internal sealed class FakeSupabaseAuth : ISupabaseAuth
     public Task<string?> RefreshAfterRejectionAsync(string rejectedToken, CancellationToken ct = default) => Task.FromResult(Current?.AccessToken);
 }
 
+/// <summary>Only the RPC the account flow makes; sync isn't part of these tests.</summary>
+internal sealed class FakeAccountRest : ISupabaseRest
+{
+    public List<string> Calls { get; } = [];
+
+    public Exception? CallError { get; set; }
+
+    public Task CallAsync(string function, CancellationToken ct = default)
+    {
+        if (CallError is not null)
+        {
+            return Task.FromException(CallError);
+        }
+
+        Calls.Add(function);
+        return Task.CompletedTask;
+    }
+
+    public Task<IReadOnlyList<T>> UpsertAsync<T>(string table, IReadOnlyList<T> rows, JsonTypeInfo<T> typeInfo, CancellationToken ct = default) =>
+        throw new NotSupportedException();
+
+    public Task<IReadOnlyList<T>> SelectPageAsync<T>(string table, DateTimeOffset? cursor, Guid? lastId, int limit, JsonTypeInfo<T> typeInfo, CancellationToken ct = default) =>
+        throw new NotSupportedException();
+
+    public Task<IReadOnlyList<T>> SelectAsync<T>(string table, string? filter, string order, int offset, int limit, JsonTypeInfo<T> typeInfo, CancellationToken ct = default) =>
+        throw new NotSupportedException();
+}
+
 internal static class AccountTestFactory
 {
     public static AccountService CreateService(
         ISupabaseAuth? auth = null,
         ILocalDataClaim? claim = null,
         IEntitlementService? entitlements = null,
-        UserScope? scope = null)
+        UserScope? scope = null,
+        ISupabaseRest? rest = null)
     {
         WeakReferenceMessenger messenger = new();
         FakeCatalogService catalog = new();
         var enrollments = TestEnrollments.Create(new FakeTrackingRepository(TimeProvider.System), catalog, messenger);
         return new(
             auth ?? new FakeSupabaseAuth(),
+            rest ?? new FakeAccountRest(),
             scope ?? new UserScope(),
             entitlements ?? new FakeEntitlementService(),
             claim ?? new NoProgressClaim(),
@@ -126,6 +157,8 @@ internal static class AccountTestFactory
         public Task<AnonymousProgress> GetAnonymousProgressAsync() => Task.FromResult(new AnonymousProgress(0, 0, 0));
 
         public Task<int> ClaimAsync(string userId) => Task.FromResult(0);
+
+        public Task<int> DeleteAccountRowsAsync(string userId) => Task.FromResult(0);
     }
 }
 
