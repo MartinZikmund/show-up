@@ -205,6 +205,33 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         NotifyChanged();
     }
 
+    public async Task CatchUpAsync(Guid enrollmentId, int days)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(days);
+        var active = await RequireWritableAsync(enrollmentId);
+        var count = Math.Min(days, active.Calendar.DayCount);
+        if (count == 0)
+        {
+            return;
+        }
+
+        await _repository.BackfillAsync(active.Id, [.. RequiredSessions(active.Track, count, active.Calendar.DateOf)]);
+        NotifyChanged();
+    }
+
+    public async Task<Guid> AddFinishedAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, DateOnly endDate)
+    {
+        ArgumentNullException.ThrowIfNull(program);
+        ArgumentNullException.ThrowIfNull(track);
+        ArgumentOutOfRangeException.ThrowIfLessThan(endDate, startDate);
+
+        var dayCount = _catalog.GetTrackDays(track).Count;
+        var sessions = RequiredSessions(track, dayCount, day => Min(startDate.AddDays(day), endDate));
+        var created = await _repository.AddFinishedEnrollmentAsync(program.Id, program.Revision, track.Id, startDate, endDate, [.. sessions]);
+        NotifyChanged();
+        return created.Id;
+    }
+
     public async Task<bool> FinishAsync(Guid enrollmentId)
     {
         // Like EndAsync, allowed while read-only: it records what was done and changes no tracking.
@@ -276,6 +303,23 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
             throw new CustomProgramLockedException();
         }
     }
+
+    private IEnumerable<BackfillSession> RequiredSessions(ProgramTrack track, int dayCount, Func<int, DateOnly> dateOf)
+    {
+        var days = _catalog.GetTrackDays(track);
+        for (int day = 0; day < Math.Min(dayCount, days.Count); day++)
+        {
+            for (int session = 0; session < days[day].Sessions.Count; session++)
+            {
+                if (!days[day].Sessions[session].Optional)
+                {
+                    yield return new(day, session, dateOf(day));
+                }
+            }
+        }
+    }
+
+    private static DateOnly Min(DateOnly a, DateOnly b) => a < b ? a : b;
 
     private static Guid? ParseId(string? value) => Guid.TryParse(value, out var id) ? id : null;
 

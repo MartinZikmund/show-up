@@ -113,6 +113,23 @@ public sealed class StatsServiceTests
     }
 
     [TestMethod]
+    public async Task FinishedProgramAddedLater_CountsLikeAnyCrossesUpToItsEnd()
+    {
+        // Seven scheduled days (five workouts) finished in three: what's left counts on the last day, not after it.
+        var start = _today.AddDays(-20);
+        await _repository.AddFinishedEnrollmentAsync(
+            "old", 1, "t", start, start.AddDays(2),
+            [new(0, 0, start), new(1, 0, start.AddDays(1)), new(2, 0, start.AddDays(2)), new(3, 0, start.AddDays(2)), new(4, 0, start.AddDays(2))]);
+
+        var summary = await Create().GetAsync(fullHistory: true);
+
+        summary.TotalWorkouts.Should().Be(5);
+        summary.Heatmap.Where(d => d.Workouts > 0).Select(d => (d.Date, d.Workouts))
+            .Should().Equal((start, 1), (start.AddDays(1), 1), (start.AddDays(2), 3));
+        summary.Programs.Should().ContainSingle().Which.CrossedDays.Should().Be(3);
+    }
+
+    [TestMethod]
     public async Task Bonus_TakesKindAndLengthFromTheCatalog()
     {
         await _repository.LogBonusAsync("abs", "Abs", _today, null);

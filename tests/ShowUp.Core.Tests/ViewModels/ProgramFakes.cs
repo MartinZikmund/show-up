@@ -208,6 +208,37 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
 
     public Task ShiftAsync(Guid enrollmentId, DateOnly fromDate, int days) => Task.CompletedTask;
 
+    public Exception? CatchUpFailure { get; set; }
+
+    public List<(Guid Enrollment, int Days)> CatchUps { get; } = [];
+
+    public Task CatchUpAsync(Guid enrollmentId, int days)
+    {
+        if (CatchUpFailure is not null)
+        {
+            return Task.FromException(CatchUpFailure);
+        }
+
+        Calls.Add($"CatchUp:{days}");
+        CatchUps.Add((enrollmentId, days));
+        return Task.CompletedTask;
+    }
+
+    public Exception? AddFinishedFailure { get; set; }
+
+    public List<(WorkoutProgram Program, ProgramTrack Track, DateOnly Start, DateOnly End)> Finished { get; } = [];
+
+    public Task<Guid> AddFinishedAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, DateOnly endDate)
+    {
+        if (AddFinishedFailure is not null)
+        {
+            return Task.FromException<Guid>(AddFinishedFailure);
+        }
+
+        Finished.Add((program, track, startDate, endDate));
+        return Task.FromResult(Guid.NewGuid());
+    }
+
     public Task<IReadOnlyList<BonusWorkoutEntity>> GetBonusWorkoutsAsync(DateOnly from, DateOnly to) => Task.FromResult<IReadOnlyList<BonusWorkoutEntity>>([]);
 
     public Task<BonusWorkoutEntity> LogBonusAsync(string? workoutId, string title, DateOnly date, int? durationMinutes) =>

@@ -69,10 +69,12 @@ public sealed class StatsService(IActiveEnrollmentService enrollments, ICatalogS
             fullHistory ? HeatmapWeeks : 0);
     }
 
-    // A session counts on its calendar day, like the X on paper, not on the day the cross was drawn.
+    // A session counts on its calendar day, like the X on paper, not on the day the cross was drawn. A program
+    // finished in fewer days than it has (one added later) counts what's left on the day it ended, never after.
     private IEnumerable<ActivityEntry> SessionEntries(ActiveEnrollment record, IReadOnlyList<CompletedSession> completions, IReadOnlyDictionary<string, Workout> workouts)
     {
         var days = catalog.GetTrackDays(record.Track);
+        DateOnly? endedOn = record.Enrollment.EndedAt is { } ended ? LocalDateOf(ended) : null;
         foreach (var completion in completions)
         {
             if (completion.DayIndex < 0 || completion.DayIndex >= days.Count
@@ -87,8 +89,9 @@ public sealed class StatsService(IActiveEnrollmentService enrollments, ICatalogS
                 continue;
             }
 
+            var date = record.Calendar.DateOf(completion.DayIndex);
             yield return new ActivityEntry(
-                record.Calendar.DateOf(completion.DayIndex),
+                endedOn is { } end && date > end ? end : date,
                 workout?.DurationMinutes ?? 0,
                 workout?.Kind ?? WorkoutKind.Mixed,
                 IsBonus: false);

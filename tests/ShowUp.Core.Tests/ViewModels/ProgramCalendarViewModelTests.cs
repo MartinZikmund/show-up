@@ -718,6 +718,11 @@ public sealed class ProgramCalendarViewModelTests
 
         public Task ShiftAsync(Guid enrollmentId, DateOnly fromDate, int days) => Write(() => inner.ShiftAsync(enrollmentId, fromDate, days));
 
+        public Task CatchUpAsync(Guid enrollmentId, int days) => Write(() => inner.CatchUpAsync(enrollmentId, days));
+
+        public Task<Guid> AddFinishedAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, DateOnly endDate) =>
+            inner.AddFinishedAsync(program, track, startDate, endDate);
+
         public Task<IReadOnlyList<BonusWorkoutEntity>> GetBonusWorkoutsAsync(DateOnly from, DateOnly to) => inner.GetBonusWorkoutsAsync(from, to);
 
         public async Task<BonusWorkoutEntity> LogBonusAsync(string? workoutId, string title, DateOnly date, int? durationMinutes)
