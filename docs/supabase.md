@@ -19,6 +19,12 @@ supabase/
 Migrations are hand-written (imperative, no `supabase/schemas/`). Create a new one with
 `npx supabase@3 migration new <name>` (no Docker needed) and never edit a migration that has shipped.
 
+**Deployment order.** Push a migration before shipping the client that writes its columns. A storage v7 client sends
+`backfilled` on every completion: against a project without `20261211120000_completions_backfilled.sql` every completion
+push fails with PostgREST `PGRST204` (unknown column). Migrations that land out of timestamp order (for example the delete
+account migration from #113, which has a later timestamp, pushed before this one) make `supabase db push` refuse the
+older file until you pass `--include-all`.
+
 `config.toml` sets `auto_expose_new_tables = false`, matching hosted projects since 2026-10-30: a table
 is invisible to the Data API until a migration grants it. Seeding is off; the tests create their own rows.
 
