@@ -134,6 +134,7 @@ public sealed class SyncEngine
                 r.CompletedOnDayNumber = e.CompletedOnDayNumber;
                 r.CompletedAt = e.CompletedAt;
                 r.InkJson = e.InkJson;
+                r.Backfilled = e.Backfilled;
             },
             (r, e) =>
             {
@@ -143,6 +144,7 @@ public sealed class SyncEngine
                 e.CompletedOnDayNumber = r.CompletedOnDayNumber;
                 e.CompletedAt = r.CompletedAt;
                 e.InkJson = r.InkJson;
+                e.Backfilled = r.Backfilled;
             },
             logger),
         new SyncTable<ScheduleShiftEntity, ScheduleShiftRow>(
