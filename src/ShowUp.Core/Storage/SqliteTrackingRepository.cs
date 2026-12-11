@@ -9,8 +9,6 @@ public sealed class SqliteTrackingRepository(
     IUserScope user,
     IDeviceIdProvider device) : SqliteRepositoryBase(db, time, user, device), ITrackingRepository
 {
-    private const int MaxShiftDays = 30;
-
     public async Task<EnrollmentEntity> EnrollAsync(string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
     {
         var connection = await ConnectAsync();
@@ -267,7 +265,7 @@ public sealed class SqliteTrackingRepository(
     public async Task ShiftScheduleAsync(Guid enrollmentId, DateOnly fromDate, int days, int dayCount)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(days, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(days, MaxShiftDays);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(days, ScheduleShift.MaxDays);
 
         var connection = await ConnectAsync();
         EnrollmentEntity enrollment = await RequireActiveEnrollmentAsync(connection, enrollmentId);
