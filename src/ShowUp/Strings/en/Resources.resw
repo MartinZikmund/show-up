@@ -850,18 +850,6 @@
   <data name="ProFeaturePersonalizationPro" xml:space="preserve">
     <value>Pick any</value>
   </data>
-  <data name="ProFeatureSync" xml:space="preserve">
-    <value>Cloud sync</value>
-  </data>
-  <data name="ProFeatureSyncFree" xml:space="preserve">
-    <value>This device only</value>
-  </data>
-  <data name="ProFeatureSyncPro" xml:space="preserve">
-    <value>All your devices</value>
-  </data>
-  <data name="ProFeatureSyncSoon" xml:space="preserve">
-    <value>Coming soon</value>
-  </data>
   <data name="ProOffersHeader" xml:space="preserve">
     <value>Choose how to go Pro</value>
   </data>
@@ -1458,9 +1446,6 @@
   </data>
   <data name="SyncStatusSignInAgain" xml:space="preserve">
     <value>Sign in again to sync</value>
-  </data>
-  <data name="SyncStatusPaused" xml:space="preserve">
-    <value>Paused · Sync is a Pro feature</value>
   </data>
   <data name="SyncStatusFailed" xml:space="preserve">
     <value>Sync failed — will retry</value>

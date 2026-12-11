@@ -24,7 +24,7 @@ when a limit is exceeded, a heading is missing, or the description does not end 
   short description, never with a logo or artwork from the publisher. A store reviewer may still object to the one
   sentence that lists them; if so, shorten that sentence rather than dropping the disclaimer.
 - **Say only what the build does.** Cloud sync is not in the listing: it exists, but it is switched on by the
-  Supabase project, which is not live yet. Add a Pro line for it when it is.
+  Supabase project, which is not live yet. Sync is Free, so when it is live add it as a plain feature line, not a Pro one.
 - Category: Health & Fitness. Not a medical app; no health claims.
 
 ## Before the first submission

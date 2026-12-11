@@ -6,9 +6,6 @@ public static class FeatureGate
     public const int FreeReminders = 1;
     public const int ProReminders = 20;
 
-    /// <summary>Whether this build offers the feature; cloud sync needs a Supabase project, otherwise the paywall says "Coming soon".</summary>
-    public static bool IsAvailable(ProFeature feature, CloudSyncAvailability cloudSync) => feature is not ProFeature.CloudSync || cloudSync.IsAvailable;
-
     public static bool CanUse(ProFeature feature, bool isPro) => isPro;
 
     public static int MaxActivePrograms(bool isPro) => isPro ? int.MaxValue : 1;

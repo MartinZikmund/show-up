@@ -207,23 +207,11 @@ public sealed class ProViewModelTests
     }
 
     [TestMethod]
-    public void Features_NoSupabaseProject_SyncSaysComingSoon()
-    {
-        var sync = CreateViewModel(new FakeEntitlementService()).Features.Single(f => f.Title == "ProFeatureSync");
-
-        sync.Pro.Should().Be("ProFeatureSyncSoon");
-    }
+    public void Features_Sync_IsNotListedBecauseItIsFree() =>
+        CreateViewModel(new FakeEntitlementService()).Features.Should().NotContain(f => f.Title == "ProFeatureSync");
 
     [TestMethod]
-    public void Features_SupabaseProjectConfigured_SyncIsAProFeature()
-    {
-        var sync = CreateViewModel(new FakeEntitlementService(), syncConfigured: true).Features.Single(f => f.Title == "ProFeatureSync");
-
-        sync.Pro.Should().Be("ProFeatureSyncPro");
-    }
-
-    [TestMethod]
-    public void Features_AreLocalizedRows() => CreateViewModel(new FakeEntitlementService()).Features.Should().HaveCount(6);
+    public void Features_AreLocalizedRows() => CreateViewModel(new FakeEntitlementService()).Features.Should().HaveCount(5);
 
     private static async Task<ProViewModel> LoadedAsync(FakeEntitlementService service)
     {
@@ -232,6 +220,6 @@ public sealed class ProViewModelTests
         return viewModel;
     }
 
-    private static ProViewModel CreateViewModel(FakeEntitlementService service, RecordingLauncher? launcher = null, bool syncConfigured = false) =>
-        new(service, new FakeStringLocalizer(), new RecordingNavigationService(), launcher ?? new RecordingLauncher(), new ProLinks(new Uri("https://example.com/terms"), new Uri("https://example.com/privacy")), new CloudSyncAvailability(() => syncConfigured), NullLogger<ProViewModel>.Instance);
+    private static ProViewModel CreateViewModel(FakeEntitlementService service, RecordingLauncher? launcher = null) =>
+        new(service, new FakeStringLocalizer(), new RecordingNavigationService(), launcher ?? new RecordingLauncher(), new ProLinks(new Uri("https://example.com/terms"), new Uri("https://example.com/privacy")), NullLogger<ProViewModel>.Instance);
 }

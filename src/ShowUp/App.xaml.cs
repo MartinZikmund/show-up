@@ -380,7 +380,6 @@ public partial class App : Application, IApplication
             sp.GetRequiredService<SyncEngine>(),
             sp.GetRequiredService<ShowUpDatabase>(),
             sp.GetRequiredService<IUserScope>(),
-            sp.GetRequiredService<IEntitlementService>(),
             sp.GetRequiredService<DataChangeAnnouncer>(),
             sp.GetRequiredService<MZikmund.Toolkit.WinUI.Services.IPreferences>(),
             sp.GetRequiredService<TimeProvider>(),

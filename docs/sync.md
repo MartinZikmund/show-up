@@ -1,13 +1,11 @@
 # Sync
 
-How a signed-in Pro user's rows travel between this device and Supabase. The local SQLite database stays the
-source of truth: every screen reads and writes it, and sync runs in the background. Sync is a Pro feature
-(`FeatureGate.CanUse(ProFeature.CloudSync)`); signed out, without Pro, or in a build with no Supabase project it
-does nothing and deletes nothing.
+How a signed-in user's rows travel between this device and Supabase. The local SQLite database stays the
+source of truth: every screen reads and writes it, and sync runs in the background. Sync is Free: any signed-in user syncs, Pro or
+not, and a lapsed Pro keeps syncing. Signed out, or in a build with no Supabase project, it does nothing and deletes nothing.
 
 Whether a build offers sync at all is one answer, `CloudSyncAvailability` (registered in `App`: `SupabaseOptions.IsConfigured`,
-or the debug simulated sign-in). `FeatureGate.IsAvailable(ProFeature.CloudSync, availability)` reads it for both the
-paywall ("Coming soon" without a project) and `SyncService`, so they never disagree.
+or the debug simulated sign-in). `SyncService` reads it; the paywall does not list sync at all, because it is not a Pro difference.
 
 Server side (tables, RLS, `keep_newest_row`, `server_updated_at`): [supabase.md](./supabase.md). What syncs at all:
 [sync-classification.md](./sync-classification.md). Accounts and claiming signed-out rows: [accounts.md](./accounts.md).
@@ -94,7 +92,6 @@ tombstones every live completion of that session, and the next note or setting w
 | resume | window activation, at most once a minute |
 | 5 s after a local write | debounced; `LocalChanged` restarts the timer |
 | sign-in / account switch | `IUserScope.Changed` |
-| Pro regained | `IEntitlementService.Changed` while paused |
 | "Sync now" | Settings → Account, and the sign-out prompt; resets the backoff |
 
 One sync runs at a time; a request meanwhile makes it go round once more. A sync that applied remote rows sends one
@@ -105,20 +102,19 @@ re-reads the marker color, cross-off style and units, and `ReminderCoordinator` 
 |---|---|---|
 | `Off` | (card hidden) | no Supabase project |
 | `SignedOut` | | |
-| `Paused` | Paused · Sync is a Pro feature | no Pro; rows wait, nothing deleted |
 | `Syncing` | Syncing… | |
 | `Idle` | Last synced 5 minutes ago | last sync time per account per device (`LastSyncedAt.<hash>` preference) |
 | `Offline` | Offline — will retry | network, 5xx or rate limit: retry after 30 s, 1, 2, 5, then every 15 min (or `Retry-After`, capped at 15 min) |
 | `SignInAgain` | Sign in again to sync | the server rejected the session after the client's own refresh-and-retry; unsent rows stay pending, no retry |
 | `Failed` | Sync failed — will retry | a table the server rejected, or anything else; same backoff |
 
-Signing out with pending rows (`ISyncStatus.HasUnsyncedChangesAsync`, false when sync is off or paused) asks first:
+Signing out with pending rows (`ISyncStatus.HasUnsyncedChangesAsync`, false when sync is off) asks first:
 **Sync now** (then signs out if everything went up, otherwise says so and stays), **Sign out anyway**, or **Cancel**.
 
 ## Trying it without a hosted project
 
 Debug builds: Settings → Debugging → **Simulate sign-in** also routes sync to an `InMemorySyncServer`
-(`Services/Sync/DebugSupabaseRest`), so the status line, Sync now, the paused state (Pro override → Force Free) and
+(`Services/Sync/DebugSupabaseRest`), so the status line, Sync now, and
 the sign-out prompt work end to end. The fake server forgets everything on restart.
 
 ## Tests

@@ -18,7 +18,7 @@ and removed when you uninstall the app or clear its data.
 | When | What | Who receives it |
 |---|---|---|
 | You sign in (optional) | Your email address, to send you a one-time code | Supabase, our hosting provider |
-| You are signed in and have Pro | The tracking data listed above, so your other devices can show it | Supabase |
+| You are signed in | The tracking data listed above, so your other devices can show it | Supabase |
 | The app checks for catalog updates | A request for the workout catalog; no account and no identifier | Supabase |
 | You buy or restore Pro | The purchase | Google Play, the App Store or the Microsoft Store |
 | You have the Android or iOS app | Your purchase status, tied to an anonymous id, or to your account id once you sign in | RevenueCat |
