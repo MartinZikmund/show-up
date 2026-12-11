@@ -15,7 +15,6 @@ namespace ShowUp.Core.Tests.Sync;
 public sealed class SyncServiceTests
 {
     private SyncWorld _world = null!;
-    private readonly FakeEntitlementService _entitlements = new() { IsPro = true };
     private readonly WeakReferenceMessenger _messenger = new();
     private readonly MemoryPreferences _preferences = new();
     private int _announced;
@@ -47,64 +46,17 @@ public sealed class SyncServiceTests
     }
 
     [TestMethod]
-    public async Task Start_WithoutPro_IsPausedAndLeavesTheServerAlone()
+    public async Task Start_FreeUser_SyncsLikeAnyoneElse()
     {
-        _entitlements.IsPro = false;
         var phone = _world.AddDevice("phone");
         await phone.Reminders.AddAsync(60, 1);
         var service = Create(phone);
 
         await service.StartAsync();
-
-        service.State.Should().Be(SyncState.Paused);
-        phone.Rest.Upserts.Should().Be(0);
-        (await service.HasUnsyncedChangesAsync()).Should().BeFalse("nothing would sync anyway");
-    }
-
-    [TestMethod]
-    public async Task ProRegained_SyncsAgain()
-    {
-        _entitlements.IsPro = false;
-        var phone = _world.AddDevice("phone");
-        await phone.Reminders.AddAsync(60, 1);
-        var service = Create(phone);
-        await service.StartAsync();
-
-        _entitlements.SetPro(true);
         await service.WaitForIdleAsync();
 
         service.State.Should().Be(SyncState.Idle);
         _world.Server.Rows("reminders").Should().ContainSingle();
-    }
-
-    [TestMethod]
-    public async Task ProLapses_ShowsPaused()
-    {
-        var phone = _world.AddDevice("phone");
-        var service = Create(phone);
-        await service.StartAsync();
-        await service.WaitForIdleAsync();
-
-        _entitlements.SetPro(false);
-
-        service.State.Should().Be(SyncState.Paused);
-    }
-
-    [TestMethod]
-    public async Task ProLapsesMidPass_StaysPausedWhenThePassEnds()
-    {
-        var phone = _world.AddDevice("phone");
-        phone.Rest.Fault = (_, _, _) =>
-        {
-            _entitlements.SetPro(false);
-            return null;
-        };
-        var service = Create(phone);
-
-        await service.StartAsync();
-        await service.WaitForIdleAsync();
-
-        service.State.Should().Be(SyncState.Paused);
     }
 
     [TestMethod]
@@ -333,7 +285,6 @@ public sealed class SyncServiceTests
             device.Engine,
             device.Db,
             device.User,
-            _entitlements,
             new DataChangeAnnouncer(enrollments, catalog, _messenger),
             _preferences,
             device.Clock,

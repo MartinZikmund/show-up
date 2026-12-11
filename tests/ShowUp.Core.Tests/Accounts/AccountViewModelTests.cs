@@ -194,7 +194,6 @@ public sealed class AccountViewModelTests
     [DataRow(SyncState.Syncing, "SyncStatusSyncing")]
     [DataRow(SyncState.Offline, "SyncStatusOffline")]
     [DataRow(SyncState.SignInAgain, "SyncStatusSignInAgain")]
-    [DataRow(SyncState.Paused, "SyncStatusPaused")]
     [DataRow(SyncState.Failed, "SyncStatusFailed")]
     [DataRow(SyncState.Idle, "SyncStatusNever")]
     public async Task SyncStatus_State_ShowsIt(SyncState state, string expected)
@@ -237,9 +236,8 @@ public sealed class AccountViewModelTests
     }
 
     [TestMethod]
-    [DataRow(SyncState.Paused)]
     [DataRow(SyncState.Syncing)]
-    public async Task SyncNow_PausedOrRunning_IsDisabled(SyncState state)
+    public async Task SyncNow_WhileRunning_IsDisabled(SyncState state)
     {
         await SignedInAsync();
 
