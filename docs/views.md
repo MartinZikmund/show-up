@@ -52,3 +52,9 @@ services.AddTransient<SettingsViewModel>();
 Never `new` a view model or assign `DataContext` by hand — `ViewBase<TViewModel>` resolves it from
 the per-window scope. The full recipe, including where the view model belongs, is in
 `.claude/rules/architecture.md`.
+
+## A page with a second view model
+
+`ViewBase` only drives its own view model. When a page also hosts a control bound to another one (the Calendar
+page and `TodayViewModel`), the page resolves it from `WindowShell.ServiceProvider` on `Loaded` and calls
+`ViewCreated`, `ViewLoaded` and `ViewUnloaded` itself. See `ProgramCalendarView`.

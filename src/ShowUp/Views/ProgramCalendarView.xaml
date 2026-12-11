@@ -5,5 +5,33 @@
     xmlns:controls="using:ShowUp.Controls"
     xmlns:local="using:ShowUp.Views">
 
-    <controls:ProgramCalendarControl ViewModel="{x:Bind ViewModel, Mode=OneWay}" />
+    <Grid x:Name="RootGrid" SizeChanged="RootGrid_SizeChanged">
+        <Grid.RowDefinitions>
+            <RowDefinition x:Name="PanelRow" Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition x:Name="PanelColumn" Width="*" />
+            <ColumnDefinition x:Name="CalendarColumn" Width="0" />
+        </Grid.ColumnDefinitions>
+
+        <!--  Today: pinned above the grid, beside it when wide  -->
+        <ScrollViewer
+            x:Name="PanelScroller"
+            VerticalScrollBarVisibility="Auto"
+            Visibility="Collapsed">
+            <Border
+                x:Name="PanelHost"
+                MaxWidth="640"
+                Padding="16,12,16,12"
+                HorizontalAlignment="Stretch">
+                <controls:TodayPanel x:Name="Panel" ViewModel="{x:Bind TodayViewModel, Mode=OneWay}" />
+            </Border>
+        </ScrollViewer>
+
+        <controls:ProgramCalendarControl
+            x:Name="CalendarHost"
+            Grid.Row="1"
+            ViewModel="{x:Bind ViewModel, Mode=OneWay}" />
+    </Grid>
 </local:ProgramCalendarViewBase>

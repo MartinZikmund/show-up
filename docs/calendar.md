@@ -60,7 +60,7 @@ so it's unit-tested with `FakeTimeProvider`) and when the window is activated on
 
 `ProgramCalendarControl` (`src/ShowUp/Controls`) holds the header (program name, streak with the
 vector flame, Shift schedule), the grid and the empty state, and takes the view model as
-`ViewModel`. `ProgramCalendarView` hosts it; Today embeds it side by side once its page is 1120 px wide (intentional: below that the cells cramp).
+`ViewModel`. `ProgramCalendarView` hosts it together with the Today panel ([today.md](./today.md)): above the grid when narrow, beside it from 1120 px page width (intentional: below that the cells cramp).
 
 - `CalendarWeekCells` is a panel of seven equal square columns, capped at 136 px per cell.
 - `CalendarDayCell` is a `Button` filled from code (not x:Bind), so a recycled row lands its
@@ -70,6 +70,9 @@ vector flame, Shift schedule), the grid and the empty state, and takes the view 
   marker on paper; the day number and date sit above them on a translucent backplate
   (`CalendarCellPlateBrush`), and the bonus sticker sits on top. Missed training days
   get a faint hatch. Below 64 px a cell shows only the day number, session ticks and "Rest".
+
+The grid opens scrolled to `ProgramCalendarViewModel.CurrentWeekIndex` (today's week; the first week before the
+start, the last after the end) whenever the weeks are built, which only happens when the program changes.
 
 The shift and bonus dialogs live behind `ICalendarPrompts`; the empty state's Browse programs
 goes through `ISectionNavigator` (the window's `WindowShellViewModel`).

@@ -10,7 +10,7 @@ public sealed partial class BottomTabBar : UserControl
         nameof(SelectedSection),
         typeof(NavigationSection),
         typeof(BottomTabBar),
-        new PropertyMetadata(NavigationSection.Today, (d, _) => ((BottomTabBar)d).UpdateCheckedTab()));
+        new PropertyMetadata(NavigationSection.Calendar, (d, _) => ((BottomTabBar)d).UpdateCheckedTab()));
 
     public static readonly DependencyProperty NavigateCommandProperty = DependencyProperty.Register(
         nameof(NavigateCommand),
@@ -25,7 +25,6 @@ public sealed partial class BottomTabBar : UserControl
         InitializeComponent();
         _tabs = new()
         {
-            [NavigationSection.Today] = TodayTab,
             [NavigationSection.Calendar] = CalendarTab,
             [NavigationSection.Programs] = ProgramsTab,
             [NavigationSection.History] = HistoryTab,

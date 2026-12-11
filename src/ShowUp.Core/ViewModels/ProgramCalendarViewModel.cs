@@ -79,6 +79,29 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
     public ObservableCollection<CalendarWeekViewModel> Weeks { get; } = [];
 
+    /// <summary>The week to open on: today's, else the first (not started) or last (over).</summary>
+    public int CurrentWeekIndex
+    {
+        get
+        {
+            int lastStarted = 0;
+            for (int i = 0; i < Weeks.Count; i++)
+            {
+                if (Weeks[i].Days.Any(d => d.IsToday))
+                {
+                    return i;
+                }
+
+                if (Weeks[i].Days.Any(d => !d.IsFuture))
+                {
+                    lastStarted = i;
+                }
+            }
+
+            return lastStarted;
+        }
+    }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsEditable))]
     public partial bool HasEnrollment { get; private set; }

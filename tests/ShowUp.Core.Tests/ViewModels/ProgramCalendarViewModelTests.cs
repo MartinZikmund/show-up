@@ -127,6 +127,36 @@ public sealed class ProgramCalendarViewModelTests
     }
 
     [TestMethod]
+    public async Task CurrentWeekIndex_TodayInSecondWeek_PointsAtIt()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-9), [.. Enumerable.Repeat("run", 20)]);
+
+        viewModel.CurrentWeekIndex.Should().Be(1);
+    }
+
+    [TestMethod]
+    public async Task CurrentWeekIndex_ProgramStartsInFuture_IsFirstWeek()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(5), [.. Enumerable.Repeat("run", 20)]);
+
+        viewModel.CurrentWeekIndex.Should().Be(0);
+    }
+
+    [TestMethod]
+    public async Task CurrentWeekIndex_ProgramAlreadyOver_IsLastWeek()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-30), [.. Enumerable.Repeat("run", 9)]);
+
+        viewModel.CurrentWeekIndex.Should().Be(1);
+    }
+
+    [TestMethod]
+    public void CurrentWeekIndex_NoEnrollment_IsZero()
+    {
+        CreateViewModel(new FakeCatalogService()).CurrentWeekIndex.Should().Be(0);
+    }
+
+    [TestMethod]
     public async Task Load_Enrollment_GroupsDaysIntoProgramWeeks()
     {
         var viewModel = await LoadAsync(_today, [.. Enumerable.Repeat("run", 9)]);

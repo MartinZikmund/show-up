@@ -33,7 +33,7 @@ One page per topic. Keep it that way.
 - [sync-classification.md](./sync-classification.md) — which settings and rows follow the user across devices and which stay on this one.
 - [sync.md](./sync.md) — the sync engine: dirty marker, push and pull, cursors and overlap, last writer wins, triggers, states and the sign-out prompt.
 - [theme.md](./theme.md) — marker color picker, how it repaints live, and the grain paper background.
-- [today.md](./today.md) — the Today page, the shared crossing flow, and bonus workouts.
+- [today.md](./today.md) — the Today panel (pinned on the Calendar page), the shared crossing flow, and bonus workouts.
 - [views.md](./views.md) — `ViewBase<TViewModel>`, `IViewBase`, and how views resolve their view models.
 
 ## Release

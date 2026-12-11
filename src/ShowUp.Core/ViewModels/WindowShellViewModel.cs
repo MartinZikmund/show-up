@@ -18,7 +18,7 @@ public partial class WindowShellViewModel : ObservableObject, ISectionNavigator
     public partial string Title { get; set; } = "";
 
     [ObservableProperty]
-    public partial NavigationSection SelectedSection { get; set; } = NavigationSection.Today;
+    public partial NavigationSection SelectedSection { get; set; } = NavigationSection.Calendar;
 
     [ObservableProperty]
     public partial bool IsLoading { get; set; }
@@ -40,9 +40,6 @@ public partial class WindowShellViewModel : ObservableObject, ISectionNavigator
 
         switch (section)
         {
-            case NavigationSection.Today:
-                _navigationService.Navigate<TodayViewModel>();
-                break;
             case NavigationSection.Calendar:
                 _navigationService.Navigate<ProgramCalendarViewModel>();
                 break;
