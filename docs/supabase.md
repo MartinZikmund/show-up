@@ -12,6 +12,7 @@ supabase/
   migrations/<timestamp>_initial.sql  # schema, RLS, grants, triggers
   migrations/<timestamp>_catalog_heroes_bucket.sql  # public Storage bucket for program hero images
   migrations/<timestamp>_completions_backfilled.sql  # completions.backfilled (storage v7)
+  migrations/<timestamp>_enrollments_tracking_mode.sql  # enrollments.mode, mode_history (storage v8)
   tests/*_test.sql                    # pgTAP, run by `supabase test db`
 .github/workflows/supabase.yml        # CI: start, reset, test, lint, advisors
 ```
@@ -19,7 +20,8 @@ supabase/
 Migrations are hand-written (imperative, no `supabase/schemas/`). Create a new one with
 `npx supabase@3 migration new <name>` (no Docker needed) and never edit a migration that has shipped.
 
-**Deployment order.** Push a migration before shipping the client that writes its columns. A storage v7 client sends
+**Deployment order.** Push a migration before shipping the client that writes its columns. A storage v8 client sends
+`mode` and `mode_history` on every enrollment, so `20261212100000_enrollments_tracking_mode.sql` must be live first. A storage v7 client sends
 `backfilled` on every completion: against a project without `20261211120000_completions_backfilled.sql` every completion
 push fails with PostgREST `PGRST204` (unknown column). Migrations that land out of timestamp order (for example the delete
 account migration from #113, which has a later timestamp, pushed before this one) make `supabase db push` refuse the
@@ -93,6 +95,8 @@ Catalog tables (written by the publish job, read by the app):
 | `CompletedAt` | `DateTimeOffset` | `completed_at` | `timestamptz not null` | as `CreatedAt` |
 | `*DayNumber` (`StartDayNumber`, `CompletedOnDayNumber`, `FromDayNumber`, `DayNumber`) | `int` | `start_day_number`, ... | `int` | unchanged: `DateOnly.DayNumber` (days since 0001-01-01), not a `date` |
 | `EndReason` | `EnrollmentEndReason?` | `end_reason` | `int` | enum value: 0 Finished, 1 Abandoned |
+| `Mode` | `TrackingMode` | `mode` | `int not null default 0` | enum value: 0 Lenient, 1 Strict (checked) |
+| `ModeHistory` | `string?` | `mode_history` | `text` | as is, capped at 4 KB; see [tracking-modes.md](./tracking-modes.md) |
 | `Enabled`, `Backfilled` | `bool` (integer) | `enabled`, `backfilled` | `boolean` | `completions.backfilled` is `not null default false` |
 | `Value` | `double?` | `value` | `double precision` | |
 | `InkJson`, `ProgramJson`, other strings | `string` | `ink_json`, `program_json`, ... | `text` | as is; JSON stays `text` so it round-trips byte for byte |
@@ -201,6 +205,8 @@ delete from auth.users where id = (select auth.uid());
 - `catalog_heroes_bucket_test.sql`: the `catalog-heroes` bucket is public, 2 MiB, webp/png/jpeg only; no
   `storage.objects` policy for `anon`/`authenticated`; neither can upload or list.
 - `completions_backfilled_test.sql`: `completions.backfilled` is a non-null boolean defaulting to `false`.
+- `enrollments_tracking_mode_test.sql`: `enrollments.mode` is a non-null int defaulting to 0, only 0 and 1 are accepted,
+  and `mode_history` over 4 KB is refused.
 - `schema_security_test.sql`: the exact table list, RLS everywhere, no `DELETE`/`ALL` policies, no
   user-table privileges for `anon`/`service_role`, no `DELETE`/`TRUNCATE` for `authenticated`, no
   `SECURITY DEFINER` in `public` but `delete_my_account` (never executable by `anon`, empty `search_path`), the trigger on every user table, every user-table policy

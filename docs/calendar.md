@@ -42,7 +42,7 @@ Tapping a day (`CrossNextCommand`):
 
 | Day | What happens |
 | --- | --- |
-| Future | `ShakeRequested` is set, nothing is written |
+| Locked (`IsLocked`: future, or in strict mode older than yesterday, or yesterday after noon) | `ShakeRequested` is set, nothing is written |
 | Nothing left (`CanCross` false) | the cell offers "Uncross last session" instead (a day detail sheet replaces this later) |
 | Otherwise, Draw it yourself | `ICrossMoment.DrawAsync` with `MarkerAppearance.Outcomes`, then `CrossAsync` with the ink |
 | Otherwise, Auto marker | `CrossAsync`, then the cross moment if `CrossMomentPolicy.ShouldShow(mode, isToday)`, else the X animates in the cell |
@@ -52,8 +52,12 @@ session. A second tap on a day while its write is in flight is ignored. When a c
 the X big, the cell lands it without animating. A shift with nothing left to move says so through
 `IDialogService`.
 
+Which days can be crossed, whether the schedule can shift and the streak all come from `TrackingRules`
+(strict or lenient, see [tracking-modes.md](./tracking-modes.md)). In strict mode Shift schedule explains instead of
+asking while a missed day sits behind today. The header's mode button switches the program's mode from today on.
+
 The view model refreshes on `TrackingChangedMessage` (skipped while its own write is in flight,
-since it refreshes itself right after), at local midnight (a `TimeProvider` timer,
+since it refreshes itself right after), at local midnight and noon (when a strict yesterday closes; a `TimeProvider` timer,
 so it's unit-tested with `FakeTimeProvider`) and when the window is activated on a new day.
 
 ## The control

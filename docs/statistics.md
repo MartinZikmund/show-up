@@ -12,6 +12,8 @@ The Statistics page shows how much you actually did: workouts per week, what kin
 
 A *workout* is a crossed session that isn't rest, or a bonus workout. A session counts on its **calendar day**, like the X on paper, not on the day you drew the cross: catching up five days on Sunday does not look like five workouts on Sunday.
 
+Best streaks follow each program's tracking mode: lenient forgives one missed training day per calendar week, strict forgives none (see [tracking-modes.md](./tracking-modes.md)).
+
 Crosses marked in bulk for days before the app (backfilled, see [programs.md](./programs.md#starting-a-program-already-under-way) and [history.md](./history.md#adding-a-program-you-finished)) count like any other: in totals, bars, the heatmap, completion rates and streaks. A program added as finished in fewer days than it has counts what's left on the day it ended, never after.
 
 ## Why bars count workouts, not minutes

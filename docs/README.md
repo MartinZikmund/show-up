@@ -34,6 +34,7 @@ One page per topic. Keep it that way.
 - [sync.md](./sync.md) — the sync engine: dirty marker, push and pull, cursors and overlap, last writer wins, triggers, states and the sign-out prompt.
 - [theme.md](./theme.md) — marker color picker, how it repaints live, and the grain paper background.
 - [today.md](./today.md) — the Today panel (pinned on the Calendar page), the shared crossing flow, and bonus workouts.
+- [tracking-modes.md](./tracking-modes.md) — strict and lenient tracking: what each allows, switching mid-program, the streak rules and the grace day.
 - [views.md](./views.md) — `ViewBase<TViewModel>`, `IViewBase`, and how views resolve their view models.
 
 ## Release
