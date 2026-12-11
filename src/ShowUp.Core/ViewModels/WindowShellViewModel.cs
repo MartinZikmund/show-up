@@ -33,7 +33,8 @@ public partial class WindowShellViewModel : ObservableObject, ISectionNavigator
     [RelayCommand]
     public void NavigateToSection(NavigationSection section)
     {
-        if (_navigationService.CurrentSection == section)
+        // A sub-page (results, details) keeps the section but has a back stack: the tab should still bring the root back.
+        if (_navigationService.CurrentSection == section && !_navigationService.CanGoBack)
         {
             return;
         }
