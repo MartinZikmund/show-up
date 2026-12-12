@@ -496,10 +496,9 @@ public partial class ProgramDetailViewModel : ViewModelBase
                         day.IsRestDay(_workouts)));
                 }
 
-                weeks.Add(new WeekPreview(
-                    _localizer["CalendarWeekFormat", weekNumber].Value,
-                    track.Phases.Count > 1 ? phase.Name : "",
-                    days));
+                string label = _localizer["CalendarWeekFormat", weekNumber].Value;
+                bool showsPhase = track.Phases.Count > 1 && !PhaseNaming.RepeatsWeekLabel(phase.Name, label, weekNumber);
+                weeks.Add(new WeekPreview(label, showsPhase ? phase.Name : "", days));
             }
         }
 

@@ -90,6 +90,17 @@ public sealed class ProgramDetailViewModelTests
     }
 
     [TestMethod]
+    public async Task Detail_WeekPreview_HidesPhaseNamedLikeItsWeek()
+    {
+        var program = TestCatalog.Program("p", 1, "run");
+        ScheduleWeek Week() => new([new ScheduleDay([new ScheduledSession("run")])]);
+        var track = program.Tracks[0] with { Phases = [new ProgramPhase("Week 1", [Week()]), new ProgramPhase("Build", [Week()])] };
+        var viewModel = await LoadAsync(program with { Tracks = [track] });
+
+        viewModel.WeekPreviews.Select(w => w.PhaseName).Should().Equal("", "Build");
+    }
+
+    [TestMethod]
     public async Task Detail_SelectingAnotherTrack_RebuildsThePreview()
     {
         var program = TwoTracks();
