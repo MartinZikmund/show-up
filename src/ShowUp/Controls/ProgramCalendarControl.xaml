@@ -64,6 +64,7 @@
                                 Style="{StaticResource BodyStrongTextBlockStyle}"
                                 Text="{x:Bind ViewModel.StreakText, Mode=OneWay}" />
                             <TextBlock
+                                x:Name="LongestStreakText"
                                 VerticalAlignment="Center"
                                 AutomationProperties.AutomationId="CalendarLongestStreak"
                                 Foreground="{ThemeResource MutedTextBrush}"
@@ -208,9 +209,21 @@
 
         <VisualStateManager.VisualStateGroups>
             <VisualStateGroup x:Name="WidthStates">
-                <VisualState x:Name="Narrow">
+                <VisualState x:Name="Tiny">
                     <VisualState.StateTriggers>
                         <AdaptiveTrigger MinWindowWidth="0" />
+                    </VisualState.StateTriggers>
+                    <VisualState.Setters>
+                        <Setter Target="ContentPanel.Padding" Value="16,12,16,24" />
+                        <Setter Target="ShiftButtonText.Visibility" Value="Collapsed" />
+                        <Setter Target="ResultsButtonText.Visibility" Value="Collapsed" />
+                        <Setter Target="NotesButtonText.Visibility" Value="Collapsed" />
+                        <Setter Target="LongestStreakText.Visibility" Value="Collapsed" />
+                    </VisualState.Setters>
+                </VisualState>
+                <VisualState x:Name="Narrow">
+                    <VisualState.StateTriggers>
+                        <AdaptiveTrigger MinWindowWidth="360" />
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="ContentPanel.Padding" Value="16,12,16,24" />

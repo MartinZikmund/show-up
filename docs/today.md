@@ -10,7 +10,7 @@ is the landing page (cold start, reminder taps and notification clicks all open 
 `ProgramCalendarControl`. The page resolves `TodayViewModel` itself and forwards its load, unload and
 date-change refresh, since `ViewBase` only drives the calendar's view model. See [calendar.md](./calendar.md).
 
-- **Narrow:** the panel sits above the grid and takes at most 45% of the page height before it scrolls on its
+- **Narrow:** the panel sits above the grid and takes at most 60% of the page height before it scrolls on its
   own; the grid fills the rest and opens on the current week.
 - **Wide** (the page itself 1120 px or more, not the window: the nav pane takes some, and it keeps calendar
   cells at 84 px or more): the panel (400 px) sits beside the grid.

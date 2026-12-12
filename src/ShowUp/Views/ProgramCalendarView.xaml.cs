@@ -14,7 +14,7 @@ public sealed partial class ProgramCalendarView : ProgramCalendarViewBase
     private const double SideBySideWidth = 1120;
 
     /// <summary>Share of the page the stacked panel may take before it scrolls on its own.</summary>
-    private const double StackedPanelMaxShare = 0.45;
+    private const double StackedPanelMaxShare = 0.6;
 
     private Window? _window;
     private bool _isWide;
@@ -91,13 +91,13 @@ public sealed partial class ProgramCalendarView : ProgramCalendarViewBase
     private void UpdateLayoutState()
     {
         bool showPanel = IsLoaded && TodayViewModel?.HasEnrollment == true;
-        PanelScroller.Visibility = showPanel ? Visibility.Visible : Visibility.Collapsed;
+        PanelFrame.Visibility = showPanel ? Visibility.Visible : Visibility.Collapsed;
 
         if (showPanel && _isWide)
         {
-            Grid.SetRow(PanelScroller, 0);
-            Grid.SetRowSpan(PanelScroller, 2);
-            Grid.SetColumn(PanelScroller, 0);
+            Grid.SetRow(PanelFrame, 0);
+            Grid.SetRowSpan(PanelFrame, 2);
+            Grid.SetColumn(PanelFrame, 0);
             Grid.SetRow(CalendarHost, 0);
             Grid.SetRowSpan(CalendarHost, 2);
             Grid.SetColumn(CalendarHost, 1);
@@ -106,12 +106,13 @@ public sealed partial class ProgramCalendarView : ProgramCalendarViewBase
             CalendarColumn.Width = new GridLength(1, GridUnitType.Star);
             PanelScroller.MaxHeight = double.PositiveInfinity;
             PanelHost.MaxWidth = 420;
+            PanelFrame.BorderThickness = new Thickness(0, 0, 1, 0);
         }
         else
         {
-            Grid.SetRow(PanelScroller, 0);
-            Grid.SetRowSpan(PanelScroller, 1);
-            Grid.SetColumn(PanelScroller, 0);
+            Grid.SetRow(PanelFrame, 0);
+            Grid.SetRowSpan(PanelFrame, 1);
+            Grid.SetColumn(PanelFrame, 0);
             Grid.SetRow(CalendarHost, 1);
             Grid.SetRowSpan(CalendarHost, 1);
             Grid.SetColumn(CalendarHost, 0);
@@ -120,6 +121,7 @@ public sealed partial class ProgramCalendarView : ProgramCalendarViewBase
             CalendarColumn.Width = new GridLength(0);
             PanelScroller.MaxHeight = _height > 0 ? _height * StackedPanelMaxShare : double.PositiveInfinity;
             PanelHost.MaxWidth = 640;
+            PanelFrame.BorderThickness = new Thickness(0, 0, 0, 1);
         }
     }
 
