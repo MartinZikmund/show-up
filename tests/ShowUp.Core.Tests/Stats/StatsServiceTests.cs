@@ -7,6 +7,7 @@ using ShowUp.Core.Stats;
 using ShowUp.Core.Storage;
 using ShowUp.Core.Tests.Entitlements;
 using ShowUp.Core.Tests.Tracking;
+using ShowUp.Core.Tracking;
 
 namespace ShowUp.Core.Tests.Stats;
 
@@ -53,6 +54,25 @@ public sealed class StatsServiceTests
         summary.Weeks.Should().HaveCount(StatsService.FreeWeeks);
         summary.Heatmap.Should().BeEmpty();
         summary.Programs.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    [DataRow(TrackingMode.Lenient, 4)]
+    [DataRow(TrackingMode.Strict, 2)]
+    public async Task Pro_BestStreak_FollowsTheProgramsMode(TrackingMode mode, int expected)
+    {
+        // "old": run, run, abs, run, run from Mon Nov 16; the abs day (Wed) is missed.
+        var program = await _repository.EnrollAsync("old", 1, "t", _today.AddDays(-5));
+        foreach (var day in new[] { 0, 1, 3, 4 })
+        {
+            await _repository.CrossSessionAsync(program.Id, day, 0, _today.AddDays(day - 5));
+        }
+
+        program.Mode = mode;
+
+        var summary = await Create().GetAsync(fullHistory: true);
+
+        summary.Programs.Should().ContainSingle().Which.LongestStreak.Should().Be(expected);
     }
 
     [TestMethod]
