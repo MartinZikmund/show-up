@@ -140,9 +140,9 @@ The principle: **a user must never lose a program unfairly.**
 
 ## Storage and sync
 
-Storage v9 adds, on `EnrollmentEntity`, `StrikesSinceDayNumber` (null = off), `StrikesPausedOnDayNumber` and `StrikesCarried`
+Storage v9 adds, on `EnrollmentEntity`, `StrikesSinceDayNumber` (null until first on), `StrikesOff`, `StrikesPausedOnDayNumber` and `StrikesCarried`
 (day indexes, `"3;5"`) for the read-only pause, and `WeekStart` (null on older programs); and on `CompletionEntity`,
-`CompletedOffsetMinutes` (null on older rows). They sync as `enrollments.strikes_since_day_number`,
+`CompletedOffsetMinutes` (null on older rows). They sync as `enrollments.strikes_since_day_number`, `strikes_off`,
 `strikes_paused_on_day_number`, `strikes_carried`, `week_start` and `completions.completed_offset_minutes`, and `end_reason`
 gains 2 (Failed). Server migration `20261212160000_enrollments_three_strikes.sql` adds the columns and checks `end_reason`
 (0, 1 or 2), `week_start` (0-6), `strikes_carried` (1 KB) and the offset (±18 h); `InMemorySyncServer` mirrors these checks
