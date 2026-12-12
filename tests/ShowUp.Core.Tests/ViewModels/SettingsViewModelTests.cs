@@ -312,7 +312,7 @@ public sealed class SettingsViewModelTests
     }
 
     private static SettingsViewModel CreateViewModel(FakeAppPreferences preferences, IMessenger? messenger = null, FakeEntitlementService? entitlements = null) =>
-        new(new FakeStringLocalizer(), preferences, new FakeThemeManager(), new FakePreferences(), new FakeApplication(), messenger ?? new WeakReferenceMessenger(), entitlements ?? new FakeEntitlementService(), new RecordingNavigationService(), Accounts.AccountTestFactory.CreateViewModel());
+        new(new FakeStringLocalizer(), preferences, new FakeThemeManager(), new FakePreferences(), new FakeApplication(), messenger ?? new WeakReferenceMessenger(), entitlements ?? new FakeEntitlementService(), new RecordingNavigationService(), Accounts.AccountTestFactory.CreateViewModel(), new CreditsViewModel(new FakeStringLocalizer(), new Entitlements.RecordingLauncher()));
 
     private sealed class FakeAppPreferences : IAppPreferences
     {
