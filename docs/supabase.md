@@ -22,7 +22,7 @@ Migrations are hand-written (imperative, no `supabase/schemas/`). Create a new o
 `npx supabase@3 migration new <name>` (no Docker needed) and never edit a migration that has shipped.
 
 **Deployment order.** Push a migration before shipping the client that writes its columns. A storage v9 client sends
-`strikes_since_day_number`, `strikes_paused_on_day_number`, `strikes_carried` and `week_start` on every enrollment and
+`strikes_since_day_number`, `strikes_at_end`, `strikes_paused_on_day_number`, `strikes_carried` and `week_start` on every enrollment and
 `completed_offset_minutes` on every completion, so `20261212160000_enrollments_three_strikes.sql` must be live first. A storage v8 client sends
 `mode` and `mode_history` on every enrollment, so `20261212100000_enrollments_tracking_mode.sql` must be live first. A storage v7 client sends
 `backfilled` on every completion: against a project without `20261211120000_completions_backfilled.sql` every completion
@@ -101,7 +101,7 @@ Catalog tables (written by the publish job, read by the app):
 | `Mode` | `TrackingMode` | `mode` | `int not null default 0` | enum value: 0 Lenient, 1 Strict (checked) |
 | `ModeHistory` | `string?` | `mode_history` | `text` | as is, capped at 4 KB; see [tracking-modes.md](./tracking-modes.md) |
 | `StrikesSinceDayNumber`, `StrikesPausedOnDayNumber` | `int?` | `strikes_since_day_number`, `strikes_paused_on_day_number` | `int` | null while off / not paused; see [three-strikes.md](./three-strikes.md) |
-| `StrikesOff` | `bool` | `strikes_off` | `boolean not null default false` | switched off, the day kept |
+| `StrikesAtEnd` | `string?` | `strikes_at_end` | `text` | strike day indexes `"0;1;2"` that struck it out, capped at 1 KB |
 | `StrikesCarried` | `string?` | `strikes_carried` | `text` | day indexes `"3;5"`, capped at 1 KB |
 | `WeekStart` | `DayOfWeek?` | `week_start` | `int` | 0 Sunday ... 6 Saturday (checked); null on older programs |
 | `CompletedOffsetMinutes` | `int?` | `completed_offset_minutes` | `int` | the crossing device's UTC offset, ±1080 (checked); null on older rows |
@@ -216,7 +216,7 @@ delete from auth.users where id = (select auth.uid());
 - `enrollments_tracking_mode_test.sql`: `enrollments.mode` is a non-null int defaulting to 0, only 0 and 1 are accepted,
   and `mode_history` over 4 KB is refused.
 - `enrollments_three_strikes_test.sql`: the three strikes columns and their types; `end_reason` accepts 0, 1 and 2 but nothing
-  else, `week_start` only 0-6, `strikes_carried` at most 1 KB, and `completed_offset_minutes` only ±1080.
+  else, `week_start` only 0-6, `strikes_carried` and `strikes_at_end` at most 1 KB, and `completed_offset_minutes` only ±1080.
 - `schema_security_test.sql`: the exact table list, RLS everywhere, no `DELETE`/`ALL` policies, no
   user-table privileges for `anon`/`service_role`, no `DELETE`/`TRUNCATE` for `authenticated`, no
   `SECURITY DEFINER` in `public` but `delete_my_account` (never executable by `anon`, empty `search_path`), the trigger on every user table, every user-table policy

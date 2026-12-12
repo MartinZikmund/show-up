@@ -37,7 +37,7 @@ Add a new numbered step there; never edit a shipped one.
 | 6 | `catalog_cache_state` and `catalog_cache_program`: the newest downloaded catalog and every program revision ever downloaded, see [catalog-delivery.md](./catalog-delivery.md) |
 | 7 | `CompletionEntity.Backfilled` (`integer not null default 0`): a cross marked in bulk for a day done before the app, see [programs.md](./programs.md#starting-a-program-already-under-way). Existing rows were crossed live |
 | 8 | `EnrollmentEntity.Mode` (`integer not null default 0`, lenient) and `ModeHistory` (text, null): strict or lenient tracking, see [tracking-modes.md](./tracking-modes.md). Existing programs stay lenient |
-| 9 | `EnrollmentEntity.StrikesSinceDayNumber`, `StrikesOff` (`integer not null default 0`), `StrikesPausedOnDayNumber`, `StrikesCarried`, `WeekStart` and `CompletionEntity.CompletedOffsetMinutes` (all nullable): three strikes, its pause while read-only, the program's week start and each cross's UTC offset, see [three-strikes.md](./three-strikes.md). Existing programs have strikes off and fall back to the culture's week |
+| 9 | `EnrollmentEntity.StrikesSinceDayNumber`, `StrikesAtEnd`, `StrikesPausedOnDayNumber`, `StrikesCarried`, `WeekStart` and `CompletionEntity.CompletedOffsetMinutes` (all nullable): three strikes, its pause while read-only, the program's week start and each cross's UTC offset, see [three-strikes.md](./three-strikes.md). Existing programs have strikes off and fall back to the culture's week |
 
 ## WebAssembly: the async file system catch
 

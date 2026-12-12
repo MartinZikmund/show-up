@@ -13,9 +13,11 @@ accountability, not a paywall: Free and Pro both have it. It works with either t
   box is disabled with a note, and `IActiveEnrollmentService.SetStrikesAsync(id, on: false)` throws. Otherwise turning it
   off would be the way out of the third strike.
 
-Only days on or after the day it was first turned on count (`EnrollmentEntity.StrikesSince`). Switching it off sets
-`StrikesOff` and keeps that day, so switching it back on counts from the same day again: off and on is no fresh start. Switching
-strikes or the mode also stores a missing week start (programs from before week starts were stored).
+Only days on or after the day it was turned on count (`EnrollmentEntity.StrikesSince`). Switching it off works like a pause
+(Martin's ruling): the strike days so far are carried (`StrikesCarried`; off is only allowed at no strikes, so normally there
+are none), the days while it's off never count, and switching it back on counts from that day. The mode dialog's note says so.
+The side effect is accepted: switching off and on again before noon lets a missed strict yesterday go. Switching strikes or the
+mode also stores a missing week start (programs from before week starts were stored).
 
 ## What counts
 
@@ -106,16 +108,18 @@ The principle: **a user must never lose a program unfairly.**
   `ActiveEnrollmentService.SyncMargin`): until then this device may simply not have the crosses another device made in time.
   Meanwhile the Calendar says so: the counter reads "3 of 3 strikes, the third pending sync" and an `InfoBar` says the third
   strike confirms after the next sync. Signed out, or in a build without sync, local data is all there is and it decides at once.
-- **Reopened on evidence.** Ending is not strictly one-way any more. A struck-out program is reopened when its crosses show
-  fewer than three strikes as of its end (an on-time cross from an offline phone arrived), judged only when:
-  - this device's own clock has passed noon on the day after the end's local date, so every day up to the end has closed here
-    too (the ending device's offset isn't stored; the local clock is the judge), and a sync pass started after the end;
-  - no program at all was started at or after the end (the user moved on; this covers *Start again* and Free and Pro alike);
-  - *Start again* wasn't taken (the `start-again` marker, written only once the restart succeeded).
+- **Reopened on evidence.** Ending is not strictly one-way any more. Striking out stores the strike days that did it
+  (`StrikesAtEnd`, `"0;1;2"`). A device reopens the program only when one of those days now has its sessions crossed in time
+  (`StrikeCalculator.DoneInTime`, judged on the crossing device's stored offset), leaving fewer than three: an on-time cross
+  from an offline phone arrived. That's zone-independent and needs no wait, so it can happen on the very pull that brings the
+  proof; with no such cross it never happens. And never when:
+  - the user moved on: any program they started at or after the end (Free or Pro, *Start again* included; a program added as
+    finished before the app doesn't count);
+  - *Start again* was taken (the `start-again` marker, written only once the restart succeeded).
 
-  A reopen works like a resume after a pause: the strike days as of the end are carried and counting starts today, so the days
-  it spent wrongly ended (when it couldn't be crossed) never count. Its marker turns to `reopened`, so a later third strike
-  shows the moment again.
+  A program about to be reopened never offers the struck-out moment. A reopen works like a resume after a pause: the strike
+  days that still stand are carried and counting starts today, so the days it spent wrongly ended (when it couldn't be
+  crossed) never count. Its marker turns to `reopened`, so a later third strike shows the moment again.
 - **Idempotent.** `ITrackingRepository.FailEnrollmentAsync` re-reads the row inside its write and ends it only while it's
   active with strikes on. Two devices that both count three strikes each end it; the newer end wins on the server (last writer
   wins) and both agree it failed. Evaluating again changes nothing, so nothing is pushed again.
@@ -140,9 +144,9 @@ The principle: **a user must never lose a program unfairly.**
 
 ## Storage and sync
 
-Storage v9 adds, on `EnrollmentEntity`, `StrikesSinceDayNumber` (null until first on), `StrikesOff`, `StrikesPausedOnDayNumber` and `StrikesCarried`
+Storage v9 adds, on `EnrollmentEntity`, `StrikesSinceDayNumber` (null while off), `StrikesAtEnd`, `StrikesPausedOnDayNumber` and `StrikesCarried`
 (day indexes, `"3;5"`) for the read-only pause, and `WeekStart` (null on older programs); and on `CompletionEntity`,
-`CompletedOffsetMinutes` (null on older rows). They sync as `enrollments.strikes_since_day_number`, `strikes_off`,
+`CompletedOffsetMinutes` (null on older rows). They sync as `enrollments.strikes_since_day_number`, `strikes_at_end`,
 `strikes_paused_on_day_number`, `strikes_carried`, `week_start` and `completions.completed_offset_minutes`, and `end_reason`
 gains 2 (Failed). Server migration `20261212160000_enrollments_three_strikes.sql` adds the columns and checks `end_reason`
 (0, 1 or 2), `week_start` (0-6), `strikes_carried` (1 KB) and the offset (±18 h); `InMemorySyncServer` mirrors these checks
