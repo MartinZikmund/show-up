@@ -113,3 +113,18 @@ For BODi programs the program page is both the official page and where it stream
 | shaun-week | BODi | official | <https://www.bodi.com/app/us/en/programs/shaun-week> | BODi answers 200 for any slug, so the page title was checked to name the program |
 | squat-challenge-30 | Unknown (public challenge) | none | none | No identifiable owner of the challenge, so no links |
 | t25 | BODi | official | <https://www.bodi.com/app/us/en/programs/focus-t25> | BODi answers 200 for any slug, so the page title was checked to name the program |
+
+### Workout links
+
+A workout's optional `streamUrl` is that exact workout on the publisher's own channel. Checked 2026-12-12.
+
+| Program | Workouts linked | How it was checked |
+|---|---|---|
+| EPIC I | 50 of 50 | Official playlist (see above); video titled "Day N of EPIC" matched to the N-th training day of the schedule |
+| EPIC Heat | 50 of 50 | Same, "EPIC Heat - Day N" |
+| EPIC III | 50 of 50 | Same, "EPIC III Day N"; Day 50 is the video titled "Finale" |
+| EPIC Endgame | 50 of 50 | Same, "EPIC Endgame Day N" |
+
+Each of the 200 URLs is a `youtube.com/watch?v=` address with no playlist or tracking parameters. Every video answered YouTube's oEmbed endpoint with HTTP 200, author "Caroline Girvan" and a title equal to the playlist entry it was taken from. Warm-up videos in the playlists are not scheduled workouts and are not linked.
+
+Not linked, and why: BODi programs (the app is a single-page site; there are no public per-workout URLs, only the program pages above), Hal Higdon and the NHS plans (no video per day), the two community challenges. Left empty rather than guessed.

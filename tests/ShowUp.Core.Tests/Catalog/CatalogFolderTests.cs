@@ -90,6 +90,18 @@ public class CatalogFolderTests
     }
 
     [TestMethod]
+    public void WorkoutStreamUrls_AreUniqueAndDocumentedInTheVerificationLog()
+    {
+        var catalogDir = FindCatalogDir();
+        var log = File.ReadAllText(Path.Combine(catalogDir, "VERIFICATION.md"));
+        var linked = LoadCatalog(catalogDir).Workouts.Where(w => w.StreamUrl is not null).ToList();
+
+        linked.Should().NotBeEmpty();
+        linked.Select(w => w.StreamUrl).Should().OnlyHaveUniqueItems();
+        log.Should().Contain("### Workout links", "workout stream links need their check recorded");
+    }
+
+    [TestMethod]
     public void EveryHero_PassesHeroImagePolicy()
     {
         LoadCatalog(FindCatalogDir()).Programs.Should().OnlyContain(p => p.HeroImage != null && HeroImagePolicy.IsAllowed(p.HeroImage, null));
