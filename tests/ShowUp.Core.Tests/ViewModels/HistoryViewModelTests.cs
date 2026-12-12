@@ -293,7 +293,7 @@ public sealed class HistoryViewModelTests
         var failed = await _repository.EnrollAsync("old", 1, "t", _today.AddDays(-5));
         failed.Mode = TrackingMode.Strict;
         failed.StrikesSince = _today.AddDays(-5);
-        await _repository.CrossSessionAsync(failed.Id, 0, 0, _today.AddDays(-5));
+        await _repository.BackfillAsync(failed.Id, [new(0, 0, _today.AddDays(-5))]);
         await _repository.FailEnrollmentAsync(failed.Id);
         var viewModel = Create();
 

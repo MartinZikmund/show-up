@@ -31,31 +31,53 @@ public sealed record StrikeTally(IReadOnlyList<DayStatus> Days)
 }
 
 /// <summary>
-/// Three strikes: a training day missed for good, on or after the day the option was turned on, is a strike, and the
-/// third one fails the program. A strike is exactly a day that breaks the streak (<see cref="StreakCalculator.Walk"/>):
-/// strict once the day closes, lenient once the week's grace day is spent. Nothing is stored; it is worked out from the
-/// crosses and the rules every time, so every device reaches the same count.
+/// Three strikes: a training day, on or after the day the option was turned on, that wasn't crossed off by noon the next
+/// day (<see cref="TrackingRules.StrikeCloseOf"/>) is a strike for good, in either mode; crossing it later marks it done but
+/// keeps the strike. A lenient week's first such miss is graced. Backfilled crosses count as on time. Nothing is stored:
+/// it is worked out from the crosses, their times and the rules every time, so every device reaches the same count.
 /// </summary>
 public static class StrikeCalculator
 {
     public const int Limit = 3;
 
-    public static StrikeTally Of(IReadOnlyList<DayStatus> days, TrackingRules rules)
+    public static StrikeTally Of(IReadOnlyList<DayStatus> days, IReadOnlyList<CompletedSession> completions, TrackingRules rules)
     {
         ArgumentNullException.ThrowIfNull(days);
+        ArgumentNullException.ThrowIfNull(completions);
         ArgumentNullException.ThrowIfNull(rules);
         if (rules.StrikesSince is not { } since)
         {
             return StrikeTally.None;
         }
 
-        return new([.. StreakCalculator.Walk(days, rules).Where(d => d.Outcome == DayOutcome.Missed && d.Day.Date >= since).Select(d => d.Day)]);
+        var byDay = completions.ToLookup(c => c.DayIndex);
+        List<DayStatus> strikes = [];
+        HashSet<DateOnly> gracedWeeks = [];
+
+        // Grace spent by a miss before strikes were on stays spent, like the streak's.
+        foreach (var day in days.Where(d => !d.CountsAsRest && rules.IsStrikeClosed(d.Date)).OrderBy(d => d.Date))
+        {
+            if (DoneInTime(day, byDay[day.DayIndex], rules)
+                || (rules.HasGrace(day.Date) && gracedWeeks.Add(rules.WeekOf(day.Date))))
+            {
+                continue;
+            }
+
+            if (day.Date >= since)
+            {
+                strikes.Add(day);
+            }
+        }
+
+        return new(strikes);
     }
 
     /// <summary>The strikes once one crossed session is taken back, for the uncross confirmation.</summary>
-    public static StrikeTally AfterUncross(IReadOnlyList<DayStatus> days, TrackingRules rules, int dayIndex, int sessionIndex)
+    public static StrikeTally AfterUncross(
+        IReadOnlyList<DayStatus> days, IReadOnlyList<CompletedSession> completions, TrackingRules rules, int dayIndex, int sessionIndex)
     {
         ArgumentNullException.ThrowIfNull(days);
+        ArgumentNullException.ThrowIfNull(completions);
         List<DayStatus> after = [.. days];
         int at = after.FindIndex(d => d.DayIndex == dayIndex);
         if (at >= 0)
@@ -63,6 +85,16 @@ public static class StrikeCalculator
             after[at] = after[at] with { CompletedSessions = after[at].CompletedSessions.Where(s => s != sessionIndex).ToHashSet() };
         }
 
-        return Of(after, rules);
+        return Of(after, [.. completions.Where(c => c.DayIndex != dayIndex || c.SessionIndex != sessionIndex)], rules);
     }
+
+    // Every required session crossed by the cut-off. A backfilled cross was done before the app, on its day.
+    private static bool DoneInTime(DayStatus day, IEnumerable<CompletedSession> completions, TrackingRules rules) =>
+        day.RequiredCount > 0
+        && completions
+            .Where(c => c.SessionIndex >= 0 && c.SessionIndex < day.SessionCount && !day.OptionalSessions.Contains(c.SessionIndex))
+            .Where(c => c.Backfilled || rules.CrossedInTime(day.Date, c.CompletedAt))
+            .Select(c => c.SessionIndex)
+            .Distinct()
+            .Count() >= day.RequiredCount;
 }

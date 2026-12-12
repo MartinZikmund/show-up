@@ -120,18 +120,6 @@ public sealed class StrikeOutTests
     }
 
     [TestMethod]
-    public async Task StrikeOut_LenientDayCrossedLater_IsNoLongerAStrike()
-    {
-        var active = await StartAsync(mode: TrackingMode.Lenient);
-        Advance(4);
-
-        // Day 0 is graced; days 1-3 would be three strikes. Crossing one late closes it.
-        await _service.CrossAsync(active.Id, 2, 0);
-
-        (await _service.StrikeOutAsync()).Should().BeEmpty();
-    }
-
-    [TestMethod]
     public async Task StrikeOut_ReadOnlyProgram_IsLeftAlone()
     {
         var older = await StartAsync("q");

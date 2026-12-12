@@ -311,7 +311,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             _modes = ModeTimeline.Of(active.Enrollment);
             _strikesSince = active.Enrollment.StrikesSince;
             var rules = Rules;
-            _strikes = StrikeCalculator.Of(statuses, rules);
+            _strikes = StrikeCalculator.Of(statuses, completions, rules);
             var completionsByDay = completions.ToLookup(c => c.DayIndex);
             var bonusesByDate = bonuses.GroupBy(b => b.Date).ToDictionary(g => g.Key, g => g.Count());
             foreach (var status in statuses)
@@ -421,7 +421,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             var rules = Rules;
 
             // Say before it's gone: a new strike (the third ends the program), or a strict day past its cut-off that can't be crossed again.
-            var after = StrikeCalculator.AfterUncross(_statuses, rules, day.DayIndex, session);
+            var after = StrikeCalculator.AfterUncross(_statuses, _completions, rules, day.DayIndex, session);
             var message = after.Count > _strikes.Count ? after.IsStruckOut ? "UncrossStrikeOutConfirmFormat" : "UncrossStrikeConfirmFormat"
                 : rules.CanCross(day.Date) ? "UncrossConfirmFormat"
                 : "UncrossFinalConfirmFormat";

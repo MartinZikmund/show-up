@@ -277,7 +277,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
     public async Task SetStrikesAsync(Guid enrollmentId, bool on)
     {
         var active = await RequireWritableAsync(enrollmentId);
-        if (!on && StrikeCalculator.Of(await StatusesAsync(active), TrackingRules.For(active, _time)).Count > 0)
+        if (!on && (await StrikesAsync(active)).Count > 0)
         {
             throw new InvalidOperationException("Three strikes can't be turned off once there's a strike.");
         }
@@ -296,7 +296,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
                 continue;
             }
 
-            if (StrikeCalculator.Of(await StatusesAsync(active), TrackingRules.For(active, _time)).IsStruckOut
+            if ((await StrikesAsync(active)).IsStruckOut
                 && await _repository.FailEnrollmentAsync(active.Id))
             {
                 _logger.LogInformation("Enrollment {EnrollmentId} struck out.", active.Id);
@@ -319,10 +319,10 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
             return 0;
         }
 
-        var statuses = await StatusesAsync(active);
+        var (statuses, completions) = await DaysAsync(active);
         var rules = TrackingRules.For(active, _time);
-        var after = StrikeCalculator.AfterUncross(statuses, rules, dayIndex, sessionIndex).Count;
-        return after > StrikeCalculator.Of(statuses, rules).Count ? after : 0;
+        var after = StrikeCalculator.AfterUncross(statuses, completions, rules, dayIndex, sessionIndex).Count;
+        return after > StrikeCalculator.Of(statuses, completions, rules).Count ? after : 0;
     }
 
     public async Task<StruckOutProgram?> TakeStruckOutAsync()
@@ -340,8 +340,8 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
                 }
 
                 await _settings.SetAsync(key, _time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture));
-                var statuses = await StatusesAsync(failed);
-                return new(failed, statuses, StrikeCalculator.Of(statuses, TrackingRules.For(failed, _time)));
+                var (statuses, completions) = await DaysAsync(failed);
+                return new(failed, statuses, StrikeCalculator.Of(statuses, completions, TrackingRules.For(failed, _time)));
             }
 
             return null;
@@ -472,6 +472,20 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
                 }
             }
         }
+    }
+
+    private async Task<StrikeTally> StrikesAsync(ActiveEnrollment active)
+    {
+        var (statuses, completions) = await DaysAsync(active);
+        return StrikeCalculator.Of(statuses, completions, TrackingRules.For(active, _time));
+    }
+
+    private async Task<(IReadOnlyList<DayStatus> Statuses, IReadOnlyList<CompletedSession> Completions)> DaysAsync(ActiveEnrollment active)
+    {
+        var workouts = (await _catalog.GetCatalogAsync()).WorkoutsById;
+        var completions = await _repository.GetCompletionsAsync(active.Id);
+        var statuses = ProgressCalculator.Build(active.Track, workouts, active.Calendar, completions.Select(c => (c.DayIndex, c.SessionIndex)).ToHashSet());
+        return (statuses, completions);
     }
 
     private async Task<IReadOnlyList<DayStatus>> StatusesAsync(ActiveEnrollment active)

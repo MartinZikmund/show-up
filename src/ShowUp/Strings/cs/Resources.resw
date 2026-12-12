@@ -1899,7 +1899,7 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
     <value>T&#345;ikr&#225;t a dost</value>
   </data>
   <data name="TrackingStrikesDescription" xml:space="preserve">
-    <value>T&#345;i zme&#353;kan&#233; tr&#233;ninkov&#233; dny program ukon&#269;&#237;. Zme&#353;kan&#253; den se po&#269;&#237;t&#225;, a&#382; se uzav&#345;e; v m&#237;rn&#233;m re&#382;imu nap&#345;ed padne t&#253;denn&#237; omluven&#253; den. Dny volna se nepo&#269;&#237;taj&#237; nikdy.</value>
+    <value>T&#345;i zme&#353;kan&#233; tr&#233;ninkov&#233; dny program ukon&#269;&#237;. Den neod&#353;krtnut&#253; do poledne dne dal&#353;&#237;ho je zav&#225;h&#225;n&#237; a pozd&#283;j&#353;&#237; od&#353;krtnut&#237; ho nevezme zp&#283;t; v m&#237;rn&#233;m re&#382;imu nap&#345;ed padne t&#253;denn&#237; omluven&#253; den. Dny volna se nepo&#269;&#237;taj&#237; nikdy.</value>
   </data>
   <data name="TrackingStrikesLocked" xml:space="preserve">
     <value>U&#382; m&#225;te jedno zav&#225;h&#225;n&#237;, tak&#382;e pravidlo z&#367;st&#225;v&#225; pro tento program zapnut&#233;.</value>
@@ -1914,19 +1914,19 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
     <value>Je&#353;t&#283; jeden zme&#353;kan&#253; tr&#233;ninkov&#253; den a program skon&#269;&#237;.</value>
   </data>
   <data name="StrikesWarningLenient" xml:space="preserve">
-    <value>Je&#353;t&#283; jeden zme&#353;kan&#253; tr&#233;ninkov&#253; den a program skon&#269;&#237;. Kdy&#382; zme&#353;kan&#253; den dodate&#269;n&#283; od&#353;krtnete, jeho zav&#225;h&#225;n&#237; zmiz&#237;.</value>
+    <value>Je&#353;t&#283; jeden zme&#353;kan&#253; tr&#233;ninkov&#253; den a program skon&#269;&#237;. Ka&#382;d&#253; den od&#353;krtn&#283;te nejpozd&#283;ji do poledne dne dal&#353;&#237;ho.</value>
   </data>
   <data name="CalendarDayStrikeFormat" xml:space="preserve">
     <value>zav&#225;h&#225;n&#237; {0} ze 3</value>
   </data>
   <data name="UncrossStrikeConfirmFormat" xml:space="preserve">
-    <value>Den {0}: {1} se vr&#225;t&#237; mezi nehotov&#233; a den bude zav&#225;h&#225;n&#237; {2} ze 3.</value>
+    <value>Den {0}: {1} se vr&#225;t&#237; mezi nehotov&#233; a den bude zav&#225;h&#225;n&#237; {2} ze 3. Op&#283;tovn&#233; od&#353;krtnut&#237; ho nevezme zp&#283;t.</value>
   </data>
   <data name="UncrossStrikeOutConfirmFormat" xml:space="preserve">
     <value>Den {0}: {1} se vr&#225;t&#237; mezi nehotov&#233;. To je t&#345;et&#237; zav&#225;h&#225;n&#237;: program skon&#269;&#237;.</value>
   </data>
   <data name="DayDetailUncrossStrikeFormat" xml:space="preserve">
-    <value>Zru&#353;en&#237;m od&#353;krtnut&#237; bude den zav&#225;h&#225;n&#237; {0} ze 3.</value>
+    <value>Zru&#353;en&#237;m od&#353;krtnut&#237; bude den zav&#225;h&#225;n&#237; {0} ze 3, i kdy&#382; ho znovu od&#353;krtnete.</value>
   </data>
   <data name="DayDetailUncrossStrikeOut" xml:space="preserve">
     <value>Zru&#353;en&#237; od&#353;krtnut&#237; je t&#345;et&#237; zav&#225;h&#225;n&#237;: program skon&#269;&#237;.</value>

@@ -11,9 +11,17 @@ public class StrikeCalculatorTests
     // A Tuesday; weeks start on Monday, so days 0-5 are one week and day 6 (Monday) starts the next.
     private static readonly DateOnly _start = new(2026, 12, 1);
 
-    // 'x' done, '.' training not done, 'r' rest, 'h' half of two required sessions
+    // 'x' crossed on its day, 'l' crossed three days late, '.' training not done, 'r' rest, 'h' half of two required sessions
     private static IReadOnlyList<DayStatus> Days(string pattern) =>
         [.. pattern.Select((c, i) => Status(i, _start.AddDays(i), c))];
+
+    private static IReadOnlyList<CompletedSession> Crosses(string pattern) =>
+        [.. pattern.Select((c, i) => (c, i)).Where(p => p.c is 'x' or 'h' or 'l').Select(p => Cross(p.i, p.c == 'l' ? Day(p.i + 3) : Day(p.i)))];
+
+    private static CompletedSession Cross(int dayIndex, DateOnly on, int hour = 18, int minute = 0, int session = 0) =>
+        new(dayIndex, session, Guid.NewGuid(), on, CompletedAt: new DateTimeOffset(on.ToDateTime(new TimeOnly(hour, minute)), TimeSpan.Zero));
+
+    private static StrikeTally Of(string pattern, TrackingRules rules) => StrikeCalculator.Of(Days(pattern), Crosses(pattern), rules);
 
     private static DayStatus Status(int index, DateOnly date, char c) => new(
         index,
@@ -38,13 +46,13 @@ public class StrikeCalculatorTests
     {
         TrackingRules rules = new(new(TrackingMode.Strict, []), Day(4).ToDateTime(new TimeOnly(18, 0)), DayOfWeek.Monday);
 
-        StrikeCalculator.Of(Days("...."), rules).Count.Should().Be(0);
+        Of("....", rules).Count.Should().Be(0);
     }
 
     [TestMethod]
     public void Of_StrictMissedDayClosed_IsAStrike()
     {
-        var strikes = StrikeCalculator.Of(Days("x.xx"), Strict(3));
+        var strikes = Of("x.xx", Strict(3));
 
         strikes.Count.Should().Be(1);
         strikes.NumberOf(1).Should().Be(1);
@@ -56,32 +64,32 @@ public class StrikeCalculatorTests
     [DataRow(12, 1)]
     public void Of_StrictYesterday_StrikesAtNoon(int hour, int expected)
     {
-        StrikeCalculator.Of(Days("x.."), Strict(2, hour)).Count.Should().Be(expected, "today is open, yesterday closes at noon");
+        Of("x..", Strict(2, hour)).Count.Should().Be(expected, "today is open, yesterday closes at noon");
     }
 
     [TestMethod]
     public void Of_TodayNotDone_IsNeverAStrike()
     {
-        StrikeCalculator.Of(Days("x."), Strict(1)).Count.Should().Be(0);
-        StrikeCalculator.Of(Days("x."), Lenient(1)).Count.Should().Be(0);
+        Of("x.", Strict(1)).Count.Should().Be(0);
+        Of("x.", Lenient(1)).Count.Should().Be(0);
     }
 
     [TestMethod]
     public void Of_FutureDays_AreIgnored()
     {
-        StrikeCalculator.Of(Days("x...."), Strict(1)).Count.Should().Be(0);
+        Of("x....", Strict(1)).Count.Should().Be(0);
     }
 
     [TestMethod]
     public void Of_LenientFirstMissOfTheWeek_IsGraced()
     {
-        StrikeCalculator.Of(Days("x.xx"), Lenient(3)).Count.Should().Be(0);
+        Of("x.xx", Lenient(3)).Count.Should().Be(0);
     }
 
     [TestMethod]
     public void Of_LenientSecondMissOfTheWeek_IsAStrike()
     {
-        var strikes = StrikeCalculator.Of(Days("x.x.x"), Lenient(4));
+        var strikes = Of("x.x.x", Lenient(4));
 
         strikes.Count.Should().Be(1);
         strikes.Days[0].DayIndex.Should().Be(3, "day 1 used the week's grace");
@@ -91,7 +99,7 @@ public class StrikeCalculatorTests
     public void Of_LenientMissesInTwoWeeks_AreBothGraced()
     {
         // Day 1 is a Wednesday, day 7 the next Tuesday.
-        StrikeCalculator.Of(Days("x.xxxxx.x"), Lenient(8)).Count.Should().Be(0);
+        Of("x.xxxxx.x", Lenient(8)).Count.Should().Be(0);
     }
 
     [TestMethod]
@@ -104,26 +112,26 @@ public class StrikeCalculatorTests
             Status(2, Day(2), 'x'),
         ];
 
-        StrikeCalculator.Of(days, Strict(2)).Count.Should().Be(0);
+        StrikeCalculator.Of(days, [Cross(2, Day(2))], Strict(2)).Count.Should().Be(0);
     }
 
     [TestMethod]
     public void Of_HalfDoneDay_IsAStrike()
     {
-        StrikeCalculator.Of(Days("xhx"), Strict(2)).Count.Should().Be(1);
+        Of("xhx", Strict(2)).Count.Should().Be(1);
     }
 
     [TestMethod]
     public void Of_DaysBeforeStrikesWereOn_DontCount()
     {
-        StrikeCalculator.Of(Days("...xx"), Strict(4, since: 3)).Count.Should().Be(0);
+        Of("...xx", Strict(4, since: 3)).Count.Should().Be(0);
     }
 
     [TestMethod]
     public void Of_LenientGraceSpentBeforeStrikesWereOn_StaysSpent()
     {
         // Day 1 was forgiven before strikes were on; day 2 is the week's second miss.
-        StrikeCalculator.Of(Days("x..x"), Lenient(3, since: 2)).Days.Select(d => d.DayIndex).Should().Equal(2);
+        Of("x..x", Lenient(3, since: 2)).Days.Select(d => d.DayIndex).Should().Equal(2);
     }
 
     [TestMethod]
@@ -132,7 +140,7 @@ public class StrikeCalculatorTests
         // Lenient before day 3: day 1 is graced. Strict from day 3: day 3 is a strike, no grace.
         ModeTimeline modes = new(TrackingMode.Strict, [new(TrackingMode.Lenient, Day(3))]);
 
-        StrikeCalculator.Of(Days("x.x.x"), Rules(modes, 4)).Days.Select(d => d.DayIndex).Should().Equal(3);
+        Of("x.x.x", Rules(modes, 4)).Days.Select(d => d.DayIndex).Should().Equal(3);
     }
 
     [TestMethod]
@@ -141,13 +149,13 @@ public class StrikeCalculatorTests
         ModeTimeline modes = new(TrackingMode.Lenient, [new(TrackingMode.Strict, Day(3))]);
 
         // Day 1 was strict: a strike. Day 4 is lenient and the week's grace is still unused by a lenient day.
-        StrikeCalculator.Of(Days("x.xx.x"), Rules(modes, 5)).Days.Select(d => d.DayIndex).Should().Equal(1);
+        Of("x.xx.x", Rules(modes, 5)).Days.Select(d => d.DayIndex).Should().Equal(1);
     }
 
     [TestMethod]
     public void Of_ExactlyThree_StrikesOut()
     {
-        var strikes = StrikeCalculator.Of(Days("x...x"), Strict(4));
+        var strikes = Of("x...x", Strict(4));
 
         strikes.IsStruckOut.Should().BeTrue();
         strikes.Final!.DayIndex.Should().Be(3);
@@ -156,7 +164,7 @@ public class StrikeCalculatorTests
     [TestMethod]
     public void Of_Two_IsNotOutYet()
     {
-        var strikes = StrikeCalculator.Of(Days("x..x"), Strict(3));
+        var strikes = Of("x..x", Strict(3));
 
         strikes.Count.Should().Be(2);
         strikes.IsStruckOut.Should().BeFalse();
@@ -166,7 +174,7 @@ public class StrikeCalculatorTests
     [TestMethod]
     public void Of_MoreThanThree_ShowsThreeAndTheThirdIsFinal()
     {
-        var strikes = StrikeCalculator.Of(Days("......"), Strict(5));
+        var strikes = Of("......", Strict(5));
 
         strikes.Count.Should().Be(5);
         strikes.Shown.Should().Be(3);
@@ -180,7 +188,7 @@ public class StrikeCalculatorTests
         EnrollmentCalendar calendar = new(_start, 6, [new(Day(3), 3)]);
         var days = Enumerable.Range(0, 6).Select(i => Status(i, calendar.DateOf(i), i == 0 ? 'x' : '.')).ToList();
 
-        StrikeCalculator.Of(days, Strict(3)).Days.Select(d => d.DayIndex).Should().Equal(1, 2);
+        StrikeCalculator.Of(days, [Cross(0, Day(0))], Strict(3)).Days.Select(d => d.DayIndex).Should().Equal(1, 2);
     }
 
     [TestMethod]
@@ -188,14 +196,14 @@ public class StrikeCalculatorTests
     {
         var days = Days("xxx");
 
-        StrikeCalculator.Of(days, Strict(2)).Count.Should().Be(0);
-        StrikeCalculator.AfterUncross(days, Strict(2), 1, 0).Days.Select(d => d.DayIndex).Should().Equal(1);
+        StrikeCalculator.Of(days, Crosses("xxx"), Strict(2)).Count.Should().Be(0);
+        StrikeCalculator.AfterUncross(days, Crosses("xxx"), Strict(2), 1, 0).Days.Select(d => d.DayIndex).Should().Equal(1);
     }
 
     [TestMethod]
     public void AfterUncross_Today_AddsNothing()
     {
-        StrikeCalculator.AfterUncross(Days("xxx"), Strict(2), 2, 0).Count.Should().Be(0);
+        StrikeCalculator.AfterUncross(Days("xxx"), Crosses("xxx"), Strict(2), 2, 0).Count.Should().Be(0);
     }
 
     [TestMethod]
@@ -204,14 +212,14 @@ public class StrikeCalculatorTests
         // Day 1 was the week's graced miss; uncrossing day 0 makes day 0 the first miss, so day 1 strikes.
         var days = Days("x.x");
 
-        StrikeCalculator.Of(days, Lenient(2)).Count.Should().Be(0);
-        StrikeCalculator.AfterUncross(days, Lenient(2), 0, 0).Days.Select(d => d.DayIndex).Should().Equal(1);
+        StrikeCalculator.Of(days, Crosses("x.x"), Lenient(2)).Count.Should().Be(0);
+        StrikeCalculator.AfterUncross(days, Crosses("x.x"), Lenient(2), 0, 0).Days.Select(d => d.DayIndex).Should().Equal(1);
     }
 
     [TestMethod]
     public void AfterUncross_IntoTheThird_StrikesOut()
     {
-        StrikeCalculator.AfterUncross(Days("x..xx"), Strict(4), 3, 0).IsStruckOut.Should().BeTrue();
+        StrikeCalculator.AfterUncross(Days("x..xx"), Crosses("x..xx"), Strict(4), 3, 0).IsStruckOut.Should().BeTrue();
     }
 
     [TestMethod]
@@ -232,17 +240,6 @@ public class StrikeCalculatorTests
 
         var rules = TrackingRules.For(new ModeTimeline(TrackingMode.Strict, []), time, CultureInfo.GetCultureInfo("cs-CZ"), start);
 
-        StrikeCalculator.Of(days, rules).Count.Should().Be(expected);
-    }
-
-    [TestMethod]
-    public void Of_StrikesMatchTheDaysThatBreakTheStreak()
-    {
-        var days = Days("xx.x..x.xx");
-        var rules = Lenient(9);
-
-        var broken = StreakCalculator.Walk(days, rules).Where(d => d.Outcome == DayOutcome.Missed).Select(d => d.Day.DayIndex);
-
-        StrikeCalculator.Of(days, rules).Days.Select(d => d.DayIndex).Should().Equal(broken);
+        StrikeCalculator.Of(days, [Cross(0, start)], rules).Count.Should().Be(expected);
     }
 }

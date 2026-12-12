@@ -847,8 +847,7 @@ public sealed class ProgramCalendarViewModelTests
     public async Task UncrossLast_WouldStrike_SaysWhichStrike()
     {
         var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
-        await _repository.CrossSessionAsync(_enrollmentId, 0, 0, _today.AddDays(-3));
-        await _repository.CrossSessionAsync(_enrollmentId, 1, 0, _today.AddDays(-2));
+        await _repository.BackfillAsync(_enrollmentId, [new(0, 0, _today.AddDays(-3)), new(1, 0, _today.AddDays(-2))]);
         await viewModel.RefreshAsync();
         viewModel.StrikeCount.Should().Be(0);
 
@@ -908,9 +907,10 @@ public sealed class ProgramCalendarViewModelTests
     }
 
     [TestMethod]
-    public async Task Strikes_LenientWarning_SaysACrossTakesItBack()
+    public async Task Strikes_LenientWarning_SaysToCrossByNoon()
     {
-        // Day 0 uses the week's grace; days 1 and 2 are strikes (one week whichever day it starts on).
+        // 13:00: day 0 uses the week's grace; days 1 and 2 are strikes (one week whichever day it starts on).
+        _time.Advance(TimeSpan.FromHours(3));
         var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Lenient, "run", "run", "run", "run", "run");
 
         viewModel.StrikeCount.Should().Be(2);
@@ -929,10 +929,8 @@ public sealed class ProgramCalendarViewModelTests
         enrollment.Mode = mode;
         enrollment.StrikesSince = start;
         _enrollmentId = enrollment.Id;
-        foreach (var day in crossed)
-        {
-            await _repository.CrossSessionAsync(_enrollmentId, day, 0, start.AddDays(day));
-        }
+        // In time: backfilled crosses count as done on their day.
+        await _repository.BackfillAsync(_enrollmentId, [.. crossed.Select(day => new BackfillSession(day, 0, start.AddDays(day)))]);
 
         await viewModel.LoadAsync();
         return viewModel;
