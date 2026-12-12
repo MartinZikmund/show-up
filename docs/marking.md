@@ -166,6 +166,9 @@ padded content, so it covers the tab bar and safe areas.
   `LiveRegionChanged`. Until then it stays out of the UIA tree.
 - Tap, click, Esc, Enter or Space dismiss; otherwise it leaves 2.5 s after the last stroke.
 
+The same overlay shows the calm *Struck out* moment when three strikes ends a program (`CrossMomentInfo.StartAgain`), see
+[three-strikes.md](./three-strikes.md#the-third-strike).
+
 Callers decide whether to show it with `CrossMomentPolicy.ShouldShow(mode, isToday)` and the
 user's `IAppPreferences.CrossMomentMode` (`OnlyToday` by default, or `Always` / `Never`). After the
 moment, set the in-cell X without animation.

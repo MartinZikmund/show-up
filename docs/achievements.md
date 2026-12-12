@@ -10,7 +10,7 @@ worked out from your crosses and bonus workouts every time, so uncrossing someth
 | First cross | A first session crossed off live in the app |
 | First full week | Every training day of a week crossed |
 | First phase | A whole phase of a program with more than one phase crossed |
-| Program finished | Every session of a program crossed |
+| Program finished | Every session of a program crossed; never a struck-out one ([three-strikes.md](./three-strikes.md)) |
 | 7 / 30 / 100-day streak | That many training days in a row |
 | Never missed | A phase of a multi-phase program finished with every training day crossed live and in time |
 | 10 / 50 / 100 / 500 workouts | That many workouts in total, bonus ones included |

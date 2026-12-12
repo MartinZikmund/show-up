@@ -4,7 +4,7 @@ The History tab lists every program you have started and the bonus workouts you 
 
 ## What it shows
 
-- **Programs**: active ones first (newest first), then ended ones by when they ended. Each card has the program's accent strip, a status chip (Active, Finished, Stopped), `Day 23 of 63 · 21 crossed`, the longest streak (`StreakCalculator.Longest`), and the dates. Active programs link to their Calendar and, when any workout has metrics, to their Results. Ended programs are read-only: no links yet. An ended program whose crosses were all marked in bulk (backfilled) carries a small *Added later* note; a running program caught up on start never does.
+- **Programs**: active ones first (newest first), then ended ones by when they ended. Each card has the program's accent strip, a status chip (Active, Finished, Stopped, Struck out: see [three-strikes.md](./three-strikes.md); a struck-out one says "Ended on day 14 of 60" instead of its length), `Day 23 of 63 · 21 crossed`, the longest streak (`StreakCalculator.Longest`), and the dates. Active programs link to their Calendar and, when any workout has metrics, to their Results. Ended programs are read-only: no links yet. An ended program whose crosses were all marked in bulk (backfilled) carries a small *Added later* note; a running program caught up on start never does.
 - **Bonus workouts**: grouped by month (culture month names), newest first.
 - **Layout**: one column below 1008 px, programs and bonus workouts side by side above it.
 

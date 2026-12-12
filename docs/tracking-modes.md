@@ -1,7 +1,8 @@
 # Strict and lenient tracking
 
 Each program runs in one of two modes, picked when it starts and changeable later. Lenient is the
-default and is how every program ran before modes existed.
+default and is how every program ran before modes existed. Either mode can add the optional
+[three strikes](./three-strikes.md) rule: the days that break the streak below are its strikes.
 
 | | Lenient | Strict |
 |---|---|---|
