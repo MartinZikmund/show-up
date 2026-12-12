@@ -290,9 +290,9 @@ public static class Migrations
     private static void V9(SQLiteConnection c)
     {
         c.Execute("""ALTER TABLE "EnrollmentEntity" ADD COLUMN "StrikesSinceDayNumber" integer""");
-        c.Execute("""ALTER TABLE "EnrollmentEntity" ADD COLUMN "StrikesOff" integer not null default 0""");
         c.Execute("""ALTER TABLE "EnrollmentEntity" ADD COLUMN "StrikesPausedOnDayNumber" integer""");
         c.Execute("""ALTER TABLE "EnrollmentEntity" ADD COLUMN "StrikesCarried" varchar""");
+        c.Execute("""ALTER TABLE "EnrollmentEntity" ADD COLUMN "StrikesAtEnd" varchar""");
         c.Execute("""ALTER TABLE "EnrollmentEntity" ADD COLUMN "WeekStart" integer""");
         c.Execute("""ALTER TABLE "CompletionEntity" ADD COLUMN "CompletedOffsetMinutes" integer""");
         c.Execute("PRAGMA user_version = 9");

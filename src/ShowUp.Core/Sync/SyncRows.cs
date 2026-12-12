@@ -48,13 +48,13 @@ public sealed partial class EnrollmentRow : SyncRow
     /// <summary>Three strikes counts from this day (storage v9); null while it's off.</summary>
     public int? StrikesSinceDayNumber { get; set; }
 
-    /// <summary>Switched off; the server defaults to false for rows from older clients.</summary>
-    public bool StrikesOff { get; set; }
-
     public int? StrikesPausedOnDayNumber { get; set; }
 
     /// <summary>Day indexes "3;5", capped at 1 KB.</summary>
     public string? StrikesCarried { get; set; }
+
+    /// <summary>Day indexes "0;1;2" counted when it struck out, capped at 1 KB.</summary>
+    public string? StrikesAtEnd { get; set; }
 
     /// <summary>0 Sunday ... 6 Saturday; null on older programs.</summary>
     public DayOfWeek? WeekStart { get; set; }

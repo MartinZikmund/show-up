@@ -188,6 +188,7 @@ public sealed class InMemorySyncServer(TimeProvider clock)
             "enrollments" when Int(row, "mode") is { } mode && mode is < 0 or > 1 => "enrollments_mode_valid",
             "enrollments" when Int(row, "week_start") is { } week && week is < 0 or > 6 => "enrollments_week_start_valid",
             "enrollments" when row["strikes_carried"] is JsonValue carried && System.Text.Encoding.UTF8.GetByteCount(carried.GetValue<string>()) > 1024 => "enrollments_strikes_carried_size",
+            "enrollments" when row["strikes_at_end"] is JsonValue atEnd && System.Text.Encoding.UTF8.GetByteCount(atEnd.GetValue<string>()) > 1024 => "enrollments_strikes_at_end_size",
             "completions" when Int(row, "completed_offset_minutes") is { } offset && offset is < -1080 or > 1080 => "completions_completed_offset_valid",
             _ => null,
         };

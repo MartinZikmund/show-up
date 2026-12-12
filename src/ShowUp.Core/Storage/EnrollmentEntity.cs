@@ -35,15 +35,9 @@ public sealed class EnrollmentEntity : SyncableEntity
     /// <summary>Three strikes counts missed days from this day on (storage v9); null when it's off.</summary>
     public int? StrikesSinceDayNumber { get; set; }
 
-    /// <summary>
-    /// Three strikes switched off (storage v9). <see cref="StrikesSinceDayNumber"/> is kept, so switching it back on counts from
-    /// the same day: off and on again is no way to start the count over.
-    /// </summary>
-    public bool StrikesOff { get; set; }
-
-    /// <summary>Three strikes is on: turned on once and not switched off.</summary>
+    /// <summary>Three strikes is on.</summary>
     [Ignore]
-    public bool HasStrikes => StrikesSinceDayNumber is not null && !StrikesOff;
+    public bool HasStrikes => StrikesSinceDayNumber is not null;
 
     /// <summary>
     /// Set while the program is read-only (Pro lapsed): strikes are paused from this day, because it can't be crossed. Cleared,
@@ -53,6 +47,12 @@ public sealed class EnrollmentEntity : SyncableEntity
 
     /// <summary>Day indexes that were strikes before a pause ("3;5"), kept for good; null when none (storage v9).</summary>
     public string? StrikesCarried { get; set; }
+
+    /// <summary>
+    /// The strike day indexes counted when it struck out ("0;1;2"), the evidence a reopen is judged against; null otherwise
+    /// (storage v9).
+    /// </summary>
+    public string? StrikesAtEnd { get; set; }
 
     /// <summary>
     /// The culture's first day of the week when the program started (storage v9), so every device agrees on a lenient week's

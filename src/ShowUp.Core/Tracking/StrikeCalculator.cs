@@ -92,8 +92,8 @@ public static class StrikeCalculator
         return Of(after, [.. completions.Where(c => c.DayIndex != dayIndex || c.SessionIndex != sessionIndex)], rules);
     }
 
-    // Every required session crossed by the cut-off, on the crossing device's clock.
-    private static bool DoneInTime(DayStatus day, IEnumerable<CompletedSession> completions) =>
+    /// <summary>Every required session crossed by the day's cut-off, on the crossing device's clock (zone-independent).</summary>
+    public static bool DoneInTime(DayStatus day, IEnumerable<CompletedSession> completions) =>
         day.RequiredCount > 0
         && completions
             .Where(c => c.SessionIndex >= 0 && c.SessionIndex < day.SessionCount && !day.OptionalSessions.Contains(c.SessionIndex))

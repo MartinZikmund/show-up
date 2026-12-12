@@ -102,7 +102,7 @@ public sealed class SyncEngineTests
         var laptop = _world.AddDevice("laptop");
         var enrollment = await phone.Tracking.EnrollAsync("insanity", 1, "main", _today, strikes: true);
 
-        await phone.Tracking.FailEnrollmentAsync(enrollment.Id);
+        await phone.Tracking.FailEnrollmentAsync(enrollment.Id, [0, 1, 2]);
         await phone.SyncAsync();
         await laptop.SyncAsync();
 
@@ -124,16 +124,16 @@ public sealed class SyncEngineTests
         await laptop.SyncAsync();
         _world.Advance(TimeSpan.FromMinutes(1));
 
-        (await phone.Tracking.FailEnrollmentAsync(enrollment.Id)).Should().BeTrue();
+        (await phone.Tracking.FailEnrollmentAsync(enrollment.Id, [0, 1, 2])).Should().BeTrue();
         _world.Advance(TimeSpan.FromMinutes(1));
-        (await laptop.Tracking.FailEnrollmentAsync(enrollment.Id)).Should().BeTrue();
+        (await laptop.Tracking.FailEnrollmentAsync(enrollment.Id, [0, 1, 2])).Should().BeTrue();
         await phone.SyncAsync();
         await laptop.SyncAsync();
         await phone.SyncAsync();
 
         // Each sees it failed; evaluating again changes nothing, so neither pushes again.
-        (await phone.Tracking.FailEnrollmentAsync(enrollment.Id)).Should().BeFalse();
-        (await laptop.Tracking.FailEnrollmentAsync(enrollment.Id)).Should().BeFalse();
+        (await phone.Tracking.FailEnrollmentAsync(enrollment.Id, [0, 1, 2])).Should().BeFalse();
+        (await laptop.Tracking.FailEnrollmentAsync(enrollment.Id, [0, 1, 2])).Should().BeFalse();
         var onPhone = (await phone.Tracking.GetAllEnrollmentsAsync()).Single();
         var onLaptop = (await laptop.Tracking.GetAllEnrollmentsAsync()).Single();
         onPhone.EndReason.Should().Be(EnrollmentEndReason.Failed);
@@ -148,7 +148,7 @@ public sealed class SyncEngineTests
         var phone = _world.AddDevice("phone");
         var laptop = _world.AddDevice("laptop");
         var failed = await phone.Tracking.EnrollAsync("insanity", 1, "main", _today, strikes: true);
-        await phone.Tracking.FailEnrollmentAsync(failed.Id);
+        await phone.Tracking.FailEnrollmentAsync(failed.Id, [0, 1, 2]);
         await phone.SyncAsync();
         await laptop.SyncAsync();
 

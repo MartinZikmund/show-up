@@ -119,7 +119,7 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         return created;
     }
 
-    public Task<bool> FailEnrollmentAsync(Guid enrollmentId)
+    public Task<bool> FailEnrollmentAsync(Guid enrollmentId, IReadOnlyList<int> strikeDays)
     {
         if (_enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null && e.HasStrikes) is not { } row)
         {
@@ -128,6 +128,7 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
 
         row.EndedAt = time.GetUtcNow();
         row.EndReason = EnrollmentEndReason.Failed;
+        row.StrikesAtEnd = StrikeState.FormatCarried(strikeDays);
         return Task.FromResult(true);
     }
 
@@ -161,18 +162,19 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
 
         row.EndedAt = null;
         row.EndReason = null;
+        row.StrikesAtEnd = null;
         row.StrikesCarried = StrikeState.FormatCarried([.. StrikeState.ParseCarried(row.StrikesCarried), .. carried]);
         row.StrikesSince = Today;
         row.StrikesPausedOn = null;
         return Task.FromResult(true);
     }
 
-    public Task SetStrikesAsync(Guid enrollmentId, bool on)
+    public Task SetStrikesAsync(Guid enrollmentId, bool on, IReadOnlyList<int>? carried = null)
     {
         var row = _enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null)
             ?? throw new InvalidOperationException("Not active.");
-        row.StrikesSince ??= on ? Today : null;
-        row.StrikesOff = !on;
+        row.StrikesSince = on ? row.StrikesSince ?? Today : null;
+        row.StrikesCarried = on ? row.StrikesCarried : StrikeState.FormatCarried([.. StrikeState.ParseCarried(row.StrikesCarried), .. carried ?? []]);
         row.WeekStart ??= System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
         return Task.CompletedTask;
     }

@@ -304,24 +304,6 @@ public sealed class StrikeOutTests
     }
 
     [TestMethod]
-    public async Task Reopen_WaitsUntilTheEndsDayHasClosedHere()
-    {
-        var active = await StartAsync();
-        Advance(3);
-        await _service.StrikeOutAsync();
-        _repository.AddCompletion(active.Id, new CompletedSession(1, 0, Guid.NewGuid(), _today.AddDays(1), CompletedAt: new(_today.AddDays(1).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero), OffsetMinutes: 0));
-
-        // Ended on day 3 at 18:00; day 3 closes here at noon on day 4.
-        Advance(4, hour: 11);
-        await _service.StrikeOutAsync();
-        (await RowAsync(active.Id)).EndReason.Should().Be(EnrollmentEndReason.Failed);
-
-        Advance(4, hour: 12);
-        await _service.StrikeOutAsync();
-        (await RowAsync(active.Id)).EndedAt.Should().BeNull();
-    }
-
-    [TestMethod]
     public async Task Reopen_CarriesTheStrikesAtTheEndAndCountsFromToday()
     {
         var active = await StartAsync();
@@ -392,21 +374,6 @@ public sealed class StrikeOutTests
         Advance(2, hour: 9);
         await _service.StrikeOutAsync();
         (await RowAsync(older.Id)).StrikesPausedOn.Should().BeNull();
-    }
-
-    [TestMethod]
-    public async Task SetStrikes_OffAndOnAgain_CountsFromTheFirstDay()
-    {
-        var active = await StartAsync();
-        await _service.CrossAsync(active.Id, 0, 0);
-        Advance(1, hour: 9);
-        await _service.SetStrikesAsync(active.Id, on: false);
-        Advance(5);
-
-        await _service.SetStrikesAsync(active.Id, on: true);
-
-        (await RowAsync(active.Id)).StrikesSince.Should().Be(_today, "no fresh start through off and on");
-        (await _service.StrikeOutAsync()).Should().Equal(active.Id);
     }
 
     [TestMethod]

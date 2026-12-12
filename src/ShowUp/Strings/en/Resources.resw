@@ -1767,7 +1767,7 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
     <value>Tracking mode</value>
   </data>
   <data name="TrackingModeDialogNote" xml:space="preserve">
-    <value>The new mode applies from today. Earlier days keep the result they had.</value>
+    <value>The new mode applies from today. Earlier days keep the result they had. Three strikes switched back on counts from today: the days it was off never count.</value>
   </data>
   <data name="TrackingModeDialogConfirm" xml:space="preserve">
     <value>Change</value>

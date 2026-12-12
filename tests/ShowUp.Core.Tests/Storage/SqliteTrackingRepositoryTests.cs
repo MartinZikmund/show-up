@@ -60,7 +60,7 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
         var e = await repo.EnrollAsync("p", 1, "t", _today, strikes: true);
         await (await Db.GetConnectionAsync()).ExecuteAsync("""UPDATE "EnrollmentEntity" SET "SyncPending" = 0""");
 
-        (await repo.FailEnrollmentAsync(e.Id)).Should().BeTrue();
+        (await repo.FailEnrollmentAsync(e.Id, [0, 1, 2])).Should().BeTrue();
 
         var stored = (await repo.GetAllEnrollmentsAsync()).Single();
         stored.EndReason.Should().Be(EnrollmentEndReason.Failed);
@@ -77,7 +77,7 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
         var before = (await repo.GetAllEnrollmentsAsync()).Single();
         Time.Advance(TimeSpan.FromHours(1));
 
-        (await repo.FailEnrollmentAsync(e.Id)).Should().BeFalse();
+        (await repo.FailEnrollmentAsync(e.Id, [0, 1, 2])).Should().BeFalse();
 
         var after = (await repo.GetAllEnrollmentsAsync()).Single();
         after.EndReason.Should().Be(EnrollmentEndReason.Abandoned);
@@ -90,7 +90,7 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
     {
         var (repo, e) = await EnrolledAsync();
 
-        (await repo.FailEnrollmentAsync(e.Id)).Should().BeFalse();
+        (await repo.FailEnrollmentAsync(e.Id, [0, 1, 2])).Should().BeFalse();
         (await repo.GetActiveEnrollmentsAsync()).Should().ContainSingle();
     }
 
@@ -114,9 +114,7 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
 
         await repo.SetStrikesAsync(e.Id, on: false);
 
-        var stored = (await repo.GetActiveEnrollmentsAsync()).Single();
-        stored.HasStrikes.Should().BeFalse();
-        stored.StrikesSince.Should().Be(_today, "switching it back on counts from the same day");
+        (await repo.GetActiveEnrollmentsAsync()).Single().HasStrikes.Should().BeFalse();
     }
 
     [TestMethod]
@@ -124,7 +122,7 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
     {
         var repo = CreateRepository();
         var failed = await repo.EnrollAsync("p", 1, "t", _today, TrackingMode.Strict, strikes: true);
-        await repo.FailEnrollmentAsync(failed.Id);
+        await repo.FailEnrollmentAsync(failed.Id, [0, 1, 2]);
 
         var first = await repo.RestartEnrollmentAsync(failed.Id, "p", 2, "t", _today, TrackingMode.Strict);
         var second = await repo.RestartEnrollmentAsync(failed.Id, "p", 2, "t", _today, TrackingMode.Strict);
@@ -198,7 +196,7 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
         var repo = CreateRepository();
         var failed = await repo.EnrollAsync("p", 1, "t", _today, strikes: true);
         var stopped = await repo.EnrollAsync("q", 1, "t", _today, strikes: true);
-        await repo.FailEnrollmentAsync(failed.Id);
+        await repo.FailEnrollmentAsync(failed.Id, [0, 1, 2]);
         await repo.EndEnrollmentAsync(stopped.Id, EnrollmentEndReason.Abandoned);
 
         (await repo.ReopenFailedAsync(failed.Id, [])).Should().BeTrue();

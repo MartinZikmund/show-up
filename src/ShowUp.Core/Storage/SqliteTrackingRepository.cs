@@ -101,8 +101,9 @@ public sealed class SqliteTrackingRepository(
         });
     }
 
-    public async Task<bool> FailEnrollmentAsync(Guid enrollmentId)
+    public async Task<bool> FailEnrollmentAsync(Guid enrollmentId, IReadOnlyList<int> strikeDays)
     {
+        ArgumentNullException.ThrowIfNull(strikeDays);
         bool failed = false;
         var connection = await ConnectAsync();
         // Read inside the write: another device's end may have arrived by sync since the strikes were counted.
@@ -115,6 +116,7 @@ public sealed class SqliteTrackingRepository(
 
             row.EndedAt = UtcNow;
             row.EndReason = EnrollmentEndReason.Failed;
+            row.StrikesAtEnd = StrikeState.FormatCarried(strikeDays);
             Touch(c, row);
             failed = true;
         });
@@ -167,6 +169,7 @@ public sealed class SqliteTrackingRepository(
 
             row.EndedAt = null;
             row.EndReason = null;
+            row.StrikesAtEnd = null;
             row.StrikesCarried = StrikeState.FormatCarried([.. StrikeState.ParseCarried(row.StrikesCarried), .. carried]);
             row.StrikesSince = today;
             row.StrikesPausedOn = null;
@@ -176,7 +179,7 @@ public sealed class SqliteTrackingRepository(
         return reopened;
     }
 
-    public async Task SetStrikesAsync(Guid enrollmentId, bool on)
+    public async Task SetStrikesAsync(Guid enrollmentId, bool on, IReadOnlyList<int>? carried = null)
     {
         DateOnly today = Today;
         var connection = await ConnectAsync();
@@ -188,14 +191,16 @@ public sealed class SqliteTrackingRepository(
             }
 
             var weekStart = row.WeekStart ?? CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
-            var since = row.StrikesSinceDayNumber ?? (on ? today.DayNumber : null);
-            if (since == row.StrikesSinceDayNumber && row.StrikesOff == !on && weekStart == row.WeekStart)
+            var since = on ? row.StrikesSinceDayNumber ?? today.DayNumber : (int?)null;
+            var kept = on ? row.StrikesCarried : StrikeState.FormatCarried([.. StrikeState.ParseCarried(row.StrikesCarried), .. carried ?? []]);
+            if (since == row.StrikesSinceDayNumber && kept == row.StrikesCarried && weekStart == row.WeekStart)
             {
                 return;
             }
 
             row.StrikesSinceDayNumber = since;
-            row.StrikesOff = !on;
+            row.StrikesCarried = kept;
+            row.StrikesPausedOn = null;
             row.WeekStart = weekStart;
             Touch(c, row);
         });

@@ -1767,7 +1767,7 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
     <value>Re&#382;im sledov&#225;n&#237;</value>
   </data>
   <data name="TrackingModeDialogNote" xml:space="preserve">
-    <value>Nov&#253; re&#382;im plat&#237; ode dne&#353;ka. D&#345;&#237;v&#283;j&#353;&#237; dny si nechaj&#237; v&#253;sledek, jak&#253; m&#283;ly.</value>
+    <value>Nov&#253; re&#382;im plat&#237; ode dne&#353;ka. D&#345;&#237;v&#283;j&#353;&#237; dny si nechaj&#237; v&#253;sledek, jak&#253; m&#283;ly. Znovu zapnut&#233; t&#345;ikr&#225;t a dost po&#269;&#237;t&#225; ode dne&#353;ka: dny, kdy bylo vypnut&#233;, se nepo&#269;&#237;taj&#237;.</value>
   </data>
   <data name="TrackingModeDialogConfirm" xml:space="preserve">
     <value>Zm&#283;nit</value>
