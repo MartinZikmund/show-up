@@ -96,6 +96,100 @@ public sealed class SyncEngineTests
     }
 
     [TestMethod]
+    public async Task Sync_StruckOut_ArrivesWithItsStrikesDay()
+    {
+        var phone = _world.AddDevice("phone");
+        var laptop = _world.AddDevice("laptop");
+        var enrollment = await phone.Tracking.EnrollAsync("insanity", 1, "main", _today, strikes: true);
+
+        await phone.Tracking.FailEnrollmentAsync(enrollment.Id, [0, 1, 2]);
+        await phone.SyncAsync();
+        await laptop.SyncAsync();
+
+        var row = _world.Server.Rows("enrollments").Should().ContainSingle().Subject;
+        row["end_reason"]!.GetValue<int>().Should().Be(2);
+        row["strikes_since_day_number"]!.GetValue<int>().Should().Be(_today.DayNumber);
+        var arrived = (await laptop.Tracking.GetAllEnrollmentsAsync()).Single();
+        arrived.EndReason.Should().Be(EnrollmentEndReason.Failed);
+        arrived.StrikesSince.Should().Be(_today);
+    }
+
+    [TestMethod]
+    public async Task Sync_BothDevicesStrikeOutOffline_SettleOnOneEnd()
+    {
+        var phone = _world.AddDevice("phone");
+        var laptop = _world.AddDevice("laptop");
+        var enrollment = await phone.Tracking.EnrollAsync("insanity", 1, "main", _today, strikes: true);
+        await phone.SyncAsync();
+        await laptop.SyncAsync();
+        _world.Advance(TimeSpan.FromMinutes(1));
+
+        (await phone.Tracking.FailEnrollmentAsync(enrollment.Id, [0, 1, 2])).Should().BeTrue();
+        _world.Advance(TimeSpan.FromMinutes(1));
+        (await laptop.Tracking.FailEnrollmentAsync(enrollment.Id, [0, 1, 2])).Should().BeTrue();
+        await phone.SyncAsync();
+        await laptop.SyncAsync();
+        await phone.SyncAsync();
+
+        // Each sees it failed; evaluating again changes nothing, so neither pushes again.
+        (await phone.Tracking.FailEnrollmentAsync(enrollment.Id, [0, 1, 2])).Should().BeFalse();
+        (await laptop.Tracking.FailEnrollmentAsync(enrollment.Id, [0, 1, 2])).Should().BeFalse();
+        var onPhone = (await phone.Tracking.GetAllEnrollmentsAsync()).Single();
+        var onLaptop = (await laptop.Tracking.GetAllEnrollmentsAsync()).Single();
+        onPhone.EndReason.Should().Be(EnrollmentEndReason.Failed);
+        onPhone.EndedAt.Should().Be(onLaptop.EndedAt, "the newer end wins everywhere");
+        (await phone.Engine.CountPendingAsync("alice")).Should().Be(0);
+        (await laptop.Engine.CountPendingAsync("alice")).Should().Be(0);
+    }
+
+    [TestMethod]
+    public async Task Sync_BothDevicesStartAgain_OneNewEnrollment()
+    {
+        var phone = _world.AddDevice("phone");
+        var laptop = _world.AddDevice("laptop");
+        var failed = await phone.Tracking.EnrollAsync("insanity", 1, "main", _today, strikes: true);
+        await phone.Tracking.FailEnrollmentAsync(failed.Id, [0, 1, 2]);
+        await phone.SyncAsync();
+        await laptop.SyncAsync();
+
+        await phone.Tracking.RestartEnrollmentAsync(failed.Id, "insanity", 1, "main", _today, TrackingMode.Lenient);
+        await laptop.Tracking.RestartEnrollmentAsync(failed.Id, "insanity", 1, "main", _today, TrackingMode.Lenient);
+        await phone.SyncAsync();
+        await laptop.SyncAsync();
+        await phone.SyncAsync();
+
+        _world.Server.Rows("enrollments").Should().HaveCount(2);
+        (await phone.Tracking.GetActiveEnrollmentsAsync()).Should().ContainSingle().Which.Id.Should().Be(EnrollmentIds.RestartOf(failed.Id));
+        (await laptop.Tracking.GetActiveEnrollmentsAsync()).Should().ContainSingle().Which.Id.Should().Be(EnrollmentIds.RestartOf(failed.Id));
+    }
+
+    [TestMethod]
+    [DataRow(3, null, null)]
+    [DataRow(null, 7, null)]
+    [DataRow(null, null, 2000)]
+    public async Task Server_RefusesWhatTheCheckConstraintsRefuse(int? endReason, int? weekStart, int? offset)
+    {
+        var rest = _world.Server.ClientFor(() => "alice");
+        EnrollmentRow enrollment = new()
+        {
+            Id = Guid.NewGuid(), UserId = "alice", DeviceId = "d", CreatedAt = SyncWorld.Start, UpdatedAt = SyncWorld.Start,
+            ProgramId = "p", ProgramRevision = 1, TrackId = "t",
+            EndReason = (EnrollmentEndReason?)endReason, WeekStart = (DayOfWeek?)weekStart,
+        };
+        CompletionRow completion = new()
+        {
+            Id = Guid.NewGuid(), UserId = "alice", DeviceId = "d", CreatedAt = SyncWorld.Start, UpdatedAt = SyncWorld.Start,
+            EnrollmentId = enrollment.Id, CompletedAt = SyncWorld.Start, CompletedOffsetMinutes = offset,
+        };
+
+        Func<Task> act = offset is null
+            ? () => rest.UpsertAsync("enrollments", [enrollment], SyncJsonContext.Default.EnrollmentRow)
+            : () => rest.UpsertAsync("completions", [completion], SyncJsonContext.Default.CompletionRow);
+
+        (await act.Should().ThrowAsync<SupabaseException>()).Which.ErrorCode.Should().Be("23514");
+    }
+
+    [TestMethod]
     public async Task Sync_BackfilledCross_ArrivesBackfilled()
     {
         var (phone, laptop, enrollment) = await TwoDevicesWithEnrollmentAsync();

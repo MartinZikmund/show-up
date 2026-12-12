@@ -1,0 +1,36 @@
+﻿<UserControl
+    x:Class="ShowUp.Controls.StrikeCounter"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+
+    <!--  ●●○: a filled dot per strike over an outline per possible one (docs/three-strikes.md)  -->
+    <StackPanel
+        x:Name="Dots"
+        VerticalAlignment="Center"
+        AutomationProperties.AccessibilityView="Raw"
+        Orientation="Horizontal"
+        Spacing="4">
+        <Grid Width="12" Height="12">
+            <Ellipse Stroke="{ThemeResource StrikeBrush}" StrokeThickness="1.5" />
+            <Ellipse
+                x:Name="First"
+                Fill="{ThemeResource StrikeBrush}"
+                Visibility="Collapsed" />
+        </Grid>
+        <Grid Width="12" Height="12">
+            <Ellipse Stroke="{ThemeResource StrikeBrush}" StrokeThickness="1.5" />
+            <Ellipse
+                x:Name="Second"
+                Fill="{ThemeResource StrikeBrush}"
+                Visibility="Collapsed" />
+        </Grid>
+        <Grid Width="12" Height="12">
+            <Ellipse Stroke="{ThemeResource StrikeBrush}" StrokeThickness="1.5" />
+            <Ellipse
+                x:Name="Third"
+                Fill="{ThemeResource StrikeBrush}"
+                Visibility="Collapsed" />
+        </Grid>
+    </StackPanel>
+</UserControl>

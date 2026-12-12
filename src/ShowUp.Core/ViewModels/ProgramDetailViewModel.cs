@@ -105,6 +105,10 @@ public partial class ProgramDetailViewModel : ViewModelBase
     [ObservableProperty]
     public partial TrackingMode SelectedMode { get; set; } = TrackingMode.Lenient;
 
+    /// <summary>Three strikes for the program being started, off by default (docs/three-strikes.md).</summary>
+    [ObservableProperty]
+    public partial bool SelectedStrikes { get; set; }
+
     [ObservableProperty]
     public partial bool IsNotFound { get; private set; }
 
@@ -380,8 +384,8 @@ public partial class ProgramDetailViewModel : ViewModelBase
             try
             {
                 started = replaced is null
-                    ? await _enrollments.EnrollAsync(program, track, start, mode)
-                    : await _enrollments.ReplaceAsync(replaced.Id, EnrollmentEndReason.Abandoned, program, track, start, mode);
+                    ? await _enrollments.EnrollAsync(program, track, start, mode, SelectedStrikes)
+                    : await _enrollments.ReplaceAsync(replaced.Id, EnrollmentEndReason.Abandoned, program, track, start, mode, SelectedStrikes);
             }
             catch (Exception ex)
             {

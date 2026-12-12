@@ -55,13 +55,18 @@ public sealed partial class DaySessionViewModel : ObservableObject
 
     /// <summary>Marked to uncross; applied on Save, dropped on Cancel.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsCrossed), nameof(CanUncross), nameof(ShowsFinalUncrossWarning))]
+    [NotifyPropertyChangedFor(nameof(ShowsCrossed), nameof(CanUncross), nameof(ShowsFinalUncrossWarning), nameof(ShowsStrikeWarning))]
     public partial bool PendingUncross { get; internal set; }
 
     /// <summary>The day is past what its mode lets be crossed (a closed strict day): uncrossed, it stays empty.</summary>
     public bool CannotCrossAgain { get; internal set; }
 
-    public bool ShowsFinalUncrossWarning => PendingUncross && CannotCrossAgain;
+    public bool ShowsFinalUncrossWarning => PendingUncross && CannotCrossAgain && StrikeWarning.Length == 0;
+
+    /// <summary>"Uncrossing this makes it strike 2 of 3." when uncrossing it adds a strike (docs/three-strikes.md); empty otherwise.</summary>
+    public string StrikeWarning { get; internal set; } = "";
+
+    public bool ShowsStrikeWarning => PendingUncross && StrikeWarning.Length > 0;
 
     public bool ShowsCrossed => IsDone && !PendingUncross;
 
@@ -153,6 +158,14 @@ public sealed partial class DayDetailViewModel(
                 CannotCrossAgain = cannotCrossAgain,
             }),
         ];
+        foreach (var session in Sessions.Where(s => s.IsDone))
+        {
+            var strikes = await enrollments.StrikesAfterUncrossAsync(enrollmentId, dayIndex, session.Index);
+            session.StrikeWarning = strikes == 0 ? ""
+                : strikes >= StrikeCalculator.Limit ? localizer["DayDetailUncrossStrikeOut"].Value
+                : localizer["DayDetailUncrossStrikeFormat", strikes].Value;
+        }
+
         Bonuses = [.. day.Bonuses.Select(b => new DayBonusViewModel(b.Bonus, b.Results is { } r ? new ResultsEditorViewModel(r, localizer, metric) : null))];
         DayNote = _initialDayNote = day.Note;
 

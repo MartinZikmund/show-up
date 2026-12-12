@@ -21,6 +21,7 @@
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto" />
                         <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
                     </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
@@ -143,6 +144,23 @@
                             Style="{StaticResource BodyTextBlockStyle}"
                             Text="{x:Bind ViewModel.LongestStreakText, Mode=OneWay}" />
                     </StackPanel>
+                    <!--  Three strikes: ●●○ and "2 of 3 strikes"  -->
+                    <StackPanel
+                        Grid.Row="2"
+                        Grid.ColumnSpan="2"
+                        AutomationProperties.AutomationId="CalendarStrikes"
+                        Orientation="Horizontal"
+                        Spacing="8"
+                        Visibility="{x:Bind ViewModel.HasStrikes, Mode=OneWay}">
+                        <controls:StrikeCounter AutomationProperties.Name="{x:Bind ViewModel.StrikesText, Mode=OneWay}" Count="{x:Bind ViewModel.StrikeCount, Mode=OneWay}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            AutomationProperties.AccessibilityView="Raw"
+                            AutomationProperties.AutomationId="CalendarStrikesText"
+                            Foreground="{ThemeResource MutedTextBrush}"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="{x:Bind ViewModel.StrikesText, Mode=OneWay}" />
+                    </StackPanel>
                 </Grid>
 
                 <!--  Lapsed Pro: shown, not crossed  -->
@@ -178,6 +196,24 @@
                             Content="{markup:Localize Key=FinishProgram}" />
                     </InfoBar.ActionButton>
                 </InfoBar>
+
+                <!--  A third strike held back until a sync confirms it  -->
+                <InfoBar
+                    Title="{markup:Localize Key=StrikesPendingTitle}"
+                    AutomationProperties.AutomationId="CalendarStrikePending"
+                    IsClosable="False"
+                    IsOpen="{x:Bind ViewModel.StrikePending, Mode=OneWay}"
+                    Message="{markup:Localize Key=StrikesPendingMessage}"
+                    Severity="Warning" />
+
+                <!--  Two strikes: one more miss ends the program  -->
+                <InfoBar
+                    Title="{markup:Localize Key=StrikesWarningTitle}"
+                    AutomationProperties.AutomationId="CalendarStrikeWarning"
+                    IsClosable="False"
+                    IsOpen="{x:Bind ViewModel.ShowStrikeWarning, Mode=OneWay}"
+                    Message="{x:Bind ViewModel.StrikeWarningMessage, Mode=OneWay}"
+                    Severity="Warning" />
 
                 <ItemsRepeater
                     x:Name="WeeksRepeater"

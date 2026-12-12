@@ -364,6 +364,31 @@ public sealed class TodayViewModelTests
         return viewModel;
     }
 
+    [TestMethod]
+    public async Task Strikes_On_ShowTheCounter()
+    {
+        var program = TestCatalog.Program("p", 1, "run", "run", "run", "run");
+        var viewModel = CreateViewModel(new FakeCatalogService(program));
+        var enrollment = await _repository.EnrollAsync("p", 1, "t", _today.AddDays(-2));
+        enrollment.Mode = TrackingMode.Strict;
+        enrollment.StrikesSince = _today.AddDays(-2);
+
+        await viewModel.LoadAsync();
+
+        var card = viewModel.Programs.Single();
+        card.HasStrikes.Should().BeTrue();
+        card.StrikeCount.Should().Be(1, "day 1 is missed for good; yesterday is open until noon");
+        card.StrikesText.Should().Be("StrikesCounterFormat(1)");
+    }
+
+    [TestMethod]
+    public async Task Strikes_Off_HideTheCounter()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-2), "run", "run", "run");
+
+        viewModel.Programs.Single().HasStrikes.Should().BeFalse();
+    }
+
     private async Task<TodayViewModel> LoadAsync(DateOnly start, params string[] days)
     {
         var program = TestCatalog.Program("p", 1, days);

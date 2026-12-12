@@ -91,14 +91,96 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
     public bool FailEnroll { get; set; }
 
     public async Task<EnrollmentEntity> ReplaceEnrollmentAsync(
-        Guid endEnrollmentId, EnrollmentEndReason reason, string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
+        Guid endEnrollmentId,
+        EnrollmentEndReason reason,
+        string programId,
+        int revision,
+        string trackId,
+        DateOnly startDate,
+        TrackingMode mode = TrackingMode.Lenient,
+        bool strikes = false)
     {
-        var created = await EnrollAsync(programId, revision, trackId, startDate, mode);
+        var created = await EnrollAsync(programId, revision, trackId, startDate, mode, strikes);
         await EndEnrollmentAsync(endEnrollmentId, reason);
         return created;
     }
 
-    public Task<EnrollmentEntity> EnrollAsync(string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
+    public async Task<EnrollmentEntity> RestartEnrollmentAsync(
+        Guid failedEnrollmentId, string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode)
+    {
+        var id = EnrollmentIds.RestartOf(failedEnrollmentId);
+        if (_enrollments.FirstOrDefault(e => e.Id == id) is { } existing)
+        {
+            return existing;
+        }
+
+        var created = await EnrollAsync(programId, revision, trackId, startDate, mode, strikes: true);
+        created.Id = id;
+        return created;
+    }
+
+    public Task<bool> FailEnrollmentAsync(Guid enrollmentId, IReadOnlyList<int> strikeDays)
+    {
+        if (_enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null && e.HasStrikes) is not { } row)
+        {
+            return Task.FromResult(false);
+        }
+
+        row.EndedAt = time.GetUtcNow();
+        row.EndReason = EnrollmentEndReason.Failed;
+        row.StrikesAtEnd = StrikeState.FormatCarried(strikeDays);
+        return Task.FromResult(true);
+    }
+
+    public Task SetStrikesPausedAsync(Guid enrollmentId, bool paused, IReadOnlyList<int> carried)
+    {
+        if (_enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null && e.HasStrikes) is not { } row)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (paused && row.StrikesPausedOn is null)
+        {
+            row.StrikesPausedOn = Today;
+            row.StrikesCarried = StrikeState.FormatCarried([.. StrikeState.ParseCarried(row.StrikesCarried), .. carried]);
+        }
+        else if (!paused && row.StrikesPausedOn is not null)
+        {
+            row.StrikesPausedOn = null;
+            row.StrikesSince = Today;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> ReopenFailedAsync(Guid enrollmentId, IReadOnlyList<int> carried)
+    {
+        if (_enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndReason == EnrollmentEndReason.Failed) is not { } row)
+        {
+            return Task.FromResult(false);
+        }
+
+        row.EndedAt = null;
+        row.EndReason = null;
+        row.StrikesAtEnd = null;
+        row.StrikesCarried = StrikeState.FormatCarried([.. StrikeState.ParseCarried(row.StrikesCarried), .. carried]);
+        row.StrikesSince = Today;
+        row.StrikesPausedOn = null;
+        return Task.FromResult(true);
+    }
+
+    public Task SetStrikesAsync(Guid enrollmentId, bool on, IReadOnlyList<int>? carried = null)
+    {
+        var row = _enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null)
+            ?? throw new InvalidOperationException("Not active.");
+        row.StrikesSince = on ? row.StrikesSince ?? Today : null;
+        row.StrikesCarried = on ? row.StrikesCarried : StrikeState.FormatCarried([.. StrikeState.ParseCarried(row.StrikesCarried), .. carried ?? []]);
+        row.WeekStart ??= System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
+        return Task.CompletedTask;
+    }
+
+    public Task<EnrollmentEntity> EnrollAsync(
+        string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient, bool strikes = false)
     {
         if (FailEnroll)
         {
@@ -117,6 +199,8 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         var modes = ModeTimeline.Starting(mode, startDate, Today);
         entity.Mode = modes.Current;
         entity.ModeHistory = modes.FormatHistory();
+        entity.StrikesSince = strikes ? Today : null;
+        entity.WeekStart = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
         _enrollments.Add(entity);
         return Task.FromResult(entity);
     }
@@ -164,7 +248,7 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         CrossesByEnrollment.Add((enrollmentId, dayIndex, sessionIndex));
         if (!_completions.Any(c => c.Enrollment == enrollmentId && c.Completion.DayIndex == dayIndex && c.Completion.SessionIndex == sessionIndex))
         {
-            _completions.Add((enrollmentId, new(dayIndex, sessionIndex, completionId ?? Guid.NewGuid(), Today, inkJson, time.GetUtcNow())));
+            _completions.Add((enrollmentId, new(dayIndex, sessionIndex, completionId ?? Guid.NewGuid(), Today, inkJson, time.GetUtcNow(), OffsetMinutes: (int)time.GetLocalNow().Offset.TotalMinutes)));
         }
     }
 
@@ -219,7 +303,7 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         {
             if (!_completions.Any(c => c.Enrollment == enrollmentId && c.Completion.DayIndex == s.DayIndex && c.Completion.SessionIndex == s.SessionIndex))
             {
-                _completions.Add((enrollmentId, new(s.DayIndex, s.SessionIndex, Guid.NewGuid(), s.Date, null, time.GetUtcNow(), Backfilled: true)));
+                _completions.Add((enrollmentId, new(s.DayIndex, s.SessionIndex, Guid.NewGuid(), s.Date, null, time.GetUtcNow(), Backfilled: true, OffsetMinutes: (int)time.GetLocalNow().Offset.TotalMinutes)));
             }
         }
     }
@@ -267,6 +351,9 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         return Task.CompletedTask;
     }
 
+    /// <summary>A completion as a sync pull brings it in.</summary>
+    public void AddCompletion(Guid enrollmentId, CompletedSession completion) => _completions.Add((enrollmentId, completion));
+
     private IEnumerable<CompletedSession> Of(Guid enrollmentId) => _completions.Where(c => c.Enrollment == enrollmentId).Select(c => c.Completion);
 }
 
@@ -307,7 +394,8 @@ internal static class TestEnrollments
         ISyncedSettings? settings = null,
         ShowUp.Core.Entitlements.IEntitlementService? entitlements = null,
         ShowUp.Services.Settings.IAppPreferences? preferences = null,
-        TimeProvider? time = null) =>
+        TimeProvider? time = null,
+        ShowUp.Core.Sync.ISyncFreshness? freshness = null) =>
         new(
             repository,
             catalog,
@@ -316,5 +404,16 @@ internal static class TestEnrollments
             entitlements ?? new ShowUp.Core.Tests.Entitlements.FakeEntitlementService { IsPro = true },
             messenger,
             time ?? (repository as FakeTrackingRepository)?.Time ?? TimeProvider.System,
-            Microsoft.Extensions.Logging.Abstractions.NullLogger<ActiveEnrollmentService>.Instance);
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<ActiveEnrollmentService>.Instance,
+            freshness);
+}
+
+/// <summary>A device's sync freshness, moved by the test: <see cref="Synced"/> records a pass that started then.</summary>
+internal sealed class FakeSyncFreshness : ShowUp.Core.Sync.ISyncFreshness
+{
+    public bool Applies { get; set; } = true;
+
+    public DateTimeOffset? LastPassStartedAt { get; set; }
+
+    public void Synced(DateTimeOffset started) => LastPassStartedAt = started;
 }

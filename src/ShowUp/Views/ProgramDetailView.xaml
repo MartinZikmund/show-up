@@ -133,7 +133,7 @@
                             TextWrapping="Wrap" />
                     </StackPanel>
 
-                    <controls:TrackingModePicker Mode="{x:Bind ViewModel.SelectedMode, Mode=TwoWay}" />
+                    <controls:TrackingModePicker Mode="{x:Bind ViewModel.SelectedMode, Mode=TwoWay}" Strikes="{x:Bind ViewModel.SelectedStrikes, Mode=TwoWay}" />
 
                     <Button
                         AutomationProperties.AutomationId="ProgramStartButton"

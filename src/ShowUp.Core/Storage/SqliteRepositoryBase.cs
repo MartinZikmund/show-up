@@ -13,6 +13,8 @@ public abstract class SqliteRepositoryBase(ShowUpDatabase db, TimeProvider time,
 
     protected DateOnly Today => DateOnly.FromDateTime(time.GetLocalNow().DateTime);
 
+    protected TimeProvider Clock => time;
+
     protected DateOnly LocalDateOf(DateTimeOffset moment) =>
         DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(moment, time.LocalTimeZone).DateTime);
 

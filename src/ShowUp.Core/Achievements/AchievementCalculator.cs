@@ -66,7 +66,11 @@ public static class AchievementCalculator
 
             Earn(AchievementId.FirstWeek, EarliestSpan(enrollment, enrollment.Weeks, crossed, liveOnTime: false, input));
             Earn(AchievementId.FirstPhase, EarliestSpan(enrollment, enrollment.Phases, crossed, liveOnTime: false, input));
-            Earn(AchievementId.FirstProgram, EarliestSpan(enrollment, [new(0, enrollment.Shape.Count)], crossed, liveOnTime: false, input));
+            if (!enrollment.Failed)
+            {
+                Earn(AchievementId.FirstProgram, EarliestSpan(enrollment, [new(0, enrollment.Shape.Count)], crossed, liveOnTime: false, input));
+            }
+
             Earn(AchievementId.PerfectPhase, EarliestSpan(enrollment, enrollment.Phases, crossed, liveOnTime: true, input));
             EarnStreaks(input, enrollment, live, Earn);
         }
@@ -91,7 +95,7 @@ public static class AchievementCalculator
         }
 
         // The best the history ever reached is the most the last day shows; only thresholds under it can be dated.
-        int best = StreakCalculator.Longest(Statuses(enrollment, live, dates[^1]), RulesAt(enrollment, dates[^1], input.FirstDayOfWeek));
+        int best = StreakCalculator.Longest(Statuses(enrollment, live, dates[^1]), RulesAt(enrollment, dates[^1], enrollment.WeekStart ?? input.FirstDayOfWeek));
         foreach (var (id, days) in _streaks.Where(s => s.Days <= best))
         {
             // More crosses never shorten the best run, so the first day it holds can be found by halving.
@@ -100,7 +104,7 @@ public static class AchievementCalculator
             while (low < high)
             {
                 int mid = (low + high) / 2;
-                if (StreakCalculator.Longest(Statuses(enrollment, live, dates[mid]), RulesAt(enrollment, dates[mid], input.FirstDayOfWeek)) >= days)
+                if (StreakCalculator.Longest(Statuses(enrollment, live, dates[mid]), RulesAt(enrollment, dates[mid], enrollment.WeekStart ?? input.FirstDayOfWeek)) >= days)
                 {
                     high = mid;
                 }
@@ -194,7 +198,7 @@ public static class AchievementCalculator
         }
 
         var clock = TimeOnly.FromTimeSpan(TimeZoneInfo.ConvertTime(cross.CompletedAt, input.TimeZone ?? TimeZoneInfo.Utc).TimeOfDay);
-        return new TrackingRules(modes, cross.CompletedOn.ToDateTime(clock), input.FirstDayOfWeek).CanCross(day.Date);
+        return new TrackingRules(modes, cross.CompletedOn.ToDateTime(clock), enrollment.WeekStart ?? input.FirstDayOfWeek).CanCross(day.Date);
     }
 
     // The rules as they stood at the end of `on`, so no day is still "open" and a streak is judged like it was then.

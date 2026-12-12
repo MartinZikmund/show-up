@@ -1767,7 +1767,7 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
     <value>Tracking mode</value>
   </data>
   <data name="TrackingModeDialogNote" xml:space="preserve">
-    <value>The new mode applies from today. Earlier days keep the result they had.</value>
+    <value>The new mode applies from today. Earlier days keep the result they had. Three strikes switched back on counts from today: the days it was off never count.</value>
   </data>
   <data name="TrackingModeDialogConfirm" xml:space="preserve">
     <value>Change</value>
@@ -1897,5 +1897,65 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   </data>
   <data name="CrossMomentAchievementFormat" xml:space="preserve">
     <value>Badge earned: {0}</value>
+  </data>
+  <data name="TrackingStrikes" xml:space="preserve">
+    <value>Three strikes</value>
+  </data>
+  <data name="TrackingStrikesDescription" xml:space="preserve">
+    <value>Three missed training days end the program. A day not crossed off by noon the next day is a strike, and crossing it later doesn't take it back; in lenient mode the week's grace day goes first. Rest days never count.</value>
+  </data>
+  <data name="TrackingStrikesLocked" xml:space="preserve">
+    <value>You have a strike already, so three strikes stays on for this program.</value>
+  </data>
+  <data name="StrikesCounterFormat" xml:space="preserve">
+    <value>{0} of 3 strikes</value>
+  </data>
+  <data name="StrikesWarningTitle" xml:space="preserve">
+    <value>Two strikes</value>
+  </data>
+  <data name="StrikesWarningStrict" xml:space="preserve">
+    <value>One more missed training day ends this program.</value>
+  </data>
+  <data name="StrikesWarningLenient" xml:space="preserve">
+    <value>One more missed training day ends this program. Cross each day off by noon the next day.</value>
+  </data>
+  <data name="CalendarDayStrikeFormat" xml:space="preserve">
+    <value>strike {0} of 3</value>
+  </data>
+  <data name="UncrossStrikeConfirmFormat" xml:space="preserve">
+    <value>Day {0}: {1} goes back to not done, and the day becomes strike {2} of 3. Crossing it off again won't take the strike back.</value>
+  </data>
+  <data name="UncrossStrikeOutConfirmFormat" xml:space="preserve">
+    <value>Day {0}: {1} goes back to not done. That's the third strike: the program ends.</value>
+  </data>
+  <data name="DayDetailUncrossStrikeFormat" xml:space="preserve">
+    <value>Uncrossing this makes the day strike {0} of 3, even if you cross it off again.</value>
+  </data>
+  <data name="DayDetailUncrossStrikeOut" xml:space="preserve">
+    <value>Uncrossing this is the third strike: the program ends.</value>
+  </data>
+  <data name="StruckOutTitle" xml:space="preserve">
+    <value>Struck out</value>
+  </data>
+  <data name="StruckOutMessage" xml:space="preserve">
+    <value>Three missed training days ended this program. Everything you crossed off stays in History. Start again from day 1 whenever you're ready.</value>
+  </data>
+  <data name="StruckOutStartAgain" xml:space="preserve">
+    <value>Start again</value>
+  </data>
+  <data name="HistoryStatusStruckOut" xml:space="preserve">
+    <value>Struck out</value>
+  </data>
+  <data name="HistoryStruckOutDayFormat" xml:space="preserve">
+    <value>Ended on day {0} of {1}</value>
+  </data>
+  <data name="StrikesPendingCounterFormat" xml:space="preserve">
+    <value>{0} of 3 strikes, the third pending sync</value>
+  </data>
+  <data name="StrikesPendingTitle" xml:space="preserve">
+    <value>Third strike pending</value>
+  </data>
+  <data name="StrikesPendingMessage" xml:space="preserve">
+    <value>It confirms after the next sync, in case another device crossed the day off in time.</value>
   </data>
 </root>

@@ -8,6 +8,9 @@ public sealed partial record ActiveEnrollment(EnrollmentEntity Enrollment, Worko
     public Guid Id => Enrollment.Id;
 }
 
+/// <summary>A program the third strike ended, with the days and strikes that ended it, for the "Struck out" moment.</summary>
+public sealed record StruckOutProgram(ActiveEnrollment Program, IReadOnlyList<DayStatus> Statuses, StrikeTally Strikes);
+
 /// <summary>A write to an enrollment that is read-only because Pro lapsed and it isn't the primary one.</summary>
 public sealed class EnrollmentReadOnlyException(Guid enrollmentId)
     : InvalidOperationException($"Enrollment {enrollmentId} is read-only until Pro is back.")
@@ -64,14 +67,22 @@ public interface IActiveEnrollmentService
 
     /// <summary>Starts a program alongside the active ones and selects it. Free with an active program throws: use <see cref="ReplaceAsync"/>.</summary>
     /// <param name="mode">Strict with a start before today governs from today (<see cref="ModeTimeline.Starting"/>).</param>
-    Task<ActiveEnrollment> EnrollAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient);
+    /// <param name="strikes">Three strikes, counted from today (docs/three-strikes.md).</param>
+    Task<ActiveEnrollment> EnrollAsync(
+        WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient, bool strikes = false);
 
     /// <summary>
     /// Ends <paramref name="enrollmentId"/> and starts a new one atomically: a failed start leaves the old one active.
     /// The new one is selected, and becomes primary if the old one was. A read-only enrollment throws <see cref="EnrollmentReadOnlyException"/>.
     /// </summary>
     Task<ActiveEnrollment> ReplaceAsync(
-        Guid enrollmentId, EnrollmentEndReason reason, WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient);
+        Guid enrollmentId,
+        EnrollmentEndReason reason,
+        WorkoutProgram program,
+        ProgramTrack track,
+        DateOnly startDate,
+        TrackingMode mode = TrackingMode.Lenient,
+        bool strikes = false);
 
     Task EndAsync(Guid enrollmentId, EnrollmentEndReason reason);
 
@@ -94,6 +105,43 @@ public interface IActiveEnrollmentService
 
     /// <summary>Switches strict or lenient from today on; earlier days keep the mode they had. A read-only enrollment throws.</summary>
     Task SetModeAsync(Guid enrollmentId, TrackingMode mode);
+
+    /// <summary>
+    /// Three strikes on from today, or off. Off throws <see cref="InvalidOperationException"/> once there's a strike: it isn't a
+    /// way out. A read-only enrollment throws.
+    /// </summary>
+    Task SetStrikesAsync(Guid enrollmentId, bool on);
+
+    /// <summary>
+    /// Keeps three strikes true to the crosses (docs/three-strikes.md), idempotently:
+    /// <list type="bullet">
+    /// <item>ends an active program with three strikes as <see cref="EnrollmentEndReason.Failed"/>, but with sync on only once
+    /// a sync pass that started after the third strike's cut-off has finished (another device may hold the cross);</item>
+    /// <item>reopens a struck-out one whose crosses now show fewer than three strikes, unless it was started again;</item>
+    /// <item>pauses strikes while a program is read-only (Pro lapsed) and resumes them once it isn't;</item>
+    /// <item>ends again a program revived after it was started again.</item>
+    /// </list>
+    /// </summary>
+    /// <returns>The ones this call struck out.</returns>
+    Task<IReadOnlyList<Guid>> StrikeOutAsync();
+
+    /// <summary>The strike count once this session is uncrossed, when that adds a strike; 0 when it doesn't or strikes are off.</summary>
+    Task<int> StrikesAfterUncrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex);
+
+    /// <summary>
+    /// The newest struck-out program whose moment no device has dealt with yet (the marker syncs) and that wasn't started
+    /// again. Null when there's none. Doesn't mark it: <see cref="MarkStruckOutShownAsync"/> does, once it's dismissed.
+    /// </summary>
+    Task<StruckOutProgram?> GetStruckOutAsync();
+
+    /// <summary>The struck-out moment was dismissed, or Start again was taken (which wins over a dismissal).</summary>
+    Task MarkStruckOutShownAsync(Guid failedEnrollmentId, bool startedAgain);
+
+    /// <summary>
+    /// Starts a struck-out program again from day 1 today, same track, mode and three strikes, and selects it. Starting the same
+    /// one again twice (two devices) gives one enrollment. Free with another program running throws.
+    /// </summary>
+    Task<ActiveEnrollment> StartAgainAsync(Guid failedEnrollmentId);
 
     /// <summary>A day the mode won't let be crossed (future, or a closed strict day) throws <see cref="InvalidOperationException"/>.</summary>
     /// <param name="inkJson">The drawn cross (<c>InkCodec</c> JSON), or null for the marker X.</param>

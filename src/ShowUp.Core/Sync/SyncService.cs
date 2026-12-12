@@ -30,7 +30,7 @@ public enum SyncState
 /// When to sync (app start, resume, 5 s after a local change, "Sync now", sign-in, regaining Pro), one sync at a time,
 /// backing off while offline, and what the account card shows. See docs/sync.md.
 /// </summary>
-public sealed class SyncService : ISyncStatus, IDisposable
+public sealed class SyncService : ISyncStatus, ISyncFreshness, IDisposable
 {
     public static readonly TimeSpan Debounce = TimeSpan.FromSeconds(5);
     public static readonly TimeSpan ResumeInterval = TimeSpan.FromMinutes(1);
@@ -41,6 +41,7 @@ public sealed class SyncService : ISyncStatus, IDisposable
         [TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(1), TimeSpan.FromMinutes(2), TimeSpan.FromMinutes(5), TimeSpan.FromMinutes(15)];
 
     private const string LastSyncedKey = "LastSyncedAt";
+    private const string LastPassStartedKey = "LastSyncPassStartedAt";
 
     private readonly SyncEngine _engine;
     private readonly ShowUpDatabase _db;
@@ -91,6 +92,13 @@ public sealed class SyncService : ISyncStatus, IDisposable
     /// <summary>The last sync that finished, for the signed-in account on this device.</summary>
     public DateTimeOffset? LastSyncedAt =>
         _scope.CurrentUserId is { } uid && _preferences.Get(LastSyncedKey + AccountProCache.KeySuffix(uid), 0L) is var ticks and > 0
+            ? new DateTimeOffset(ticks, TimeSpan.Zero)
+            : null;
+
+    public bool Applies => Gate() is null;
+
+    public DateTimeOffset? LastPassStartedAt =>
+        _scope.CurrentUserId is { } uid && _preferences.Get(LastPassStartedKey + AccountProCache.KeySuffix(uid), 0L) is var ticks and > 0
             ? new DateTimeOffset(ticks, TimeSpan.Zero)
             : null;
 
@@ -197,6 +205,7 @@ public sealed class SyncService : ISyncStatus, IDisposable
         }
 
         string uid = _scope.CurrentUserId!;
+        var started = _time.GetUtcNow();
         SetState(SyncState.Syncing);
         SyncProgress progress = new();
         using CancellationTokenSource pass = new();
@@ -208,6 +217,7 @@ public sealed class SyncService : ISyncStatus, IDisposable
             if (_scope.CurrentUserId == uid)
             {
                 _preferences.Set(LastSyncedKey + AccountProCache.KeySuffix(uid), _time.GetUtcNow().UtcTicks);
+                _preferences.Set(LastPassStartedKey + AccountProCache.KeySuffix(uid), started.UtcTicks);
                 SetState(Gate() ?? SyncState.Idle);
             }
         }

@@ -5,11 +5,26 @@ namespace ShowUp.Core.Tracking;
 public interface ITrackingRepository
 {
     /// <param name="mode">Stored through <see cref="ModeTimeline.Starting"/>: strict with a past start governs from today.</param>
-    Task<EnrollmentEntity> EnrollAsync(string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient);
+    /// <param name="strikes">Three strikes, counted from today.</param>
+    Task<EnrollmentEntity> EnrollAsync(
+        string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient, bool strikes = false);
 
     /// <summary>Ends one enrollment and starts another in a single transaction: if the new one can't be stored, the old one stays active.</summary>
     Task<EnrollmentEntity> ReplaceEnrollmentAsync(
-        Guid endEnrollmentId, EnrollmentEndReason reason, string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient);
+        Guid endEnrollmentId,
+        EnrollmentEndReason reason,
+        string programId,
+        int revision,
+        string trackId,
+        DateOnly startDate,
+        TrackingMode mode = TrackingMode.Lenient,
+        bool strikes = false);
+
+    /// <summary>
+    /// Starts a struck-out program again with three strikes on, as <see cref="EnrollmentIds.RestartOf"/> the failed one: a second
+    /// device starting the same one again writes the same row, so sync keeps one. Returns the existing row when it's already there.
+    /// </summary>
+    Task<EnrollmentEntity> RestartEnrollmentAsync(Guid failedEnrollmentId, string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode);
 
     Task<IReadOnlyList<EnrollmentEntity>> GetActiveEnrollmentsAsync();
 
@@ -17,6 +32,34 @@ public interface ITrackingRepository
     Task<IReadOnlyList<EnrollmentEntity>> GetAllEnrollmentsAsync();
 
     Task EndEnrollmentAsync(Guid enrollmentId, EnrollmentEndReason reason);
+
+    /// <summary>
+    /// Ends the enrollment as <see cref="EnrollmentEndReason.Failed"/>, but only while it's active with three strikes on: an ended
+    /// one (by any reason, on any device) is left as it is, so evaluating twice never ends it twice.
+    /// </summary>
+    /// <param name="strikeDays">The strike day indexes that ended it, stored as the evidence a reopen is judged against.</param>
+    /// <returns>Whether this call ended it.</returns>
+    Task<bool> FailEnrollmentAsync(Guid enrollmentId, IReadOnlyList<int> strikeDays);
+
+    /// <summary>
+    /// Pauses three strikes from today while the program is read-only, keeping the strike day indexes counted so far; a second
+    /// pause keeps the first. Resuming counts from today again. Ended or unknown enrollments are left alone.
+    /// </summary>
+    Task SetStrikesPausedAsync(Guid enrollmentId, bool paused, IReadOnlyList<int> carried);
+
+    /// <summary>
+    /// Makes a struck-out enrollment active again, when the crosses show it didn't strike out after all. Like a resume after a
+    /// pause: the strike day indexes as of the end are carried and strikes count from today, so days it spent wrongly ended
+    /// never count. Only a <see cref="EnrollmentEndReason.Failed"/> one; anything else is left alone.
+    /// </summary>
+    /// <returns>Whether this call reopened it.</returns>
+    Task<bool> ReopenFailedAsync(Guid enrollmentId, IReadOnlyList<int> carried);
+
+    /// <summary>
+    /// Turns three strikes on from today, or off. Off is like a pause: the strike day indexes so far are carried (kept for good)
+    /// and the days while it's off never count; on again counts from that day. An inactive enrollment throws.
+    /// </summary>
+    Task SetStrikesAsync(Guid enrollmentId, bool on, IReadOnlyList<int>? carried = null);
 
     /// <summary>Switches the mode from today on (<see cref="ModeTimeline.SwitchTo"/>); an inactive enrollment throws.</summary>
     Task SetModeAsync(Guid enrollmentId, TrackingMode mode);

@@ -18,6 +18,9 @@ public enum HistoryStatus
     Active,
     Finished,
     Stopped,
+
+    /// <summary>Three strikes ended it (docs/three-strikes.md): shown as "Struck out", never as finished.</summary>
+    StruckOut,
 }
 
 /// <summary>One program in the history, current or ended.</summary>
@@ -289,11 +292,16 @@ public partial class HistoryViewModel : ViewModelBase
         var completed = completions.Select(c => (c.DayIndex, c.SessionIndex)).ToHashSet();
         var statuses = ProgressCalculator.Build(active.Track, workouts, calendar, completed);
         var crossed = statuses.Count(s => s.Progress == DayProgress.Complete);
-        var best = StreakCalculator.Longest(statuses, TrackingRules.For(active, _time));
+        var rules = TrackingRules.For(active, _time);
+        var best = StreakCalculator.Longest(statuses, rules);
 
         var status = isActive ? HistoryStatus.Active
-            : enrollment.EndReason == EnrollmentEndReason.Abandoned ? HistoryStatus.Stopped
-            : HistoryStatus.Finished;
+            : enrollment.EndReason switch
+            {
+                EnrollmentEndReason.Abandoned => HistoryStatus.Stopped,
+                EnrollmentEndReason.Failed => HistoryStatus.StruckOut,
+                _ => HistoryStatus.Finished,
+            };
 
         string progress;
         if (isActive)
@@ -302,6 +310,10 @@ public partial class HistoryViewModel : ViewModelBase
             progress = reached == 0
                 ? _localizer["HistoryNotStarted"].Value
                 : _localizer["TodayDayFormat", reached, calendar.DayCount].Value;
+        }
+        else if (status == HistoryStatus.StruckOut && StrikeCalculator.Of(statuses, completions, TrackingRules.AtEnd(enrollment, _time)).Final is { } final)
+        {
+            progress = _localizer["HistoryStruckOutDayFormat", final.DayIndex + 1, calendar.DayCount].Value;
         }
         else
         {

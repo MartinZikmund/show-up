@@ -38,6 +38,15 @@ public sealed class InMemorySyncServer(TimeProvider clock)
             throw new SupabaseException(SupabaseErrorKind.Validation, "All object keys must match.", 400, "PGRST102");
         }
 
+        // The check constraints of the server migrations that the client could break.
+        foreach (var row in incoming)
+        {
+            if (Violates(table, row) is { } constraint)
+            {
+                throw new SupabaseException(SupabaseErrorKind.Validation, $"new row violates check constraint \"{constraint}\"", 400, "23514");
+            }
+        }
+
         lock (_gate)
         {
             var stored = Table(table);
@@ -167,5 +176,21 @@ public sealed class InMemorySyncServer(TimeProvider clock)
             server.Call(function, userId());
             return Task.CompletedTask;
         }
+    }
+
+    private static string? Violates(string table, JsonObject row)
+    {
+        static int? Int(JsonObject row, string column) => row[column] is JsonValue value ? value.GetValue<int>() : null;
+
+        return table switch
+        {
+            "enrollments" when Int(row, "end_reason") is { } reason && reason is < 0 or > 2 => "enrollments_end_reason_valid",
+            "enrollments" when Int(row, "mode") is { } mode && mode is < 0 or > 1 => "enrollments_mode_valid",
+            "enrollments" when Int(row, "week_start") is { } week && week is < 0 or > 6 => "enrollments_week_start_valid",
+            "enrollments" when row["strikes_carried"] is JsonValue carried && System.Text.Encoding.UTF8.GetByteCount(carried.GetValue<string>()) > 1024 => "enrollments_strikes_carried_size",
+            "enrollments" when row["strikes_at_end"] is JsonValue atEnd && System.Text.Encoding.UTF8.GetByteCount(atEnd.GetValue<string>()) > 1024 => "enrollments_strikes_at_end_size",
+            "completions" when Int(row, "completed_offset_minutes") is { } offset && offset is < -1080 or > 1080 => "completions_completed_offset_valid",
+            _ => null,
+        };
     }
 }

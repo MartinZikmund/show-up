@@ -2,6 +2,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.Messaging;
 using ShowUp.Core.Catalog;
 using ShowUp.Core.Messages;
+using ShowUp.Core.Storage;
 using ShowUp.Core.Tracking;
 
 namespace ShowUp.Core.Achievements;
@@ -103,7 +104,15 @@ public sealed class AchievementService : IAchievementService
 
             var shape = ProgressCalculator.Build(record.Track, workouts, record.Calendar, new HashSet<(int, int)>());
             AchievementEnrollment enrollment = new(
-                record.Id, shape, await _enrollments.GetHistoryCompletionsAsync(record.Id), Weeks(record.Track), Phases(record.Track), ModeTimeline.Of(record.Enrollment), rest);
+                record.Id,
+                shape,
+                await _enrollments.GetHistoryCompletionsAsync(record.Id),
+                Weeks(record.Track),
+                Phases(record.Track),
+                ModeTimeline.Of(record.Enrollment),
+                rest,
+                record.Enrollment.EndReason == EnrollmentEndReason.Failed,
+                record.Enrollment.WeekStart);
             result.Add(enrollment with { Completions = [.. enrollment.Completions.Where(c => enrollment.Counts(c.DayIndex, c.SessionIndex))] });
         }
 

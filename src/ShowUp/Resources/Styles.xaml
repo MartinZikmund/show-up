@@ -365,6 +365,7 @@
                                 <RowDefinition Height="Auto" />
                             </Grid.RowDefinitions>
                             <!--  Backplates keep the day number and date readable over the marks  -->
+                            <!--  A strike circles the day number (StrikeBrush ring, set from code)  -->
                             <Border
                                 x:Name="PART_DayNumberPlate"
                                 Margin="-2,0,0,0"
@@ -372,6 +373,8 @@
                                 HorizontalAlignment="Left"
                                 VerticalAlignment="Top"
                                 Background="{ThemeResource CalendarCellPlateBrush}"
+                                BorderBrush="{ThemeResource StrikeBrush}"
+                                BorderThickness="0"
                                 CornerRadius="4">
                                 <TextBlock x:Name="PART_DayNumber" Style="{StaticResource DisplayNumberTextBlockStyle}" />
                             </Border>
