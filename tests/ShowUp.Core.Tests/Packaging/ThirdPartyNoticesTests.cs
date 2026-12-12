@@ -10,9 +10,11 @@ public class ThirdPartyNoticesTests
     private static string Notices => File.ReadAllText(Path.Combine(RepoPaths.Root, "THIRD-PARTY-NOTICES.md"));
 
     public static IEnumerable<object[]> AnimationFiles =>
-        Directory.GetFiles(Path.Combine(RepoPaths.Root, "src", "ShowUp", "Assets", "Animations"))
-            .Where(f => !Path.GetFileName(f).Equals("LICENSE.md", StringComparison.OrdinalIgnoreCase))
-            .Select(f => new object[] { Path.GetFileName(f) });
+        Directory.GetFiles(AnimationsFolder, "*", SearchOption.AllDirectories)
+            .Where(f => !Path.GetFileName(f).StartsWith("LICENSE", StringComparison.OrdinalIgnoreCase))
+            .Select(f => new object[] { Path.GetRelativePath(AnimationsFolder, f).Replace('\\', '/') });
+
+    private static string AnimationsFolder => Path.Combine(RepoPaths.Root, "src", "ShowUp", "Assets", "Animations");
 
     [TestMethod]
     [DynamicData(nameof(AnimationFiles))]
@@ -26,6 +28,10 @@ public class ThirdPartyNoticesTests
     [TestMethod]
     public void AnimationsFolder_CarriesItsLicenseFile() =>
         File.Exists(Path.Combine(RepoPaths.Root, "src", "ShowUp", "Assets", "Animations", "LICENSE.md")).Should().BeTrue();
+
+    [TestMethod]
+    public void StillsFolder_CarriesTheApacheLicense() =>
+        File.ReadAllText(Path.Combine(AnimationsFolder, "stills", "LICENSE")).Should().Contain("Apache License");
 
     [TestMethod]
     public void Credits_LinkEverySourceTheNoticesName()

@@ -42,6 +42,25 @@ public class PlayfulAssetsTests
         onDisk.Should().BeEquivalentTo(Enum.GetValues<PlayfulAsset>().Select(PlayfulAssets.FileName));
     }
 
+    [TestMethod]
+    [DynamicData(nameof(Assets))]
+    public void StillUri_EveryAsset_HasAStillImage(PlayfulAsset asset)
+    {
+        var uri = PlayfulAssets.StillUri(asset).ToString();
+
+        // The resizetizer turns stills/x.svg into x.png (plus scale variants) in every head's output.
+        uri.Should().StartWith("ms-appx:///Assets/Animations/stills/").And.EndWith(".png");
+        File.Exists(Path.Combine(Folder, "stills", Path.ChangeExtension(Path.GetFileName(uri), ".svg"))).Should().BeTrue();
+    }
+
+    [TestMethod]
+    public void StillsFolder_HoldsOnlyKnownImages()
+    {
+        var onDisk = Directory.GetFiles(Path.Combine(Folder, "stills"), "*.svg").Select(Path.GetFileName);
+
+        onDisk.Should().BeEquivalentTo(Enum.GetValues<PlayfulAsset>().Select(a => Path.ChangeExtension(Path.GetFileName(PlayfulAssets.StillUri(a).ToString()), ".svg")));
+    }
+
     // Android rewrites asset names with anything but lowercase letters, digits and underscores.
     [TestMethod]
     [DynamicData(nameof(Assets))]
