@@ -217,6 +217,7 @@
                                                 <controls:MarkerCrossControl
                                                     AutomationProperties.AccessibilityView="Raw"
                                                     Loaded="Cross_Loaded"
+                                                    Tag="{x:Bind Program, Mode=OneWay}"
                                                     Unloaded="Cross_Unloaded" />
                                             </Border>
                                             <Button
