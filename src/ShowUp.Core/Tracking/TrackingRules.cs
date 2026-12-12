@@ -9,22 +9,28 @@ namespace ShowUp.Core.Tracking;
 /// ask this one type. Every day follows the mode that was on for its date.
 /// </summary>
 /// <param name="localNow">The local wall clock; the strict cut-off for yesterday is noon of it.</param>
-public sealed class TrackingRules(ModeTimeline modes, DateTime localNow, DayOfWeek firstDayOfWeek)
+/// <param name="strikesSince">Three strikes counts missed days from this date on (docs/three-strikes.md); null when it's off.</param>
+public sealed class TrackingRules(ModeTimeline modes, DateTime localNow, DayOfWeek firstDayOfWeek, DateOnly? strikesSince = null)
 {
     /// <summary>In strict mode yesterday can be crossed until this local time.</summary>
     public static readonly TimeSpan StrictYesterdayCutoff = TimeSpan.FromHours(12);
 
-    public static TrackingRules For(ModeTimeline modes, TimeProvider time, CultureInfo? culture = null) =>
-        new(modes, time.GetLocalNow().DateTime, (culture ?? CultureInfo.CurrentCulture).DateTimeFormat.FirstDayOfWeek);
+    public static TrackingRules For(ModeTimeline modes, TimeProvider time, CultureInfo? culture = null, DateOnly? strikesSince = null) =>
+        new(modes, time.GetLocalNow().DateTime, (culture ?? CultureInfo.CurrentCulture).DateTimeFormat.FirstDayOfWeek, strikesSince);
 
     public static TrackingRules For(EnrollmentEntity enrollment, TimeProvider time, CultureInfo? culture = null) =>
-        For(ModeTimeline.Of(enrollment), time, culture);
+        For(ModeTimeline.Of(enrollment), time, culture, enrollment.StrikesSince);
 
     public static TrackingRules For(ActiveEnrollment enrollment, TimeProvider time) => For(enrollment.Enrollment, time);
 
     public ModeTimeline Modes { get; } = modes;
 
     public DateOnly Today { get; } = DateOnly.FromDateTime(localNow);
+
+    /// <summary>The first date a missed day can be a strike; null when three strikes is off.</summary>
+    public DateOnly? StrikesSince { get; } = strikesSince;
+
+    public bool HasStrikes => StrikesSince is not null;
 
     /// <summary>The mode in effect today.</summary>
     public TrackingMode Mode => Modes.On(Today);

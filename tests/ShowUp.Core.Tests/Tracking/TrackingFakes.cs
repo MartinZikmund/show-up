@@ -91,14 +91,56 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
     public bool FailEnroll { get; set; }
 
     public async Task<EnrollmentEntity> ReplaceEnrollmentAsync(
-        Guid endEnrollmentId, EnrollmentEndReason reason, string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
+        Guid endEnrollmentId,
+        EnrollmentEndReason reason,
+        string programId,
+        int revision,
+        string trackId,
+        DateOnly startDate,
+        TrackingMode mode = TrackingMode.Lenient,
+        bool strikes = false)
     {
-        var created = await EnrollAsync(programId, revision, trackId, startDate, mode);
+        var created = await EnrollAsync(programId, revision, trackId, startDate, mode, strikes);
         await EndEnrollmentAsync(endEnrollmentId, reason);
         return created;
     }
 
-    public Task<EnrollmentEntity> EnrollAsync(string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
+    public async Task<EnrollmentEntity> RestartEnrollmentAsync(
+        Guid failedEnrollmentId, string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode)
+    {
+        var id = EnrollmentIds.RestartOf(failedEnrollmentId);
+        if (_enrollments.FirstOrDefault(e => e.Id == id) is { } existing)
+        {
+            return existing;
+        }
+
+        var created = await EnrollAsync(programId, revision, trackId, startDate, mode, strikes: true);
+        created.Id = id;
+        return created;
+    }
+
+    public Task<bool> FailEnrollmentAsync(Guid enrollmentId)
+    {
+        if (_enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null && e.StrikesSince is not null) is not { } row)
+        {
+            return Task.FromResult(false);
+        }
+
+        row.EndedAt = time.GetUtcNow();
+        row.EndReason = EnrollmentEndReason.Failed;
+        return Task.FromResult(true);
+    }
+
+    public Task SetStrikesAsync(Guid enrollmentId, bool on)
+    {
+        var row = _enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null)
+            ?? throw new InvalidOperationException("Not active.");
+        row.StrikesSince = on ? row.StrikesSince ?? Today : null;
+        return Task.CompletedTask;
+    }
+
+    public Task<EnrollmentEntity> EnrollAsync(
+        string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient, bool strikes = false)
     {
         if (FailEnroll)
         {
@@ -117,6 +159,7 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         var modes = ModeTimeline.Starting(mode, startDate, Today);
         entity.Mode = modes.Current;
         entity.ModeHistory = modes.FormatHistory();
+        entity.StrikesSince = strikes ? Today : null;
         _enrollments.Add(entity);
         return Task.FromResult(entity);
     }

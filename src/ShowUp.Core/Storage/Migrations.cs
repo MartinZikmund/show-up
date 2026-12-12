@@ -5,7 +5,7 @@ namespace ShowUp.Core.Storage;
 // Each version is frozen DDL, never the live entity classes, so later versions can ALTER safely.
 public static class Migrations
 {
-    public const int LatestVersion = 8;
+    public const int LatestVersion = 9;
 
     /// <param name="targetVersion">Stop after this version (tests build older schemas with it).</param>
     public static async Task ApplyAsync(SQLiteAsyncConnection connection, int targetVersion = LatestVersion)
@@ -50,6 +50,11 @@ public static class Migrations
         if (version < 8 && targetVersion >= 8)
         {
             await connection.RunInTransactionAsync(V8);
+        }
+
+        if (version < 9 && targetVersion >= 9)
+        {
+            await connection.RunInTransactionAsync(V9);
         }
     }
 
@@ -278,5 +283,12 @@ public static class Migrations
         c.Execute("""ALTER TABLE "EnrollmentEntity" ADD COLUMN "Mode" integer not null default 0""");
         c.Execute("""ALTER TABLE "EnrollmentEntity" ADD COLUMN "ModeHistory" varchar""");
         c.Execute("PRAGMA user_version = 8");
+    }
+
+    // Three strikes (docs/three-strikes.md): the day it was turned on, null while it's off. Existing programs have it off.
+    private static void V9(SQLiteConnection c)
+    {
+        c.Execute("""ALTER TABLE "EnrollmentEntity" ADD COLUMN "StrikesSinceDayNumber" integer""");
+        c.Execute("PRAGMA user_version = 9");
     }
 }

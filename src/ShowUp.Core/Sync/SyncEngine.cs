@@ -117,6 +117,7 @@ public sealed class SyncEngine
                 r.EndReason = e.EndReason;
                 r.Mode = e.Mode;
                 r.ModeHistory = e.ModeHistory;
+                r.StrikesSinceDayNumber = e.StrikesSinceDayNumber;
             },
             (r, e) =>
             {
@@ -128,6 +129,7 @@ public sealed class SyncEngine
                 e.EndReason = r.EndReason;
                 e.Mode = r.Mode;
                 e.ModeHistory = r.ModeHistory;
+                e.StrikesSinceDayNumber = r.StrikesSinceDayNumber;
             },
             logger),
         new SyncTable<CompletionEntity, CompletionRow>(

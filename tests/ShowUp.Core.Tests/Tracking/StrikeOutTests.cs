@@ -1,0 +1,287 @@
+using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
+using Microsoft.Extensions.Time.Testing;
+using ShowUp.Core.Catalog;
+using ShowUp.Core.Storage;
+using ShowUp.Core.Tests.Entitlements;
+using ShowUp.Core.Tracking;
+
+namespace ShowUp.Core.Tests.Tracking;
+
+[TestClass]
+public sealed class StrikeOutTests
+{
+    private static readonly DateOnly _today = new(2026, 11, 21);
+
+    private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 11, 21, 10, 0, 0, TimeSpan.Zero));
+    private readonly FakeCatalogService _catalog = new(
+        TestCatalog.Program("s", 1, "run", "run", "run", "run", "run", "run", "run", "run"),
+        TestCatalog.Program("q", 1, "abs", "abs", "abs", "abs", "abs", "abs"));
+
+    private readonly WeakReferenceMessenger _messenger = new();
+    private readonly FakeSyncedSettings _settings = new();
+    private readonly ShowUp.Core.Tests.ViewModels.FakeAppPreferences _preferences = new();
+    private readonly FakeEntitlementService _entitlements = new() { IsPro = true };
+    private readonly FakeTrackingRepository _repository;
+    private readonly ActiveEnrollmentService _service;
+
+    public StrikeOutTests()
+    {
+        _time.SetLocalTimeZone(TimeZoneInfo.Utc);
+        _repository = new(_time);
+        _service = TestEnrollments.Create(_repository, _catalog, _messenger, _settings, _entitlements, _preferences);
+    }
+
+    private async Task<ActiveEnrollment> StartAsync(string id = "s", TrackingMode mode = TrackingMode.Strict, bool strikes = true)
+    {
+        var program = (await _catalog.GetProgramAsync(id))!;
+        return await _service.EnrollAsync(program, program.Tracks[0], _today, mode, strikes);
+    }
+
+    // Days 0..days-1 behind today, every one missed; 18:00, so a strict yesterday has closed.
+    private void Advance(int days, int hour = 18) =>
+        _time.SetUtcNow(new DateTimeOffset(_today.AddDays(days).ToDateTime(new TimeOnly(hour, 0)), TimeSpan.Zero));
+
+    private async Task<EnrollmentEntity> RowAsync(Guid id) => (await _repository.GetAllEnrollmentsAsync()).Single(e => e.Id == id);
+
+    [TestMethod]
+    public async Task Enroll_WithStrikes_CountsFromToday()
+    {
+        var active = await StartAsync();
+
+        active.Enrollment.StrikesSince.Should().Be(_today);
+    }
+
+    [TestMethod]
+    public async Task StrikeOut_ThirdStrictStrike_EndsTheProgramAsFailed()
+    {
+        var active = await StartAsync();
+        Advance(3);
+
+        var ended = await _service.StrikeOutAsync();
+
+        ended.Should().Equal(active.Id);
+        (await RowAsync(active.Id)).EndReason.Should().Be(EnrollmentEndReason.Failed);
+        (await _service.GetAllAsync()).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task StrikeOut_StrictThirdDayBeforeNoon_KeepsRunning()
+    {
+        await StartAsync();
+        Advance(3, hour: 11);
+
+        (await _service.StrikeOutAsync()).Should().BeEmpty("yesterday can still be crossed until noon");
+    }
+
+    [TestMethod]
+    public async Task StrikeOut_TwoStrikes_KeepsRunning()
+    {
+        await StartAsync();
+        Advance(2);
+
+        (await _service.StrikeOutAsync()).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task StrikeOut_CalledAgain_EndsItOnce()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+        var endedAt = (await RowAsync(active.Id)).EndedAt;
+        Advance(4);
+
+        (await _service.StrikeOutAsync()).Should().BeEmpty();
+        (await RowAsync(active.Id)).EndedAt.Should().Be(endedAt);
+    }
+
+    [TestMethod]
+    public async Task StrikeOut_EndedOnAnotherDeviceMeanwhile_LeavesThatEnd()
+    {
+        var active = await StartAsync();
+        await _service.GetAllAsync();
+        Advance(3);
+
+        // A sync brings in the other device's end before this one has re-read: its snapshot still says active.
+        await _repository.EndEnrollmentAsync(active.Id, EnrollmentEndReason.Abandoned);
+
+        (await _service.StrikeOutAsync()).Should().BeEmpty();
+        (await RowAsync(active.Id)).EndReason.Should().Be(EnrollmentEndReason.Abandoned);
+    }
+
+    [TestMethod]
+    public async Task StrikeOut_StrikesOff_NeverEnds()
+    {
+        await StartAsync(strikes: false);
+        Advance(6);
+
+        (await _service.StrikeOutAsync()).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task StrikeOut_LenientDayCrossedLater_IsNoLongerAStrike()
+    {
+        var active = await StartAsync(mode: TrackingMode.Lenient);
+        Advance(4);
+
+        // Day 0 is graced; days 1-3 would be three strikes. Crossing one late closes it.
+        await _service.CrossAsync(active.Id, 2, 0);
+
+        (await _service.StrikeOutAsync()).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task StrikeOut_ReadOnlyProgram_IsLeftAlone()
+    {
+        var older = await StartAsync("q");
+        var newer = await StartAsync();
+        await _service.SetPrimaryAsync(newer.Id);
+        _entitlements.IsPro = false;
+        _service.Invalidate();
+        Advance(3);
+
+        var ended = await _service.StrikeOutAsync();
+
+        ended.Should().Equal(newer.Id);
+        (await RowAsync(older.Id)).EndedAt.Should().BeNull("a read-only program can't be crossed, so it can't strike out");
+    }
+
+    [TestMethod]
+    public async Task SetStrikes_OnLater_CountsOnlyFromThatDay()
+    {
+        var active = await StartAsync(strikes: false);
+        Advance(3);
+        await _service.SetStrikesAsync(active.Id, on: true);
+
+        (await RowAsync(active.Id)).StrikesSince.Should().Be(_today.AddDays(3));
+        (await _service.StrikeOutAsync()).Should().BeEmpty("the misses before it was on don't count");
+    }
+
+    [TestMethod]
+    public async Task SetStrikes_OffWithAStrike_Throws()
+    {
+        var active = await StartAsync();
+        Advance(2);
+
+        var off = () => _service.SetStrikesAsync(active.Id, on: false);
+
+        await off.Should().ThrowAsync<InvalidOperationException>();
+        (await RowAsync(active.Id)).StrikesSince.Should().Be(_today);
+    }
+
+    [TestMethod]
+    public async Task SetStrikes_OffWithNoStrike_TurnsItOff()
+    {
+        var active = await StartAsync();
+        await _service.CrossAsync(active.Id, 0, 0);
+        Advance(1);
+
+        await _service.SetStrikesAsync(active.Id, on: false);
+
+        (await RowAsync(active.Id)).StrikesSince.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task TakeStruckOut_ShowsOnceAndMarksItForEveryDevice()
+    {
+        var active = await StartAsync();
+        Advance(4);
+        await _service.StrikeOutAsync();
+
+        var taken = await _service.TakeStruckOutAsync();
+
+        taken!.Program.Id.Should().Be(active.Id);
+        taken.Strikes.Final!.DayIndex.Should().Be(2);
+        _settings.Values.Should().ContainKey(ActiveEnrollmentService.StruckOutShownPrefix + active.Id.ToString("D"));
+        (await _service.TakeStruckOutAsync()).Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task TakeStruckOut_ShownOnAnotherDevice_IsNull()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+        await _settings.SetAsync(ActiveEnrollmentService.StruckOutShownPrefix + active.Id.ToString("D"), "2026-11-24T18:00:00Z");
+
+        (await _service.TakeStruckOutAsync()).Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task TakeStruckOut_StartedAgainAlready_IsNull()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+        await _service.StartAgainAsync(active.Id);
+
+        (await _service.TakeStruckOutAsync()).Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task StartAgain_StartsTheSameProgramTodayWithStrikesAndMode()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+
+        var again = await _service.StartAgainAsync(active.Id);
+
+        again.Id.Should().Be(EnrollmentIds.RestartOf(active.Id));
+        again.Program.Id.Should().Be("s");
+        again.Track.Id.Should().Be("t");
+        again.Enrollment.StartDate.Should().Be(_today.AddDays(3));
+        again.Enrollment.Mode.Should().Be(TrackingMode.Strict);
+        again.Enrollment.StrikesSince.Should().Be(_today.AddDays(3));
+        _service.SelectedEnrollmentId.Should().Be(again.Id);
+    }
+
+    [TestMethod]
+    public async Task StartAgain_Twice_KeepsOneEnrollment()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+
+        var first = await _service.StartAgainAsync(active.Id);
+        var second = await _service.StartAgainAsync(active.Id);
+
+        second.Id.Should().Be(first.Id);
+        (await _service.GetAllAsync()).Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task StartAgain_NotStruckOut_Throws()
+    {
+        var active = await StartAsync();
+
+        var again = () => _service.StartAgainAsync(active.Id);
+
+        await again.Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [TestMethod]
+    public async Task StartAgain_PrimaryStruckOut_NewOneIsPrimary()
+    {
+        var active = await StartAsync();
+        await _service.SetPrimaryAsync(active.Id);
+        Advance(3);
+        await _service.StrikeOutAsync();
+
+        var again = await _service.StartAgainAsync(active.Id);
+
+        _settings.Values[ActiveEnrollmentService.PrimaryKey].Should().Be(again.Id.ToString("D"));
+    }
+
+    [TestMethod]
+    public void RestartOf_IsStableAndDistinct()
+    {
+        Guid failed = Guid.Parse("6f1c1b7e-2d1e-4c5b-9b1a-3f6c0a7e9d10");
+
+        EnrollmentIds.RestartOf(failed).Should().Be(EnrollmentIds.RestartOf(failed));
+        EnrollmentIds.RestartOf(failed).Should().NotBe(failed);
+        EnrollmentIds.RestartOf(failed).Should().NotBe(EnrollmentIds.RestartOf(EnrollmentIds.RestartOf(failed)));
+        EnrollmentIds.RestartOf(failed).Version.Should().Be(8);
+    }
+}

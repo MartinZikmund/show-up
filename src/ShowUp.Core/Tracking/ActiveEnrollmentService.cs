@@ -1,3 +1,4 @@
+using System.Globalization;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
 using ShowUp.Core.Catalog;
@@ -14,6 +15,9 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
     /// <summary>Synced: the program a lapsed user keeps is the same on every device.</summary>
     public const string PrimaryKey = "primary-enrollment";
 
+    /// <summary>Synced, one per struck-out program: its moment was shown, so no device shows it again.</summary>
+    public const string StruckOutShownPrefix = "struck-out-shown:";
+
     private readonly ITrackingRepository _repository;
     private readonly ICatalogService _catalog;
     private readonly ISyncedSettings _settings;
@@ -23,6 +27,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
     private readonly TimeProvider _time;
     private readonly ILogger<ActiveEnrollmentService> _logger;
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly SemaphoreSlim _struckOutGate = new(1, 1);
     // Replaced whole after each load, so IsReadOnly (synchronous, any thread) never sees a half-updated state.
     private volatile Snapshot _snapshot = new([], null);
     private int _version;
@@ -154,7 +159,8 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
             ? await _repository.GetBonusWorkoutsAsync(active.Calendar.DateOf(0), active.Calendar.EndDate)
             : [];
 
-    public async Task<ActiveEnrollment> EnrollAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
+    public async Task<ActiveEnrollment> EnrollAsync(
+        WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient, bool strikes = false)
     {
         ArgumentNullException.ThrowIfNull(program);
         ArgumentNullException.ThrowIfNull(track);
@@ -165,14 +171,20 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
             throw new InvalidOperationException("Free runs one program at a time; replace the active one instead.");
         }
 
-        var created = await _repository.EnrollAsync(program.Id, program.Revision, track.Id, startDate, mode);
+        var created = await _repository.EnrollAsync(program.Id, program.Revision, track.Id, startDate, mode, strikes);
         _preferences.SelectedEnrollmentId = created.Id;
         NotifyChanged();
         return await GetAsync(created.Id) ?? throw new InvalidOperationException($"Enrollment in '{program.Id}' could not be resolved.");
     }
 
     public async Task<ActiveEnrollment> ReplaceAsync(
-        Guid enrollmentId, EnrollmentEndReason reason, WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
+        Guid enrollmentId,
+        EnrollmentEndReason reason,
+        WorkoutProgram program,
+        ProgramTrack track,
+        DateOnly startDate,
+        TrackingMode mode = TrackingMode.Lenient,
+        bool strikes = false)
     {
         ArgumentNullException.ThrowIfNull(program);
         ArgumentNullException.ThrowIfNull(track);
@@ -184,7 +196,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         EnrollmentEntity created;
         try
         {
-            created = await _repository.ReplaceEnrollmentAsync(old.Id, reason, program.Id, program.Revision, track.Id, startDate, mode);
+            created = await _repository.ReplaceEnrollmentAsync(old.Id, reason, program.Id, program.Revision, track.Id, startDate, mode, strikes);
         }
         catch
         {
@@ -261,6 +273,111 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         await _repository.SetModeAsync(active.Id, mode);
         NotifyChanged();
     }
+
+    public async Task SetStrikesAsync(Guid enrollmentId, bool on)
+    {
+        var active = await RequireWritableAsync(enrollmentId);
+        if (!on && StrikeCalculator.Of(await StatusesAsync(active), TrackingRules.For(active, _time)).Count > 0)
+        {
+            throw new InvalidOperationException("Three strikes can't be turned off once there's a strike.");
+        }
+
+        await _repository.SetStrikesAsync(active.Id, on);
+        NotifyChanged();
+    }
+
+    public async Task<IReadOnlyList<Guid>> StrikeOutAsync()
+    {
+        List<Guid> ended = [];
+        foreach (var active in await GetAllAsync())
+        {
+            if (active.Enrollment.StrikesSince is null || IsReadOnly(active))
+            {
+                continue;
+            }
+
+            if (StrikeCalculator.Of(await StatusesAsync(active), TrackingRules.For(active, _time)).IsStruckOut
+                && await _repository.FailEnrollmentAsync(active.Id))
+            {
+                _logger.LogInformation("Enrollment {EnrollmentId} struck out.", active.Id);
+                ended.Add(active.Id);
+            }
+        }
+
+        if (ended.Count > 0)
+        {
+            NotifyChanged();
+        }
+
+        return ended;
+    }
+
+    public async Task<StruckOutProgram?> TakeStruckOutAsync()
+    {
+        await _struckOutGate.WaitAsync();
+        try
+        {
+            var history = await GetHistoryAsync();
+            foreach (var failed in history.Where(e => e.Enrollment is { EndReason: EnrollmentEndReason.Failed, EndedAt: not null }))
+            {
+                var key = StruckOutShownPrefix + failed.Id.ToString("D");
+                if (StartedAgain(failed, history) || await _settings.GetAsync(key) is not null)
+                {
+                    continue;
+                }
+
+                await _settings.SetAsync(key, _time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture));
+                var statuses = await StatusesAsync(failed);
+                return new(failed, statuses, StrikeCalculator.Of(statuses, TrackingRules.For(failed, _time)));
+            }
+
+            return null;
+        }
+        finally
+        {
+            _struckOutGate.Release();
+        }
+    }
+
+    public async Task<ActiveEnrollment> StartAgainAsync(Guid failedEnrollmentId)
+    {
+        var history = await GetHistoryAsync();
+        var failed = history.FirstOrDefault(e => e.Id == failedEnrollmentId && e.Enrollment.EndReason == EnrollmentEndReason.Failed)
+            ?? throw new InvalidOperationException($"Enrollment {failedEnrollmentId} didn't strike out.");
+        var restartId = EnrollmentIds.RestartOf(failed.Id);
+        if (await GetAsync(restartId) is { } already)
+        {
+            await SelectAsync(already.Id);
+            return already;
+        }
+
+        // The latest revision, like starting it from Programs; the pinned one when the catalog dropped the program.
+        var program = await _catalog.GetProgramAsync(failed.Program.Id) ?? failed.Program;
+        var track = program.Tracks.FirstOrDefault(t => t.Id == failed.Track.Id)
+            ?? throw new InvalidOperationException($"Track '{failed.Track.Id}' is no longer in '{program.Id}'.");
+        EnsureStartable(program);
+        if ((await GetAllAsync()).Count >= FeatureGate.MaxActivePrograms(_entitlements.IsPro))
+        {
+            throw new InvalidOperationException("Free runs one program at a time.");
+        }
+
+        var wasPrimary = ParseId(await _settings.GetAsync(PrimaryKey)) == failed.Id;
+        var today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+        var created = await _repository.RestartEnrollmentAsync(failed.Id, program.Id, program.Revision, track.Id, today, failed.Enrollment.Mode);
+        _preferences.SelectedEnrollmentId = created.Id;
+        if (wasPrimary)
+        {
+            await _settings.SetAsync(PrimaryKey, created.Id.ToString("D"));
+        }
+
+        NotifyChanged();
+        return await GetAsync(created.Id) ?? throw new InvalidOperationException($"Enrollment in '{program.Id}' could not be resolved.");
+    }
+
+    // Started again (here or on another device), or the same program started anew after it struck out.
+    private static bool StartedAgain(ActiveEnrollment failed, IReadOnlyList<ActiveEnrollment> history) =>
+        history.Any(e => e.Id == EnrollmentIds.RestartOf(failed.Id)
+            || (e.Enrollment.ProgramId == failed.Enrollment.ProgramId && e.Enrollment.CreatedAt > failed.Enrollment.EndedAt));
 
     public async Task CrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex, string? inkJson = null, Guid? completionId = null)
     {

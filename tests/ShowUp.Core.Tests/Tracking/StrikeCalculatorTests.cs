@@ -1,0 +1,248 @@
+using System.Globalization;
+using AwesomeAssertions;
+using Microsoft.Extensions.Time.Testing;
+using ShowUp.Core.Tracking;
+
+namespace ShowUp.Core.Tests.Tracking;
+
+[TestClass]
+public class StrikeCalculatorTests
+{
+    // A Tuesday; weeks start on Monday, so days 0-5 are one week and day 6 (Monday) starts the next.
+    private static readonly DateOnly _start = new(2026, 12, 1);
+
+    // 'x' done, '.' training not done, 'r' rest, 'h' half of two required sessions
+    private static IReadOnlyList<DayStatus> Days(string pattern) =>
+        [.. pattern.Select((c, i) => Status(i, _start.AddDays(i), c))];
+
+    private static DayStatus Status(int index, DateOnly date, char c) => new(
+        index,
+        date,
+        c == 'r' ? 0 : c == 'h' ? 2 : 1,
+        c is 'x' or 'h' ? new HashSet<int> { 0 } : new HashSet<int>(),
+        c == 'r');
+
+    private static DateOnly Day(int i) => _start.AddDays(i);
+
+    private static TrackingRules Rules(ModeTimeline modes, int today, int hour = 18, int since = 0) =>
+        new(modes, Day(today).ToDateTime(new TimeOnly(hour, 0)), DayOfWeek.Monday, Day(since));
+
+    private static TrackingRules Strict(int today, int hour = 18, int since = 0) =>
+        Rules(new(TrackingMode.Strict, []), today, hour, since);
+
+    private static TrackingRules Lenient(int today, int hour = 18, int since = 0) =>
+        Rules(new(TrackingMode.Lenient, []), today, hour, since);
+
+    [TestMethod]
+    public void Of_StrikesOff_CountsNothing()
+    {
+        TrackingRules rules = new(new(TrackingMode.Strict, []), Day(4).ToDateTime(new TimeOnly(18, 0)), DayOfWeek.Monday);
+
+        StrikeCalculator.Of(Days("...."), rules).Count.Should().Be(0);
+    }
+
+    [TestMethod]
+    public void Of_StrictMissedDayClosed_IsAStrike()
+    {
+        var strikes = StrikeCalculator.Of(Days("x.xx"), Strict(3));
+
+        strikes.Count.Should().Be(1);
+        strikes.NumberOf(1).Should().Be(1);
+        strikes.NumberOf(2).Should().Be(0);
+    }
+
+    [TestMethod]
+    [DataRow(11, 0)]
+    [DataRow(12, 1)]
+    public void Of_StrictYesterday_StrikesAtNoon(int hour, int expected)
+    {
+        StrikeCalculator.Of(Days("x.."), Strict(2, hour)).Count.Should().Be(expected, "today is open, yesterday closes at noon");
+    }
+
+    [TestMethod]
+    public void Of_TodayNotDone_IsNeverAStrike()
+    {
+        StrikeCalculator.Of(Days("x."), Strict(1)).Count.Should().Be(0);
+        StrikeCalculator.Of(Days("x."), Lenient(1)).Count.Should().Be(0);
+    }
+
+    [TestMethod]
+    public void Of_FutureDays_AreIgnored()
+    {
+        StrikeCalculator.Of(Days("x...."), Strict(1)).Count.Should().Be(0);
+    }
+
+    [TestMethod]
+    public void Of_LenientFirstMissOfTheWeek_IsGraced()
+    {
+        StrikeCalculator.Of(Days("x.xx"), Lenient(3)).Count.Should().Be(0);
+    }
+
+    [TestMethod]
+    public void Of_LenientSecondMissOfTheWeek_IsAStrike()
+    {
+        var strikes = StrikeCalculator.Of(Days("x.x.x"), Lenient(4));
+
+        strikes.Count.Should().Be(1);
+        strikes.Days[0].DayIndex.Should().Be(3, "day 1 used the week's grace");
+    }
+
+    [TestMethod]
+    public void Of_LenientMissesInTwoWeeks_AreBothGraced()
+    {
+        // Day 1 is a Wednesday, day 7 the next Tuesday.
+        StrikeCalculator.Of(Days("x.xxxxx.x"), Lenient(8)).Count.Should().Be(0);
+    }
+
+    [TestMethod]
+    public void Of_RestAndAllOptionalDays_NeverStrike()
+    {
+        DayStatus[] days =
+        [
+            Status(0, Day(0), 'r'),
+            new(1, Day(1), 1, new HashSet<int>(), false, new HashSet<int> { 0 }),
+            Status(2, Day(2), 'x'),
+        ];
+
+        StrikeCalculator.Of(days, Strict(2)).Count.Should().Be(0);
+    }
+
+    [TestMethod]
+    public void Of_HalfDoneDay_IsAStrike()
+    {
+        StrikeCalculator.Of(Days("xhx"), Strict(2)).Count.Should().Be(1);
+    }
+
+    [TestMethod]
+    public void Of_DaysBeforeStrikesWereOn_DontCount()
+    {
+        StrikeCalculator.Of(Days("...xx"), Strict(4, since: 3)).Count.Should().Be(0);
+    }
+
+    [TestMethod]
+    public void Of_LenientGraceSpentBeforeStrikesWereOn_StaysSpent()
+    {
+        // Day 1 was forgiven before strikes were on; day 2 is the week's second miss.
+        StrikeCalculator.Of(Days("x..x"), Lenient(3, since: 2)).Days.Select(d => d.DayIndex).Should().Equal(2);
+    }
+
+    [TestMethod]
+    public void Of_LenientThenStrict_EachDayKeepsItsMode()
+    {
+        // Lenient before day 3: day 1 is graced. Strict from day 3: day 3 is a strike, no grace.
+        ModeTimeline modes = new(TrackingMode.Strict, [new(TrackingMode.Lenient, Day(3))]);
+
+        StrikeCalculator.Of(Days("x.x.x"), Rules(modes, 4)).Days.Select(d => d.DayIndex).Should().Equal(3);
+    }
+
+    [TestMethod]
+    public void Of_StrictThenLenient_EarlierStrictMissStaysAStrike()
+    {
+        ModeTimeline modes = new(TrackingMode.Lenient, [new(TrackingMode.Strict, Day(3))]);
+
+        // Day 1 was strict: a strike. Day 4 is lenient and the week's grace is still unused by a lenient day.
+        StrikeCalculator.Of(Days("x.xx.x"), Rules(modes, 5)).Days.Select(d => d.DayIndex).Should().Equal(1);
+    }
+
+    [TestMethod]
+    public void Of_ExactlyThree_StrikesOut()
+    {
+        var strikes = StrikeCalculator.Of(Days("x...x"), Strict(4));
+
+        strikes.IsStruckOut.Should().BeTrue();
+        strikes.Final!.DayIndex.Should().Be(3);
+    }
+
+    [TestMethod]
+    public void Of_Two_IsNotOutYet()
+    {
+        var strikes = StrikeCalculator.Of(Days("x..x"), Strict(3));
+
+        strikes.Count.Should().Be(2);
+        strikes.IsStruckOut.Should().BeFalse();
+        strikes.Final.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void Of_MoreThanThree_ShowsThreeAndTheThirdIsFinal()
+    {
+        var strikes = StrikeCalculator.Of(Days("......"), Strict(5));
+
+        strikes.Count.Should().Be(5);
+        strikes.Shown.Should().Be(3);
+        strikes.Final!.DayIndex.Should().Be(2);
+    }
+
+    [TestMethod]
+    public void Of_ShiftedSchedule_KeepsPastMisses()
+    {
+        // Days 1 and 2 were missed; the rest is pushed back three days from today (day 3).
+        EnrollmentCalendar calendar = new(_start, 6, [new(Day(3), 3)]);
+        var days = Enumerable.Range(0, 6).Select(i => Status(i, calendar.DateOf(i), i == 0 ? 'x' : '.')).ToList();
+
+        StrikeCalculator.Of(days, Strict(3)).Days.Select(d => d.DayIndex).Should().Equal(1, 2);
+    }
+
+    [TestMethod]
+    public void AfterUncross_PastStrictDay_AddsAStrike()
+    {
+        var days = Days("xxx");
+
+        StrikeCalculator.Of(days, Strict(2)).Count.Should().Be(0);
+        StrikeCalculator.AfterUncross(days, Strict(2), 1, 0).Days.Select(d => d.DayIndex).Should().Equal(1);
+    }
+
+    [TestMethod]
+    public void AfterUncross_Today_AddsNothing()
+    {
+        StrikeCalculator.AfterUncross(Days("xxx"), Strict(2), 2, 0).Count.Should().Be(0);
+    }
+
+    [TestMethod]
+    public void AfterUncross_LenientEarlierDay_MovesTheGraceAndStrikesTheLaterMiss()
+    {
+        // Day 1 was the week's graced miss; uncrossing day 0 makes day 0 the first miss, so day 1 strikes.
+        var days = Days("x.x");
+
+        StrikeCalculator.Of(days, Lenient(2)).Count.Should().Be(0);
+        StrikeCalculator.AfterUncross(days, Lenient(2), 0, 0).Days.Select(d => d.DayIndex).Should().Equal(1);
+    }
+
+    [TestMethod]
+    public void AfterUncross_IntoTheThird_StrikesOut()
+    {
+        StrikeCalculator.AfterUncross(Days("x..xx"), Strict(4), 3, 0).IsStruckOut.Should().BeTrue();
+    }
+
+    [TestMethod]
+    [DataRow(9, 59, 0)]  // 09:59 UTC = 11:59 CEST
+    [DataRow(10, 0, 1)]  // 10:00 UTC = 12:00 CEST
+    public void Of_DaylightSavingStartDay_StrikesAtLocalNoon(int hour, int minute, int expected)
+    {
+        if (!TimeZoneInfo.TryFindSystemTimeZoneById("Europe/Prague", out var prague))
+        {
+            Assert.Inconclusive("No Europe/Prague time zone on this machine.");
+        }
+
+        // 2027-03-28: clocks jump from 02:00 to 03:00 in Prague.
+        FakeTimeProvider time = new(new DateTimeOffset(2027, 3, 28, hour, minute, 0, TimeSpan.Zero));
+        time.SetLocalTimeZone(prague);
+        DateOnly start = new(2027, 3, 26);
+        DayStatus[] days = [Status(0, start, 'x'), Status(1, start.AddDays(1), '.'), Status(2, start.AddDays(2), '.')];
+
+        var rules = TrackingRules.For(new ModeTimeline(TrackingMode.Strict, []), time, CultureInfo.GetCultureInfo("cs-CZ"), start);
+
+        StrikeCalculator.Of(days, rules).Count.Should().Be(expected);
+    }
+
+    [TestMethod]
+    public void Of_StrikesMatchTheDaysThatBreakTheStreak()
+    {
+        var days = Days("xx.x..x.xx");
+        var rules = Lenient(9);
+
+        var broken = StreakCalculator.Walk(days, rules).Where(d => d.Outcome == DayOutcome.Missed).Select(d => d.Day.DayIndex);
+
+        StrikeCalculator.Of(days, rules).Days.Select(d => d.DayIndex).Should().Equal(broken);
+    }
+}

@@ -5,11 +5,26 @@ namespace ShowUp.Core.Tracking;
 public interface ITrackingRepository
 {
     /// <param name="mode">Stored through <see cref="ModeTimeline.Starting"/>: strict with a past start governs from today.</param>
-    Task<EnrollmentEntity> EnrollAsync(string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient);
+    /// <param name="strikes">Three strikes, counted from today.</param>
+    Task<EnrollmentEntity> EnrollAsync(
+        string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient, bool strikes = false);
 
     /// <summary>Ends one enrollment and starts another in a single transaction: if the new one can't be stored, the old one stays active.</summary>
     Task<EnrollmentEntity> ReplaceEnrollmentAsync(
-        Guid endEnrollmentId, EnrollmentEndReason reason, string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient);
+        Guid endEnrollmentId,
+        EnrollmentEndReason reason,
+        string programId,
+        int revision,
+        string trackId,
+        DateOnly startDate,
+        TrackingMode mode = TrackingMode.Lenient,
+        bool strikes = false);
+
+    /// <summary>
+    /// Starts a struck-out program again with three strikes on, as <see cref="EnrollmentIds.RestartOf"/> the failed one: a second
+    /// device starting the same one again writes the same row, so sync keeps one. Returns the existing row when it's already there.
+    /// </summary>
+    Task<EnrollmentEntity> RestartEnrollmentAsync(Guid failedEnrollmentId, string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode);
 
     Task<IReadOnlyList<EnrollmentEntity>> GetActiveEnrollmentsAsync();
 
@@ -17,6 +32,16 @@ public interface ITrackingRepository
     Task<IReadOnlyList<EnrollmentEntity>> GetAllEnrollmentsAsync();
 
     Task EndEnrollmentAsync(Guid enrollmentId, EnrollmentEndReason reason);
+
+    /// <summary>
+    /// Ends the enrollment as <see cref="EnrollmentEndReason.Failed"/>, but only while it's active with three strikes on: an ended
+    /// one (by any reason, on any device) is left as it is, so evaluating twice never ends it twice.
+    /// </summary>
+    /// <returns>Whether this call ended it.</returns>
+    Task<bool> FailEnrollmentAsync(Guid enrollmentId);
+
+    /// <summary>Turns three strikes on from today (kept when it's already on) or off; an inactive enrollment throws.</summary>
+    Task SetStrikesAsync(Guid enrollmentId, bool on);
 
     /// <summary>Switches the mode from today on (<see cref="ModeTimeline.SwitchTo"/>); an inactive enrollment throws.</summary>
     Task SetModeAsync(Guid enrollmentId, TrackingMode mode);

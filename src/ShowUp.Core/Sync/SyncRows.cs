@@ -44,6 +44,9 @@ public sealed partial class EnrollmentRow : SyncRow
     public TrackingMode Mode { get; set; }
 
     public string? ModeHistory { get; set; }
+
+    /// <summary>Three strikes counts from this day (storage v9); null while it's off.</summary>
+    public int? StrikesSinceDayNumber { get; set; }
 }
 
 public sealed partial class CompletionRow : SyncRow

@@ -864,12 +864,27 @@ public sealed class ProgramCalendarViewModelTests
 
         public Task<IReadOnlyList<BonusWorkoutEntity>> GetBonusWorkoutsAsync(Guid enrollmentId) => inner.GetBonusWorkoutsAsync(enrollmentId);
 
-        public Task<ActiveEnrollment> EnrollAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient) =>
-            inner.EnrollAsync(program, track, startDate, mode);
+        public Task<ActiveEnrollment> EnrollAsync(
+            WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient, bool strikes = false) =>
+            inner.EnrollAsync(program, track, startDate, mode, strikes);
 
         public Task<ActiveEnrollment> ReplaceAsync(
-            Guid enrollmentId, EnrollmentEndReason reason, WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient) =>
-            inner.ReplaceAsync(enrollmentId, reason, program, track, startDate, mode);
+            Guid enrollmentId,
+            EnrollmentEndReason reason,
+            WorkoutProgram program,
+            ProgramTrack track,
+            DateOnly startDate,
+            TrackingMode mode = TrackingMode.Lenient,
+            bool strikes = false) =>
+            inner.ReplaceAsync(enrollmentId, reason, program, track, startDate, mode, strikes);
+
+        public Task SetStrikesAsync(Guid enrollmentId, bool on) => Write(() => inner.SetStrikesAsync(enrollmentId, on));
+
+        public Task<IReadOnlyList<Guid>> StrikeOutAsync() => inner.StrikeOutAsync();
+
+        public Task<StruckOutProgram?> TakeStruckOutAsync() => inner.TakeStruckOutAsync();
+
+        public Task<ActiveEnrollment> StartAgainAsync(Guid failedEnrollmentId) => inner.StartAgainAsync(failedEnrollmentId);
 
         public Task SetModeAsync(Guid enrollmentId, TrackingMode mode) => Write(() => inner.SetModeAsync(enrollmentId, mode));
 

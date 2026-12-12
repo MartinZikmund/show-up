@@ -44,6 +44,98 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
     }
 
     [TestMethod]
+    public async Task Enroll_WithStrikes_CountsFromToday()
+    {
+        var repo = CreateRepository();
+
+        var created = await repo.EnrollAsync("p", 1, "t", new DateOnly(2026, 12, 1), strikes: true);
+
+        (await repo.GetActiveEnrollmentsAsync()).Single(e => e.Id == created.Id).StrikesSince.Should().Be(_today);
+    }
+
+    [TestMethod]
+    public async Task FailEnrollment_ActiveWithStrikes_EndsAsFailedAndMarksForSync()
+    {
+        var repo = CreateRepository();
+        var e = await repo.EnrollAsync("p", 1, "t", _today, strikes: true);
+        await (await Db.GetConnectionAsync()).ExecuteAsync("""UPDATE "EnrollmentEntity" SET "SyncPending" = 0""");
+
+        (await repo.FailEnrollmentAsync(e.Id)).Should().BeTrue();
+
+        var stored = (await repo.GetAllEnrollmentsAsync()).Single();
+        stored.EndReason.Should().Be(EnrollmentEndReason.Failed);
+        stored.EndedAt.Should().NotBeNull();
+        stored.SyncPending.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task FailEnrollment_AlreadyEnded_LeavesItAsItWas()
+    {
+        var repo = CreateRepository();
+        var e = await repo.EnrollAsync("p", 1, "t", _today, strikes: true);
+        await repo.EndEnrollmentAsync(e.Id, EnrollmentEndReason.Abandoned);
+        var before = (await repo.GetAllEnrollmentsAsync()).Single();
+        Time.Advance(TimeSpan.FromHours(1));
+
+        (await repo.FailEnrollmentAsync(e.Id)).Should().BeFalse();
+
+        var after = (await repo.GetAllEnrollmentsAsync()).Single();
+        after.EndReason.Should().Be(EnrollmentEndReason.Abandoned);
+        after.EndedAt.Should().Be(before.EndedAt);
+        after.UpdatedAt.Should().Be(before.UpdatedAt);
+    }
+
+    [TestMethod]
+    public async Task FailEnrollment_StrikesOff_ReturnsFalse()
+    {
+        var (repo, e) = await EnrolledAsync();
+
+        (await repo.FailEnrollmentAsync(e.Id)).Should().BeFalse();
+        (await repo.GetActiveEnrollmentsAsync()).Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task SetStrikes_OnAgain_KeepsTheFirstDay()
+    {
+        var (repo, e) = await EnrolledAsync();
+        await repo.SetStrikesAsync(e.Id, on: true);
+        Time.Advance(TimeSpan.FromDays(2));
+
+        await repo.SetStrikesAsync(e.Id, on: true);
+
+        (await repo.GetActiveEnrollmentsAsync()).Single().StrikesSince.Should().Be(_today);
+    }
+
+    [TestMethod]
+    public async Task SetStrikes_Off_ClearsIt()
+    {
+        var repo = CreateRepository();
+        var e = await repo.EnrollAsync("p", 1, "t", _today, strikes: true);
+
+        await repo.SetStrikesAsync(e.Id, on: false);
+
+        (await repo.GetActiveEnrollmentsAsync()).Single().StrikesSince.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task RestartEnrollment_UsesTheDerivedIdOnce()
+    {
+        var repo = CreateRepository();
+        var failed = await repo.EnrollAsync("p", 1, "t", _today, TrackingMode.Strict, strikes: true);
+        await repo.FailEnrollmentAsync(failed.Id);
+
+        var first = await repo.RestartEnrollmentAsync(failed.Id, "p", 2, "t", _today, TrackingMode.Strict);
+        var second = await repo.RestartEnrollmentAsync(failed.Id, "p", 2, "t", _today, TrackingMode.Strict);
+
+        first.Id.Should().Be(EnrollmentIds.RestartOf(failed.Id));
+        second.Id.Should().Be(first.Id);
+        var active = (await repo.GetActiveEnrollmentsAsync()).Should().ContainSingle().Subject;
+        active.Mode.Should().Be(TrackingMode.Strict);
+        active.StrikesSince.Should().Be(_today);
+        active.ProgramRevision.Should().Be(2);
+    }
+
+    [TestMethod]
     public async Task SetMode_EndedEnrollment_Throws()
     {
         var (repo, e) = await EnrolledAsync();

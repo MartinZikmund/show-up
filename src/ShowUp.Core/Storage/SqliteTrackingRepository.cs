@@ -9,19 +9,27 @@ public sealed class SqliteTrackingRepository(
     IUserScope user,
     IDeviceIdProvider device) : SqliteRepositoryBase(db, time, user, device), ITrackingRepository
 {
-    public async Task<EnrollmentEntity> EnrollAsync(string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
+    public async Task<EnrollmentEntity> EnrollAsync(
+        string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient, bool strikes = false)
     {
         var connection = await ConnectAsync();
-        var entity = Stamp(NewEnrollment(programId, revision, trackId, startDate, mode));
+        var entity = Stamp(NewEnrollment(programId, revision, trackId, startDate, mode, strikes));
         await InsertAsync(connection, entity);
         return entity;
     }
 
     public async Task<EnrollmentEntity> ReplaceEnrollmentAsync(
-        Guid endEnrollmentId, EnrollmentEndReason reason, string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
+        Guid endEnrollmentId,
+        EnrollmentEndReason reason,
+        string programId,
+        int revision,
+        string trackId,
+        DateOnly startDate,
+        TrackingMode mode = TrackingMode.Lenient,
+        bool strikes = false)
     {
         var connection = await ConnectAsync();
-        var entity = Stamp(NewEnrollment(programId, revision, trackId, startDate, mode));
+        var entity = Stamp(NewEnrollment(programId, revision, trackId, startDate, mode, strikes));
         await connection.RunInTransactionAsync(c =>
         {
             if (c.Find<EnrollmentEntity>(endEnrollmentId) is { } old && IsVisible(old))
@@ -34,6 +42,31 @@ public sealed class SqliteTrackingRepository(
             Insert(c, entity);
         });
         return entity;
+    }
+
+    public async Task<EnrollmentEntity> RestartEnrollmentAsync(
+        Guid failedEnrollmentId, string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode)
+    {
+        var id = EnrollmentIds.RestartOf(failedEnrollmentId);
+        var entity = Stamp(NewEnrollment(programId, revision, trackId, startDate, mode, strikes: true));
+        EnrollmentEntity result = entity;
+        var connection = await ConnectAsync();
+        await connection.RunInTransactionAsync(c =>
+        {
+            switch (c.Find<EnrollmentEntity>(id))
+            {
+                case { } existing when IsVisible(existing):
+                    result = existing;
+                    return;
+                case null:
+                    entity.Id = id;
+                    break;
+            }
+
+            // A deleted or foreign row holds the id: the new one gets its own.
+            Insert(c, entity);
+        });
+        return result;
     }
 
     public async Task<IReadOnlyList<EnrollmentEntity>> GetActiveEnrollmentsAsync()
@@ -67,6 +100,48 @@ public sealed class SqliteTrackingRepository(
         });
     }
 
+    public async Task<bool> FailEnrollmentAsync(Guid enrollmentId)
+    {
+        bool failed = false;
+        var connection = await ConnectAsync();
+        // Read inside the write: another device's end may have arrived by sync since the strikes were counted.
+        await connection.RunInTransactionAsync(c =>
+        {
+            if (c.Find<EnrollmentEntity>(enrollmentId) is not { } row || !IsVisible(row) || row.EndedAt is not null || row.StrikesSinceDayNumber is null)
+            {
+                return;
+            }
+
+            row.EndedAt = UtcNow;
+            row.EndReason = EnrollmentEndReason.Failed;
+            Touch(c, row);
+            failed = true;
+        });
+        return failed;
+    }
+
+    public async Task SetStrikesAsync(Guid enrollmentId, bool on)
+    {
+        DateOnly today = Today;
+        var connection = await ConnectAsync();
+        await connection.RunInTransactionAsync(c =>
+        {
+            if (c.Find<EnrollmentEntity>(enrollmentId) is not { } row || !IsVisible(row) || row.EndedAt is not null)
+            {
+                throw new InvalidOperationException($"Enrollment {enrollmentId} does not exist or is not active.");
+            }
+
+            int? since = on ? row.StrikesSinceDayNumber ?? today.DayNumber : null;
+            if (since == row.StrikesSinceDayNumber)
+            {
+                return;
+            }
+
+            row.StrikesSinceDayNumber = since;
+            Touch(c, row);
+        });
+    }
+
     public async Task SetModeAsync(Guid enrollmentId, TrackingMode mode)
     {
         DateOnly today = Today;
@@ -91,7 +166,7 @@ public sealed class SqliteTrackingRepository(
         });
     }
 
-    private EnrollmentEntity NewEnrollment(string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode)
+    private EnrollmentEntity NewEnrollment(string programId, int revision, string trackId, DateOnly startDate, TrackingMode mode, bool strikes)
     {
         var modes = ModeTimeline.Starting(mode, startDate, Today);
         return new()
@@ -102,6 +177,7 @@ public sealed class SqliteTrackingRepository(
             StartDate = startDate,
             Mode = modes.Current,
             ModeHistory = modes.FormatHistory(),
+            StrikesSince = strikes ? Today : null,
         };
     }
 
