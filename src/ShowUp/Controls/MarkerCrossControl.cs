@@ -76,6 +76,7 @@ public sealed partial class MarkerCrossControl : Control
     private InkView? _ink;
     private int? _pendingAnimationFrom;
     private IMarkingFeedback? _feedback;
+    private double _drawnScale = double.NaN;
 
     public MarkerCrossControl()
     {
@@ -83,7 +84,13 @@ public sealed partial class MarkerCrossControl : Control
         Loaded += (_, _) =>
         {
             PenThicknessScale.Changed += OnPenThicknessChanged;
-            RedrawLanding();
+
+            // Loaded can land after the first SizeChanged already started the draw: only catch up on a pen change
+            // missed while unloaded, never cut a running animation short.
+            if (_drawnScale != PenThicknessScale.Current && _running.Count == 0)
+            {
+                Redraw();
+            }
         };
         Unloaded += (_, _) =>
         {
@@ -390,7 +397,8 @@ public sealed partial class MarkerCrossControl : Control
 
         var (first, second) = MarkerGeometry.ForCell(Seed, width, height);
         strokes = [first, second];
-        var thickness = BaseThickness * Math.Max(0.6, Math.Min(width, height) / ReferenceCellSize) * StrokeThicknessScale * PenThicknessScale.Current;
+        _drawnScale = PenThicknessScale.Current;
+        var thickness = BaseThickness * Math.Max(0.6, Math.Min(width, height) / ReferenceCellSize) * StrokeThicknessScale * _drawnScale;
 
         for (var i = 0; i < 2; i++)
         {

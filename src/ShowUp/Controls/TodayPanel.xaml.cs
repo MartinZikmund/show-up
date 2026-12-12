@@ -14,6 +14,7 @@ public sealed partial class TodayPanel : UserControl
     // Each marks square draws its program's marks; recycled cards can move to another program.
     private readonly Dictionary<MarkerCrossControl, TodayProgramViewModel> _crosses = [];
     private readonly HashSet<TodayProgramViewModel> _watched = [];
+    private readonly Dictionary<MarkerCrossControl, long> _tagTokens = [];
 
     public TodayPanel() => InitializeComponent();
 
@@ -61,23 +62,30 @@ public sealed partial class TodayPanel : UserControl
     private void Cross_Loaded(object sender, RoutedEventArgs e)
     {
         var cross = (MarkerCrossControl)sender;
-        cross.DataContextChanged -= Cross_DataContextChanged;
-        cross.DataContextChanged += Cross_DataContextChanged;
+        if (_tagTokens.Remove(cross, out var old))
+        {
+            cross.UnregisterPropertyChangedCallback(FrameworkElement.TagProperty, old);
+        }
+
+        _tagTokens[cross] = cross.RegisterPropertyChangedCallback(FrameworkElement.TagProperty, (_, _) => Track(cross));
         Track(cross);
     }
 
     private void Cross_Unloaded(object sender, RoutedEventArgs e)
     {
         var cross = (MarkerCrossControl)sender;
-        cross.DataContextChanged -= Cross_DataContextChanged;
+        if (_tagTokens.Remove(cross, out var token))
+        {
+            cross.UnregisterPropertyChangedCallback(FrameworkElement.TagProperty, token);
+        }
+
         _crosses.Remove(cross);
     }
 
-    private void Cross_DataContextChanged(FrameworkElement sender, DataContextChangedEventArgs args) => Track((MarkerCrossControl)sender);
-
+    // The program comes from Tag, not DataContext: ItemsRepeater doesn't flow the item to DataContext on WinUI.
     private void Track(MarkerCrossControl cross)
     {
-        if ((cross.DataContext as TodaySessionViewModel)?.Program is not { } program)
+        if (cross.Tag is not TodayProgramViewModel program)
         {
             _crosses.Remove(cross);
             return;
