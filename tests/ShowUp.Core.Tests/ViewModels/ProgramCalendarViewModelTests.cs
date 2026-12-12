@@ -812,7 +812,7 @@ public sealed class ProgramCalendarViewModelTests
             catalog,
             _time,
             messenger,
-            new CrossingCoordinator(_preferences, _crossMoment, new FakeMarkingFeedback(), _counting, new StubJournalService(), _journalDialogs, new ShowUp.Core.Tests.Achievements.FakeAchievementService()),
+            new CrossingCoordinator(_preferences, _crossMoment, new FakeMarkingFeedback(), _counting, new StubJournalService(), _journalDialogs, new ShowUp.Core.Tests.Achievements.FakeAchievementService(), Microsoft.Extensions.Logging.Abstractions.NullLogger<CrossingCoordinator>.Instance),
             _confirmation,
             _dialogs,
             _prompts,

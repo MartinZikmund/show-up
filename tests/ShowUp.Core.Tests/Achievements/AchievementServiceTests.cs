@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Time.Testing;
 using ShowUp.Core.Achievements;
+using ShowUp.Core.Messages;
 using ShowUp.Core.Tests.Tracking;
 using ShowUp.Core.Tracking;
 
@@ -13,6 +14,7 @@ public sealed class AchievementServiceTests
     // A Saturday.
     private static readonly DateOnly _today = new(2026, 11, 21);
 
+    private readonly WeakReferenceMessenger _messenger = new();
     private readonly FakeTimeProvider _time = new(new DateTimeOffset(2026, 11, 21, 10, 0, 0, TimeSpan.Zero));
     private readonly FakeTrackingRepository _repository;
     private readonly FakeCatalogService _catalog = new(TestCatalog.Program("p", 1, "run", "run", "abs", "run", "run", "rest", "rest"));
@@ -41,6 +43,33 @@ public sealed class AchievementServiceTests
 
         (await service.NewlyEarnedByCrossAsync(enrollment.Id, 0, 0, _today)).Should().NotBeEmpty();
         await _repository.CrossSessionAsync(enrollment.Id, 0, 0, _today.AddDays(-2));
+        _messenger.Send(new TrackingChangedMessage());
+
+        (await service.NewlyEarnedByCrossAsync(enrollment.Id, 1, 0, _today)).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task NewlyEarnedByCross_RestSession_EarnsNothing()
+    {
+        var enrollment = await _repository.EnrollAsync("p", 1, "t", _today.AddDays(-9));
+
+        // Day 5 is a rest day: the grid would never count it, so the preview must not either.
+        var earned = await Create().NewlyEarnedByCrossAsync(enrollment.Id, 5, 0, _today);
+
+        earned.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task NewlyEarnedByCross_ReadsTheHistoryOnceUntilSomethingChanges()
+    {
+        var enrollment = await _repository.EnrollAsync("p", 1, "t", _today.AddDays(-2));
+        var service = Create();
+
+        await service.NewlyEarnedByCrossAsync(enrollment.Id, 0, 0, _today);
+        await _repository.CrossSessionAsync(enrollment.Id, 0, 0, _today.AddDays(-2));
+        (await service.NewlyEarnedByCrossAsync(enrollment.Id, 1, 0, _today)).Should().NotBeEmpty("a stale snapshot still thinks nothing was crossed");
+
+        _messenger.Send(new TrackingChangedMessage());
 
         (await service.NewlyEarnedByCrossAsync(enrollment.Id, 1, 0, _today)).Should().BeEmpty();
     }
@@ -97,5 +126,5 @@ public sealed class AchievementServiceTests
     }
 
     private AchievementService Create() =>
-        new(TestEnrollments.Create(_repository, _catalog, new WeakReferenceMessenger()), _catalog, _time);
+        new(TestEnrollments.Create(_repository, _catalog, _messenger), _catalog, _time, _messenger);
 }

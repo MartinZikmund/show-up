@@ -23,6 +23,7 @@ public sealed class CrossingCoordinatorTests
     private readonly StubJournalService _journal = new();
     private readonly RecordingJournalDialogs _journalDialogs = new();
     private readonly FakeAchievementService _achievements = new();
+    private readonly ListLogger<CrossingCoordinator> _logger = new();
     private readonly List<string> _log = [];
 
     [TestMethod]
@@ -363,6 +364,7 @@ public sealed class CrossingCoordinatorTests
 
         crossed.Should().BeTrue();
         _enrollments.Crosses.Should().ContainSingle();
+        _logger.Warnings.Should().ContainSingle();
     }
 
     // Day 0 is the two-session day every Target() crosses; each string is a one-day week.
@@ -382,7 +384,7 @@ public sealed class CrossingCoordinatorTests
         ];
     }
 
-    private CrossingCoordinator Create() => new(_preferences, _crossMoment, new FakeMarkingFeedback(), _enrollments, _journal, _journalDialogs, _achievements);
+    private CrossingCoordinator Create() => new(_preferences, _crossMoment, new FakeMarkingFeedback(), _enrollments, _journal, _journalDialogs, _achievements, _logger);
 
     private CrossHooks Hooks() => new(
         async write =>

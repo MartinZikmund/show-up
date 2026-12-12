@@ -14,6 +14,10 @@ public sealed class AchievementCalculatorTests
     // One session a day, cross dated like the day unless told otherwise.
     private static CompletedSession Live(int day, int? on = null) => new(day, 0, Guid.NewGuid(), Day(on ?? day));
 
+    // A cross made at a time of day, UTC; the calculator's default zone.
+    private static CompletedSession At(int day, int on, int hour) =>
+        new(day, 0, Guid.NewGuid(), Day(on), CompletedAt: new DateTimeOffset(Day(on).ToDateTime(new TimeOnly(hour, 0)), TimeSpan.Zero));
+
     private static CompletedSession Back(int day, int? on = null) => new(day, 0, Guid.NewGuid(), Day(on ?? day), Backfilled: true);
 
     private static AchievementEnrollment Enroll(int days, IEnumerable<CompletedSession> completions, int[]? phases = null, int[]? rest = null, TrackingMode mode = TrackingMode.Lenient)
@@ -273,6 +277,89 @@ public sealed class AchievementCalculatorTests
         var input = Input(Enroll(14, [.. Enumerable.Range(0, 6).Select(i => Live(i)), Live(6, on: 8), .. Enumerable.Range(7, 7).Select(i => Live(i))], phases: [7, 7]));
 
         Earned(input, AchievementId.PerfectPhase).Should().Be(Day(13));
+    }
+
+    [TestMethod]
+    public void PerfectPhase_BackfilledDays_DoNotCount_ButStillFinishThePhase()
+    {
+        var input = Input(Enroll(14, [.. Enumerable.Range(0, 6).Select(i => Live(i)), Back(6)], phases: [7, 7]));
+
+        Earned(input, AchievementId.FirstPhase).Should().Be(Day(6));
+        Earned(input, AchievementId.PerfectPhase).Should().BeNull();
+    }
+
+    [TestMethod]
+    public void PerfectPhase_Strict_YesterdayBeforeNoon_IsInTime()
+    {
+        var input = Input(Enroll(14, [.. Enumerable.Range(0, 6).Select(i => Live(i)), At(6, on: 7, hour: 9)], phases: [7, 7], mode: TrackingMode.Strict));
+
+        Earned(input, AchievementId.PerfectPhase).Should().Be(Day(7));
+    }
+
+    [TestMethod]
+    public void PerfectPhase_Strict_YesterdayAfterNoon_IsTooLate()
+    {
+        var input = Input(Enroll(14, [.. Enumerable.Range(0, 6).Select(i => Live(i)), At(6, on: 7, hour: 13)], phases: [7, 7], mode: TrackingMode.Strict));
+
+        Earned(input, AchievementId.PerfectPhase).Should().BeNull();
+    }
+
+    [TestMethod]
+    public void PerfectPhase_Lenient_NextDayIsLateEvenBeforeNoon()
+    {
+        var input = Input(Enroll(14, [.. Enumerable.Range(0, 6).Select(i => Live(i)), At(6, on: 7, hour: 9)], phases: [7, 7]));
+
+        Earned(input, AchievementId.PerfectPhase).Should().BeNull();
+    }
+
+    [TestMethod]
+    public void WithCross_RestSession_LeavesTheHistoryAsItWas()
+    {
+        var enrollment = Enroll(14, [], rest: [3]) with { RestSessions = new HashSet<(int, int)> { (3, 0) } };
+        var before = Input(enrollment);
+
+        var after = before.WithCross(enrollment.Id, 3, 0, Day(3));
+
+        after.Enrollments[0].Completions.Should().BeEmpty();
+        AchievementCalculator.NewlyEarned(before, after).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public void Calculate_FullYearOfTwoSessionDays_ScalesLinearly()
+    {
+        var small = Input(Year(91));
+        var big = Input(Year(364));
+        AchievementCalculator.Calculate(big);
+
+        var smallTime = Time(() => AchievementCalculator.Calculate(small));
+        var bigTime = Time(() => AchievementCalculator.Calculate(big));
+
+        // 4x the days: linear is about 4x and a log factor, a cubic pass would be 64x.
+        bigTime.Should().BeLessThan(TimeSpan.FromMilliseconds(Math.Max(smallTime.TotalMilliseconds * 14, 20)));
+        bigTime.Should().BeLessThan(TimeSpan.FromSeconds(1));
+    }
+
+    private static AchievementEnrollment Year(int days)
+    {
+        var shape = Enumerable.Range(0, days).Select(i => new DayStatus(i, Day(i), 2, new HashSet<int>(), false)).ToList();
+        List<DaySpan> weeks = [.. Enumerable.Range(0, days / 7).Select(w => new DaySpan(w * 7, w * 7 + 7))];
+        List<DaySpan> phases = [.. Enumerable.Range(0, days / 28).Select(p => new DaySpan(p * 28, p * 28 + 28))];
+        var crosses = Enumerable.Range(0, days).SelectMany(i => new[] { Live(i), new CompletedSession(i, 1, Guid.NewGuid(), Day(i)) }).ToList();
+        return new(Guid.NewGuid(), shape, crosses, weeks, phases);
+    }
+
+    private static TimeSpan Time(Action work)
+    {
+        var best = TimeSpan.MaxValue;
+        for (int i = 0; i < 5; i++)
+        {
+            var started = System.Diagnostics.Stopwatch.GetTimestamp();
+            work();
+            var took = System.Diagnostics.Stopwatch.GetElapsedTime(started);
+            best = took < best ? took : best;
+        }
+
+        return best;
     }
 
     [TestMethod]
