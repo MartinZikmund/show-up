@@ -1815,7 +1815,7 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
     <value>První fáze</value>
   </data>
   <data name="Achievement_FirstPhase_Description" xml:space="preserve">
-    <value>Dokonči celou fázi programu.</value>
+    <value>Dokonči celou fázi programu, který má víc fází.</value>
   </data>
   <data name="Achievement_FirstProgram_Title" xml:space="preserve">
     <value>Program hotový</value>

@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using ShowUp.Core.Achievements;
 using ShowUp.Core.Services;
 using ShowUp.Services.Settings;
@@ -39,7 +40,8 @@ public sealed class CrossingCoordinator(
     IActiveEnrollmentService enrollments,
     IJournalService journal,
     IJournalDialogs journalDialogs,
-    IAchievementService achievements)
+    IAchievementService achievements,
+    ILogger<CrossingCoordinator> logger)
     : ICrossingCoordinator
 {
     public async Task<bool> CrossAsync(CrossTarget target, CrossHooks hooks)
@@ -129,8 +131,9 @@ public sealed class CrossingCoordinator(
         {
             return await achievements.NewlyEarnedByCrossAsync(target.EnrollmentId, target.DayIndex, target.Session, target.Rules.Today);
         }
-        catch (Exception)
+        catch (Exception ex)
         {
+            logger.LogWarning(ex, "Looking up the badges this cross earns failed.");
             return [];
         }
     }
