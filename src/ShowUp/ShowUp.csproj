@@ -83,6 +83,7 @@
     <!-- AnimatedVisualPlayer's LottieVisualSource: built into Uno.WinUI, a package on WinAppSDK (docs/playful-assets.md). -->
     <ItemGroup Condition="'$(IsWinAppSdk)' == 'true'">
         <PackageReference Include="CommunityToolkit.WinUI.Lottie" />
+        <PackageReference Include="Microsoft.Graphics.Win2D" />
     </ItemGroup>
 
     <!-- Nothing here uses Windows ML (39 MB of natives); an app that adopts it must remove these two. -->
