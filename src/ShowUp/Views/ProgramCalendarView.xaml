@@ -16,18 +16,22 @@
         </Grid.ColumnDefinitions>
 
         <!--  Today: pinned above the grid, beside it when wide  -->
-        <ScrollViewer
-            x:Name="PanelScroller"
-            VerticalScrollBarVisibility="Auto"
+        <!--  The hairline tells a clipped panel apart from the calendar header under it  -->
+        <Border
+            x:Name="PanelFrame"
+            BorderBrush="{ThemeResource CalendarCellBorderBrush}"
+            BorderThickness="0,0,0,1"
             Visibility="Collapsed">
-            <Border
-                x:Name="PanelHost"
-                MaxWidth="640"
-                Padding="16,12,16,12"
-                HorizontalAlignment="Stretch">
-                <controls:TodayPanel x:Name="Panel" ViewModel="{x:Bind TodayViewModel, Mode=OneWay}" />
-            </Border>
-        </ScrollViewer>
+            <ScrollViewer x:Name="PanelScroller" VerticalScrollBarVisibility="Auto">
+                <Border
+                    x:Name="PanelHost"
+                    MaxWidth="640"
+                    Padding="16,12,16,12"
+                    HorizontalAlignment="Stretch">
+                    <controls:TodayPanel x:Name="Panel" ViewModel="{x:Bind TodayViewModel, Mode=OneWay}" />
+                </Border>
+            </ScrollViewer>
+        </Border>
 
         <controls:ProgramCalendarControl
             x:Name="CalendarHost"
