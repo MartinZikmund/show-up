@@ -1,10 +1,12 @@
 {
-  "revision": 1,
+  "revision": 2,
   "heroImage": "Assets/heroes/seven-minute-workout-30.jpg",
   "verifiedOn": "2026-11-21",
   "id": "seven-minute-workout-30",
   "name": "7-Minute Workout: 30 Days",
   "family": "7-Minute Workout",
+  "publisher": "Chris Jordan and Brett Klika",
+  "links": { "official": "https://doi.org/10.1249/FIT.0b013e31828cb1e8" },
   "description": "The twelve-move bodyweight circuit (30 s work, 10 s rest) done once a day for 30 days.",
   "accentColor": "#2A9D8F",
   "verification": "community",

@@ -4,12 +4,29 @@
   "title": "WorkoutProgram",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "revision", "name", "family", "description", "heroImage", "accentColor", "verification", "sources", "verifiedOn", "tracks"],
+  "required": ["id", "revision", "name", "family", "publisher", "description", "heroImage", "accentColor", "verification", "sources", "verifiedOn", "tracks"],
+  "$defs": {
+    "publisherUrl": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://[^?#]*(\\?(?!(.*&)?(ref|tag|aff[^=&]*|utm_[^=&]*)(=|&|$)).*)?(#.*)?$"
+    }
+  },
   "properties": {
     "id": { "type": "string", "minLength": 1 },
     "revision": { "type": "integer", "minimum": 1 },
     "name": { "type": "string", "minLength": 1 },
     "family": { "type": "string", "minLength": 1 },
+    "publisher": { "type": "string", "minLength": 1 },
+    "links": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "official": { "$ref": "#/$defs/publisherUrl" },
+        "stream": { "$ref": "#/$defs/publisherUrl" },
+        "buy": { "$ref": "#/$defs/publisherUrl" }
+      }
+    },
     "description": { "type": "string" },
     "heroImage": { "type": ["string", "null"] },
     "accentColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },

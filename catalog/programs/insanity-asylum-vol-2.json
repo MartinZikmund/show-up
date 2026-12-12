@@ -1,8 +1,10 @@
 {
   "id": "insanity-asylum-vol-2",
-  "revision": 1,
+  "revision": 2,
   "name": "Insanity: The Asylum Vol. 2",
   "family": "Insanity",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/insanity-the-asylum-vol-2" },
   "description": "Shaun T four-week follow-up to the Asylum with agility, upper body, legs and abs, capped each Saturday by a Sudden Death fit test.",
   "heroImage": "Assets/heroes/insanity-asylum-vol-2.jpg",
   "accentColor": "#C92A2A",

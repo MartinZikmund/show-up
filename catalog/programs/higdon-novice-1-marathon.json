@@ -1,10 +1,12 @@
 {
-  "revision": 1,
+  "revision": 2,
   "heroImage": "Assets/heroes/higdon-novice-1-marathon.jpg",
   "verifiedOn": "2026-12-11",
   "id": "higdon-novice-1-marathon",
   "name": "Hal Higdon Novice 1 Marathon",
   "family": "Hal Higdon",
+  "publisher": "Hal Higdon",
+  "links": { "official": "https://www.halhigdon.com/training-programs/marathon-training/novice-1-marathon/" },
   "description": "An eighteen-week plan to your first marathon, in miles: long runs on Saturday growing to 20 miles, a half marathon in week 8 and the marathon on the last Sunday.",
   "accentColor": "#C62828",
   "verification": "official",

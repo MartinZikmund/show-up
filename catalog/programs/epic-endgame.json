@@ -1,10 +1,12 @@
 {
-  "revision": 1,
+  "revision": 2,
   "heroImage": "Assets/heroes/epic-endgame.jpg",
   "verifiedOn": "2026-12-11",
   "id": "epic-endgame",
   "name": "EPIC Endgame (Caroline Girvan)",
   "family": "Caroline Girvan",
+  "publisher": "Caroline Girvan",
+  "links": { "official": "https://carolinegirvan.com/programs/epic", "stream": "https://www.youtube.com/playlist?list=PLhu1QCKrfgPUj7yv484Qhtm-mLZvilnbL" },
   "description": "Ten weeks of five weekly workouts: leg, upper body, glutes or arms, a full-body day and a cardio or HIIT day.",
   "accentColor": "#37474F",
   "verification": "official",

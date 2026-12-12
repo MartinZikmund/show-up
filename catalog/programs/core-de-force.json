@@ -1,8 +1,10 @@
 {
   "id": "core-de-force",
-  "revision": 2,
+  "revision": 3,
   "name": "Core De Force",
   "family": "Core De Force",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/core-de-force" },
   "description": "Joel Freeman and Jericho McMatthews' MMA-inspired 30-day program: punch-and-kick cardio rounds mixed with bodyweight strength, core finishers, and an active recovery day every week.",
   "heroImage": "Assets/heroes/core-de-force.jpg",
   "accentColor": "#1FA5D6",

@@ -1,8 +1,10 @@
 {
   "id": "insanity-max-30",
-  "revision": 2,
+  "revision": 3,
   "name": "Insanity MAX:30",
   "family": "Insanity",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/insanity-max30" },
   "description": "Shaun T 60-day program of 30-minute all-out workouts: a month of building up, then a month of beating your own Max Out times.",
   "heroImage": "Assets/heroes/insanity-max-30.jpg",
   "accentColor": "#00B4CC",

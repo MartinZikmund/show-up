@@ -74,6 +74,8 @@ public static partial class CatalogValidator
             errors.Add($"{p}: {program.Verification} programs need at least {minSources} source(s), found {sources.Count}.");
         }
 
+        ValidatePublisherAndLinks(program, p, errors);
+
         workouts = WithOwnWorkouts(program, workouts, p, errors);
 
         var tracks = (program.Tracks ?? []).Where(t => t is not null).ToList();
@@ -106,6 +108,55 @@ public static partial class CatalogValidator
             }
         }
     }
+
+    private static void ValidatePublisherAndLinks(WorkoutProgram program, string p, List<string> errors)
+    {
+        if (program.Verification == VerificationLevel.Custom)
+        {
+            if (!string.IsNullOrWhiteSpace(program.Publisher) || program.Links is not null)
+            {
+                errors.Add($"{p}: custom programs have no publisher or links.");
+            }
+
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(program.Publisher))
+        {
+            errors.Add($"{p}: needs a publisher.");
+        }
+
+        if (program.Links is not { } links)
+        {
+            return;
+        }
+
+        foreach (var (key, url) in new[] { ("official", links.Official), ("stream", links.Stream), ("buy", links.Buy) })
+        {
+            if (url is null)
+            {
+                continue;
+            }
+
+            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+            {
+                errors.Add($"{p}: link '{key}' must be an absolute https URL.");
+            }
+            else if (HasTrackingParameter(uri))
+            {
+                errors.Add($"{p}: link '{key}' has an affiliate or tracking parameter; use the plain URL.");
+            }
+        }
+    }
+
+    // ref, aff*, utm_* and tag: the usual affiliate and campaign markers.
+    private static bool HasTrackingParameter(Uri uri) =>
+        uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries)
+            .Select(pair => Uri.UnescapeDataString(pair.Split('=')[0]))
+            .Any(key => key.Equals("ref", StringComparison.OrdinalIgnoreCase)
+                || key.Equals("tag", StringComparison.OrdinalIgnoreCase)
+                || key.StartsWith("aff", StringComparison.OrdinalIgnoreCase)
+                || key.StartsWith("utm_", StringComparison.OrdinalIgnoreCase));
 
     // Custom programs carry their own workouts, namespaced by the program id so they can't shadow catalog ones.
     private static IReadOnlyDictionary<string, Workout> WithOwnWorkouts(WorkoutProgram program, IReadOnlyDictionary<string, Workout> workouts, string p, List<string> errors)

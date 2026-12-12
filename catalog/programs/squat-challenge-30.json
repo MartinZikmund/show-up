@@ -1,10 +1,11 @@
 {
-  "revision": 1,
+  "revision": 2,
   "heroImage": "Assets/heroes/squat-challenge-30.jpg",
   "verifiedOn": "2026-11-21",
   "id": "squat-challenge-30",
   "name": "30-Day Squat Challenge",
   "family": "30-Day Challenges",
+  "publisher": "Unknown (public challenge)",
   "description": "A bodyweight squat ladder from 50 reps on day 1 to 250 on day 30, with a rest day every fourth day.",
   "accentColor": "#E4572E",
   "verification": "community",

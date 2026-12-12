@@ -1,8 +1,10 @@
 {
   "id": "shaun-week",
-  "revision": 1,
+  "revision": 2,
   "name": "Shaun Week",
   "family": "Insanity",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/shaun-week" },
   "description": "Seven days, seven Shaun T workouts: Insanity-style basics, cardio, weights, abs and a speed finisher.",
   "heroImage": "Assets/heroes/shaun-week.jpg",
   "accentColor": "#7048E8",

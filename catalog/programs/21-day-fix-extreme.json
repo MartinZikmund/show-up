@@ -1,8 +1,10 @@
 {
   "id": "21-day-fix-extreme",
-  "revision": 1,
+  "revision": 2,
   "name": "21 Day Fix Extreme",
   "family": "21 Day Fix",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/21-day-fix-extreme" },
   "description": "A tougher sequel to the Fix: seven 30-minute workouts, one per day of the week, repeated for three weeks.",
   "heroImage": "Assets/heroes/21-day-fix-extreme.jpg",
   "accentColor": "#D6402B",

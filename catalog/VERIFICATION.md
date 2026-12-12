@@ -67,3 +67,49 @@ Verified on 2026-11-21 against the official program materials on BODi (`/app/pro
 | insanity-unhinged-fit-test | 6 moves: Hand Release Push Ups, Halo Reverse Lunges, Burpee, Single-Leg V-Ups (reps); Renegade Row and Thrusters (weight + reps each) | [Unhinged Fit Test PDF](https://cdn.sanity.io/files/eonsdgcj/production/2397ad92b72c378f92b6947b84115c10f22f807f.pdf) | Taken at the start, the end of each phase and the end. The calendar has no Fit Test day, so the workout is not scheduled: log it as a bonus workout and it joins the results table |
 
 Not researched yet: Focus T25, P90X3, 21 Day Fix.
+
+## Links
+
+Publisher and official links per program, checked on 2026-12-12: every URL answered HTTP 200 after redirects (`curl -L`, plain browser User-Agent). Only the publisher's own site or an authorized streaming service; no affiliate or tracking parameters (`CatalogValidator` rejects `ref`, `aff*`, `utm_*`, `tag`). A key is left out rather than guessed, and `CatalogFolderTests` fails if a link in `catalog/programs/` is missing from this table.
+
+For BODi programs the program page is both the official page and where it streams, so only `official` is set. Hal Higdon and the NHS publish the plan, not a video library or shop that fits `stream` or `buy`; Caroline Girvan's EPIC cycles stream free on YouTube (her CGX subscription app is a different product and is not linked). No program has a `buy` link yet.
+
+| Program | Publisher | Link | URL | Check notes |
+|---|---|---|---|---|
+| 10-rounds | BODi | official | <https://www.bodi.com/app/us/en/programs/10-rounds> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| 21-day-fix-extreme | BODi | official | <https://www.bodi.com/app/us/en/programs/21-day-fix-extreme> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| 21-day-fix-real-time | BODi | official | <https://www.bodi.com/app/us/en/programs/21-day-fix-real-time> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| 21-day-fix | BODi | official | <https://www.bodi.com/app/us/en/programs/21-day-fix> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| 80-day-obsession | BODi | official | <https://www.bodi.com/app/us/en/programs/80-day-obsession> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| 9-week-control-freak | BODi | official | <https://www.bodi.com/app/us/en/programs/9-week-control-freak> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| body-beast | BODi | official | <https://www.bodi.com/app/us/en/programs/body-beast> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| core-de-force | BODi | official | <https://www.bodi.com/app/us/en/programs/core-de-force> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| couch-to-5k | NHS | official | <https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/> |  |
+| epic-endgame | Caroline Girvan | official | <https://carolinegirvan.com/programs/epic> | EPIC family page; lists the cycles and their playlists |
+| epic-endgame | Caroline Girvan | stream | <https://www.youtube.com/playlist?list=PLhu1QCKrfgPUj7yv484Qhtm-mLZvilnbL> | Official playlist linked from carolinegirvan.com/programs/epic; title is the program name |
+| epic-heat | Caroline Girvan | official | <https://carolinegirvan.com/programs/epic> | EPIC family page; lists the cycles and their playlists |
+| epic-heat | Caroline Girvan | stream | <https://www.youtube.com/playlist?list=PLhu1QCKrfgPUcupe9O1IKpC_GhHuHW96r> | Official playlist linked from carolinegirvan.com/programs/epic; title is the program name |
+| epic-i | Caroline Girvan | official | <https://carolinegirvan.com/programs/epic> | EPIC family page; lists the cycles and their playlists |
+| epic-i | Caroline Girvan | stream | <https://www.youtube.com/playlist?list=PLhu1QCKrfgPW3VAMHM-wefcO4ZyXf6cwt> | Official playlist linked from carolinegirvan.com/programs/epic; title is the program name |
+| epic-iii | Caroline Girvan | official | <https://carolinegirvan.com/programs/epic> | EPIC family page; lists the cycles and their playlists |
+| epic-iii | Caroline Girvan | stream | <https://www.youtube.com/playlist?list=PLhu1QCKrfgPXAMz4TJv5Ub4IFvdXjuFXy> | Official playlist linked from carolinegirvan.com/programs/epic; title is the program name |
+| higdon-intermediate-10k | Hal Higdon | official | <https://www.halhigdon.com/training-programs/10k-training/intermediate-10k/> |  |
+| higdon-intermediate-5k | Hal Higdon | official | <https://www.halhigdon.com/training-programs/5k-training/intermediate-5k/> |  |
+| higdon-novice-1-half-marathon | Hal Higdon | official | <https://www.halhigdon.com/training-programs/half-marathon-training/novice-1-half-marathon/> |  |
+| higdon-novice-1-marathon | Hal Higdon | official | <https://www.halhigdon.com/training-programs/marathon-training/novice-1-marathon/> |  |
+| higdon-novice-10k | Hal Higdon | official | <https://www.halhigdon.com/training-programs/10k-training/novice-10k/> |  |
+| higdon-novice-5k | Hal Higdon | official | <https://www.halhigdon.com/training-programs/5k-training/novice-5k/> |  |
+| hip-hop-abs | BODi | official | <https://www.bodi.com/app/us/en/programs/hip-hop-abs> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| insanity-asylum-vol-1 | BODi | official | <https://www.bodi.com/app/us/en/programs/insanity-the-asylum-vol-1> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| insanity-asylum-vol-2 | BODi | official | <https://www.bodi.com/app/us/en/programs/insanity-the-asylum-vol-2> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| insanity-max-30 | BODi | official | <https://www.bodi.com/app/us/en/programs/insanity-max30> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| insanity-unhinged | BODi | official | <https://www.bodi.com/app/us/en/programs/insanity-unhinged> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| insanity | BODi | official | <https://www.bodi.com/app/us/en/programs/insanity> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| liift4 | BODi | official | <https://www.bodi.com/app/us/en/programs/liift4> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| p90x | BODi | official | <https://www.bodi.com/app/us/en/programs/p90x> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| p90x2 | BODi | official | <https://www.bodi.com/app/us/en/programs/p90x2> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| p90x3 | BODi | official | <https://www.bodi.com/app/us/en/programs/p90x3> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| seven-minute-workout-30 | Chris Jordan and Brett Klika | official | <https://doi.org/10.1249/FIT.0b013e31828cb1e8> | DOI of the original ACSM Health & Fitness Journal article (Klika and Jordan, 2013); resolves to the journal's full text |
+| shaun-week | BODi | official | <https://www.bodi.com/app/us/en/programs/shaun-week> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| squat-challenge-30 | Unknown (public challenge) | none | none | No identifiable owner of the challenge, so no links |
+| t25 | BODi | official | <https://www.bodi.com/app/us/en/programs/focus-t25> | BODi answers 200 for any slug, so the page title was checked to name the program |

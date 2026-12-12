@@ -1,8 +1,10 @@
 {
   "id": "insanity-asylum-vol-1",
-  "revision": 1,
+  "revision": 2,
   "name": "Insanity: The Asylum Vol. 1",
   "family": "Insanity",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/insanity-the-asylum-vol-1" },
   "description": "Shaun T 30-day sports performance program built around speed, agility, strength and plyometrics, finishing with a fit test.",
   "heroImage": "Assets/heroes/insanity-asylum-vol-1.jpg",
   "accentColor": "#F2C500",

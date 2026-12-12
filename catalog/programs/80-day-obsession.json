@@ -1,8 +1,10 @@
 {
   "id": "80-day-obsession",
-  "revision": 1,
+  "revision": 2,
   "name": "80 Day Obsession",
   "family": "80 Day Obsession",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/80-day-obsession" },
   "description": "Autumn Calabrese's 80-day program: six workouts a week in three 24-day phases (the same six, reshuffled each phase, with growing sets and reps), then a Peak Week that mixes all three phases. Sundays are rest and self-care, with two recovery workouts in the first two weeks.",
   "heroImage": "Assets/heroes/80-day-obsession.jpg",
   "accentColor": "#E8590C",

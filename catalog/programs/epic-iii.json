@@ -1,10 +1,12 @@
 {
-  "revision": 1,
+  "revision": 2,
   "heroImage": "Assets/heroes/epic-iii.jpg",
   "verifiedOn": "2026-12-11",
   "id": "epic-iii",
   "name": "EPIC III (Caroline Girvan)",
   "family": "Caroline Girvan",
+  "publisher": "Caroline Girvan",
+  "links": { "official": "https://carolinegirvan.com/programs/epic", "stream": "https://www.youtube.com/playlist?list=PLhu1QCKrfgPXAMz4TJv5Ub4IFvdXjuFXy" },
   "description": "Ten weeks of dumbbell training with complexes, tempo work and giant sets, ending with the EPIC Finale.",
   "accentColor": "#283593",
   "verification": "official",

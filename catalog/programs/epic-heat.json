@@ -1,10 +1,12 @@
 {
-  "revision": 1,
+  "revision": 2,
   "heroImage": "Assets/heroes/epic-heat.jpg",
   "verifiedOn": "2026-12-11",
   "id": "epic-heat",
   "name": "EPIC Heat (Caroline Girvan)",
   "family": "Caroline Girvan",
+  "publisher": "Caroline Girvan",
+  "links": { "official": "https://carolinegirvan.com/programs/epic", "stream": "https://www.youtube.com/playlist?list=PLhu1QCKrfgPUcupe9O1IKpC_GhHuHW96r" },
   "description": "Ten weeks, 50 workouts of 30 minutes each: strength, endurance and HIIT five days a week, with a rest day and an active rest day.",
   "accentColor": "#E64A19",
   "verification": "official",

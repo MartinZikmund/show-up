@@ -72,6 +72,24 @@ public class CatalogFolderTests
     }
 
     [TestMethod]
+    public void EveryProgram_NamesItsPublisher()
+    {
+        LoadCatalog(FindCatalogDir()).Programs.Should().OnlyContain(p => !string.IsNullOrWhiteSpace(p.Publisher));
+    }
+
+    [TestMethod]
+    public void EveryProgramLink_IsRecordedInTheVerificationLog()
+    {
+        var catalogDir = FindCatalogDir();
+        var log = File.ReadAllText(Path.Combine(catalogDir, "VERIFICATION.md"));
+
+        foreach (var url in LoadCatalog(catalogDir).Programs.Where(p => p.Links is not null).SelectMany(p => p.Links!.All))
+        {
+            log.Should().Contain(url, $"{url} must be listed in the Links section of catalog/VERIFICATION.md with its check");
+        }
+    }
+
+    [TestMethod]
     public void EveryHero_PassesHeroImagePolicy()
     {
         LoadCatalog(FindCatalogDir()).Programs.Should().OnlyContain(p => p.HeroImage != null && HeroImagePolicy.IsAllowed(p.HeroImage, null));
