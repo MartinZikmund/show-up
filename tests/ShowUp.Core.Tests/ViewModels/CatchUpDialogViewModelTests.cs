@@ -32,17 +32,32 @@ public sealed class CatchUpDialogViewModelTests
     }
 
     [TestMethod]
-    [DataRow(0)]
-    [DataRow(11)]
-    [DataRow(double.NaN)]
-    [DataRow(2.5)]
-    public void UpTo_OutOfRangeOrNotWhole_CannotConfirm(double day)
+    public void UpTo_Cleared_CannotConfirm()
     {
         CatchUpDialogViewModel viewModel = new(10) { Choice = CatchUpChoice.UpTo };
 
-        viewModel.UpToDay = day;
+        viewModel.UpToDay = double.NaN;
 
         viewModel.CanConfirm.Should().BeFalse();
+    }
+
+    [TestMethod]
+    [DataRow(2.5, 3)]
+    [DataRow(2.4, 2)]
+    [DataRow(0.0, 1)]
+    [DataRow(-3.0, 1)]
+    [DataRow(11.0, 10)]
+    [DataRow(9.5, 10)]
+    public void UpToDay_Typed_IsTheWholeDayTheBoxShows(double typed, int expected)
+    {
+        CatchUpDialogViewModel viewModel = new(10);
+
+        viewModel.UpToDay = typed;
+
+        viewModel.UpToDay.Should().Be(expected);
+        viewModel.Choice.Should().Be(CatchUpChoice.UpTo);
+        viewModel.CanConfirm.Should().BeTrue();
+        viewModel.DaysToMark.Should().Be(expected);
     }
 
     [TestMethod]
