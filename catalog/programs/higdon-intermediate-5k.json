@@ -1,10 +1,12 @@
 {
-  "revision": 1,
+  "revision": 2,
   "heroImage": "Assets/heroes/higdon-intermediate-5k.jpg",
   "verifiedOn": "2026-12-11",
   "id": "higdon-intermediate-5k",
   "name": "Hal Higdon Intermediate 5K",
   "family": "Hal Higdon",
+  "publisher": "Hal Higdon",
+  "links": { "official": "https://www.halhigdon.com/training-programs/5k-training/intermediate-5k/" },
   "description": "An eight-week 5K plan, in miles, for runners who already run: 400 m repeats and tempo runs on Wednesdays, a 5K test in week 4 and a race in week 8.",
   "accentColor": "#1565C0",
   "verification": "official",

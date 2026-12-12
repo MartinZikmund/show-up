@@ -1,8 +1,10 @@
 {
   "id": "hip-hop-abs",
-  "revision": 1,
+  "revision": 2,
   "name": "Hip Hop Abs",
   "family": "Hip Hop Abs",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/hip-hop-abs" },
   "description": "Shaun T's dance-based ab program, run as the official eight-week schedule with cardio, ab sculpting, and from week three the Total Body Burn and Hips, Buns, and Thighs workouts.",
   "heroImage": "Assets/heroes/hip-hop-abs.jpg",
   "accentColor": "#FF7A00",

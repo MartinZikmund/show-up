@@ -29,7 +29,7 @@ SHOW UP PRO
 
 Všechno, co vás drží u cvičení, je zdarma: odškrtávání, série, posun rozpisu i dokončení programu.
 
-Show Up je nezávislá aplikace. Není spojena se společností Bodi (dříve Beachbody) ani s žádným tvůrcem programů a není jimi schválena ani sponzorována. Názvy programů jsou ochranné známky příslušných vlastníků a slouží pouze k označení tréninkových plánů, které popisují.
+Show Up je nezávislá aplikace. Není spojena s žádnou ze společností ani s žádným z tvůrců, jejichž programy uvádí, není jimi schválena ani s nimi nijak propojena. Názvy programů jsou ochranné známky příslušných vlastníků a slouží pouze k označení tréninkových plánů, které popisují. Show Up je určena k používání spolu s původním programem, který byste měli vlastnit nebo sledovat u jeho vydavatele.
 
 ## Keywords
 

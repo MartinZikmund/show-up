@@ -193,6 +193,16 @@
                                                             Text="{markup:Localize Key=TodayOptionalBadge}" />
                                                     </Border>
                                                 </StackPanel>
+                                                <HyperlinkButton
+                                                    Padding="0,4"
+                                                    AutomationProperties.AutomationId="TodaySessionWatch"
+                                                    Command="{x:Bind WatchCommand}"
+                                                    Visibility="{x:Bind HasStream}">
+                                                    <StackPanel Orientation="Horizontal" Spacing="6">
+                                                        <FontIcon FontSize="12" Glyph="&#xE768;" />
+                                                        <TextBlock Text="{markup:Localize Key=WorkoutWatch}" />
+                                                    </StackPanel>
+                                                </HyperlinkButton>
                                             </StackPanel>
                                             <!--  Done: the day's marks on a paper square  -->
                                             <Border

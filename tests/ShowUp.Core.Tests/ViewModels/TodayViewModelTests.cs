@@ -21,6 +21,7 @@ public sealed class TodayViewModelTests
     private readonly FakeTrackingRepository _repository;
     private readonly FakeAppPreferences _preferences = new() { CrossOffStyle = CrossOffStyle.AutoMarker, CrossMomentMode = CrossMomentMode.Never };
     private readonly RecordingJournalDialogs _journalDialogs = new();
+    private readonly ShowUp.Core.Tests.Entitlements.RecordingLauncher _launcher = new();
     private readonly FakeCrossMoment _crossMoment = new();
     private readonly FakeConfirmationDialogService _confirmation = new();
     private readonly FakeBonusWorkoutDialog _bonusDialog = new();
@@ -54,6 +55,20 @@ public sealed class TodayViewModelTests
         viewModel.Programs[0].Sessions.Select(s => s.Name).Should().Equal("Run", "Abs");
         viewModel.Programs[0].Sessions[0].DurationMinutes.Should().Be(30);
         viewModel.Programs[0].Sessions[0].Kind.Should().Be(WorkoutKind.Cardio);
+    }
+
+    [TestMethod]
+    public async Task Load_WorkoutWithAStream_OffersWatchThatOpensIt()
+    {
+        var viewModel = await LoadAsync(_today, "run+abs");
+
+        var sessions = viewModel.Programs[0].Sessions;
+        sessions[0].HasStream.Should().BeFalse();
+        sessions[1].HasStream.Should().BeTrue();
+
+        await sessions[1].WatchCommand!.ExecuteAsync(null);
+
+        _launcher.Launched.Should().Equal(new Uri("https://watch.example/abs"));
     }
 
     [TestMethod]
@@ -375,6 +390,7 @@ public sealed class TodayViewModelTests
             new FakeSectionNavigator(),
             _journalDialogs,
             new RecordingNavigationService(),
+            _launcher,
             NullLogger<TodayViewModel>.Instance);
     }
 }

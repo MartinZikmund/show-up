@@ -1,10 +1,12 @@
 {
-  "revision": 1,
+  "revision": 2,
   "heroImage": "Assets/heroes/higdon-novice-1-half-marathon.jpg",
   "verifiedOn": "2026-12-11",
   "id": "higdon-novice-1-half-marathon",
   "name": "Hal Higdon Novice 1 Half Marathon",
   "family": "Hal Higdon",
+  "publisher": "Hal Higdon",
+  "links": { "official": "https://www.halhigdon.com/training-programs/half-marathon-training/novice-1-half-marathon/" },
   "description": "A twelve-week plan to your first half marathon, in miles, with a 5K and a 10K race along the way.",
   "accentColor": "#EF6C00",
   "verification": "official",

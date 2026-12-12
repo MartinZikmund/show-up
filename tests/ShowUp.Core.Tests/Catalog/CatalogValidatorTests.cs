@@ -183,11 +183,99 @@ public class CatalogValidatorTests
         errors.Should().ContainSingle(e => e.Contains("duplicate workout id 'custom-1-1'"));
     }
 
+    [TestMethod]
+    [DataRow(null)]
+    [DataRow("")]
+    [DataRow("  ")]
+    public void Validate_CatalogProgramWithoutPublisher_ReturnsError(string? publisher)
+    {
+        var errors = Validate(c => WithProgram(c, p => p with { Publisher = publisher }));
+
+        errors.Should().ContainSingle(e => e.Contains("publisher"));
+    }
+
+    [TestMethod]
+    public void Validate_CustomProgramWithoutPublisher_IsValid()
+    {
+        var errors = Validate(c => WithProgram(c, p => CustomWithOwnWorkout(p) with { Publisher = null, Links = null }));
+
+        errors.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public void Validate_NoLinks_IsValid() => Validate(c => WithProgram(c, p => p with { Links = null })).Should().BeEmpty();
+
+    [TestMethod]
+    [DataRow("http://example.com/program")]
+    [DataRow("ftp://example.com/program")]
+    [DataRow("javascript:alert(1)")]
+    [DataRow("example.com/program")]
+    [DataRow("/relative")]
+    [DataRow("")]
+    public void Validate_LinkThatIsNotHttps_ReturnsError(string url)
+    {
+        var errors = Validate(c => WithProgram(c, p => p with { Links = new ProgramLinks(Official: url) }));
+
+        errors.Should().ContainSingle(e => e.Contains("official") && e.Contains("https"));
+    }
+
+    [TestMethod]
+    [DataRow("https://example.com/p?ref=abc")]
+    [DataRow("https://example.com/p?x=1&REF=abc")]
+    [DataRow("https://example.com/p?aff=1")]
+    [DataRow("https://example.com/p?affiliate_id=7")]
+    [DataRow("https://example.com/p?utm_source=app")]
+    [DataRow("https://example.com/p?utm_campaign=a")]
+    [DataRow("https://example.com/p?tag=showup-20")]
+    public void Validate_LinkWithTrackingParameter_ReturnsError(string url)
+    {
+        var errors = Validate(c => WithProgram(c, p => p with { Links = new ProgramLinks(Buy: url) }));
+
+        errors.Should().ContainSingle(e => e.Contains("buy") && e.Contains("tracking"));
+    }
+
+    [TestMethod]
+    [DataRow("https://example.com/p")]
+    [DataRow("https://www.youtube.com/playlist?list=PLabc123")]
+    [DataRow("https://example.com/p?reference=1&tags=2&format=pdf")]
+    public void Validate_CleanHttpsLinks_AreValid(string url)
+    {
+        var errors = Validate(c => WithProgram(c, p => p with { Links = new ProgramLinks(url, url, url) }));
+
+        errors.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    [DataRow("http://watch.example/w", "https")]
+    [DataRow("watch.example/w", "https")]
+    [DataRow("https://watch.example/w?utm_source=app", "tracking")]
+    [DataRow("https://watch.example/w?tag=x", "tracking")]
+    public void Validate_BadWorkoutStreamUrl_ReturnsError(string url, string reason)
+    {
+        var errors = Validate(c => c with { Workouts = [c.Workouts[0] with { StreamUrl = url }, .. c.Workouts.Skip(1)] });
+
+        errors.Should().ContainSingle(e => e.Contains("streamUrl") && e.Contains(reason));
+    }
+
+    [TestMethod]
+    public void Validate_CleanWorkoutStreamUrl_IsValid() =>
+        Validate(c => c with { Workouts = [c.Workouts[0] with { StreamUrl = "https://www.youtube.com/watch?v=abc_DEF-123" }, .. c.Workouts.Skip(1)] }).Should().BeEmpty();
+
+    [TestMethod]
+    public void Validate_CustomProgramWithLinks_ReturnsError()
+    {
+        var errors = Validate(c => WithProgram(c, p => CustomWithOwnWorkout(p) with { Links = new ProgramLinks(Official: "https://example.com") }));
+
+        errors.Should().ContainSingle(e => e.Contains("custom") && e.Contains("links"));
+    }
+
     private static WorkoutProgram CustomWithOwnWorkout(WorkoutProgram p) => p with
     {
         Id = "custom-1",
         Verification = VerificationLevel.Custom,
         Sources = [],
+        Publisher = null,
+        Links = null,
         Workouts = [new Workout("custom-1-1", "Jog", 20, WorkoutKind.Cardio, null)],
         Tracks = [Track(new ScheduledSession("custom-1-1"))],
     };

@@ -18,6 +18,14 @@ public sealed partial class ProgramDetailView : ProgramDetailViewBase
         Unloaded += (_, _) => Detach();
     }
 
+    private void Link_Click(object sender, RoutedEventArgs e)
+    {
+        if (((FrameworkElement)sender).Tag is ProgramLinkItem link)
+        {
+            ViewModel.OpenLinkCommand.Execute(link);
+        }
+    }
+
     public static double DayOpacity(bool isRest) => isRest ? 0.55 : 1;
 
     private void Attach()

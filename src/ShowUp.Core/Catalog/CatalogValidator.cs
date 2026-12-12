@@ -20,6 +20,10 @@ public static partial class CatalogValidator
         foreach (var workout in allWorkouts)
         {
             ValidateMetrics(workout, errors);
+            if (workout.StreamUrl is not null && LinkRules.Problem(workout.StreamUrl) is { } problem)
+            {
+                errors.Add($"Workout '{workout.Id}': streamUrl {problem}.");
+            }
         }
 
         foreach (var dup in allPrograms.GroupBy(p => (p.Id, p.Revision)).Where(g => g.Count() > 1))
@@ -74,6 +78,8 @@ public static partial class CatalogValidator
             errors.Add($"{p}: {program.Verification} programs need at least {minSources} source(s), found {sources.Count}.");
         }
 
+        ValidatePublisherAndLinks(program, p, errors);
+
         workouts = WithOwnWorkouts(program, workouts, p, errors);
 
         var tracks = (program.Tracks ?? []).Where(t => t is not null).ToList();
@@ -103,6 +109,42 @@ public static partial class CatalogValidator
                         ValidateSessions(week, where, workouts, errors);
                     }
                 }
+            }
+        }
+    }
+
+    private static void ValidatePublisherAndLinks(WorkoutProgram program, string p, List<string> errors)
+    {
+        if (program.Verification == VerificationLevel.Custom)
+        {
+            if (!string.IsNullOrWhiteSpace(program.Publisher) || program.Links is not null)
+            {
+                errors.Add($"{p}: custom programs have no publisher or links.");
+            }
+
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(program.Publisher))
+        {
+            errors.Add($"{p}: needs a publisher.");
+        }
+
+        if (program.Links is not { } links)
+        {
+            return;
+        }
+
+        foreach (var (key, url) in new[] { ("official", links.Official), ("stream", links.Stream), ("buy", links.Buy) })
+        {
+            if (url is null)
+            {
+                continue;
+            }
+
+            if (LinkRules.Problem(url) is { } problem)
+            {
+                errors.Add($"{p}: link '{key}' {problem}.");
             }
         }
     }

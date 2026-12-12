@@ -33,6 +33,37 @@ public class CatalogParserTests
     }
 
     [TestMethod]
+    public void Parse_SampleProgram_ReadsPublisherAndLinks()
+    {
+        var program = CatalogParser.Parse(1, Fixture("sample-workouts.json"), [Fixture("sample-program.json")]).Programs.Single();
+
+        program.Publisher.Should().Be("Sample Publisher");
+        program.Links.Should().Be(new ProgramLinks("https://example.com/sample", "https://example.com/sample/watch"));
+        program.Links!.Buy.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void ParseWorkouts_StreamUrl_IsReadAndOptional()
+    {
+        var workouts = CatalogParser.ParseWorkouts("""
+            [{"id":"a","name":"A","durationMinutes":null,"kind":"cardio","family":null,"streamUrl":"https://watch.example/a"},
+             {"id":"b","name":"B","durationMinutes":null,"kind":"cardio","family":null}]
+            """);
+
+        workouts[0].StreamUrl.Should().Be("https://watch.example/a");
+        workouts[1].StreamUrl.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void TryParseProgram_LinksWithUnknownKey_Fails()
+    {
+        var json = Fixture("sample-program.json").Replace("\"stream\"", "\"affiliate\"");
+
+        CatalogParser.TryParseProgram(json, out _, out var error).Should().BeFalse();
+        error.Should().NotBeNullOrEmpty();
+    }
+
+    [TestMethod]
     public void TryParseProgram_Valid_ReturnsProgram()
     {
         bool ok = CatalogParser.TryParseProgram(Fixture("sample-program.json"), out var program, out var error);

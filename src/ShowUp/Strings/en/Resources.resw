@@ -230,7 +230,7 @@
     <value>Start a program or log a bonus workout and your history will build up here.</value>
   </data>
   <data name="AboutDisclaimer" xml:space="preserve">
-    <value>Show Up is an independent app. It is not affiliated with, endorsed by, or sponsored by Bodi (formerly Beachbody) or any program creator. Program names are trademarks of their respective owners and are used only to identify the workout schedules they describe.</value>
+    <value>Show Up is an independent app. It is not affiliated with, endorsed by, or connected to any of the companies or creators whose programs it lists. Program names are trademarks of their respective owners and are used only to identify the workout schedules they describe. Show Up is meant to be used alongside the original program, which you should own or stream from its publisher.</value>
   </data>
   <data name="SectionsTabBarName" xml:space="preserve">
     <value>Sections</value>
@@ -1609,5 +1609,23 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   </data>
   <data name="PenColorLockedHelp" xml:space="preserve">
     <value>Pen colors come with Pro</value>
+  </data>
+  <data name="ProgramGetHeader" xml:space="preserve">
+    <value>Get the program</value>
+  </data>
+  <data name="ProgramLinkOfficial" xml:space="preserve">
+    <value>Official site</value>
+  </data>
+  <data name="ProgramLinkStream" xml:space="preserve">
+    <value>Stream</value>
+  </data>
+  <data name="ProgramLinkBuy" xml:space="preserve">
+    <value>Buy</value>
+  </data>
+  <data name="ProgramIndependenceNoticeFormat" xml:space="preserve">
+    <value>Show Up is not affiliated with, endorsed by or connected to {0}. {1} is a trademark of its owner.</value>
+  </data>
+  <data name="WorkoutWatch" xml:space="preserve">
+    <value>Watch</value>
   </data>
 </root>

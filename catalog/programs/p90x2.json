@@ -1,8 +1,10 @@
 {
   "id": "p90x2",
-  "revision": 1,
+  "revision": 2,
   "name": "P90X2",
   "family": "P90X",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/p90x2" },
   "description": "The follow-up to P90X, built around balance, core and athletic performance in Foundation, Strength and Performance phases.",
   "heroImage": "Assets/heroes/p90x2.jpg",
   "accentColor": "#1F6FB2",

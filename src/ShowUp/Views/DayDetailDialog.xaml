@@ -72,6 +72,16 @@
                                         Foreground="{ThemeResource MutedTextBrush}"
                                         Style="{StaticResource CaptionTextBlockStyle}"
                                         Text="{x:Bind local:DayDetailDialog.StatusText(IsDone, PendingUncross), Mode=OneWay}" />
+                                    <HyperlinkButton
+                                        Padding="0,4"
+                                        AutomationProperties.AutomationId="DayDetailSessionWatch"
+                                        Command="{x:Bind WatchCommand}"
+                                        Visibility="{x:Bind HasStream}">
+                                        <StackPanel Orientation="Horizontal" Spacing="6">
+                                            <FontIcon FontSize="12" Glyph="&#xE768;" />
+                                            <TextBlock Text="{markup:Localize Key=WorkoutWatch}" />
+                                        </StackPanel>
+                                    </HyperlinkButton>
                                 </StackPanel>
                                 <Button
                                     Grid.Column="2"

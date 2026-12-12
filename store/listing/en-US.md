@@ -29,7 +29,7 @@ SHOW UP PRO
 
 Everything that keeps you accountable is free: crossing off, streaks, shifting the schedule, finishing a program.
 
-Show Up is an independent app. It is not affiliated with, endorsed by, or sponsored by Bodi (formerly Beachbody) or any program creator. Program names are trademarks of their respective owners and are used only to identify the workout schedules they describe.
+Show Up is an independent app. It is not affiliated with, endorsed by, or connected to any of the companies or creators whose programs it lists. Program names are trademarks of their respective owners and are used only to identify the workout schedules they describe. Show Up is meant to be used alongside the original program, which you should own or stream from its publisher.
 
 ## Keywords
 

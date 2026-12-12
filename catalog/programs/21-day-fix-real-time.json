@@ -1,8 +1,10 @@
 {
   "id": "21-day-fix-real-time",
-  "revision": 1,
+  "revision": 2,
   "name": "21 Day Fix Real Time",
   "family": "21 Day Fix Real Time",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time" },
   "description": "The Real Time version of 21 Day Fix: a different 30-minute workout every day for three weeks, a week-to-week progression and bonus 10-minute ab workouts twice a week for the first two weeks, with an optional doubles week.",
   "heroImage": "Assets/heroes/21-day-fix-real-time.jpg",
   "accentColor": "#7B57B5",

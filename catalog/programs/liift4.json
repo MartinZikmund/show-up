@@ -1,8 +1,10 @@
 {
   "id": "liift4",
-  "revision": 1,
+  "revision": 2,
   "name": "LIIFT4",
   "family": "LIIFT4",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/liift4" },
   "description": "Joel Freeman's eight-week plan: four lifting-plus-cardio sessions a week, six weeks of Build It, then two weeks of Shred It.",
   "heroImage": "Assets/heroes/liift4.jpg",
   "accentColor": "#1B6CA8",

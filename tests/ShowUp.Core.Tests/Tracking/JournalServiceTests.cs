@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging.Abstractions;
 using ShowUp.Core.Messages;
+using ShowUp.Core.Tests.Entitlements;
 using ShowUp.Core.Tests.Storage;
 using ShowUp.Core.Tests.ViewModels;
 using ShowUp.Core.Tracking;
@@ -45,6 +46,21 @@ public sealed class JournalServiceTests : StorageTestBase
 
         day!.Date.Should().Be(_start.AddDays(1));
         day.Sessions.Select(s => (s.Name, s.IsDone, s.Results is null)).Should().Equal(("Run", true, true), ("Fit Test", false, false));
+    }
+
+    [TestMethod]
+    public async Task DayDetail_SessionWithAStream_OffersWatchThatOpensIt()
+    {
+        RecordingLauncher launcher = new();
+        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, launcher, NullLogger<DayDetailViewModel>.Instance);
+        await viewModel.LoadAsync(_id, 1);
+
+        viewModel.Sessions[0].HasStream.Should().BeFalse();
+        viewModel.Sessions[1].HasStream.Should().BeTrue();
+
+        await viewModel.Sessions[1].WatchCommand.ExecuteAsync(null);
+
+        launcher.Launched.Should().Equal(new Uri("https://watch.example/fit"));
     }
 
     [TestMethod]
@@ -116,7 +132,7 @@ public sealed class JournalServiceTests : StorageTestBase
     [TestMethod]
     public async Task DayDetail_Save_WritesOnlyWhatChanged()
     {
-        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, NullLogger<DayDetailViewModel>.Instance);
+        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, new RecordingLauncher(), NullLogger<DayDetailViewModel>.Instance);
         await viewModel.LoadAsync(_id, 1);
         viewModel.Sessions[1].Note = "Felt strong";
         viewModel.Sessions[1].Inputs[0].Number = 52;
@@ -133,7 +149,7 @@ public sealed class JournalServiceTests : StorageTestBase
     [TestMethod]
     public async Task DayDetail_InvalidDuration_CannotSave()
     {
-        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, NullLogger<DayDetailViewModel>.Instance);
+        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, new RecordingLauncher(), NullLogger<DayDetailViewModel>.Instance);
         await viewModel.LoadAsync(_id, 0);
 
         viewModel.Sessions[0].Inputs[1].Text = "90";
@@ -146,7 +162,7 @@ public sealed class JournalServiceTests : StorageTestBase
     public async Task DayDetail_Uncross_AppliedOnSave()
     {
         await _enrollments.CrossAsync(_id, 0, 0);
-        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, NullLogger<DayDetailViewModel>.Instance);
+        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, new RecordingLauncher(), NullLogger<DayDetailViewModel>.Instance);
         await viewModel.LoadAsync(_id, 0);
 
         viewModel.ToggleUncrossCommand.Execute(viewModel.Sessions[0]);
@@ -229,7 +245,7 @@ public sealed class JournalServiceTests : StorageTestBase
     public async Task DayDetail_UncrossThenUndoOrCancel_KeepsTheCross()
     {
         await _enrollments.CrossAsync(_id, 0, 0);
-        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, NullLogger<DayDetailViewModel>.Instance);
+        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, new RecordingLauncher(), NullLogger<DayDetailViewModel>.Instance);
         await viewModel.LoadAsync(_id, 0);
         var session = viewModel.Sessions[0];
 
@@ -247,7 +263,7 @@ public sealed class JournalServiceTests : StorageTestBase
     [TestMethod]
     public async Task DayDetail_UndoneSession_CannotBeMarked()
     {
-        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, NullLogger<DayDetailViewModel>.Instance);
+        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, new RecordingLauncher(), NullLogger<DayDetailViewModel>.Instance);
         await viewModel.LoadAsync(_id, 0);
 
         viewModel.ToggleUncrossCommand.Execute(viewModel.Sessions[0]);
@@ -289,7 +305,7 @@ public sealed class JournalServiceTests : StorageTestBase
         await _enrollments.CrossAsync(other, 0, 0);
         await _enrollments.SetPrimaryAsync(_id);
         _entitlements.SetPro(false);
-        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, NullLogger<DayDetailViewModel>.Instance);
+        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, new RecordingLauncher(), NullLogger<DayDetailViewModel>.Instance);
 
         (await viewModel.LoadAsync(other, 0)).Should().BeTrue();
         viewModel.ToggleUncrossCommand.Execute(viewModel.Sessions[0]);

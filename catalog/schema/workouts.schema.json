@@ -13,6 +13,12 @@
       "durationMinutes": { "type": ["integer", "null"], "minimum": 1 },
       "kind": { "enum": ["cardio", "strength", "abs", "yoga", "stretch", "recovery", "rest", "fitTest", "mixed"] },
       "family": { "type": ["string", "null"] },
+      "streamUrl": {
+        "type": ["string", "null"],
+        "format": "uri",
+        "description": "This exact workout on the publisher's own or an authorized streaming service. https, no affiliate or tracking parameters (CatalogValidator checks).",
+        "pattern": "^https://"
+      },
       "metrics": {
         "type": ["array", "null"],
         "description": "Numbers the program asks you to write down. Ids are unique within the workout (CatalogValidator checks this).",

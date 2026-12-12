@@ -1,10 +1,12 @@
 {
-  "revision": 1,
+  "revision": 2,
   "heroImage": "Assets/heroes/couch-to-5k.jpg",
   "verifiedOn": "2026-11-21",
   "id": "couch-to-5k",
   "name": "Couch to 5K",
   "family": "Couch to 5K",
+  "publisher": "NHS",
+  "links": { "official": "https://www.nhs.uk/better-health/get-active/get-running-with-couch-to-5k/" },
   "description": "A free nine-week walk-to-run plan: three sessions a week with rest days between, building up to 30 minutes of non-stop running.",
   "accentColor": "#005EB8",
   "verification": "official",

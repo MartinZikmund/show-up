@@ -9,11 +9,15 @@ using ShowUp.Core.Navigation;
 using ShowUp.Core.Services;
 using ShowUp.Core.Storage;
 using ShowUp.Core.Tracking;
+using ShowUp.Services;
 using ShowUp.Services.Dialogs;
 
 namespace ShowUp.Core.ViewModels;
 
 public sealed record DayPreview(string DayLabel, string Text, bool IsRest);
+
+/// <summary>One "Get the program" button: a localized label and an https address.</summary>
+public sealed record ProgramLinkItem(string Label, Uri Uri);
 
 public sealed record WeekPreview(string Label, string PhaseName, IReadOnlyList<DayPreview> Days);
 
@@ -36,6 +40,7 @@ public partial class ProgramDetailViewModel : ViewModelBase
     private readonly IEntitlementService _entitlements;
     private readonly ICustomProgramService _customPrograms;
     private readonly IMessenger _messenger;
+    private readonly ILauncherService _launcher;
     private string? _programId;
     private SynchronizationContext? _context;
     private readonly ILogger<ProgramDetailViewModel> _logger;
@@ -58,6 +63,7 @@ public partial class ProgramDetailViewModel : ViewModelBase
         IEntitlementService entitlements,
         ICustomProgramService customPrograms,
         IMessenger messenger,
+        ILauncherService launcher,
         ILogger<ProgramDetailViewModel> logger)
     {
         _localizer = localizer;
@@ -72,6 +78,7 @@ public partial class ProgramDetailViewModel : ViewModelBase
         _entitlements = entitlements;
         _customPrograms = customPrograms;
         _messenger = messenger;
+        _launcher = launcher;
         _logger = logger;
         StartDate = _time.GetLocalNow();
     }
@@ -134,6 +141,36 @@ public partial class ProgramDetailViewModel : ViewModelBase
     public string VerificationText => IsCustom ? VersionText : _localizer[IsCommunityVerified ? "VerificationCommunity" : "VerificationOfficial"];
 
     public string VerificationTooltip => _localizer[IsCustom ? "CustomProgramBadgeTooltip" : IsCommunityVerified ? "VerificationCommunityTooltip" : "VerificationOfficialTooltip"];
+
+    /// <summary>Official, stream and buy links the catalog has, each address once; https only.</summary>
+    public IReadOnlyList<ProgramLinkItem> Links => IsCustom || Program?.Links is not { } links
+        ? []
+        : BuildLinks([("ProgramLinkOfficial", links.Official), ("ProgramLinkStream", links.Stream), ("ProgramLinkBuy", links.Buy)]);
+
+    public bool HasLinks => Links.Count > 0;
+
+    public bool ShowIndependenceNotice => !IsCustom && !string.IsNullOrWhiteSpace(Program?.Publisher);
+
+    public string IndependenceNotice => ShowIndependenceNotice
+        ? _localizer["ProgramIndependenceNoticeFormat", Program!.Publisher!, Program.Name].Value
+        : "";
+
+    private List<ProgramLinkItem> BuildLinks((string LabelKey, string? Url)[] candidates)
+    {
+        List<ProgramLinkItem> items = [];
+        foreach (var (labelKey, url) in candidates)
+        {
+            if (Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme == Uri.UriSchemeHttps && items.All(i => i.Uri != uri))
+            {
+                items.Add(new ProgramLinkItem(_localizer[labelKey].Value, uri));
+            }
+        }
+
+        return items;
+    }
+
+    [RelayCommand]
+    private Task OpenLinkAsync(ProgramLinkItem? link) => link is null ? Task.CompletedTask : _launcher.LaunchUriAsync(link.Uri);
 
     public Uri ReportIssueUri => new($"{IssueUrl}?title={Uri.EscapeDataString($"Calendar issue: {Program?.Name}")}");
 
@@ -203,6 +240,10 @@ public partial class ProgramDetailViewModel : ViewModelBase
             OnPropertyChanged(nameof(VerificationText));
             OnPropertyChanged(nameof(VerificationTooltip));
             OnPropertyChanged(nameof(ReportIssueUri));
+            OnPropertyChanged(nameof(Links));
+            OnPropertyChanged(nameof(HasLinks));
+            OnPropertyChanged(nameof(ShowIndependenceNotice));
+            OnPropertyChanged(nameof(IndependenceNotice));
         }
         finally
         {

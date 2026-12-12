@@ -11,7 +11,8 @@ public sealed record SessionJournal(
     bool IsDone,
     bool IsOptional,
     string Note,
-    ResultsSheet? Results);
+    ResultsSheet? Results,
+    string? StreamUrl = null);
 
 public sealed record BonusJournal(BonusWorkoutEntity Bonus, ResultsSheet? Results);
 
@@ -119,7 +120,8 @@ public sealed class JournalService(
                 done.Contains(s),
                 session.Optional,
                 dayNotes.FirstOrDefault(n => n.SessionIndex == s)?.Text ?? "",
-                workout is { HasMetrics: true } ? Sheet(workout, target, date, dayIndex + 1, entries) : null));
+                workout is { HasMetrics: true } ? Sheet(workout, target, date, dayIndex + 1, entries) : null,
+                workout?.StreamUrl));
         }
 
         var bonuses = await enrollments.GetBonusWorkoutsAsync(date, date);

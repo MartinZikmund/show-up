@@ -1,8 +1,10 @@
 {
   "id": "body-beast",
-  "revision": 1,
+  "revision": 2,
   "name": "Body Beast",
   "family": "Body Beast",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/body-beast" },
   "description": "Sagi Kalev's muscle-building program: a Build block, a long Bulk block, then a Beast block that adds cardio and abs. Pick the Huge calendar to gain size or Lean to get cut.",
   "heroImage": "Assets/heroes/body-beast.jpg",
   "accentColor": "#6BA539",

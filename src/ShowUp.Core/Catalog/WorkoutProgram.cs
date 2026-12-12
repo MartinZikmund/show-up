@@ -37,6 +37,13 @@ public sealed partial record ProgramTrack(string Id, string Name, IReadOnlyList<
 
 public sealed record CatalogSource(string Url, string Confirms);
 
+/// <summary>Where to get the original program, from its publisher or an authorized store. Every key is optional; https only.</summary>
+public sealed record ProgramLinks(string? Official = null, string? Stream = null, string? Buy = null)
+{
+    [JsonIgnore]
+    public IEnumerable<string> All => new[] { Official, Stream, Buy }.OfType<string>();
+}
+
 public sealed partial record WorkoutProgram(
     string Id,
     int Revision,
@@ -49,7 +56,9 @@ public sealed partial record WorkoutProgram(
     IReadOnlyList<CatalogSource> Sources,
     DateOnly VerifiedOn,
     IReadOnlyList<ProgramTrack> Tracks,
-    IReadOnlyList<Workout>? Workouts = null)
+    IReadOnlyList<Workout>? Workouts = null,
+    string? Publisher = null,
+    ProgramLinks? Links = null)
 {
     /// <summary>The user's own workouts, carried inline; only custom programs have them.</summary>
     [JsonIgnore]

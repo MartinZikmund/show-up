@@ -99,7 +99,7 @@ public class CatalogLoaderTests
                 $$"""[{"id":"{{workoutId}}","name":"W","durationMinutes":null,"kind":"cardio","family":null}]""");
             var hero = heroImage is null ? "null" : $"\"{heroImage}\"";
             File.WriteAllText(Path.Combine(Dir, "programs", "t.json"), $$"""
-                {"id":"t","revision":1,"name":"T","family":"F","description":"D","heroImage":{{hero}},"accentColor":"#FFD400",
+                {"id":"t","revision":1,"name":"T","family":"F","publisher":"P","description":"D","heroImage":{{hero}},"accentColor":"#FFD400",
                  "verification":"official","sources":[{"url":"https://example.com","confirms":"x"}],"verifiedOn":"2026-11-21",
                  "tracks":[{"id":"main","name":"Main","phases":[{"name":"P","weeks":[{"days":[{"sessions":[{"workoutId":"w"}]}]}]}]}]}
                 """);

@@ -1,8 +1,10 @@
 {
   "id": "9-week-control-freak",
-  "revision": 1,
+  "revision": 2,
   "name": "9 Week Control Freak",
   "family": "9 Week Control Freak",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/9-week-control-freak" },
   "description": "Autumn Calabrese's nine-week program in three phases of three weeks, five workouts a week mixing density, complexes and Tabata training.",
   "heroImage": "Assets/heroes/9-week-control-freak.jpg",
   "accentColor": "#E0457B",

@@ -8,7 +8,8 @@ public sealed partial record Workout(
     int? DurationMinutes,
     WorkoutKind Kind,
     string? Family,
-    IReadOnlyList<WorkoutMetric>? Metrics = null)
+    IReadOnlyList<WorkoutMetric>? Metrics = null,
+    string? StreamUrl = null)
 {
     [JsonIgnore]
     public bool HasMetrics => Metrics is { Count: > 0 };

@@ -3,6 +3,8 @@
   "revision": 1,
   "name": "Sample",
   "family": "Insanity",
+  "publisher": "Sample Publisher",
+  "links": { "official": "https://example.com/sample", "stream": "https://example.com/sample/watch" },
   "description": "Fixture program",
   "heroImage": null,
   "accentColor": "#FF5500",

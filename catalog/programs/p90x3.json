@@ -1,8 +1,10 @@
 {
   "id": "p90x3",
-  "revision": 1,
+  "revision": 2,
   "name": "P90X3",
   "family": "P90X",
+  "publisher": "BODi",
+  "links": { "official": "https://www.bodi.com/app/us/en/programs/p90x3" },
   "description": "Thirty-minute workouts in three 4-week blocks plus a Victory Week, with an optional Elite block of complex training after.",
   "heroImage": "Assets/heroes/p90x3.jpg",
   "accentColor": "#F28C28",

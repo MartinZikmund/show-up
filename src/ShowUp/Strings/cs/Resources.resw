@@ -230,7 +230,7 @@
     <value>Začněte program nebo zapište bonusový trénink a historie se začne plnit tady.</value>
   </data>
   <data name="AboutDisclaimer" xml:space="preserve">
-    <value>Show Up je nez&#225;visl&#225; aplikace. Nen&#237; spojena se spole&#269;nost&#237; Bodi (d&#345;&#237;ve Beachbody) ani s &#382;&#225;dn&#253;m tv&#367;rcem program&#367; a nen&#237; jimi schv&#225;lena ani sponzorov&#225;na. N&#225;zvy program&#367; jsou ochrann&#233; zn&#225;mky p&#345;&#237;slu&#353;n&#253;ch vlastn&#237;k&#367; a slou&#382;&#237; pouze k ozna&#269;en&#237; tr&#233;ninkov&#253;ch pl&#225;n&#367;, kter&#233; popisuj&#237;.</value>
+    <value>Show Up je nezávislá aplikace. Není spojena s žádnou ze společností ani s žádným z tvůrců, jejichž programy uvádí, není jimi schválena ani s nimi nijak propojena. Názvy programů jsou ochranné známky příslušných vlastníků a slouží pouze k označení tréninkových plánů, které popisují. Show Up je určena k používání spolu s původním programem, který byste měli vlastnit nebo sledovat u jeho vydavatele.</value>
   </data>
   <data name="SectionsTabBarName" xml:space="preserve">
     <value>Sekce</value>
@@ -1609,5 +1609,23 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   </data>
   <data name="PenColorLockedHelp" xml:space="preserve">
     <value>Barvy pera jsou součástí Pro</value>
+  </data>
+  <data name="ProgramGetHeader" xml:space="preserve">
+    <value>Získat program</value>
+  </data>
+  <data name="ProgramLinkOfficial" xml:space="preserve">
+    <value>Oficiální web</value>
+  </data>
+  <data name="ProgramLinkStream" xml:space="preserve">
+    <value>Sledovat online</value>
+  </data>
+  <data name="ProgramLinkBuy" xml:space="preserve">
+    <value>Koupit</value>
+  </data>
+  <data name="ProgramIndependenceNoticeFormat" xml:space="preserve">
+    <value>Show Up není nijak spojena s vydavatelem programu ({0}) a není jím schválena ani podporována. {1} je ochranná známka svého vlastníka.</value>
+  </data>
+  <data name="WorkoutWatch" xml:space="preserve">
+    <value>Sledovat</value>
   </data>
 </root>
