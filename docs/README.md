@@ -24,6 +24,7 @@ One page per topic. Keep it that way.
 - [json-aot-serialization.md](./json-aot-serialization.md) — `JsonSerializerContext` conventions for AOT-safe, trim-safe JSON serialization.
 - [marking.md](./marking.md) — the hand-drawn marker X, drawing the cross yourself, sound and haptics, and the cross moment.
 - [multiple-programs.md](./multiple-programs.md) — running several programs at once (Pro): enrollment-addressed APIs, the selected program, Today's groups, and read-only programs after a lapse.
+- [playful-assets.md](./playful-assets.md) — the animated emoji (Lottie): the `PlayfulAnimation` control, reduced motion and high contrast, adding an animation, and which licenses are allowed.
 - [programs.md](./programs.md) — browsing the catalog, the program detail page, starting a program, and the hero fallback.
 - [reminders.md](./reminders.md) — planning notifications for the next 14 days, delivery on each head, and the Free limit after a lapse.
 - [results.md](./results.md) — notes, logging Fit Test and Max Out results, the day detail sheet and the results table.

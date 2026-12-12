@@ -16,11 +16,12 @@ What the app does for keyboard, screen-reader, reduced-motion and high-contrast 
 - Statistics: every bar, every heatmap square and every program row has a name with the date and the count ("Week of November 15. Workouts: 6."), carried by a text element, because a `Grid` or `StackPanel` has no automation peer and a name set on one is never read. Time is named only where it is known. Colour is never the only signal.
 - Results: each cell reads its metric, column, value and change.
 - The drawing square has a name and a hint that points to *Do it for me*. Dialogs are named by their title.
-- Decorative elements (paper texture, hero decoration, confetti, the marker X itself) are out of the automation tree.
+- Decorative elements (paper texture, hero decoration, confetti, the animated emoji, the marker X itself) are out of the automation tree.
 
 ## Reduced motion, sound, haptics
 
 - With the system's animations off (`IMotionPreference`), the marker X appears drawn, the cross moment does not fade, and there is no confetti. There is no confetti in high contrast either.
+- The animated emoji ([playful-assets.md](./playful-assets.md)) rest on their still frame with animations off. In high contrast they are hidden, and the streak flame falls back to the vector flame in system colours.
 - Marker sound and the haptic tick each have a switch in Settings.
 
 ## Contrast and high contrast
