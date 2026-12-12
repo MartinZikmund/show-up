@@ -1799,4 +1799,100 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   <data name="DayDetailUncrossFinal" xml:space="preserve">
     <value>P&#345;&#237;sn&#253; re&#382;im v&#225;m to znovu od&#353;krtnout nedovol&#237;.</value>
   </data>
+  <data name="Achievement_FirstCross_Title" xml:space="preserve">
+    <value>První křížek</value>
+  </data>
+  <data name="Achievement_FirstCross_Description" xml:space="preserve">
+    <value>Odškrtni svůj první trénink přímo v aplikaci.</value>
+  </data>
+  <data name="Achievement_FirstWeek_Title" xml:space="preserve">
+    <value>První celý týden</value>
+  </data>
+  <data name="Achievement_FirstWeek_Description" xml:space="preserve">
+    <value>Odškrtni všechny tréninkové dny jednoho týdne.</value>
+  </data>
+  <data name="Achievement_FirstPhase_Title" xml:space="preserve">
+    <value>První fáze</value>
+  </data>
+  <data name="Achievement_FirstPhase_Description" xml:space="preserve">
+    <value>Dokonči celou fázi programu, který má víc fází.</value>
+  </data>
+  <data name="Achievement_FirstProgram_Title" xml:space="preserve">
+    <value>Program hotový</value>
+  </data>
+  <data name="Achievement_FirstProgram_Description" xml:space="preserve">
+    <value>Odškrtni každý trénink celého programu.</value>
+  </data>
+  <data name="Achievement_Streak7_Title" xml:space="preserve">
+    <value>Série 7 dní</value>
+  </data>
+  <data name="Achievement_Streak7_Description" xml:space="preserve">
+    <value>Odtrénuj 7 tréninkových dní v řadě.</value>
+  </data>
+  <data name="Achievement_Streak30_Title" xml:space="preserve">
+    <value>Série 30 dní</value>
+  </data>
+  <data name="Achievement_Streak30_Description" xml:space="preserve">
+    <value>Odtrénuj 30 tréninkových dní v řadě.</value>
+  </data>
+  <data name="Achievement_Streak100_Title" xml:space="preserve">
+    <value>Série 100 dní</value>
+  </data>
+  <data name="Achievement_Streak100_Description" xml:space="preserve">
+    <value>Odtrénuj 100 tréninkových dní v řadě.</value>
+  </data>
+  <data name="Achievement_PerfectPhase_Title" xml:space="preserve">
+    <value>Bez výpadku</value>
+  </data>
+  <data name="Achievement_PerfectPhase_Description" xml:space="preserve">
+    <value>Dokonči fázi a každý tréninkový den odškrtni v jeho den.</value>
+  </data>
+  <data name="Achievement_Workouts10_Title" xml:space="preserve">
+    <value>10 tréninků</value>
+  </data>
+  <data name="Achievement_Workouts10_Description" xml:space="preserve">
+    <value>Odcvič celkem 10 tréninků.</value>
+  </data>
+  <data name="Achievement_Workouts50_Title" xml:space="preserve">
+    <value>50 tréninků</value>
+  </data>
+  <data name="Achievement_Workouts50_Description" xml:space="preserve">
+    <value>Odcvič celkem 50 tréninků.</value>
+  </data>
+  <data name="Achievement_Workouts100_Title" xml:space="preserve">
+    <value>100 tréninků</value>
+  </data>
+  <data name="Achievement_Workouts100_Description" xml:space="preserve">
+    <value>Odcvič celkem 100 tréninků.</value>
+  </data>
+  <data name="Achievement_Workouts500_Title" xml:space="preserve">
+    <value>500 tréninků</value>
+  </data>
+  <data name="Achievement_Workouts500_Description" xml:space="preserve">
+    <value>Odcvič celkem 500 tréninků.</value>
+  </data>
+  <data name="Achievement_Bonus10_Title" xml:space="preserve">
+    <value>10 bonusových tréninků</value>
+  </data>
+  <data name="Achievement_Bonus10_Description" xml:space="preserve">
+    <value>Zapiš 10 tréninků mimo svůj program.</value>
+  </data>
+  <data name="Achievements" xml:space="preserve">
+    <value>Úspěchy</value>
+  </data>
+  <data name="AchievementsSummary" xml:space="preserve">
+    <value>{0} z {1} získáno</value>
+  </data>
+  <data name="AchievementEarnedOn" xml:space="preserve">
+    <value>Získáno {0}</value>
+  </data>
+  <data name="AchievementLocked" xml:space="preserve">
+    <value>Zamčeno</value>
+  </data>
+  <data name="AchievementAutomationName" xml:space="preserve">
+    <value>{0}, {1}. {2}</value>
+  </data>
+  <data name="CrossMomentAchievementFormat" xml:space="preserve">
+    <value>Nový odznak: {0}</value>
+  </data>
 </root>

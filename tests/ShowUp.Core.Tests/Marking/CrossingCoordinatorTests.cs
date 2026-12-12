@@ -1,7 +1,9 @@
 using AwesomeAssertions;
+using ShowUp.Core.Achievements;
 using ShowUp.Core.Catalog;
 using ShowUp.Core.Marking;
 using ShowUp.Core.Storage;
+using ShowUp.Core.Tests.Achievements;
 using ShowUp.Core.Tests.Tracking;
 using ShowUp.Core.Tests.ViewModels;
 using ShowUp.Core.Tracking;
@@ -20,6 +22,8 @@ public sealed class CrossingCoordinatorTests
     private readonly RecordingEnrollmentService _enrollments = new();
     private readonly StubJournalService _journal = new();
     private readonly RecordingJournalDialogs _journalDialogs = new();
+    private readonly FakeAchievementService _achievements = new();
+    private readonly ListLogger<CrossingCoordinator> _logger = new();
     private readonly List<string> _log = [];
 
     [TestMethod]
@@ -292,6 +296,77 @@ public sealed class CrossingCoordinatorTests
         _enrollments.Calls.Should().NotContain("Finish");
     }
 
+    [TestMethod]
+    public async Task Cross_EarnsABadge_MomentCarriesIt()
+    {
+        _achievements.NextCross.Add(AchievementCatalog.Get(AchievementId.FirstCross));
+        var coordinator = Create();
+
+        await coordinator.CrossAsync(Target(), Hooks());
+
+        _crossMoment.Shown.Should().ContainSingle().Which.Achievements!.Select(a => a.Id).Should().Equal(AchievementId.FirstCross);
+        _achievements.Asked.Should().ContainSingle().Which.Should().Be((_enrollmentId, 0, 0, _today));
+    }
+
+    [TestMethod]
+    public async Task Cross_EarnsNoBadge_MomentHasNone()
+    {
+        var coordinator = Create();
+
+        await coordinator.CrossAsync(Target(), Hooks());
+
+        _crossMoment.Shown.Should().ContainSingle().Which.Achievements.Should().BeNullOrEmpty();
+    }
+
+    [TestMethod]
+    public async Task Cross_DrawMode_DrawMomentCarriesTheBadge()
+    {
+        _preferences.CrossOffStyle = CrossOffStyle.DrawYourself;
+        _achievements.NextCross.Add(AchievementCatalog.Get(AchievementId.Streak7));
+        var coordinator = Create();
+
+        await coordinator.CrossAsync(Target(), Hooks());
+
+        _crossMoment.DrawRequests.Should().ContainSingle().Which.Info.Achievements!.Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task Cross_ModeOnlyToday_BadgeOnAPastDay_ShowsTheMoment()
+    {
+        _preferences.CrossMomentMode = CrossMomentMode.OnlyToday;
+        _achievements.NextCross.Add(AchievementCatalog.Get(AchievementId.FirstCross));
+        var coordinator = Create();
+
+        await coordinator.CrossAsync(Target(isToday: false), Hooks());
+
+        _crossMoment.Shown.Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task Cross_ModeNever_BadgeStillEarned_NoMoment()
+    {
+        _preferences.CrossMomentMode = CrossMomentMode.Never;
+        _achievements.NextCross.Add(AchievementCatalog.Get(AchievementId.FirstCross));
+        var coordinator = Create();
+
+        await coordinator.CrossAsync(Target(), Hooks());
+
+        _crossMoment.Shown.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task Cross_BadgeLookupFails_CrossStillGoesThrough()
+    {
+        _achievements.Throws = true;
+        var coordinator = Create();
+
+        var crossed = await coordinator.CrossAsync(Target(), Hooks());
+
+        crossed.Should().BeTrue();
+        _enrollments.Crosses.Should().ContainSingle();
+        _logger.Warnings.Should().ContainSingle();
+    }
+
     // Day 0 is the two-session day every Target() crosses; each string is a one-day week.
     private void Enroll(params string[] oneDayWeeks)
     {
@@ -309,7 +384,7 @@ public sealed class CrossingCoordinatorTests
         ];
     }
 
-    private CrossingCoordinator Create() => new(_preferences, _crossMoment, new FakeMarkingFeedback(), _enrollments, _journal, _journalDialogs);
+    private CrossingCoordinator Create() => new(_preferences, _crossMoment, new FakeMarkingFeedback(), _enrollments, _journal, _journalDialogs, _achievements, _logger);
 
     private CrossHooks Hooks() => new(
         async write =>

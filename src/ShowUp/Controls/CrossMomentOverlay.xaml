@@ -245,6 +245,16 @@
                                 Style="{StaticResource BodyTextBlockStyle}"
                                 TextAlignment="Center"
                                 TextWrapping="Wrap" />
+                            <!--  "Badge earned: 7-day streak": only when this cross earned one; read with the rest of the caption  -->
+                            <TextBlock
+                                x:Name="AchievementText"
+                                HorizontalAlignment="Center"
+                                AutomationProperties.AccessibilityView="Raw"
+                                Foreground="{ThemeResource MarkerBrush}"
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
                         </StackPanel>
                     </Grid>
                     <!--  Offered when the workout has numbers to write down; never holds the moment open  -->

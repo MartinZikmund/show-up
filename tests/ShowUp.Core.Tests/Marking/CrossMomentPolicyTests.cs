@@ -42,4 +42,11 @@ public class CrossMomentPolicyTests
         CrossMomentPolicy.ShouldShow(CrossMomentMode.OnlyToday, isToday: false, milestone).Should().BeTrue();
         CrossMomentPolicy.ShouldShow(CrossMomentMode.Never, isToday: true, milestone).Should().BeFalse();
     }
+
+    [TestMethod]
+    public void ShouldShow_NewBadge_ShowsOnAPastDayUnlessNever()
+    {
+        CrossMomentPolicy.ShouldShow(CrossMomentMode.OnlyToday, isToday: false, earnedBadge: true).Should().BeTrue();
+        CrossMomentPolicy.ShouldShow(CrossMomentMode.Never, isToday: true, earnedBadge: true).Should().BeFalse();
+    }
 }

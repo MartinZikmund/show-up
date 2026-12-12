@@ -1,6 +1,7 @@
 using System.Globalization;
 using AwesomeAssertions;
 using Microsoft.Extensions.Localization;
+using ShowUp.Core.Achievements;
 using ShowUp.Core.Marking;
 using ShowUp.Core.Tracking;
 
@@ -89,6 +90,36 @@ public class CrossMomentCaptionTests
         caption.Announcement.Should().Be("Program finished. Day 10 of 60, 9-day streak. You showed up. All the way through.");
     }
 
+    [TestMethod]
+    public void Create_NoBadge_HasNoAchievementLine()
+    {
+        var caption = CrossMomentCaption.Create(Info(sessionsDone: 2, streak: 9), new FormattingLocalizer());
+
+        caption.Achievement.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void Create_Badge_NamesItAndTheAnnouncementEndsWithIt()
+    {
+        var info = Info(sessionsDone: 2, streak: 9) with { Achievements = [AchievementCatalog.Get(AchievementId.FirstCross)] };
+
+        var caption = CrossMomentCaption.Create(info, new FormattingLocalizer());
+
+        caption.Achievement.Should().Be("Badge earned: First cross");
+        caption.Announcement.Should().Be("Day 10 of 60, 9-day streak. Crossed off. Badge earned: First cross");
+    }
+
+    [TestMethod]
+    public void Create_SeveralBadges_AreJoinedInOneLine()
+    {
+        var info = Info(sessionsDone: 2, streak: 9) with
+        {
+            Achievements = [AchievementCatalog.Get(AchievementId.FirstCross), AchievementCatalog.Get(AchievementId.Streak7)],
+        };
+
+        CrossMomentCaption.Create(info, new FormattingLocalizer()).Achievement.Should().Be("Badge earned: First cross, 7-day streak");
+    }
+
     private static CrossMomentInfo Info(int sessionsDone, int streak) =>
         new(DayNumber: 10, TotalDays: 60, Title: "Cardio + Core", StrokesBefore: 0, StrokesAfter: 2, Seed: 1,
             SessionsDone: sessionsDone, SessionsRequired: 2, CurrentStreak: streak);
@@ -105,6 +136,9 @@ public class CrossMomentCaptionTests
             ["CrossMomentMilestonePhase"] = "{0} done",
             ["CrossMomentMilestoneProgram"] = "Program finished",
             ["CrossMomentProgramComplete"] = "You showed up. All the way through.",
+            ["CrossMomentAchievementFormat"] = "Badge earned: {0}",
+            ["Achievement_FirstCross_Title"] = "First cross",
+            ["Achievement_Streak7_Title"] = "7-day streak",
         };
 
         public LocalizedString this[string name] => new(name, _strings[name]);

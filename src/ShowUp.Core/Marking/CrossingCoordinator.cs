@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+using ShowUp.Core.Achievements;
 using ShowUp.Core.Services;
 using ShowUp.Services.Settings;
 using ShowUp.Core.Tracking;
@@ -37,7 +39,9 @@ public sealed class CrossingCoordinator(
     IMarkingFeedback feedback,
     IActiveEnrollmentService enrollments,
     IJournalService journal,
-    IJournalDialogs journalDialogs)
+    IJournalDialogs journalDialogs,
+    IAchievementService achievements,
+    ILogger<CrossingCoordinator> logger)
     : ICrossingCoordinator
 {
     public async Task<bool> CrossAsync(CrossTarget target, CrossHooks hooks)
@@ -51,6 +55,7 @@ public sealed class CrossingCoordinator(
         var completionId = Guid.NewGuid();
         var seed = target.DayCompletions.Count == 0 ? MarkerGeometry.SeedFrom(completionId) : target.DaySeed;
         var milestone = await MilestoneAsync(target);
+        var badges = await BadgesAsync(target);
 
         // Drawing shows the caption, and the offer to finish, before the cross is saved: finishing waits for the write.
         TaskCompletionSource written = new(TaskCreationOptions.RunContinuationsAsynchronously);
@@ -58,6 +63,7 @@ public sealed class CrossingCoordinator(
         {
             LogResults = await LogResultsAsync(target),
             Milestone = milestone,
+            Achievements = badges,
             Finish = milestone is { Kind: MilestoneKind.Program }
                 ? async () =>
                 {
@@ -97,7 +103,7 @@ public sealed class CrossingCoordinator(
             return true;
         }
 
-        var showMoment = CrossMomentPolicy.ShouldShow(preferences.CrossMomentMode, target.IsToday, info.Milestone);
+        var showMoment = CrossMomentPolicy.ShouldShow(preferences.CrossMomentMode, target.IsToday, info.Milestone, badges.Count > 0);
         hooks.SetAnimateMarks(!showMoment);
         await WriteAsync(() => enrollments.CrossAsync(target.EnrollmentId, target.DayIndex, target.Session, completionId: completionId));
         await hooks.Refresh();
@@ -117,6 +123,20 @@ public sealed class CrossingCoordinator(
         await journal.HasMetricsAsync(target.EnrollmentId, target.DayIndex, target.Session)
             ? () => journalDialogs.LogResultsAsync(target.EnrollmentId, target.DayIndex, target.Session)
             : null;
+
+    // Asked before the write, from the real history plus this one cross: a sync or a backfill never gets here, and a failure must not stop the cross.
+    private async Task<IReadOnlyList<AchievementDefinition>> BadgesAsync(CrossTarget target)
+    {
+        try
+        {
+            return await achievements.NewlyEarnedByCrossAsync(target.EnrollmentId, target.DayIndex, target.Session, target.Rules.Today);
+        }
+        catch (Exception ex)
+        {
+            logger.LogWarning(ex, "Looking up the badges this cross earns failed.");
+            return [];
+        }
+    }
 
     // Only this cross can earn a milestone: a completion that arrives by sync never passes through here.
     private async Task<Milestone?> MilestoneAsync(CrossTarget target) =>

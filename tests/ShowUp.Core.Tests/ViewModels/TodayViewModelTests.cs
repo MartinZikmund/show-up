@@ -384,7 +384,7 @@ public sealed class TodayViewModelTests
             catalog,
             _time,
             messenger,
-            new CrossingCoordinator(_preferences, _crossMoment, new FakeMarkingFeedback(), service, new StubJournalService(), _journalDialogs),
+            new CrossingCoordinator(_preferences, _crossMoment, new FakeMarkingFeedback(), service, new StubJournalService(), _journalDialogs, new ShowUp.Core.Tests.Achievements.FakeAchievementService(), Microsoft.Extensions.Logging.Abstractions.NullLogger<CrossingCoordinator>.Instance),
             _confirmation,
             _bonusDialog,
             new FakeSectionNavigator(),

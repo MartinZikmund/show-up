@@ -192,6 +192,8 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
         MilestoneText.Text = caption.Milestone ?? string.Empty;
         MilestoneText.Visibility = caption.Milestone is null ? Visibility.Collapsed : Visibility.Visible;
         MilestoneArtHost.Visibility = MilestoneText.Visibility;
+        AchievementText.Text = caption.Achievement ?? string.Empty;
+        AchievementText.Visibility = caption.Achievement is null ? Visibility.Collapsed : Visibility.Visible;
         FinishPanel.Visibility = Visibility.Collapsed;
         Confetti.Stop();
         HideCaptionFromAutomation();

@@ -372,6 +372,14 @@ public sealed class HistoryViewModelTests
     }
 
     [TestMethod]
+    public void OpenAchievements_NavigatesToTheBadgeGrid()
+    {
+        Create().OpenAchievementsCommand.Execute(null);
+
+        _navigation.Navigations.Should().ContainSingle().Which.Should().Be((typeof(AchievementsViewModel), (object?)null));
+    }
+
+    [TestMethod]
     public void OpenStats_NavigatesToStatistics()
     {
         Create().OpenStatsCommand.Execute(null);

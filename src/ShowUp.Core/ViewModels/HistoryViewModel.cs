@@ -244,6 +244,9 @@ public partial class HistoryViewModel : ViewModelBase
     [RelayCommand]
     private void OpenStats() => _navigation.Navigate<StatsViewModel>();
 
+    [RelayCommand]
+    private void OpenAchievements() => _navigation.Navigate<AchievementsViewModel>();
+
     /// <summary>Records a program finished before the app; the page reloads on the tracking message.</summary>
     [RelayCommand]
     private async Task AddFinishedAsync()
