@@ -77,7 +77,7 @@ public sealed partial class WindowShell : Page, IWindowShell
         _lapseWatch = ServiceProvider.GetRequiredService<LapseCoordinator>().Attach(ServiceProvider.GetRequiredService<IPrimaryProgramPrompt>());
     }
 
-    // A tapped notification opens Today; heads without OS notifications get a banner instead.
+    // A tapped notification opens the Calendar (Today lives there); heads without OS notifications get a banner instead.
     private void WatchReminders()
     {
         var messenger = ServiceProvider.GetRequiredService<IMessenger>();
@@ -87,7 +87,7 @@ public sealed partial class WindowShell : Page, IWindowShell
         }
 
         _reminderShell ??= this;
-        messenger.Register<WindowShell, ReminderOpenedMessage>(this, static (shell, _) => shell.DispatcherQueue.TryEnqueue(shell.OpenToday));
+        messenger.Register<WindowShell, ReminderOpenedMessage>(this, static (shell, _) => shell.DispatcherQueue.TryEnqueue(shell.OpenCalendar));
         if (ServiceProvider.GetRequiredService<IReminderScheduler>() is InAppReminderScheduler inApp)
         {
             _inAppReminders = inApp;
@@ -117,14 +117,14 @@ public sealed partial class WindowShell : Page, IWindowShell
         ServiceProvider.GetRequiredService<IMarkingFeedback>().DayTaken();
     });
 
-    private void OpenToday()
+    private void OpenCalendar()
     {
         if (_isWindowClosed || _reminderShell != this)
         {
             return;
         }
 
-        ViewModel.NavigateToSection(NavigationSection.Today);
+        ViewModel.NavigateToSection(NavigationSection.Calendar);
         _associatedWindow.Activate();
     }
 
@@ -133,7 +133,7 @@ public sealed partial class WindowShell : Page, IWindowShell
     private void ReminderBannerOpen_Click(object sender, RoutedEventArgs e)
     {
         ReminderBanner.IsOpen = false;
-        OpenToday();
+        OpenCalendar();
     }
 
     public WindowShellViewModel ViewModel { get; }
@@ -241,7 +241,7 @@ public sealed partial class WindowShell : Page, IWindowShell
     #region Navigation
 
     private void NavView_Loaded(object sender, RoutedEventArgs e)
-        => ViewModel.NavigateToSection(NavigationSection.Today);
+        => ViewModel.NavigateToSection(NavigationSection.Calendar);
 
     private void NavView_SelectionChanged(NavigationView sender, NavigationViewSelectionChangedEventArgs args)
     {
@@ -288,7 +288,6 @@ public sealed partial class WindowShell : Page, IWindowShell
     {
         object? item = ViewModel.SelectedSection switch
         {
-            NavigationSection.Today => TodayNavItem,
             NavigationSection.Calendar => CalendarNavItem,
             NavigationSection.Programs => ProgramsNavItem,
             NavigationSection.History => HistoryNavItem,

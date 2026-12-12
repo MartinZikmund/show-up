@@ -32,7 +32,7 @@ public sealed class WindowsReminderScheduler(ILogger<WindowsReminderScheduler> l
 
     public ReminderDeliveryLimit Limit => ReminderDeliveryLimit.None;
 
-    /// <summary>Call once at startup, before the window shows: routes a clicked reminder to Today.</summary>
+    /// <summary>Call once at startup, before the window shows: routes a clicked reminder to the Calendar.</summary>
     public static void RegisterActivation(IMessenger messenger)
     {
         if (!IsPackaged)
@@ -52,6 +52,7 @@ public sealed class WindowsReminderScheduler(ILogger<WindowsReminderScheduler> l
 
     private static void Route(AppNotificationActivatedEventArgs args, IMessenger messenger)
     {
+        // "today" is kept: toasts already scheduled carry it.
         if (args.Arguments.TryGetValue("action", out var action) && action == "today")
         {
             messenger.Send(new ReminderOpenedMessage());

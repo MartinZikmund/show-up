@@ -2,13 +2,19 @@
 
 What is on today, how to cross it off, and how to log a workout that is not in your program.
 
-## The page
+## The panel
 
-`TodayView` hosts `TodayPanel` (`src/ShowUp/Controls/TodayPanel.xaml`), a self-contained control bound to
-`TodayViewModel`. When the page itself is 1120 px wide or more the view puts the panel (400 px) beside
-`ProgramCalendarControl`; narrower, it is the panel alone. 1120 is the page width, not the window's
-(the nav pane takes some), and it is deliberate: it keeps calendar cells at 84 px or more. Because the panel owns all of Today's content, it can move into the
-calendar page later without touching the view model.
+There is no Today tab: the bottom bar and the nav pane have Calendar, Programs, History and Settings, and Calendar
+is the landing page (cold start, reminder taps and notification clicks all open it). `ProgramCalendarView` hosts
+`TodayPanel` (`src/ShowUp/Controls/TodayPanel.xaml`), a self-contained control bound to `TodayViewModel`, next to
+`ProgramCalendarControl`. The page resolves `TodayViewModel` itself and forwards its load, unload and
+date-change refresh, since `ViewBase` only drives the calendar's view model. See [calendar.md](./calendar.md).
+
+- **Narrow:** the panel sits above the grid and takes at most 45% of the page height before it scrolls on its
+  own; the grid fills the rest and opens on the current week.
+- **Wide** (the page itself 1120 px or more, not the window: the nav pane takes some, and it keeps calendar
+  cells at 84 px or more): the panel (400 px) sits beside the grid.
+- **No program:** the panel is hidden and the calendar's empty state shows alone.
 
 The panel shows a greeting by time of day, the program and day ("Day 12 of 60"), the streak, and one card
 per session today: name, kind chip, duration, an "Optional" badge, and a **Cross it off** button. A crossed

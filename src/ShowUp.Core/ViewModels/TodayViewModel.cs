@@ -65,7 +65,6 @@ public partial class TodayViewModel : ViewModelBase
         _navigation = navigation;
         _logger = logger;
         _live = new(time, logger, "Refreshing Today failed.", RefreshAsync, NextChangeIn);
-        PageTitle = localizer["Today"];
     }
 
     [ObservableProperty]

@@ -65,15 +65,6 @@
 
                 <NavigationView.MenuItems>
                     <NavigationViewItem
-                        x:Name="TodayNavItem"
-                        AutomationProperties.AutomationId="Nav_Today"
-                        Content="{markup:Localize Key=Today}"
-                        Tag="Today">
-                        <NavigationViewItem.Icon>
-                            <FontIcon Glyph="&#xE706;" />
-                        </NavigationViewItem.Icon>
-                    </NavigationViewItem>
-                    <NavigationViewItem
                         x:Name="CalendarNavItem"
                         AutomationProperties.AutomationId="Nav_Calendar"
                         Content="{markup:Localize Key=Calendar}"

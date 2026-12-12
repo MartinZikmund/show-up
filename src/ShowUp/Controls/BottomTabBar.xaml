@@ -105,23 +105,10 @@
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
 
             <RadioButton
-                x:Name="TodayTab"
-                AutomationProperties.AutomationId="Tab_Today"
-                Checked="Tab_Checked"
-                GroupName="BottomTabs"
-                Style="{StaticResource BottomTabStyle}">
-                <StackPanel Spacing="4">
-                    <FontIcon Glyph="&#xE706;" Style="{StaticResource BottomTabIconStyle}" />
-                    <TextBlock Style="{StaticResource BottomTabCaptionStyle}" Text="{markup:Localize Key=Today}" />
-                </StackPanel>
-            </RadioButton>
-            <RadioButton
                 x:Name="CalendarTab"
-                Grid.Column="1"
                 AutomationProperties.AutomationId="Tab_Calendar"
                 Checked="Tab_Checked"
                 GroupName="BottomTabs"
@@ -133,7 +120,7 @@
             </RadioButton>
             <RadioButton
                 x:Name="ProgramsTab"
-                Grid.Column="2"
+                Grid.Column="1"
                 AutomationProperties.AutomationId="Tab_Programs"
                 Checked="Tab_Checked"
                 GroupName="BottomTabs"
@@ -145,7 +132,7 @@
             </RadioButton>
             <RadioButton
                 x:Name="HistoryTab"
-                Grid.Column="3"
+                Grid.Column="2"
                 AutomationProperties.AutomationId="Tab_History"
                 Checked="Tab_Checked"
                 GroupName="BottomTabs"
@@ -157,7 +144,7 @@
             </RadioButton>
             <RadioButton
                 x:Name="SettingsTab"
-                Grid.Column="4"
+                Grid.Column="3"
                 AutomationProperties.AutomationId="Tab_Settings"
                 Checked="Tab_Checked"
                 GroupName="BottomTabs"

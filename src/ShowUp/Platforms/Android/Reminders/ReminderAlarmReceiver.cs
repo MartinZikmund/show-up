@@ -64,6 +64,7 @@ public sealed class ReminderAlarmReceiver : BroadcastReceiver
     {
         Intent open = new(context, typeof(MainActivity));
         open.AddFlags(ActivityFlags.NewTask | ActivityFlags.ClearTop | ActivityFlags.SingleTop);
+        // Stays "today": alarms already scheduled carry it.
         open.PutExtra(ReminderAlarms.ExtraOpen, "today");
         return PendingIntent.GetActivity(context, code, open, PendingIntentFlags.UpdateCurrent | PendingIntentFlags.Immutable)!;
     }

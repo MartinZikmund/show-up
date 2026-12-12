@@ -21,7 +21,7 @@ public class MainActivity : Uno.UI.Runtime.Android.ApplicationActivity
         base.OnCreate(savedInstanceState);
     }
 
-    // A reminder tapped while the app is running; a cold start lands on Today anyway.
+    // A reminder tapped while the app is running; a cold start lands on the Calendar anyway.
     protected override void OnNewIntent(Android.Content.Intent? intent)
     {
         base.OnNewIntent(intent);

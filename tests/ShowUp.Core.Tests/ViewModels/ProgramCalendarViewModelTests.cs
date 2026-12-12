@@ -127,6 +127,67 @@ public sealed class ProgramCalendarViewModelTests
     }
 
     [TestMethod]
+    public async Task CurrentWeekIndex_TodayInSecondWeek_PointsAtIt()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-9), [.. Enumerable.Repeat("run", 20)]);
+
+        viewModel.CurrentWeekIndex.Should().Be(1);
+    }
+
+    [TestMethod]
+    public async Task CurrentWeekIndex_ProgramStartsInFuture_IsFirstWeek()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(5), [.. Enumerable.Repeat("run", 20)]);
+
+        viewModel.CurrentWeekIndex.Should().Be(0);
+    }
+
+    [TestMethod]
+    public async Task CurrentWeekIndex_ProgramAlreadyOver_IsLastWeek()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-30), [.. Enumerable.Repeat("run", 9)]);
+
+        viewModel.CurrentWeekIndex.Should().Be(1);
+    }
+
+    [TestMethod]
+    public async Task ShouldScrollToCurrentWeek_MidProgram_IsTrue()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-9), [.. Enumerable.Repeat("run", 20)]);
+
+        viewModel.ShouldScrollToCurrentWeek.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task ShouldScrollToCurrentWeek_FirstWeek_IsFalse()
+    {
+        var viewModel = await LoadAsync(_today, [.. Enumerable.Repeat("run", 20)]);
+
+        viewModel.ShouldScrollToCurrentWeek.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task ShouldScrollToCurrentWeek_FinishBannerShowing_IsFalse()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-9), [.. Enumerable.Repeat("run", 10)]);
+        for (int i = 0; i < 10; i++)
+        {
+            await _service!.CrossAsync(_enrollmentId, i, 0, null);
+        }
+
+        await viewModel.RefreshAsync();
+
+        viewModel.CanFinish.Should().BeTrue();
+        viewModel.ShouldScrollToCurrentWeek.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void CurrentWeekIndex_NoEnrollment_IsZero()
+    {
+        CreateViewModel(new FakeCatalogService()).CurrentWeekIndex.Should().Be(0);
+    }
+
+    [TestMethod]
     public async Task Load_Enrollment_GroupsDaysIntoProgramWeeks()
     {
         var viewModel = await LoadAsync(_today, [.. Enumerable.Repeat("run", 9)]);

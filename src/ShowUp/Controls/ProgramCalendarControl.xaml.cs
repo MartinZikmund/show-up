@@ -5,19 +5,72 @@ using VirtualKey = Windows.System.VirtualKey;
 
 namespace ShowUp.Controls;
 
-/// <summary>The program calendar with its header and empty state; the Calendar page hosts it, Today embeds it when wide.</summary>
+/// <summary>The program calendar with its header and empty state; the Calendar page hosts it next to the Today panel.</summary>
 public sealed partial class ProgramCalendarControl : UserControl
 {
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel), typeof(ProgramCalendarViewModel), typeof(ProgramCalendarControl),
-        new PropertyMetadata(null));
+        new PropertyMetadata(null, (d, e) => ((ProgramCalendarControl)d).OnViewModelChanged(e.OldValue as ProgramCalendarViewModel, e.NewValue as ProgramCalendarViewModel)));
 
-    public ProgramCalendarControl() => InitializeComponent();
+    private bool _scrollQueued;
+
+    public ProgramCalendarControl()
+    {
+        InitializeComponent();
+        Loaded += (_, _) => QueueScrollToCurrentWeek();
+    }
 
     public ProgramCalendarViewModel? ViewModel
     {
         get => (ProgramCalendarViewModel?)GetValue(ViewModelProperty);
         set => SetValue(ViewModelProperty, value);
+    }
+
+    private void OnViewModelChanged(ProgramCalendarViewModel? oldValue, ProgramCalendarViewModel? newValue)
+    {
+        if (oldValue is not null)
+        {
+            oldValue.Weeks.CollectionChanged -= Weeks_CollectionChanged;
+        }
+
+        if (newValue is not null)
+        {
+            newValue.Weeks.CollectionChanged += Weeks_CollectionChanged;
+        }
+    }
+
+    // Weeks are only rebuilt when the program changes, so this doesn't fight the user's scrolling.
+    private void Weeks_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) =>
+        QueueScrollToCurrentWeek();
+
+    // Waits for the whole rebuild (and the days' today flags) before it picks a week.
+    private void QueueScrollToCurrentWeek()
+    {
+        if (_scrollQueued)
+        {
+            return;
+        }
+
+        _scrollQueued = true;
+        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+        {
+            _scrollQueued = false;
+            if (ViewModel is { Weeks.Count: > 0 } viewModel && viewModel.ShouldScrollToCurrentWeek && IsLoaded)
+            {
+                int week = viewModel.CurrentWeekIndex;
+                var element = WeeksRepeater.TryGetElement(week) ?? WeeksRepeater.GetOrCreateElement(week);
+                element.UpdateLayout();
+
+                // A little lead so the week isn't glued to the top edge.
+                const double lead = 24;
+                element.StartBringIntoView(new BringIntoViewOptions
+                {
+                    VerticalAlignmentRatio = 0,
+                    AnimationDesired = false,
+                    TargetRect = new Windows.Foundation.Rect(0, -lead, element.ActualSize.X, element.ActualSize.Y + lead),
+                });
+            }
+        });
     }
 
     private static CalendarWeekCells? CellsOf(UIElement element) =>

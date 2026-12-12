@@ -10,7 +10,6 @@ namespace ShowUp.Core.Tests.ViewModels;
 public sealed class WindowShellViewModelTests
 {
     [TestMethod]
-    [DataRow(NavigationSection.Today, typeof(TodayViewModel))]
     [DataRow(NavigationSection.Calendar, typeof(ProgramCalendarViewModel))]
     [DataRow(NavigationSection.Programs, typeof(ProgramsViewModel))]
     [DataRow(NavigationSection.History, typeof(HistoryViewModel))]
@@ -26,7 +25,6 @@ public sealed class WindowShellViewModelTests
     }
 
     [TestMethod]
-    [DataRow(NavigationSection.Today, "Today")]
     [DataRow(NavigationSection.Calendar, "Calendar")]
     [DataRow(NavigationSection.Programs, "Programs")]
     [DataRow(NavigationSection.History, "History")]
@@ -50,6 +48,17 @@ public sealed class WindowShellViewModelTests
         viewModel.NavigateToSection(NavigationSection.History);
 
         navigation.NavigatedViewModels.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public void NavigateToSection_AlreadyCurrentButOnSubPage_Navigates()
+    {
+        FakeNavigationService navigation = new() { CurrentSection = NavigationSection.Calendar, CanGoBack = true };
+        WindowShellViewModel viewModel = new(navigation, new FakeStringLocalizer());
+
+        viewModel.NavigateToSection(NavigationSection.Calendar);
+
+        navigation.NavigatedViewModels.Should().Equal(typeof(ProgramCalendarViewModel));
     }
 
     [TestMethod]
@@ -96,11 +105,11 @@ public sealed class WindowShellViewModelTests
     }
 
     [TestMethod]
-    public void Constructor_NoNavigation_SelectsToday()
+    public void Constructor_NoNavigation_SelectsCalendar()
     {
         WindowShellViewModel viewModel = new(new FakeNavigationService(), new FakeStringLocalizer());
 
-        viewModel.SelectedSection.Should().Be(NavigationSection.Today);
+        viewModel.SelectedSection.Should().Be(NavigationSection.Calendar);
     }
 
     private sealed class FakeNavigationService : INavigationService
