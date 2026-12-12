@@ -577,10 +577,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             var (phase, number) = week.Key;
             string label = _localizer["CalendarWeekFormat", number].Value;
 
-            // Some programs name each phase after its only week; the same words twice is noise.
-            // The catalog writes "Week 1" in English whatever the UI language, so both spellings count.
-            bool namedLikeItsWeek = string.Equals(phase, label, StringComparison.CurrentCultureIgnoreCase)
-                || string.Equals(phase, FormattableString.Invariant($"Week {number}"), StringComparison.OrdinalIgnoreCase);
+            bool namedLikeItsWeek = PhaseNaming.RepeatsWeekLabel(phase, label, number);
             bool showsPhase = phase != previousPhase && !namedLikeItsWeek;
             Weeks.Add(new CalendarWeekViewModel(phase, number, showsPhase, label, [.. week]));
             previousPhase = phase;
