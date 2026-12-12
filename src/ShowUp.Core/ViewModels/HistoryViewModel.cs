@@ -286,7 +286,7 @@ public partial class HistoryViewModel : ViewModelBase
         var completed = completions.Select(c => (c.DayIndex, c.SessionIndex)).ToHashSet();
         var statuses = ProgressCalculator.Build(active.Track, workouts, calendar, completed);
         var crossed = statuses.Count(s => s.Progress == DayProgress.Complete);
-        var best = StreakCalculator.Longest(statuses, today);
+        var best = StreakCalculator.Longest(statuses, TrackingRules.For(active, _time));
 
         var status = isActive ? HistoryStatus.Active
             : enrollment.EndReason == EnrollmentEndReason.Abandoned ? HistoryStatus.Stopped

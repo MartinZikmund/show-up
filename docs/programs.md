@@ -39,6 +39,9 @@ not-found message with Start disabled.
 
 ## Starting a program already under way
 
+The *Tracking* picker above Start chooses strict or lenient for the program ([tracking-modes.md](./tracking-modes.md));
+lenient is preselected. Strict never asks the question below.
+
 A start date before today asks how far you've got (`ICatchUpPrompt`, `CatchUpDialogViewModel`), before anything is
 written: **Mark every day before today as done**, **Up to day N** (a number box that starts at yesterday's day), or
 **Leave them empty**. Cancel starts nothing. After the program starts, `IActiveEnrollmentService.CatchUpAsync(id, days)`

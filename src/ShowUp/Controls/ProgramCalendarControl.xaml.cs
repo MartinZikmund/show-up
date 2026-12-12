@@ -209,6 +209,9 @@ public sealed partial class ProgramCalendarControl : UserControl
         }
     }
 
+    /// <summary>A lock for strict, an open lock for lenient.</summary>
+    public static string ModeGlyph(bool isStrict) => isStrict ? "\uE72E" : "\uE785";
+
     private void ProgramSwitcher_DropDownOpened(object sender, object e) =>
         ShowUp.Controls.ProgramSwitcherAutomation.TagContainers((ComboBox)sender);
 }

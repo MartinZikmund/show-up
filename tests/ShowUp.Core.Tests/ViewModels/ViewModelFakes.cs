@@ -34,9 +34,13 @@ internal sealed class FakeCrossMoment : ICrossMoment
         return Task.CompletedTask;
     }
 
+    /// <summary>Runs while the user is "drawing", e.g. to let the clock pass a cut-off.</summary>
+    public Action? WhileDrawing { get; set; }
+
     public Task<CrossMomentResult> DrawAsync(CrossMomentDrawRequest request)
     {
         DrawRequests.Add(request);
+        WhileDrawing?.Invoke();
         return Task.FromResult(DrawResult);
     }
 }
@@ -66,7 +70,13 @@ internal sealed class FakeConfirmationDialogService : IConfirmationDialogService
 {
     public ConfirmationResult Result { get; set; } = ConfirmationResult.Confirmed;
 
-    public Task<ConfirmationResult> ShowAsync(string title, string text) => Task.FromResult(Result);
+    public List<string> Messages { get; } = [];
+
+    public Task<ConfirmationResult> ShowAsync(string title, string text)
+    {
+        Messages.Add(text);
+        return Task.FromResult(Result);
+    }
 
     public DialogChoice Choice { get; set; } = DialogChoice.Secondary;
 

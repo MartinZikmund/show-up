@@ -101,6 +101,10 @@ public partial class ProgramDetailViewModel : ViewModelBase
     [ObservableProperty]
     public partial DateTimeOffset? StartDate { get; set; }
 
+    /// <summary>Strict or lenient for the program being started (docs/tracking-modes.md).</summary>
+    [ObservableProperty]
+    public partial TrackingMode SelectedMode { get; set; } = TrackingMode.Lenient;
+
     [ObservableProperty]
     public partial bool IsNotFound { get; private set; }
 
@@ -357,9 +361,12 @@ public partial class ProgramDetailViewModel : ViewModelBase
             }
 
             var start = ClampedStartDate();
+            var mode = SelectedMode;
             int pastDays = Math.Min(Today.DayNumber - start.DayNumber, TrackDayCount);
             int daysToMark = 0;
-            if (pastDays > 0)
+
+            // Strict never offers marking days done in bulk.
+            if (pastDays > 0 && mode == TrackingMode.Lenient)
             {
                 if (await _catchUp.AskAsync(program.Name, pastDays) is not { } answer)
                 {
@@ -373,8 +380,8 @@ public partial class ProgramDetailViewModel : ViewModelBase
             try
             {
                 started = replaced is null
-                    ? await _enrollments.EnrollAsync(program, track, start)
-                    : await _enrollments.ReplaceAsync(replaced.Id, EnrollmentEndReason.Abandoned, program, track, start);
+                    ? await _enrollments.EnrollAsync(program, track, start, mode)
+                    : await _enrollments.ReplaceAsync(replaced.Id, EnrollmentEndReason.Abandoned, program, track, start, mode);
             }
             catch (Exception ex)
             {

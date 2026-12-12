@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ShowUp.Core.Storage;
+using ShowUp.Core.Tracking;
 
 namespace ShowUp.Core.Sync;
 
@@ -38,6 +39,11 @@ public sealed partial class EnrollmentRow : SyncRow
     public DateTimeOffset? EndedAt { get; set; }
 
     public EnrollmentEndReason? EndReason { get; set; }
+
+    /// <summary>0 Lenient, 1 Strict (storage v8; the server defaults to 0 for rows from older clients).</summary>
+    public TrackingMode Mode { get; set; }
+
+    public string? ModeHistory { get; set; }
 }
 
 public sealed partial class CompletionRow : SyncRow

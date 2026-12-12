@@ -508,9 +508,131 @@ public sealed class ActiveEnrollmentServiceTests
         _repository.Backfills.Should().BeEmpty();
     }
 
-    private async Task<ActiveEnrollment> EnrollAsync(string programId, int daysAgo = 0)
+    [TestMethod]
+    public async Task Enroll_StrictStartingInThePast_DaysBeforeTodayStayLenient()
+    {
+        var active = await EnrollAsync("p", daysAgo: 2, TrackingMode.Strict);
+
+        var modes = ModeTimeline.Of(active.Enrollment);
+        modes.Current.Should().Be(TrackingMode.Strict);
+        modes.On(_today.AddDays(-1)).Should().Be(TrackingMode.Lenient);
+        modes.On(_today).Should().Be(TrackingMode.Strict);
+    }
+
+    [TestMethod]
+    [DataRow(1, 11, true)]
+    [DataRow(1, 12, false)]
+    [DataRow(2, 9, false)]
+    public async Task Cross_StrictPastDay_OnlyYesterdayBeforeNoon(int daysLater, int hour, bool crosses)
+    {
+        var active = await EnrollAsync("p", mode: TrackingMode.Strict);
+        _time.SetUtcNow(new DateTimeOffset(_today.AddDays(daysLater).ToDateTime(new TimeOnly(hour, 0)), TimeSpan.Zero));
+
+        Func<Task> act = () => _service.CrossAsync(active.Id, 0, 0);
+
+        if (crosses)
+        {
+            await act.Should().NotThrowAsync();
+            _repository.Crosses.Should().ContainSingle();
+        }
+        else
+        {
+            await act.Should().ThrowAsync<InvalidOperationException>();
+            _repository.Crosses.Should().BeEmpty();
+        }
+    }
+
+    [TestMethod]
+    public async Task Cross_LenientOldDay_Crosses()
+    {
+        var active = await EnrollAsync("p");
+        _time.Advance(TimeSpan.FromDays(2));
+
+        await _service.CrossAsync(active.Id, 0, 0);
+
+        _repository.Crosses.Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task Shift_StrictWithAMissedDayBehindToday_ThrowsAndWritesNothing()
+    {
+        var active = await EnrollAsync("p", mode: TrackingMode.Strict);
+        _time.Advance(TimeSpan.FromDays(1) + TimeSpan.FromHours(3));
+
+        Func<Task> act = () => _service.ShiftAsync(active.Id, _today.AddDays(1), 1);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        _repository.ShiftCalls.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task Shift_StrictMissThenSwitchedToLenient_Shifts()
+    {
+        var active = await EnrollAsync("p", mode: TrackingMode.Strict);
+        _time.Advance(TimeSpan.FromDays(2));
+        Func<Task> blocked = () => _service.ShiftAsync(active.Id, _today.AddDays(2), 1);
+        await blocked.Should().ThrowAsync<InvalidOperationException>();
+
+        await _service.SetModeAsync(active.Id, TrackingMode.Lenient);
+        await _service.ShiftAsync(active.Id, _today.AddDays(2), 1);
+
+        _repository.ShiftCalls.Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task Shift_StrictWithNothingMissed_Shifts()
+    {
+        var active = await EnrollAsync("p", mode: TrackingMode.Strict);
+        await _service.CrossAsync(active.Id, 0, 0);
+        _time.Advance(TimeSpan.FromDays(1));
+
+        await _service.ShiftAsync(active.Id, _today.AddDays(1), 1);
+
+        _repository.ShiftCalls.Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task CatchUp_Strict_ThrowsAndWritesNothing()
+    {
+        var active = await EnrollAsync("o", daysAgo: 3, TrackingMode.Strict);
+
+        Func<Task> act = () => _service.CatchUpAsync(active.Id, 3);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        _repository.Backfills.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task SetMode_SwitchesFromTodayAndNotifies()
+    {
+        var active = await EnrollAsync("p", daysAgo: 2);
+        var messages = 0;
+        _messenger.Register<TrackingChangedMessage>(this, (_, _) => messages++);
+
+        await _service.SetModeAsync(active.Id, TrackingMode.Strict);
+
+        var modes = ModeTimeline.Of((await _service.GetAsync(active.Id))!.Enrollment);
+        modes.Current.Should().Be(TrackingMode.Strict);
+        modes.On(_today.AddDays(-1)).Should().Be(TrackingMode.Lenient, "past days keep the mode they had");
+        messages.Should().Be(1);
+    }
+
+    [TestMethod]
+    public async Task SetMode_ReadOnlyEnrollment_Throws()
+    {
+        var a = await EnrollAsync("p");
+        var b = await EnrollAsync("o");
+        await _service.SetPrimaryAsync(a.Id);
+        _entitlements.SetPro(false);
+
+        Func<Task> act = () => _service.SetModeAsync(b.Id, TrackingMode.Strict);
+
+        await act.Should().ThrowAsync<EnrollmentReadOnlyException>();
+    }
+
+    private async Task<ActiveEnrollment> EnrollAsync(string programId, int daysAgo = 0, TrackingMode mode = TrackingMode.Lenient)
     {
         var program = (await _catalog.GetProgramAsync(programId))!;
-        return await _service.EnrollAsync(program, program.Tracks[0], _today.AddDays(-daysAgo));
+        return await _service.EnrollAsync(program, program.Tracks[0], _today.AddDays(-daysAgo), mode);
     }
 }

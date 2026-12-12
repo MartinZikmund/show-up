@@ -260,7 +260,7 @@ public partial class TodayViewModel : ViewModelBase
                     status,
                     program.Statuses,
                     dayCompletions,
-                    Today),
+                    TrackingRules.For(program.Modes, _time)),
                 new CrossHooks(_live.WriteAsync, RefreshAsync, animate => program.AnimateMarks = animate));
         }
         catch (InvalidOperationException)
@@ -282,7 +282,8 @@ public partial class TodayViewModel : ViewModelBase
         card.Completions = due.Completions;
         card.ProgramName = active.Program.Name;
         card.IsReadOnly = due.IsReadOnly;
-        card.CurrentStreak = StreakCalculator.Current(due.Statuses, today);
+        card.Modes = ModeTimeline.Of(active.Enrollment);
+        card.CurrentStreak = StreakCalculator.Current(due.Statuses, TrackingRules.For(card.Modes, _time));
         card.StreakText = _localizer["CrossMomentStreakFormat", card.CurrentStreak].Value;
 
         if (due.Day is not { } status)

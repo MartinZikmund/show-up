@@ -85,6 +85,10 @@ other. The server column defaults to `false`: a row pushed by an older client co
 that pulled backfilled rows and later upgrades keeps them as `Backfilled = 0` locally (its pull cursor has moved on); this
 only hides the *Added later* note there, and is accepted.
 
+**Tracking modes** (storage v8) travel on the enrollment row (`mode`, `mode_history`), so a switch is last writer wins
+with the rest of the row. An older client never sends the columns and the server keeps what it has; that client runs
+the program as lenient. See [tracking-modes.md](./tracking-modes.md).
+
 **Settings seeds.** A synced setting with no value yet is seeded with `UpdatedAt` = 1970-01-01
 (`ISyncedSettings.SeedAsync`), so a default written at startup never beats the value the account already has.
 

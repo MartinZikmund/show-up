@@ -59,6 +59,10 @@ public sealed partial class CalendarDayViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsMissed { get; private set; }
 
+    /// <summary>Can't be crossed now: a future day, or in strict mode a day older than yesterday (yesterday after noon).</summary>
+    [ObservableProperty]
+    public partial bool IsLocked { get; private set; }
+
     /// <summary>A rest day, or one whose sessions are all optional (<see cref="DayStatus.CountsAsRest"/>).</summary>
     [ObservableProperty]
     public partial bool IsRestDay { get; private set; }
@@ -80,7 +84,7 @@ public sealed partial class CalendarDayViewModel : ObservableObject
     [ObservableProperty]
     public partial string AutomationName { get; private set; } = "";
 
-    /// <summary>Set when a locked (future) day is tapped; the cell shakes and clears it.</summary>
+    /// <summary>Set when a locked day is tapped; the cell shakes and clears it.</summary>
     [ObservableProperty]
     public partial bool ShakeRequested { get; set; }
 
@@ -98,7 +102,8 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         IReadOnlyList<CompletedSession> completions,
         IReadOnlyList<string> sessionNames,
         int bonusCount,
-        DateOnly today)
+        DateOnly today,
+        bool canCross = true)
     {
         var autos = completions.Where(c => c.InkJson is null).Select(c => c.SessionIndex).ToHashSet();
         IReadOnlyList<SessionItem> sessions =
@@ -117,6 +122,7 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         IsToday = status.Date == today;
         IsFuture = status.Date > today;
         IsMissed = status.IsMissed(today);
+        IsLocked = IsFuture || !canCross;
         IsRestDay = status.CountsAsRest;
         IsComplete = status.Progress == DayProgress.Complete || status.CompletedSessions.Count >= status.SessionCount;
         BonusCount = bonusCount;
@@ -173,6 +179,10 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         else if (IsFuture)
         {
             parts.Add(_localizer["CalendarDayUpcoming"].Value);
+        }
+        else if (IsLocked && !IsComplete)
+        {
+            parts.Add(_localizer["CalendarDayLocked"].Value);
         }
 
         if (BonusCount > 0)

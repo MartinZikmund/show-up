@@ -335,5 +335,5 @@ public sealed class CrossingCoordinatorTests
             new DayStatus(0, _today, 2, new HashSet<int>(done ?? []), IsRestDay: false),
             [new DayStatus(0, _today, 2, new HashSet<int>(done ?? []), IsRestDay: false)],
             completions ?? [],
-            _today);
+            new TrackingRules(new ModeTimeline(TrackingMode.Lenient, []), _today.ToDateTime(new TimeOnly(18, 0)), DayOfWeek.Monday));
 }

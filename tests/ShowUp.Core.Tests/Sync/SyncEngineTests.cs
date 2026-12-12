@@ -79,6 +79,23 @@ public sealed class SyncEngineTests
     }
 
     [TestMethod]
+    public async Task Sync_ModeSwitch_ArrivesWithItsHistory()
+    {
+        var (phone, laptop, enrollment) = await TwoDevicesWithEnrollmentAsync();
+        _world.Advance(TimeSpan.FromDays(2));
+
+        await phone.Tracking.SetModeAsync(enrollment.Id, TrackingMode.Strict);
+        await phone.SyncAsync();
+        await laptop.SyncAsync();
+
+        var row = _world.Server.Rows("enrollments").Should().ContainSingle().Subject;
+        row["mode"]!.GetValue<int>().Should().Be(1);
+        var arrived = (await laptop.Tracking.GetActiveEnrollmentsAsync()).Single();
+        arrived.Mode.Should().Be(TrackingMode.Strict);
+        arrived.ModeHistory.Should().NotBeNull().And.Be((await phone.Tracking.GetActiveEnrollmentsAsync()).Single().ModeHistory);
+    }
+
+    [TestMethod]
     public async Task Sync_BackfilledCross_ArrivesBackfilled()
     {
         var (phone, laptop, enrollment) = await TwoDevicesWithEnrollmentAsync();

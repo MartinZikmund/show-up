@@ -353,6 +353,31 @@ public sealed class ProgramDetailViewModelTests
     }
 
     [TestMethod]
+    public async Task Start_StrictInThePast_NeverOffersToMarkDays()
+    {
+        var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run", "run", "run", "run", "run"));
+        viewModel.StartDate = new DateTimeOffset(2026, 11, 18, 0, 0, 0, TimeSpan.Zero);
+        viewModel.SelectedMode = TrackingMode.Strict;
+        _catchUp.Result = 2;
+
+        await viewModel.StartAsync();
+
+        _catchUp.Asked.Should().BeEmpty();
+        _enrollments.Calls.Should().Equal("Enroll");
+        _enrollments.EnrolledMode.Should().Be(TrackingMode.Strict);
+    }
+
+    [TestMethod]
+    public async Task Start_DefaultMode_IsLenient()
+    {
+        var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run"));
+
+        await viewModel.StartAsync();
+
+        _enrollments.EnrolledMode.Should().Be(TrackingMode.Lenient);
+    }
+
+    [TestMethod]
     public async Task Start_InThePast_LeaveThemEmpty_StartsWithoutMarking()
     {
         var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run", "run", "run"));

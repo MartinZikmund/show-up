@@ -20,6 +20,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
     private readonly IAppPreferences _preferences;
     private readonly IEntitlementService _entitlements;
     private readonly IMessenger _messenger;
+    private readonly TimeProvider _time;
     private readonly ILogger<ActiveEnrollmentService> _logger;
     private readonly SemaphoreSlim _gate = new(1, 1);
     // Replaced whole after each load, so IsReadOnly (synchronous, any thread) never sees a half-updated state.
@@ -34,6 +35,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         IAppPreferences preferences,
         IEntitlementService entitlements,
         IMessenger messenger,
+        TimeProvider time,
         ILogger<ActiveEnrollmentService> logger)
     {
         _repository = repository;
@@ -42,6 +44,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         _preferences = preferences;
         _entitlements = entitlements;
         _messenger = messenger;
+        _time = time;
         _logger = logger;
 
         // Read-only state follows Pro; pages re-read it on the tracking message.
@@ -151,7 +154,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
             ? await _repository.GetBonusWorkoutsAsync(active.Calendar.DateOf(0), active.Calendar.EndDate)
             : [];
 
-    public async Task<ActiveEnrollment> EnrollAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate)
+    public async Task<ActiveEnrollment> EnrollAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
     {
         ArgumentNullException.ThrowIfNull(program);
         ArgumentNullException.ThrowIfNull(track);
@@ -162,13 +165,14 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
             throw new InvalidOperationException("Free runs one program at a time; replace the active one instead.");
         }
 
-        var created = await _repository.EnrollAsync(program.Id, program.Revision, track.Id, startDate);
+        var created = await _repository.EnrollAsync(program.Id, program.Revision, track.Id, startDate, mode);
         _preferences.SelectedEnrollmentId = created.Id;
         NotifyChanged();
         return await GetAsync(created.Id) ?? throw new InvalidOperationException($"Enrollment in '{program.Id}' could not be resolved.");
     }
 
-    public async Task<ActiveEnrollment> ReplaceAsync(Guid enrollmentId, EnrollmentEndReason reason, WorkoutProgram program, ProgramTrack track, DateOnly startDate)
+    public async Task<ActiveEnrollment> ReplaceAsync(
+        Guid enrollmentId, EnrollmentEndReason reason, WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
     {
         ArgumentNullException.ThrowIfNull(program);
         ArgumentNullException.ThrowIfNull(track);
@@ -180,7 +184,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         EnrollmentEntity created;
         try
         {
-            created = await _repository.ReplaceEnrollmentAsync(old.Id, reason, program.Id, program.Revision, track.Id, startDate);
+            created = await _repository.ReplaceEnrollmentAsync(old.Id, reason, program.Id, program.Revision, track.Id, startDate, mode);
         }
         catch
         {
@@ -209,6 +213,11 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
     {
         ArgumentOutOfRangeException.ThrowIfNegative(days);
         var active = await RequireWritableAsync(enrollmentId);
+        if (!TrackingRules.For(active, _time).OffersCatchUp)
+        {
+            throw new InvalidOperationException("Strict tracking doesn't mark days done in bulk.");
+        }
+
         var count = Math.Min(days, active.Calendar.DayCount);
         if (count == 0)
         {
@@ -236,9 +245,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
     {
         // Like EndAsync, allowed while read-only: it records what was done and changes no tracking.
         var active = await RequireAsync(enrollmentId);
-        var workouts = (await _catalog.GetCatalogAsync()).WorkoutsById;
-        var completed = await _repository.GetCompletedSessionsAsync(active.Id);
-        if (!MilestoneDetector.IsProgramComplete(ProgressCalculator.Build(active.Track, workouts, active.Calendar, completed)))
+        if (!MilestoneDetector.IsProgramComplete(await StatusesAsync(active)))
         {
             return false;
         }
@@ -248,9 +255,22 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         return true;
     }
 
+    public async Task SetModeAsync(Guid enrollmentId, TrackingMode mode)
+    {
+        var active = await RequireWritableAsync(enrollmentId);
+        await _repository.SetModeAsync(active.Id, mode);
+        NotifyChanged();
+    }
+
     public async Task CrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex, string? inkJson = null, Guid? completionId = null)
     {
         var active = await RequireWritableAsync(enrollmentId);
+        var date = active.Calendar.DateOf(dayIndex);
+        if (!TrackingRules.For(active, _time).CanCross(date))
+        {
+            throw new InvalidOperationException($"Day {dayIndex + 1} ({date}) can't be crossed in this mode now.");
+        }
+
         await _repository.CrossSessionAsync(active.Id, dayIndex, sessionIndex, active.Calendar.DateOf(dayIndex), inkJson, completionId);
         NotifyChanged();
     }
@@ -265,6 +285,11 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
     public async Task ShiftAsync(Guid enrollmentId, DateOnly fromDate, int days)
     {
         var active = await RequireWritableAsync(enrollmentId);
+        if (!TrackingRules.For(active, _time).CanShift(await StatusesAsync(active)))
+        {
+            throw new InvalidOperationException("Strict tracking doesn't shift over a missed day.");
+        }
+
         await _repository.ShiftScheduleAsync(active.Id, fromDate, days, active.Calendar.DayCount);
         NotifyChanged();
     }
@@ -317,6 +342,13 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
                 }
             }
         }
+    }
+
+    private async Task<IReadOnlyList<DayStatus>> StatusesAsync(ActiveEnrollment active)
+    {
+        var workouts = (await _catalog.GetCatalogAsync()).WorkoutsById;
+        var completed = await _repository.GetCompletedSessionsAsync(active.Id);
+        return ProgressCalculator.Build(active.Track, workouts, active.Calendar, completed);
     }
 
     private static DateOnly Min(DateOnly a, DateOnly b) => a < b ? a : b;

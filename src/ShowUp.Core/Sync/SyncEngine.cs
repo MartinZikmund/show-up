@@ -80,8 +80,11 @@ public sealed class SyncEngine
     // The server rejected this table's rows (a constraint, a bad answer); offline, an ended session or a cancel stop the whole pass.
     private static bool IsTableFailure(Exception ex) => ex switch
     {
-        SupabaseException { Kind: SupabaseErrorKind.Validation or SupabaseErrorKind.Forbidden or SupabaseErrorKind.NotFound
-            or SupabaseErrorKind.Conflict or SupabaseErrorKind.InvalidResponse } => true,
+        SupabaseException
+        {
+            Kind: SupabaseErrorKind.Validation or SupabaseErrorKind.Forbidden or SupabaseErrorKind.NotFound
+            or SupabaseErrorKind.Conflict or SupabaseErrorKind.InvalidResponse
+        } => true,
         OperationCanceledException or SupabaseException => false,
         _ => true,
     };
@@ -112,6 +115,8 @@ public sealed class SyncEngine
                 r.StartDayNumber = e.StartDayNumber;
                 r.EndedAt = e.EndedAt;
                 r.EndReason = e.EndReason;
+                r.Mode = e.Mode;
+                r.ModeHistory = e.ModeHistory;
             },
             (r, e) =>
             {
@@ -121,6 +126,8 @@ public sealed class SyncEngine
                 e.StartDayNumber = r.StartDayNumber;
                 e.EndedAt = r.EndedAt;
                 e.EndReason = r.EndReason;
+                e.Mode = r.Mode;
+                e.ModeHistory = r.ModeHistory;
             },
             logger),
         new SyncTable<CompletionEntity, CompletionRow>(
