@@ -388,31 +388,58 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
     public static readonly TimeSpan SyncMargin = TimeSpan.FromMinutes(5);
 
     /// <summary>
-    /// The strike days that still stand when a struck-out program should be reopened, else null. Evidence only: one of the strike
-    /// days stored when it struck out now has its sessions crossed in time on the crossing device's clock (an on-time cross from
-    /// an offline device arrived), leaving fewer than three. Zone-independent, so it can happen on the pull that brings the
-    /// proof. Never once the user moved on: a program started at or after the end, or Start again taken.
+    /// The strike days when a struck-out program should be reopened, else null. Evidence only: recounted as of the cut-off of
+    /// the latest strike day stored when it struck out, with the crosses there are now (each judged on its own device's clock,
+    /// so zone-independent), the strikes differ from the stored ones and are fewer than three: an on-time cross from an offline
+    /// device arrived (on a strike day, or on a lenient day whose grace then moves). The same crosses always recount the same,
+    /// so without a new cross it never happens. Never once the user moved on: a program they started at or after the end, or
+    /// Start again taken.
     /// </summary>
     private async Task<IReadOnlyList<int>?> ReopenEvidenceAsync(ActiveEnrollment record, IReadOnlyList<ActiveEnrollment> history)
     {
         var enrollment = record.Enrollment;
         if (enrollment is not { EndReason: EnrollmentEndReason.Failed, EndedAt: { } endedAt }
             || StrikeState.ParseCarried(enrollment.StrikesAtEnd) is not { Count: > 0 } atEnd
-            || history.Any(h => h.Id != record.Id && StartedByUser(h.Enrollment) && h.Enrollment.CreatedAt >= endedAt)
             || await _settings.GetAsync(StruckOutShownPrefix + record.Id.ToString("D")) == StruckOutStartedAgain)
         {
             return null;
         }
 
+        foreach (var other in history.Where(h => h.Id != record.Id && h.Enrollment.CreatedAt >= endedAt))
+        {
+            if (!await AddedAsFinishedAsync(other))
+            {
+                return null;
+            }
+        }
+
         var (statuses, completions) = await DaysAsync(record);
-        var byDay = completions.ToLookup(c => c.DayIndex);
-        List<int> remaining = [.. atEnd.Where(day => day >= statuses.Count || !StrikeCalculator.DoneInTime(statuses[day], byDay[day]))];
-        return remaining.Count < atEnd.Count && remaining.Count < StrikeCalculator.Limit ? remaining : null;
+        var latest = atEnd.Where(day => day < statuses.Count).Select(day => statuses[day].Date).DefaultIfEmpty().Max();
+        if (latest == default || StrikeState.Of(enrollment) is not { } state)
+        {
+            return null;
+        }
+
+        TrackingRules asOfEnd = new(
+            ModeTimeline.Of(enrollment),
+            TrackingRules.StrikeCloseOf(latest),
+            enrollment.WeekStart ?? CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek,
+            state);
+        List<int> recount = [.. StrikeCalculator.Of(statuses, completions, asOfEnd).Days.Select(d => d.DayIndex)];
+        return recount.Count < StrikeCalculator.Limit && !recount.SequenceEqual(atEnd) ? recount : null;
     }
 
-    // Not a program added as finished before the app (#102): that one is created already ended, in the past.
-    private static bool StartedByUser(EnrollmentEntity enrollment) =>
-        enrollment.EndedAt is not { } ended || ended >= enrollment.CreatedAt;
+    // A program added as finished before the app (#102) is created already ended, every cross backfilled: no moving on.
+    private async Task<bool> AddedAsFinishedAsync(ActiveEnrollment record)
+    {
+        if (record.Enrollment.EndReason != EnrollmentEndReason.Finished)
+        {
+            return false;
+        }
+
+        var completions = await _repository.GetCompletionsAsync(record.Id);
+        return completions.Count > 0 && completions.All(c => c.Backfilled);
+    }
 
     // With sync on, this device's data proves nothing about a moment until a sync pass that started after it (with a margin)
     // has finished.
