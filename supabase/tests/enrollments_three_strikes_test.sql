@@ -2,13 +2,14 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(18);
 
 select has_column('public', 'enrollments', 'strikes_since_day_number', 'enrollments has strikes_since_day_number');
 select col_type_is('public', 'enrollments', 'strikes_since_day_number', 'integer', 'strikes_since_day_number is an int');
 select col_is_null('public', 'enrollments', 'strikes_since_day_number', 'strikes_since_day_number is nullable (off)');
 select col_type_is('public', 'enrollments', 'strikes_paused_on_day_number', 'integer', 'strikes_paused_on_day_number is an int');
 select col_type_is('public', 'enrollments', 'strikes_carried', 'text', 'strikes_carried is text');
+select col_type_is('public', 'enrollments', 'strikes_at_end', 'text', 'strikes_at_end is text');
 select col_type_is('public', 'enrollments', 'week_start', 'integer', 'week_start is an int');
 select col_type_is('public', 'completions', 'completed_offset_minutes', 'integer', 'completed_offset_minutes is an int');
 
@@ -31,6 +32,7 @@ select lives_ok($$select pg_temp.ins(1, null)$$, 'an abandoned program is still 
 select throws_ok($$select pg_temp.ins(3, null)$$, '23514'::char(5), null::text, 'an unknown end reason is refused');
 select throws_ok($$select pg_temp.ins(null, null, 7)$$, '23514'::char(5), null::text, 'an unknown week start is refused');
 select throws_ok($$select pg_temp.ins(null, 739010, null, repeat('1;', 513))$$, '23514'::char(5), null::text, 'carried strikes over 1 KB are refused');
+select throws_ok($$update public.enrollments set strikes_at_end = repeat('1;', 513) where user_id = '00000000-0000-0000-0000-0000000000e9'$$, '23514'::char(5), null::text, 'strike days at the end over 1 KB are refused');
 select lives_ok($$select pg_temp.cross(-300)$$, 'a cross with its offset is fine');
 select lives_ok($$select pg_temp.cross(null)$$, 'a cross without an offset (older client) is fine');
 select throws_ok($$select pg_temp.cross(2000)$$, '23514'::char(5), null::text, 'an impossible offset is refused');
