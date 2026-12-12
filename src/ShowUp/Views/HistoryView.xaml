@@ -189,6 +189,13 @@
                 AutomationProperties.AutomationId="HistoryEmpty"
                 Spacing="4"
                 Visibility="{x:Bind ViewModel.ShowEmptyState, Mode=OneWay}">
+                <controls:PlayfulAnimation
+                    Width="96"
+                    Height="96"
+                    Margin="0,0,0,8"
+                    HorizontalAlignment="Left"
+                    Asset="Sunrise"
+                    Playback="Once" />
                 <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{markup:Localize Key=HistoryEmptyTitle}" />
                 <TextBlock
                     Foreground="{ThemeResource MutedTextBrush}"

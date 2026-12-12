@@ -191,6 +191,7 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
         ProgressText.Text = caption.Progress;
         MilestoneText.Text = caption.Milestone ?? string.Empty;
         MilestoneText.Visibility = caption.Milestone is null ? Visibility.Collapsed : Visibility.Visible;
+        MilestoneArtHost.Visibility = MilestoneText.Visibility;
         FinishPanel.Visibility = Visibility.Collapsed;
         Confetti.Stop();
         HideCaptionFromAutomation();
@@ -276,6 +277,7 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
         }
 
         AnnounceCaption();
+        StreakFlame.Replay();
         if (_info?.LogResults is not null)
         {
             LogResultsButton.Visibility = Visibility.Visible;
@@ -284,6 +286,7 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
         if (_info is { Milestone: not null } celebrated)
         {
             App.Current.Services.GetService<IMarkingFeedback>()?.SessionTicked();
+            MilestoneArt.Replay();
             if (AnimationsEnabled && !IsHighContrast)
             {
                 Confetti.Play(celebrated.Seed);
