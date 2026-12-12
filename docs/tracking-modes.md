@@ -2,7 +2,8 @@
 
 Each program runs in one of two modes, picked when it starts and changeable later. Lenient is the
 default and is how every program ran before modes existed. Either mode can add the optional
-[three strikes](./three-strikes.md) rule: the days that break the streak below are its strikes.
+[three strikes](./three-strikes.md) rule: a training day not crossed off by noon the next day is a strike for good, in
+either mode (lenient's weekly grace day still absorbs the first one).
 
 | | Lenient | Strict |
 |---|---|---|

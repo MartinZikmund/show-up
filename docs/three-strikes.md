@@ -18,30 +18,37 @@ first day; turning it off clears it.
 
 ## What counts
 
-A strike is exactly a day that breaks the streak (`StreakCalculator.Walk` returns `DayOutcome.Missed`):
+A training day is a strike when it **closes without being crossed off**, and it stays a strike for good:
 
-- a required training day that is past and not complete (half of two sessions is not complete);
-- **strict:** once the day closes, which for yesterday is noon local time (`TrackingRules.IsOpen`);
-- **lenient:** the week's grace day absorbs the first miss of the week, a further miss that week is a strike. The grace is
-  spent by a week's first miss even if that was before strikes were on, the same as for the streak. Lenient lets you cross
-  any past day, so crossing a missed day later takes its strike back. That's the point of lenient; the third strike still
-  ends the program the moment it's counted;
-- rest days and all-optional days never count, and today never counts;
-- every day keeps the mode it had: a lenient day before a switch to strict keeps its grace, a strict miss before a switch to
-  lenient stays a strike;
-- backfilled and catch-up crosses close a day like any other;
+- **When a day closes:** at 12:00 local time the next day, in **both** modes (`TrackingRules.StrikeCloseOf`). Strict already
+  closes yesterday at noon; lenient gets the same "forgot to tick it last night" buffer.
+- **Crossed in time** means every required session has a cross whose time (`CompletionEntity.CompletedAt`, on the local wall
+  clock) is at or before that close. A cross at 11:59 the next day is in time, 12:01 isn't (`TrackingRules.CrossedInTime`).
+  The noon is local, so it moves with daylight saving.
+- **Strikes are permanent.** Lenient still lets you cross a past day: that marks it done (the X, the streak, statistics), but
+  the strike stays. Uncrossing a day after it closed makes it a strike, and crossing it again doesn't take that back (the new
+  cross is late). Uncrossing a day that is still open (today, or yesterday before noon) doesn't.
+- **Lenient:** the week's grace day absorbs the first such miss of the week; a further miss that week is a strike. The grace is
+  spent by a week's first miss even if that was before strikes were on, the same as for the streak.
+- Rest days and all-optional days never count, and half of two required sessions isn't done.
+- Every day keeps the mode it had: a lenient day before a switch to strict keeps its grace, a strict miss before a switch to
+  lenient stays a strike.
+- **Backfilled crosses never strike.** Catch-up at start and an added finished program stamp `CompletedAt` when they're made,
+  long after the day, but they record days done before the app, so they count as in time. (Catch-up days are before the day
+  strikes start anyway, and an added finished program is already ended.)
 - **Shift schedule doesn't clear strikes.** It only moves days from today on; a missed day behind today stays missed.
 
 Strikes never expire, and there are always three.
 
-Nothing is stored: `StrikeCalculator.Of(statuses, rules)` works them out from the crosses and the rules every time, so
-every device gets the same count. `TrackingRules.For(enrollment, time)` carries `StrikesSince`.
+Nothing is stored: `StrikeCalculator.Of(statuses, completions, rules)` works them out from the crosses, their times and the
+rules every time, so every device gets the same count. `TrackingRules.For(enrollment, time)` carries `StrikesSince` and the
+local time zone.
 
 ```csharp
 using ShowUp.Core.Tracking;
 
 var rules = TrackingRules.For(active, timeProvider);   // active: an ActiveEnrollment
-StrikeTally strikes = StrikeCalculator.Of(statuses, rules);
+StrikeTally strikes = StrikeCalculator.Of(statuses, completions, rules);
 bool isOut = strikes.IsStruckOut;                       // three or more
 int which = strikes.NumberOf(dayIndex);                 // 1-3, 0 when the day isn't a strike
 ```
@@ -53,9 +60,9 @@ int which = strikes.NumberOf(dayIndex);                 // 1-3, 0 when the day i
 - **Struck days.** The day number gets a ring in the same colour, over the missed-day hatch, and the cell's accessible name
   adds "strike 2 of 3".
 - **Two strikes.** A warning `InfoBar` on the Calendar: one more missed training day ends the program (in lenient it adds
-  that crossing a missed day still takes its strike back).
-- **Uncrossing into a strike.** The Calendar's uncross confirmation says which strike the day becomes, or that it's the
-  third and the program ends. The day sheet shows the same note under a session marked to uncross
+  to cross each day off by noon the next day).
+- **Uncrossing into a strike.** The Calendar's uncross confirmation says which strike the day becomes and that crossing it
+  again won't take it back, or that it's the third and the program ends. The day sheet shows the same note under a session marked to uncross
   (`IActiveEnrollmentService.StrikesAfterUncrossAsync`).
 
 ## The third strike
@@ -92,8 +99,10 @@ nobody has seen it.
   again and ends it again. The moment isn't shown twice: the marker is already there.
 - **Start again on two devices** gives one program: the new enrollment's id is `EnrollmentIds.RestartOf(failedId)`, derived
   from the failed one, so both devices write the same row.
-- **Late crosses.** A cross made offline on a day that another device already counted as the third strike arrives after the
-  program ended. The program stays failed; the cross is kept in its history.
+- **Late crosses.** A cross is judged by its own time, not by when it syncs: a day crossed in time on an offline phone is not a
+  strike once the cross arrives, even if another device had already counted it as the third strike and ended the program.
+  The program stays failed (ending is one-way); the cross is kept in its history. A device clock that is far off can stamp a
+  cross early or late.
 
 ## Where it shows up elsewhere
 
