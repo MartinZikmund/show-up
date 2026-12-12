@@ -33,9 +33,11 @@ public partial class SettingsViewModel : ViewModelBase
         IMessenger messenger,
         IEntitlementService entitlements,
         INavigationService navigation,
-        AccountViewModel account)
+        AccountViewModel account,
+        CreditsViewModel credits)
     {
         Account = account;
+        Credits = credits;
         _entitlements = entitlements;
         _navigation = navigation;
         _messenger = messenger;
@@ -50,6 +52,9 @@ public partial class SettingsViewModel : ViewModelBase
 
     /// <summary>The account card.</summary>
     public AccountViewModel Account { get; }
+
+    /// <summary>About → Credits.</summary>
+    public CreditsViewModel Credits { get; }
 
     public override void OnNavigatedTo(object? parameter)
     {

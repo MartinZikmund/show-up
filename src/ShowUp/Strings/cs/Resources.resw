@@ -229,6 +229,42 @@
   <data name="HistoryEmpty" xml:space="preserve">
     <value>Začněte program nebo zapište bonusový trénink a historie se začne plnit tady.</value>
   </data>
+  <data name="Credits" xml:space="preserve">
+    <value>Poděkování</value>
+  </data>
+  <data name="CreditsDescription" xml:space="preserve">
+    <value>Show Up je open source. Pomáhají mu tato díla pod otevřenými licencemi.</value>
+  </data>
+  <data name="CreditSource" xml:space="preserve">
+    <value>Zdroj</value>
+  </data>
+  <data name="CreditLicense" xml:space="preserve">
+    <value>Licence</value>
+  </data>
+  <data name="CreditSourceLinkName" xml:space="preserve">
+    <value>{0}: zdroj</value>
+  </data>
+  <data name="CreditLicenseLinkName" xml:space="preserve">
+    <value>{0}: licence</value>
+  </data>
+  <data name="Credit_NotoEmoji_Usage" xml:space="preserve">
+    <value>Animované emoji v oslavách, na prázdných stránkách a v plamínku dnů v řadě</value>
+  </data>
+  <data name="Credit_NotoEmojiStill_Usage" xml:space="preserve">
+    <value>Nehybné emoji, když se animace nemůže přehrát</value>
+  </data>
+  <data name="Credit_Barlow_Usage" xml:space="preserve">
+    <value>Písmo nadpisů a velkých čísel</value>
+  </data>
+  <data name="Credit_CommunityToolkit_Usage" xml:space="preserve">
+    <value>Karty nastavení a převodníky</value>
+  </data>
+  <data name="Credit_LottieWindows_Usage" xml:space="preserve">
+    <value>Přehrává animace ve Windows</value>
+  </data>
+  <data name="Credit_Win2D_Usage" xml:space="preserve">
+    <value>Vykresluje animace ve Windows</value>
+  </data>
   <data name="AboutDisclaimer" xml:space="preserve">
     <value>Show Up je nezávislá aplikace. Není spojena s žádnou ze společností ani s žádným z tvůrců, jejichž programy uvádí, není jimi schválena ani s nimi nijak propojena. Názvy programů jsou ochranné známky příslušných vlastníků a slouží pouze k označení tréninkových plánů, které popisují. Show Up je určena k používání spolu s původním programem, který byste měli vlastnit nebo sledovat u jeho vydavatele.</value>
   </data>

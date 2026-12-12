@@ -282,6 +282,7 @@ public partial class App : Application, IApplication
         services.AddTransient<StatsViewModel>();
         services.AddTransient<SettingsViewModel>();
         services.AddTransient<AccountViewModel>();
+        services.AddTransient<CreditsViewModel>();
         services.AddTransient<ProViewModel>();
         services.AddTransient<RemindersViewModel>();
         services.AddTransient<ScheduleBuilderViewModel>();

@@ -373,6 +373,46 @@
                 Text="{markup:Localize Key=AboutDisclaimer}"
                 TextWrapping="Wrap" />
 
+            <!--  Credits: the openly licensed works the app bundles (THIRD-PARTY-NOTICES.md)  -->
+            <TextBlock
+                AutomationProperties.AutomationId="CreditsHeader"
+                AutomationProperties.HeadingLevel="Level2"
+                Style="{StaticResource SettingsSectionHeaderTextBlockStyle}"
+                Text="{markup:Localize Key=Credits}" />
+            <TextBlock
+                Margin="1,0,0,4"
+                Foreground="{ThemeResource MutedTextBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{markup:Localize Key=CreditsDescription}"
+                TextWrapping="Wrap" />
+            <ItemsRepeater AutomationProperties.AutomationId="CreditsList" ItemsSource="{x:Bind ViewModel.Credits.Items}">
+                <ItemsRepeater.Layout>
+                    <StackLayout Spacing="4" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CreditItemViewModel">
+                        <toolkit:SettingsCard Header="{x:Bind Name}">
+                            <toolkit:SettingsCard.Description>
+                                <StackPanel>
+                                    <TextBlock Text="{x:Bind Usage}" TextWrapping="Wrap" />
+                                    <TextBlock Text="{x:Bind Attribution}" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </toolkit:SettingsCard.Description>
+                            <StackPanel Orientation="Horizontal" Spacing="4">
+                                <HyperlinkButton
+                                    AutomationProperties.Name="{x:Bind SourceLinkName}"
+                                    Command="{x:Bind OpenSourceCommand}"
+                                    Content="{markup:Localize Key=CreditSource}" />
+                                <HyperlinkButton
+                                    AutomationProperties.Name="{x:Bind LicenseLinkName}"
+                                    Command="{x:Bind OpenLicenseCommand}"
+                                    Content="{markup:Localize Key=CreditLicense}" />
+                            </StackPanel>
+                        </toolkit:SettingsCard>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+
             <!--  Debug section  -->
             <StackPanel x:Name="DebugPanel" Visibility="{x:Bind ViewModel.IsDebug}">
                 <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="{markup:Localize Key=Debugging}" />

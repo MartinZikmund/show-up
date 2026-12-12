@@ -3,6 +3,10 @@
     <PackageVersion Include="Microsoft.Xaml.Behaviors.WinUI.Managed" Version="3.0.1" />
     <PackageVersion Include="Uno.Microsoft.Xaml.Behaviors.WinUI.Managed" Version="2.4.2" />
     <PackageVersion Include="MZikmund.Toolkit.WinUI" Version="1.0.0-dev.71" />
+    <!-- Lottie on the WinUI head; Uno has it built in elsewhere. -->
+    <PackageVersion Include="CommunityToolkit.WinUI.Lottie" Version="8.2.250604" />
+    <!-- Lottie pulls Win2D 1.0.5.1, whose win10-* RID natives never ship in a win-x64 build or publish. -->
+    <PackageVersion Include="Microsoft.Graphics.Win2D" Version="1.4.0" />
     <PackageVersion Include="Nerdbank.GitVersioning" Version="3.10.94" />
     <PackageVersion Include="Microsoft.Windows.SDK.BuildTools.WinApp" Version="0.8.0" />
     <PackageVersion Include="MZikmund.Uno.RevenueCat" Version="0.3.0-beta.4" />

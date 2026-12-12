@@ -158,8 +158,9 @@ padded content, so it covers the tab bar and safe areas.
 - Below 640 px it fills the window on paper; from 640 px it's a 480 px card over a dimmed backdrop.
 - The big cell is ~70% of the shorter side and draws from `StrokesBefore` to `StrokesAfter`.
 - The X is inset so it never covers the day number or the title.
-- The caption ("Day 10 of 60 · 🔥 9-day streak", the flame a vector `Path` in `MarkerBrush` because
-  WebAssembly has no emoji font; the streak part hides at 0) fades in after the last stroke.
+- The caption ("Day 10 of 60 · 🔥 9-day streak"; the flame is an animated Noto emoji that flickers once as the
+  caption appears, and the vector `Path` in `MarkerBrush` in high contrast, because WebAssembly has no emoji font;
+  the streak part hides at 0) fades in after the last stroke.
 - Screen readers hear one plain sentence (`CrossMomentCaption.Announcement`, e.g. "Day 10 of 60,
   9-day streak. 1 of 2 done"): the panel gets it as its name on reveal and raises
   `LiveRegionChanged`. Until then it stays out of the UIA tree.
@@ -172,7 +173,7 @@ moment, set the in-cell X without animation.
 ## Milestones: a finished week, phase or program
 
 A cross that completes a week, a phase or the whole program gets a headline in the moment ("Week 3 done",
-"Month 1 done", "Program complete"), a short fall of marker-coloured paper bits and one extra tick.
+"Month 1 done", "Program complete"), an animated party popper above it, a short fall of marker-coloured paper bits and one extra tick.
 
 - **What counts.** `MilestoneDetector.Detect` compares the days before and after the cross and returns the
   largest unit that cross completed. Rest days and optional sessions never hold a unit open, so a week whose
@@ -184,7 +185,8 @@ A cross that completes a week, a phase or the whole program gets a headline in t
   always shows; a finished week or phase shows unless moments are set to `Never`, also for a past day under
   `OnlyToday`.
 - **Reduced motion and high contrast.** With animations off (`IMotionPreference`, the system setting), or in
-  high contrast, there are no paper bits; the headline carries it. The tick goes through `IMarkingFeedback`, so the sound and haptics toggles apply.
+  high contrast, there are no paper bits; the headline carries it. The party popper stays still with animations off and
+  is hidden in high contrast ([playful-assets.md](./playful-assets.md)). The tick goes through `IMarkingFeedback`, so the sound and haptics toggles apply.
 - **Screen readers.** The headline is the first sentence of the caption's announcement.
 
 ### Finishing a program

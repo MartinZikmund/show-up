@@ -80,6 +80,12 @@
         <PackageReference Include="Microsoft.Windows.SDK.BuildTools.WinApp" PrivateAssets="all" />
     </ItemGroup>
 
+    <!-- AnimatedVisualPlayer's LottieVisualSource: built into Uno.WinUI, a package on WinAppSDK (docs/playful-assets.md). -->
+    <ItemGroup Condition="'$(IsWinAppSdk)' == 'true'">
+        <PackageReference Include="CommunityToolkit.WinUI.Lottie" />
+        <PackageReference Include="Microsoft.Graphics.Win2D" />
+    </ItemGroup>
+
     <!-- Nothing here uses Windows ML (39 MB of natives); an app that adopts it must remove these two. -->
     <!-- Nothing draws with Skia on Windows, but MZikmund.Toolkit.WinUI pulls SkiaSharp.Views.WinUI in. Prune only the
          natives (~230 MB with PDBs); trimming removes the managed side. Drop these two prunes once that package stops

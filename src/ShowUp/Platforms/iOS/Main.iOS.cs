@@ -11,6 +11,8 @@ public class EntryPoint
         var host = UnoPlatformHostBuilder.Create()
             .App(() => new App())
             .UseAppleUIKit()
+            // AOT can't find the Skottie renderer by reflection; without it Lottie falls back to the managed engine.
+            .LottieRenderer(Uno.UI.Composition.Skia.SkiaBackend.CreateLottieRenderer())
             .Build();
 
         host.Run();
