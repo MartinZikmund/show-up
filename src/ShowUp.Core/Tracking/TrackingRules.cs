@@ -40,9 +40,14 @@ public sealed class TrackingRules(ModeTimeline modes, DateTime localNow, DayOfWe
     /// <summary>Not over yet: today, or a strict yesterday before noon. An open day doesn't break a streak.</summary>
     public bool IsOpen(DateOnly date) => date == Today || (ModeOn(date) == TrackingMode.Strict && IsStrictOpen(date));
 
-    /// <summary>Strict refuses to shift while a strict training day behind today isn't done.</summary>
+    /// <summary>
+    /// Strict (today's mode) refuses to shift while a strict training day behind today is missed for good. A strict
+    /// yesterday before noon can still be crossed, so it doesn't block; switching to lenient lifts the block.
+    /// </summary>
     public bool CanShift(IReadOnlyList<DayStatus> days) =>
-        !days.Any(d => d.Date < Today && ModeOn(d.Date) == TrackingMode.Strict && !d.CountsAsRest && d.Progress != DayProgress.Complete);
+        Mode != TrackingMode.Strict
+        || !days.Any(d => d.Date < Today && ModeOn(d.Date) == TrackingMode.Strict && !d.CountsAsRest
+            && d.Progress != DayProgress.Complete && !IsOpen(d.Date));
 
     /// <summary>Lenient forgives one missed training day per calendar week, starting on the culture's first day.</summary>
     public bool HasGrace(DateOnly date) => ModeOn(date) == TrackingMode.Lenient;
