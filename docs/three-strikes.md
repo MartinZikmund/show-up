@@ -109,13 +109,17 @@ The principle: **a user must never lose a program unfairly.**
   Meanwhile the Calendar says so: the counter reads "3 of 3 strikes, the third pending sync" and an `InfoBar` says the third
   strike confirms after the next sync. Signed out, or in a build without sync, local data is all there is and it decides at once.
 - **Reopened on evidence.** Ending is not strictly one-way any more. Striking out stores the strike days that did it
-  (`StrikesAtEnd`, `"0;1;2"`). A device reopens the program only when one of those days now has its sessions crossed in time
-  (`StrikeCalculator.DoneInTime`, judged on the crossing device's stored offset), leaving fewer than three: an on-time cross
-  from an offline phone arrived. That's zone-independent and needs no wait, so it can happen on the very pull that brings the
-  proof; with no such cross it never happens. And never when:
-  - the user moved on: any program they started at or after the end (Free or Pro, *Start again* included; a program added as
-    finished before the app doesn't count);
+  (`StrikesAtEnd`, `"0;1;2"`). A device reopens the program when a **recount** differs: every day counted again as of the
+  cut-off of the latest stored strike day, with the crosses there are now (each judged on its own device's clock, so it doesn't
+  matter where it's counted), gives a different strike set with fewer than three. That covers an on-time cross from an offline
+  phone on a strike day, and one on a lenient day whose grace then moves onto a strike day. The same crosses always recount
+  the same, so with no new cross it never happens, and it can happen on the very pull that brings the proof. And never when:
+  - the user moved on: any program they started at or after the end (Free or Pro, *Start again* included). A program added as
+    finished before the app (created already ended, every cross backfilled) doesn't count, even when it ends today;
   - *Start again* was taken (the `start-again` marker, written only once the restart succeeded).
+
+  Accepted: a cross that another device has already uncrossed, but whose uncross hasn't been pulled yet, can reopen it; the next
+  check after the pull counts three again and ends it again.
 
   A program about to be reopened never offers the struck-out moment. A reopen works like a resume after a pause: the strike
   days that still stand are carried and counting starts today, so the days it spent wrongly ended (when it couldn't be
