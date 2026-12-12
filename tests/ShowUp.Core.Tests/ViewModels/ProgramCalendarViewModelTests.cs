@@ -670,7 +670,7 @@ public sealed class ProgramCalendarViewModelTests
     public async Task ShiftSchedule_StrictWithAMissedDay_ExplainsWithoutAsking()
     {
         _prompts.ShiftDays = 2;
-        var viewModel = await LoadStrictAsync(_today.AddDays(-1), "run", "run", "run");
+        var viewModel = await LoadStrictAsync(_today.AddDays(-2), "run", "run", "run");
 
         await viewModel.ShiftScheduleCommand.ExecuteAsync(null);
 

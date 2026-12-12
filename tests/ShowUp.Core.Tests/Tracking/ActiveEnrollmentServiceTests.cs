@@ -557,12 +557,26 @@ public sealed class ActiveEnrollmentServiceTests
     public async Task Shift_StrictWithAMissedDayBehindToday_ThrowsAndWritesNothing()
     {
         var active = await EnrollAsync("p", mode: TrackingMode.Strict);
-        _time.Advance(TimeSpan.FromDays(1));
+        _time.Advance(TimeSpan.FromDays(1) + TimeSpan.FromHours(3));
 
         Func<Task> act = () => _service.ShiftAsync(active.Id, _today.AddDays(1), 1);
 
         await act.Should().ThrowAsync<InvalidOperationException>();
         _repository.ShiftCalls.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task Shift_StrictMissThenSwitchedToLenient_Shifts()
+    {
+        var active = await EnrollAsync("p", mode: TrackingMode.Strict);
+        _time.Advance(TimeSpan.FromDays(2));
+        Func<Task> blocked = () => _service.ShiftAsync(active.Id, _today.AddDays(2), 1);
+        await blocked.Should().ThrowAsync<InvalidOperationException>();
+
+        await _service.SetModeAsync(active.Id, TrackingMode.Lenient);
+        await _service.ShiftAsync(active.Id, _today.AddDays(2), 1);
+
+        _repository.ShiftCalls.Should().ContainSingle();
     }
 
     [TestMethod]

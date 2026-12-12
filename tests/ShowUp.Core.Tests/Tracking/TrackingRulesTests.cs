@@ -94,9 +94,24 @@ public class TrackingRulesTests
     }
 
     [TestMethod]
-    public void CanShift_StrictWithYesterdayOpenBeforeNoon_IsFalse()
+    public void CanShift_StrictWithOnlyYesterdayOpenBeforeNoon_IsTrue()
     {
-        Rules(TrackingMode.Strict, hour: 8).CanShift(DaysEndingToday("xx..")).Should().BeFalse("yesterday is behind today until it's crossed");
+        Rules(TrackingMode.Strict, hour: 11).CanShift(DaysEndingToday("xx..")).Should().BeTrue("yesterday can still be crossed until noon");
+    }
+
+    [TestMethod]
+    public void CanShift_StrictYesterdayAfterNoon_IsFalse()
+    {
+        Rules(TrackingMode.Strict, hour: 12).CanShift(DaysEndingToday("xx..")).Should().BeFalse();
+    }
+
+    [TestMethod]
+    public void CanShift_SwitchedFromStrictToLenient_MissedStrictDayNoLongerBlocks()
+    {
+        var modes = new ModeTimeline(TrackingMode.Strict, []).SwitchTo(TrackingMode.Lenient, _today, _today.AddDays(-10));
+        TrackingRules rules = new(modes, _today.ToDateTime(new TimeOnly(9, 0)), DayOfWeek.Monday);
+
+        rules.CanShift(DaysEndingToday("x.x.")).Should().BeTrue();
     }
 
     [TestMethod]
