@@ -335,8 +335,12 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         }
         catch (InvalidOperationException)
         {
-            // The day turned future-locked or the enrollment ended under us; show what's true now.
+            // The day closed (a strict yesterday at noon) or the enrollment ended under us; show what's true now.
             await RefreshAsync();
+            if (!Rules.CanCross(day.Date))
+            {
+                await _dialogs.ShowAsync(_localizer["CrossTooLateTitle"], _localizer["CrossTooLateMessage"]);
+            }
         }
         finally
         {
@@ -357,9 +361,10 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         try
         {
             var session = _statuses[day.DayIndex].CompletedSessions.Max();
+            // A strict day past its cut-off can't be crossed off again: say so before it's gone.
             var confirmed = await _confirmation.ShowAsync(
                 _localizer["UncrossConfirmTitle"],
-                _localizer["UncrossConfirmFormat", day.DayNumber, SessionName(day.DayIndex, session)]);
+                _localizer[Rules.CanCross(day.Date) ? "UncrossConfirmFormat" : "UncrossFinalConfirmFormat", day.DayNumber, SessionName(day.DayIndex, session)]);
             if (confirmed != ConfirmationResult.Confirmed)
             {
                 return;

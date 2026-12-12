@@ -1725,7 +1725,7 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
     <value>Od&#353;krtnout jde kter&#253;koli minul&#253; den a pl&#225;n jde posunout. Jeden zme&#353;kan&#253; den za t&#253;den va&#353;i &#345;adu nep&#345;eru&#353;&#237;.</value>
   </data>
   <data name="TrackingModeStrictDescription" xml:space="preserve">
-    <value>Po&#269;&#237;t&#225; se jen dne&#353;ek a v&#269;erej&#353;ek do poledne. Ka&#382;d&#253; zme&#353;kan&#253; den p&#345;eru&#353;&#237; &#345;adu a pl&#225;n p&#345;es n&#283;j nejde posunout.</value>
+    <value>Ode dne, kdy ho zvol&#237;te, jde den od&#353;krtnout jen ten den nebo do poledne dne dal&#353;&#237;ho. Zme&#353;kan&#253; den p&#345;eru&#353;&#237; &#345;adu a pl&#225;n p&#345;es n&#283;j nejde posunout.</value>
   </data>
   <data name="TrackingModeDialogTitle" xml:space="preserve">
     <value>Re&#382;im sledov&#225;n&#237;</value>
@@ -1750,5 +1750,17 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   </data>
   <data name="CalendarDayLocked" xml:space="preserve">
     <value>u&#382; nejde od&#353;krtnout</value>
+  </data>
+  <data name="CrossTooLateTitle" xml:space="preserve">
+    <value>Na od&#353;krtnut&#237; je pozd&#283;</value>
+  </data>
+  <data name="CrossTooLateMessage" xml:space="preserve">
+    <value>V&#269;erej&#353;ek u&#382; od&#353;krtnout nejde &#8212; p&#345;&#237;sn&#253; re&#382;im ho v poledne uzav&#345;e.</value>
+  </data>
+  <data name="UncrossFinalConfirmFormat" xml:space="preserve">
+    <value>Den {0}: {1} se vr&#225;t&#237; mezi nehotov&#233; a p&#345;&#237;sn&#253; re&#382;im v&#225;m ho znovu od&#353;krtnout nedovol&#237;.</value>
+  </data>
+  <data name="DayDetailUncrossFinal" xml:space="preserve">
+    <value>P&#345;&#237;sn&#253; re&#382;im v&#225;m to znovu od&#353;krtnout nedovol&#237;.</value>
   </data>
 </root>

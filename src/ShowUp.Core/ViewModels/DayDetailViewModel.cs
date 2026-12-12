@@ -55,8 +55,13 @@ public sealed partial class DaySessionViewModel : ObservableObject
 
     /// <summary>Marked to uncross; applied on Save, dropped on Cancel.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(ShowsCrossed), nameof(CanUncross))]
+    [NotifyPropertyChangedFor(nameof(ShowsCrossed), nameof(CanUncross), nameof(ShowsFinalUncrossWarning))]
     public partial bool PendingUncross { get; internal set; }
+
+    /// <summary>The day is past what its mode lets be crossed (a closed strict day): uncrossed, it stays empty.</summary>
+    public bool CannotCrossAgain { get; internal set; }
+
+    public bool ShowsFinalUncrossWarning => PendingUncross && CannotCrossAgain;
 
     public bool ShowsCrossed => IsDone && !PendingUncross;
 
@@ -88,6 +93,7 @@ public sealed partial class DayDetailViewModel(
     IStringLocalizer localizer,
     IAppPreferences preferences,
     ILauncherService launcher,
+    TimeProvider time,
     ILogger<DayDetailViewModel> logger) : ObservableObject
 {
     private string _initialDayNote = "";
@@ -139,7 +145,14 @@ public sealed partial class DayDetailViewModel(
         Title = localizer["CalendarDayNumberFormat", dayIndex + 1];
         DateLabel = day.Date.ToString("D", CultureInfo.CurrentCulture);
         var optional = localizer["ProgramOptionalFormat"].Value;
-        Sessions = [.. day.Sessions.Select(s => new DaySessionViewModel(s, s.Results is { } r ? new ResultsEditorViewModel(r, localizer, metric) : null, optional, IsReadOnly, launcher.LaunchUriAsync))];
+        var cannotCrossAgain = !TrackingRules.For(active, time).CanCross(day.Date);
+        Sessions =
+        [
+            .. day.Sessions.Select(s => new DaySessionViewModel(s, s.Results is { } r ? new ResultsEditorViewModel(r, localizer, metric) : null, optional, IsReadOnly, launcher.LaunchUriAsync)
+            {
+                CannotCrossAgain = cannotCrossAgain,
+            }),
+        ];
         Bonuses = [.. day.Bonuses.Select(b => new DayBonusViewModel(b.Bonus, b.Results is { } r ? new ResultsEditorViewModel(r, localizer, metric) : null))];
         DayNote = _initialDayNote = day.Note;
 

@@ -72,6 +72,12 @@
                                         Foreground="{ThemeResource MutedTextBrush}"
                                         Style="{StaticResource CaptionTextBlockStyle}"
                                         Text="{x:Bind local:DayDetailDialog.StatusText(IsDone, PendingUncross), Mode=OneWay}" />
+                                    <TextBlock
+                                        AutomationProperties.LiveSetting="Polite"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{markup:Localize Key=DayDetailUncrossFinal}"
+                                        TextWrapping="Wrap"
+                                        Visibility="{x:Bind ShowsFinalUncrossWarning, Mode=OneWay}" />
                                     <HyperlinkButton
                                         Padding="0,4"
                                         AutomationProperties.AutomationId="DayDetailSessionWatch"
