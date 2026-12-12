@@ -17,17 +17,26 @@
                 Spacing="8">
 
                 <!--  Header: program, streak, shift schedule  -->
-                <Grid ColumnSpacing="12">
+                <Grid ColumnSpacing="12" RowSpacing="4">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
                     <StackPanel Spacing="4">
                         <TextBlock
+                            x:Name="ProgramTitle"
                             AutomationProperties.AutomationId="CalendarProgramName"
                             AutomationProperties.HeadingLevel="Level1"
+                            AutomationProperties.Name="{x:Bind ViewModel.ProgramName, Mode=OneWay}"
+                            MaxLines="2"
                             Style="{StaticResource SectionHeaderTextBlockStyle}"
                             Text="{x:Bind ViewModel.ProgramName, Mode=OneWay}"
+                            TextTrimming="CharacterEllipsis"
+                            ToolTipService.ToolTip="{x:Bind ViewModel.ProgramName, Mode=OneWay}"
                             Visibility="{x:Bind ViewModel.ShowProgramTitle, Mode=OneWay}" />
                         <!--  Several programs: the switcher is the title  -->
                         <ComboBox
@@ -47,39 +56,6 @@
                                 </DataTemplate>
                             </ComboBox.ItemTemplate>
                         </ComboBox>
-                        <StackPanel
-                            AutomationProperties.AutomationId="CalendarStreak"
-                            Orientation="Horizontal"
-                            Spacing="8">
-                            <!--  Flickers while the streak is alive, rests at zero; the vector flame in high contrast  -->
-                            <controls:PlayfulAnimation
-                                Width="20"
-                                Height="20"
-                                VerticalAlignment="Center"
-                                Asset="Fire"
-                                IsActive="{x:Bind playful:PlayfulMotion.IsStreakAlive(ViewModel.CurrentStreak), Mode=OneWay}"
-                                Playback="Loop">
-                                <controls:PlayfulAnimation.Fallback>
-                                    <Path
-                                        Height="18"
-                                        Data="M8,0 C9,3.2 13,5.4 13,10 C13,13.6 10.8,16 8,16 C5.2,16 3,13.8 3,10.8 C3,8.4 4.2,6.8 5.6,5.6 C5.6,7.6 6.4,8.8 7.4,9.2 C6.8,6 7.6,2.8 8,0 Z M8,16 C6.6,16 5.6,14.9 5.6,13.5 C5.6,12.2 6.4,11.3 7.2,10.6 C7.3,11.6 7.9,12.2 8.6,12.4 C8.5,11.4 8.9,10.5 9.6,9.8 C10.1,10.9 10.4,12.1 10.4,13.3 C10.4,14.8 9.4,16 8,16 Z"
-                                        Fill="{ThemeResource MarkerBrush}"
-                                        Stretch="Uniform" />
-                                </controls:PlayfulAnimation.Fallback>
-                            </controls:PlayfulAnimation>
-                            <TextBlock
-                                VerticalAlignment="Center"
-                                AutomationProperties.AutomationId="CalendarCurrentStreak"
-                                Style="{StaticResource BodyStrongTextBlockStyle}"
-                                Text="{x:Bind ViewModel.StreakText, Mode=OneWay}" />
-                            <TextBlock
-                                x:Name="LongestStreakText"
-                                VerticalAlignment="Center"
-                                AutomationProperties.AutomationId="CalendarLongestStreak"
-                                Foreground="{ThemeResource MutedTextBrush}"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind ViewModel.LongestStreakText, Mode=OneWay}" />
-                        </StackPanel>
                     </StackPanel>
                     <StackPanel
                         Grid.Column="1"
@@ -131,6 +107,41 @@
                                 <TextBlock x:Name="ShiftButtonText" Text="{markup:Localize Key=CalendarShiftSchedule}" />
                             </StackPanel>
                         </Button>
+                    </StackPanel>
+                    <StackPanel
+                        Grid.Row="1"
+                        Grid.ColumnSpan="2"
+                        AutomationProperties.AutomationId="CalendarStreak"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <!--  Flickers while the streak is alive, rests at zero; the vector flame in high contrast  -->
+                        <controls:PlayfulAnimation
+                            Width="20"
+                            Height="20"
+                            VerticalAlignment="Center"
+                            Asset="Fire"
+                            IsActive="{x:Bind playful:PlayfulMotion.IsStreakAlive(ViewModel.CurrentStreak), Mode=OneWay}"
+                            Playback="Loop">
+                            <controls:PlayfulAnimation.Fallback>
+                                <Path
+                                    Height="18"
+                                    Data="M8,0 C9,3.2 13,5.4 13,10 C13,13.6 10.8,16 8,16 C5.2,16 3,13.8 3,10.8 C3,8.4 4.2,6.8 5.6,5.6 C5.6,7.6 6.4,8.8 7.4,9.2 C6.8,6 7.6,2.8 8,0 Z M8,16 C6.6,16 5.6,14.9 5.6,13.5 C5.6,12.2 6.4,11.3 7.2,10.6 C7.3,11.6 7.9,12.2 8.6,12.4 C8.5,11.4 8.9,10.5 9.6,9.8 C10.1,10.9 10.4,12.1 10.4,13.3 C10.4,14.8 9.4,16 8,16 Z"
+                                    Fill="{ThemeResource MarkerBrush}"
+                                    Stretch="Uniform" />
+                            </controls:PlayfulAnimation.Fallback>
+                        </controls:PlayfulAnimation>
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            AutomationProperties.AutomationId="CalendarCurrentStreak"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.StreakText, Mode=OneWay}" />
+                        <TextBlock
+                            x:Name="LongestStreakText"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AutomationId="CalendarLongestStreak"
+                            Foreground="{ThemeResource MutedTextBrush}"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="{x:Bind ViewModel.LongestStreakText, Mode=OneWay}" />
                     </StackPanel>
                 </Grid>
 
@@ -242,10 +253,10 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="ContentPanel.Padding" Value="16,12,16,24" />
+                        <Setter Target="ProgramTitle.FontSize" Value="22" />
                         <Setter Target="ShiftButtonText.Visibility" Value="Collapsed" />
                         <Setter Target="ResultsButtonText.Visibility" Value="Collapsed" />
                         <Setter Target="NotesButtonText.Visibility" Value="Collapsed" />
-                        <Setter Target="LongestStreakText.Visibility" Value="Collapsed" />
                         <Setter Target="ModeButtonText.Visibility" Value="Collapsed" />
                     </VisualState.Setters>
                 </VisualState>
@@ -255,6 +266,7 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="ContentPanel.Padding" Value="16,12,16,24" />
+                        <Setter Target="ProgramTitle.FontSize" Value="22" />
                         <Setter Target="ShiftButtonText.Visibility" Value="Collapsed" />
                         <Setter Target="ResultsButtonText.Visibility" Value="Collapsed" />
                         <Setter Target="NotesButtonText.Visibility" Value="Collapsed" />
