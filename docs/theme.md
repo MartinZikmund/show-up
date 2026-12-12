@@ -21,7 +21,7 @@ sees the row disabled with the Pro hint.
 ## Pen thickness
 
 Settings > Crossing off > Pen thickness, and the second row of the drawing dialog's picker: `PenThickness`
-(`Thin` 0.6x, `Medium` 1x, `Thick` 1.5x; `PenThicknessExtensions.Scale`). It is a synced personalization
+(`Thin` 0.45x, `Medium` 1x, `Thick` 1.5x; `PenThicknessExtensions.Scale`). It is a synced personalization
 setting, open to everyone (it is not a Pro gate). It is applied at render time, so stored ink is unchanged and
 old crosses follow the current setting. `MarkerBrushUpdater` pushes the value into `PenThicknessScale`
 (head); `InkView` and `MarkerCrossControl` multiply their width by it and redraw on `Changed`.

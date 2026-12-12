@@ -12,7 +12,7 @@ public sealed class PenThicknessTests
     [TestMethod]
     public void Scale_ThinAndThick_BracketMedium()
     {
-        PenThickness.Thin.Scale().Should().BeApproximately(0.6, 0.0001);
+        PenThickness.Thin.Scale().Should().BeApproximately(0.45, 0.0001);
         PenThickness.Thick.Scale().Should().BeApproximately(1.5, 0.0001);
     }
 }

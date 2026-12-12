@@ -13,7 +13,7 @@ public static class PenThicknessExtensions
     /// <summary>The multiplier on the base width; <see cref="PenThickness.Medium"/> is the width the app always had.</summary>
     public static double Scale(this PenThickness thickness) => thickness switch
     {
-        PenThickness.Thin => 0.6,
+        PenThickness.Thin => 0.45,
         PenThickness.Thick => 1.5,
         _ => 1,
     };
