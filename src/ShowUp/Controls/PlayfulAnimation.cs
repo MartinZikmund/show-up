@@ -1,5 +1,6 @@
 using CommunityToolkit.WinUI.Lottie;
 using Microsoft.UI.Xaml.Automation.Peers;
+using Microsoft.UI.Xaml.Markup;
 using ShowUp.Core.Playful;
 using Windows.UI.ViewManagement;
 
@@ -56,7 +57,7 @@ public sealed partial class PlayfulAnimation : Grid
         set => SetValue(IsActiveProperty, value);
     }
 
-    /// <summary>Shown in high contrast, and until the animation has loaded.</summary>
+    /// <summary>Shown in high contrast instead of the emoji.</summary>
     public UIElement? Fallback
     {
         get => (UIElement?)GetValue(FallbackProperty);
@@ -115,7 +116,7 @@ public sealed partial class PlayfulAnimation : Grid
 
         var player = EnsurePlayer();
         player.Visibility = Visibility.Visible;
-        SetFallbackVisible(!player.IsAnimatedVisualLoaded);
+        SetFallbackVisible(false);
 
         var generation = ++_generation;
         double rest = PlayfulAssets.RestProgress(Asset);
@@ -173,12 +174,48 @@ public sealed partial class PlayfulAnimation : Grid
 
         if (!_sourceSet)
         {
-            _player.Source = new LottieVisualSource { UriSource = PlayfulAssets.Uri(Asset) };
             _sourceSet = true;
+
+            // The player's own failure path: shown whenever the source can't produce a visual.
+            _player.FallbackContent = StillTemplate(Asset);
+            LottieVisualSource source = new();
+            _player.Source = source;
+            Load(_player, source, Asset);
         }
 
         return _player;
     }
+
+    private async void Load(AnimatedVisualPlayer player, LottieVisualSource source, PlayfulAsset asset)
+    {
+        try
+        {
+            await source.SetSourceAsync(PlayfulAssets.Uri(asset));
+        }
+        catch (Exception ex)
+        {
+            Log?.LogWarning(ex, "Animation {Asset} failed to load; showing its still image.", asset);
+            return;
+        }
+
+        // The player builds the visual when the source invalidates; check after that has run.
+        DispatcherQueue.TryEnqueue(() =>
+        {
+            if (!player.IsAnimatedVisualLoaded && ReferenceEquals(player.Source, source))
+            {
+                Log?.LogWarning("Animation {Asset} produced no visual ({Diagnostics}); showing its still image.", asset, player.Diagnostics);
+            }
+        });
+    }
+
+    private static DataTemplate StillTemplate(PlayfulAsset asset) => (DataTemplate)XamlReader.Load(
+        $"""
+        <DataTemplate xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
+            <Image Source="{PlayfulAssets.StillUri(asset)}" Stretch="Uniform" />
+        </DataTemplate>
+        """);
+
+    private static ILogger<PlayfulAnimation>? Log => App.Current.Services.GetService<ILogger<PlayfulAnimation>>();
 
     private void OnAnimatedVisualLoadedChanged(DependencyObject sender, DependencyProperty property)
     {
@@ -186,8 +223,6 @@ public sealed partial class PlayfulAnimation : Grid
         {
             return;
         }
-
-        SetFallbackVisible(false);
 
         // A still frame set before the visual existed may not have stuck. A pending play starts by itself.
         if (_presentation == PlayfulPresentation.Still)

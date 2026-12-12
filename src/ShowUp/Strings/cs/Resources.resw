@@ -250,6 +250,9 @@
   <data name="Credit_NotoEmoji_Usage" xml:space="preserve">
     <value>Animované emoji v oslavách, na prázdných stránkách a v plamínku dnů v řadě</value>
   </data>
+  <data name="Credit_NotoEmojiStill_Usage" xml:space="preserve">
+    <value>Nehybné emoji, když se animace nemůže přehrát</value>
+  </data>
   <data name="Credit_Barlow_Usage" xml:space="preserve">
     <value>Písmo nadpisů a velkých čísel</value>
   </data>

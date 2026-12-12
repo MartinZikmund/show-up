@@ -19,6 +19,12 @@ public static class PlayfulAssets
     public static Uri Uri(PlayfulAsset asset) => new($"ms-appx:///{Folder}/{FileName(asset)}");
 
     /// <summary>
+    /// The static Noto emoji, shown when the animation can't play. The repo holds the SVG; Uno's resizetizer ships it
+    /// as scaled PNGs, so the app asks for the PNG.
+    /// </summary>
+    public static Uri StillUri(PlayfulAsset asset) => new($"ms-appx:///{Folder}/stills/{Path.ChangeExtension(FileName(asset), ".png")}");
+
+    /// <summary>
     /// Where the Noto "rest" marker sits (0..1): the frame that looks like the static emoji. Reduced motion shows it,
     /// and a single play starts and ends there.
     /// </summary>

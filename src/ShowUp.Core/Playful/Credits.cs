@@ -16,6 +16,13 @@ public static class Credits
             new("https://creativecommons.org/licenses/by/4.0/"),
             "Credit_NotoEmoji_Usage"),
         new(
+            "Noto Emoji",
+            "Google",
+            "Apache 2.0",
+            new("https://github.com/googlefonts/noto-emoji"),
+            new("https://www.apache.org/licenses/LICENSE-2.0"),
+            "Credit_NotoEmojiStill_Usage"),
+        new(
             "Barlow",
             "The Barlow Project Authors",
             "SIL OFL 1.1",

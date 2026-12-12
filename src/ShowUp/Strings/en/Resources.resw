@@ -250,6 +250,9 @@
   <data name="Credit_NotoEmoji_Usage" xml:space="preserve">
     <value>The animated emoji in celebrations, empty pages and the streak flame</value>
   </data>
+  <data name="Credit_NotoEmojiStill_Usage" xml:space="preserve">
+    <value>The still emoji, shown when an animation can't play</value>
+  </data>
   <data name="Credit_Barlow_Usage" xml:space="preserve">
     <value>The font of headings and big numbers</value>
   </data>

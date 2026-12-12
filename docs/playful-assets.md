@@ -51,6 +51,10 @@ What actually shows is decided by `PlayfulMotion.Decide` in Core (tested):
   JSON.
 - **Otherwise** as asked. A single play runs from the still frame round to it again, so nothing jumps at the end.
 
+If the animation can't load or play (a missing native library, a renderer error), the player's `FallbackContent`
+shows the static Noto emoji instead (`PlayfulAssets.StillUri`, from `Assets/Animations/stills/*.svg`, which Uno's
+resizetizer ships as scaled PNGs), and a warning is logged. So a broken animation is a still emoji, never an empty box.
+
 The control is never hit-tested and is out of the automation tree (`AccessibilityView="Raw"`, fallback included):
 the text next to it already says what matters.
 
@@ -60,7 +64,12 @@ the text next to it already says what matters.
   Uno.WinUI and render with Skottie. There is no `Lottie` UnoFeature any more. iOS registers the Skottie renderer
   explicitly in `Main.iOS.cs`, because AOT can't find it by reflection.
 - **WinUI:** the same types come from the `CommunityToolkit.WinUI.Lottie` package (Lottie-Windows, MIT), referenced
-  for the Windows target only. It brings Win2D (MIT), about 1.6 MB of native code per architecture.
+  for the Windows target only. It needs Win2D (MIT), about 1.7 MB of native code per architecture.
+  **Win2D is referenced explicitly at 1.4.0.** Lottie-Windows asks for 1.0.5.1, which keeps its native
+  `Microsoft.Graphics.Canvas.dll` under `runtimes/win10-x64/`; the portable RID graph doesn't map `win-x64` to that,
+  so a `-r win-x64` build or the Store publish shipped no native DLL and every animation drew nothing.
+  `Win2DPackageTests` keeps the pin at 1.3.1 or later (the first version with `win-*` folders). After touching either
+  package, check that the publish folder still contains `Microsoft.Graphics.Canvas.dll`.
 
 ## Adding an animation
 
@@ -71,13 +80,15 @@ the text next to it already says what matters.
 3. Copy it to `src/ShowUp/Assets/Animations/` under a name of lowercase letters, digits and underscores (Android
    rewrites anything else).
 4. Add it to `PlayfulAsset` and `PlayfulAssets` with its `rest` marker frame and frame count (`op - ip`).
-5. Add a row to [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md): file path, emoji, original URL and SHA-256. A
+5. Add its static SVG from https://github.com/googlefonts/noto-emoji (`2D/svg/emoji_u<codepoint>.svg`, Apache 2.0)
+   to `stills/` under the same name.
+6. Add rows to [`THIRD-PARTY-NOTICES.md`](../THIRD-PARTY-NOTICES.md) for both files: path, original URL and SHA-256. A
    new source also gets its own section there and an entry in `Credits.All` (Settings → About → Credits) with en and
    cs usage strings.
-6. Keep it small. The five current files are 264 KB together.
+7. Keep it small. The five animations are 264 KB together, the stills 24 KB.
 
 `ThirdPartyNoticesTests` and `PlayfulAssetsTests` fail if a file in the folder is not in the notices, not in the enum,
-or its still frame is wrong.
+has no still image, or its still frame is wrong.
 
 ## Which licenses are allowed
 
@@ -88,7 +99,8 @@ public repository, without a per-user or paid plan.
 |---|---|
 | CC0, public domain | No attribution needed; credit anyway |
 | CC BY 4.0 | Credit the author, link the license, say if you changed it (notices + Credits do this) |
-| MIT, Apache 2.0, BSD | Keep the copyright notice and license text |
+| Apache 2.0 | Ship the license text and the upstream notice (`stills/LICENSE*`), state changes |
+| MIT, BSD | Keep the copyright notice and license text |
 | SIL OFL 1.1 | Fonts; keep `OFL.txt` with the font |
 
 Not allowed: anything non-commercial (CC BY-NC), no-derivatives terms that block a needed edit, share-alike terms on
