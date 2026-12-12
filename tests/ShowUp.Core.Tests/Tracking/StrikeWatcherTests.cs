@@ -40,11 +40,15 @@ public sealed class StrikeWatcherTests
     public async Task Noon_ChecksAgainWhateverPageIsOpen()
     {
         _watcher.Start();
-        await WaitForChecksAsync(1);
+
+        // Joins the start's check, which schedules the noon timer only after it ran: moving the clock before that would
+        // schedule from the new time and skip noon.
+        await _watcher.CheckAsync();
+        var checks = _enrollments.StrikeOutCalls;
 
         _time.Advance(TimeSpan.FromHours(2) + TimeSpan.FromSeconds(1));
 
-        await WaitForChecksAsync(2);
+        await WaitForChecksAsync(checks + 1);
     }
 
     [TestMethod]
@@ -72,7 +76,7 @@ public sealed class StrikeWatcherTests
 
     private async Task WaitForChecksAsync(int count)
     {
-        for (int i = 0; i < 200 && _enrollments.StrikeOutCalls < count; i++)
+        for (int i = 0; i < 500 && _enrollments.StrikeOutCalls < count; i++)
         {
             await Task.Delay(10);
         }

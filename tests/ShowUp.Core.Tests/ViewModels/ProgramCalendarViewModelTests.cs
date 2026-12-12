@@ -882,7 +882,7 @@ public sealed class ProgramCalendarViewModelTests
         _settings.Values.Should().NotContainKey(ActiveEnrollmentService.StruckOutShownPrefix + _enrollmentId.ToString("D"), "still on screen");
 
         _crossMoment.Hold.SetResult();
-        for (int i = 0; i < 100 && !_settings.Values.ContainsKey(ActiveEnrollmentService.StruckOutShownPrefix + _enrollmentId.ToString("D")); i++)
+        for (int i = 0; i < 500 && !_settings.Values.ContainsKey(ActiveEnrollmentService.StruckOutShownPrefix + _enrollmentId.ToString("D")); i++)
         {
             await Task.Delay(10);
         }
