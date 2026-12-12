@@ -147,6 +147,43 @@
                         Text="{markup:Localize Key=CustomProgramLockedLink}"
                         Visibility="{x:Bind ViewModel.ShowCustomLockedHint, Mode=OneWay}" />
 
+                    <!--  Where to get the original program, and who owns it  -->
+                    <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.ShowIndependenceNotice, Mode=OneWay}">
+                        <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.HasLinks, Mode=OneWay}">
+                            <TextBlock
+                                AutomationProperties.HeadingLevel="Level2"
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{markup:Localize Key=ProgramGetHeader}" />
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Links, Mode=OneWay}">
+                                <ItemsRepeater.Layout>
+                                    <UniformGridLayout
+                                        ItemsJustification="Start"
+                                        MinColumnSpacing="8"
+                                        MinRowSpacing="8" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ProgramLinkItem">
+                                        <Button
+                                            AutomationProperties.AutomationId="ProgramGetLinkButton"
+                                            Click="Link_Click"
+                                            Tag="{x:Bind}">
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock Text="{x:Bind Label}" />
+                                                <FontIcon FontSize="12" Glyph="&#xE8A7;" />
+                                            </StackPanel>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                        </StackPanel>
+                        <TextBlock
+                            AutomationProperties.AutomationId="ProgramIndependenceNotice"
+                            Foreground="{ThemeResource MutedTextBrush}"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="{x:Bind ViewModel.IndependenceNotice, Mode=OneWay}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+
                     <!--  The user's own program can be edited (a new version) or deleted  -->
                     <StackPanel
                         Orientation="Horizontal"
