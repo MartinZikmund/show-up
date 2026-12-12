@@ -90,6 +90,45 @@ public sealed class SettingsViewModelTests
     }
 
     [TestMethod]
+    public void PenThickness_Changed_PersistsAndTellsTheApp()
+    {
+        FakeAppPreferences preferences = new();
+        WeakReferenceMessenger messenger = new();
+        var viewModel = CreateViewModel(preferences, messenger);
+        viewModel.OnNavigatedTo(null);
+        preferences.Writes.Clear();
+        List<PenThickness> received = [];
+        messenger.Register<PenThicknessChangedMessage>(this, (_, m) => received.Add(m.Thickness));
+
+        viewModel.PenThickness = PenThickness.Thick;
+
+        preferences.PenThickness.Should().Be(PenThickness.Thick);
+        preferences.Writes.Should().Equal(nameof(IAppPreferences.PenThickness));
+        received.Should().Equal(PenThickness.Thick);
+    }
+
+    [TestMethod]
+    public void OnNavigatedTo_StoredPenThickness_LoadsItWithoutWriting()
+    {
+        FakeAppPreferences preferences = new() { PenThickness = PenThickness.Thin };
+        preferences.Writes.Clear();
+        var viewModel = CreateViewModel(preferences);
+
+        viewModel.OnNavigatedTo(null);
+
+        viewModel.PenThickness.Should().Be(PenThickness.Thin);
+        preferences.Writes.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public void PenThicknessOptions_AreThinMediumThick()
+    {
+        var viewModel = CreateViewModel(new FakeAppPreferences());
+
+        viewModel.PenThicknessOptions.Should().Equal(PenThickness.Thin, PenThickness.Medium, PenThickness.Thick);
+    }
+
+    [TestMethod]
     public void CrossOffStyleOptions_StartWithDrawYourself()
     {
         var viewModel = CreateViewModel(new FakeAppPreferences());
@@ -322,6 +361,12 @@ public sealed class SettingsViewModelTests
             get;
             set => Record(nameof(MarkerColor), () => field = value);
         }
+
+        public PenThickness PenThickness
+        {
+            get;
+            set => Record(nameof(PenThickness), () => field = value);
+        } = PenThickness.Medium;
 
         public UnitSystem UnitSystem
         {

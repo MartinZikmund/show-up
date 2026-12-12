@@ -44,7 +44,7 @@ public sealed class SyncedPersonalizationTests
 
         await personalization.InitializeAsync();
 
-        _settings.Seeded.Should().BeEquivalentTo(["MarkerColor", "CrossOffStyle", "UnitSystem"]);
+        _settings.Seeded.Should().BeEquivalentTo(["MarkerColor", "CrossOffStyle", "UnitSystem", "PenThickness"]);
     }
 
     [TestMethod]
@@ -191,6 +191,63 @@ public sealed class SyncedPersonalizationTests
 
         personalization.MarkerColor.Should().Be(MarkerColor.Auto, "Alice's blue is not Bob's");
         _settings.Values.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task Initialize_NothingStored_PenThicknessIsMedium()
+    {
+        var personalization = Create();
+
+        await personalization.InitializeAsync();
+
+        personalization.PenThickness.Should().Be(PenThickness.Medium);
+    }
+
+    [TestMethod]
+    public async Task PenThickness_Set_PersistsAndIsReadBack()
+    {
+        var personalization = Create();
+        await personalization.InitializeAsync();
+
+        personalization.PenThickness = PenThickness.Thick;
+        await personalization.FlushAsync();
+
+        _settings.Values["PenThickness"].Should().Be(((int)PenThickness.Thick).ToString());
+    }
+
+    [TestMethod]
+    public async Task DataChanged_NewPenThickness_TellsTheApp()
+    {
+        var personalization = Create();
+        await personalization.InitializeAsync();
+        _settings.Values["PenThickness"] = ((int)PenThickness.Thin).ToString();
+        List<PenThickness> received = [];
+        _messenger.Register<PenThicknessChangedMessage>(this, (_, m) => received.Add(m.Thickness));
+        var reloaded = Reloaded();
+
+        _messenger.Send(new DataChangedMessage());
+        await reloaded.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        personalization.PenThickness.Should().Be(PenThickness.Thin);
+        received.Should().Equal(PenThickness.Thin);
+    }
+
+    [TestMethod]
+    public async Task DataChanged_AfterAnAccountSwitch_PenThicknessFallsBackToMedium()
+    {
+        UserScope scope = new();
+        SyncedPersonalization personalization = new(_settings, _legacy, _messenger, NullLogger<SyncedPersonalization>.Instance, scope);
+        await personalization.InitializeAsync();
+        personalization.PenThickness = PenThickness.Thick;
+        await personalization.FlushAsync();
+        scope.Set("bob");
+        _settings.Values.Clear();
+        var reloaded = Reloaded();
+
+        _messenger.Send(new DataChangedMessage());
+        await reloaded.Task.WaitAsync(TimeSpan.FromSeconds(5));
+
+        personalization.PenThickness.Should().Be(PenThickness.Medium, "Alice's thick pen is not Bob's");
     }
 
     private TaskCompletionSource Reloaded()

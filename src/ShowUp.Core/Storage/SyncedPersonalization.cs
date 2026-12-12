@@ -18,6 +18,7 @@ public sealed class SyncedPersonalization
     public const string MarkerColorKey = "MarkerColor";
     public const string CrossOffStyleKey = "CrossOffStyle";
     public const string UnitSystemKey = "UnitSystem";
+    public const string PenThicknessKey = "PenThickness";
 
     private readonly ISyncedSettings _settings;
     private readonly IPreferences _legacy;
@@ -51,6 +52,7 @@ public sealed class SyncedPersonalization
     private MarkerColor _markerColor;
     private CrossOffStyle _crossOffStyle;
     private UnitSystem _unitSystem;
+    private PenThickness _penThickness = PenThickness.Medium;
 
     public MarkerColor MarkerColor
     {
@@ -72,6 +74,16 @@ public sealed class SyncedPersonalization
         }
     }
 
+    public PenThickness PenThickness
+    {
+        get => _penThickness;
+        set
+        {
+            _penThickness = value;
+            Persist(PenThicknessKey, value);
+        }
+    }
+
     /// <summary>Seeded from the region the first time, so a later region change never relabels stored results.</summary>
     public UnitSystem UnitSystem
     {
@@ -89,6 +101,7 @@ public sealed class SyncedPersonalization
         _markerColor = await LoadAsync(MarkerColorKey, MarkerColor.Auto);
         _crossOffStyle = await LoadAsync(CrossOffStyleKey, CrossOffStyle.DrawYourself);
         _unitSystem = await LoadAsync(UnitSystemKey, MetricUnits.FromRegion());
+        _penThickness = await LoadAsync(PenThicknessKey, PenThickness.Medium);
     }
 
     /// <summary>Completes when every write so far has reached the store.</summary>
@@ -171,6 +184,7 @@ public sealed class SyncedPersonalization
             var markerColor = ParseEnum(await _settings.GetAsync(MarkerColorKey), switched ? Fallback(MarkerColorKey, MarkerColor.Auto) : _markerColor);
             var crossOffStyle = ParseEnum(await _settings.GetAsync(CrossOffStyleKey), switched ? Fallback(CrossOffStyleKey, CrossOffStyle.DrawYourself) : _crossOffStyle);
             var unitSystem = ParseEnum(await _settings.GetAsync(UnitSystemKey), switched ? Fallback(UnitSystemKey, MetricUnits.FromRegion()) : _unitSystem);
+            var penThickness = ParseEnum(await _settings.GetAsync(PenThicknessKey), switched ? Fallback(PenThicknessKey, PenThickness.Medium) : _penThickness);
 
             // A pick made while this read would otherwise be undone by the older stored value.
             if (writes != Volatile.Read(ref _writes))
@@ -187,6 +201,13 @@ public sealed class SyncedPersonalization
             _markerColor = markerColor;
             _crossOffStyle = crossOffStyle;
             _unitSystem = unitSystem;
+            var thicknessChanged = penThickness != _penThickness;
+            _penThickness = penThickness;
+            if (thicknessChanged)
+            {
+                _messenger.Send(new PenThicknessChangedMessage(penThickness));
+            }
+
             if (colorChanged)
             {
                 _messenger.Send(new MarkerColorChangedMessage(markerColor));

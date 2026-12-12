@@ -13,7 +13,7 @@ namespace ShowUp.Services.Marking;
 /// Dark theme dictionaries. Every consumer holds those same brush instances, so they all repaint at once.
 /// High Contrast keeps its system colors.
 /// </summary>
-public sealed class MarkerBrushUpdater : IRecipient<MarkerColorChangedMessage>
+public sealed class MarkerBrushUpdater : IRecipient<MarkerColorChangedMessage>, IRecipient<PenThicknessChangedMessage>
 {
     private readonly IAppPreferences _preferences;
     private readonly IEntitlementService _entitlements;
@@ -23,16 +23,23 @@ public sealed class MarkerBrushUpdater : IRecipient<MarkerColorChangedMessage>
     {
         _preferences = preferences;
         _entitlements = entitlements;
-        messenger.Register(this);
+        messenger.RegisterAll(this);
         entitlements.Changed += (_, _) => Apply();
     }
 
     // Lapsed users keep their stored choice but get the default ink until they are Pro again.
-    public void Apply() => Apply(FeatureGate.EffectiveMarkerColor(_preferences.MarkerColor, _entitlements.IsPro));
+    public void Apply()
+    {
+        Apply(FeatureGate.EffectiveMarkerColor(_preferences.MarkerColor, _entitlements.IsPro));
+        PenThicknessScale.Set(_preferences.PenThickness);
+    }
 
     // A reload after a sync or sign-in can send it off the UI thread.
     public void Receive(MarkerColorChangedMessage message) =>
         UiDispatch.Run(_dispatcher, () => Apply(FeatureGate.EffectiveMarkerColor(message.Color, _entitlements.IsPro)));
+
+    public void Receive(PenThicknessChangedMessage message) =>
+        UiDispatch.Run(_dispatcher, () => PenThicknessScale.Set(message.Thickness));
 
     private static void Apply(MarkerColor color)
     {

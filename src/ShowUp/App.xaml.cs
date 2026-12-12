@@ -208,6 +208,7 @@ public partial class App : Application, IApplication
         services.AddSingleton<IMotionPreference, MotionPreference>();
         services.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
         services.AddSingleton<MarkerBrushUpdater>();
+        services.AddTransient<PenPickerViewModel>();
         services.AddSingleton<IActiveEnrollmentService, ActiveEnrollmentService>();
         RegisterEntitlements(context, services);
         RegisterSupabase(context, services);

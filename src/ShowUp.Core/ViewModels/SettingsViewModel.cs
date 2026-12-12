@@ -78,6 +78,7 @@ public partial class SettingsViewModel : ViewModelBase
             CrossMomentMode = _appPreferences.CrossMomentMode;
             CrossOffStyle = _appPreferences.CrossOffStyle;
             MarkerColor = _appPreferences.MarkerColor;
+            PenThickness = _appPreferences.PenThickness;
             UnitSystem = _appPreferences.UnitSystem;
             SyncSwatches();
         }
@@ -240,6 +241,22 @@ public partial class SettingsViewModel : ViewModelBase
                 MarkerColor = value.Color;
             }
         }
+    }
+
+    public PenThickness[] PenThicknessOptions { get; } = [PenThickness.Thin, PenThickness.Medium, PenThickness.Thick];
+
+    [ObservableProperty]
+    public partial PenThickness PenThickness { get; set; } = PenThickness.Medium;
+
+    partial void OnPenThicknessChanged(PenThickness value)
+    {
+        if (_isInitializing)
+        {
+            return;
+        }
+
+        _appPreferences.PenThickness = value;
+        _messenger.Send(new PenThicknessChangedMessage(value));
     }
 
     public string AppVersion => _application.AppVersion;

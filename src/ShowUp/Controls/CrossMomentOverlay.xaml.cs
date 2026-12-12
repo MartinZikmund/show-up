@@ -30,6 +30,8 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
     private const double CellToShorterSideRatio = 0.7;
     private const double CardWidth = 480;
     private const double CardPadding = 32;
+    private const double CardSpacing = 16;
+    private const double MinCellSize = 140;
 
     private readonly DispatcherQueueTimer _dismissTimer;
     private readonly DispatcherQueueTimer _captionTimer;
@@ -89,6 +91,7 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
         Dismiss();
 
         var shown = Open(info);
+        UpdateCellSize();
         PlayStrokes(info);
         return shown;
     }
@@ -112,10 +115,12 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
         Pad.IsHitTestVisible = true;
         Pad.Visibility = Visibility.Visible;
         DrawPanel.Visibility = Visibility.Visible;
+        Pen.Refresh();
         UpdateDrawControls();
 
         var openedByKeyboard = (XamlRoot is { } root ? FocusManager.GetFocusedElement(root) : null) is Control { FocusState: FocusState.Keyboard };
         _ = Open(request.Info);
+        UpdateCellSize();
         DoItForMeButton.Focus(openedByKeyboard ? FocusState.Keyboard : FocusState.Programmatic);
         Announce(DrawPanel, Localizer.Instance["DrawAnnouncement"]);
         return drawn.Task;
@@ -526,9 +531,16 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
             return;
         }
 
-        // ~70% of the shorter side, but never wider than the card's content area.
+        // ~70% of the shorter side, but never wider than the card's content area...
         var available = width >= 640 ? CardWidth - 2 * CardPadding : width - 2 * CardPadding;
         var size = Math.Min(Math.Min(width, height) * CellToShorterSideRatio, Math.Min(available, MaxCellSize));
+
+        // ...and never so tall that what sits under it (picker, buttons or caption) falls off the card.
+        BelowCell.Measure(new(Math.Max(available, 0), double.PositiveInfinity));
+        var below = Math.Max(BelowCell.DesiredSize.Height, BelowCell.MinHeight);
+        var otherRows = Math.Max(0, CardContent.Children.Count(c => c.Visibility == Visibility.Visible && !ReferenceEquals(c, BigCell) && !ReferenceEquals(c, BelowCell))) * 48;
+        var room = height - 2 * CardPadding - 2 * CardSpacing - below - otherRows;
+        size = Math.Max(MinCellSize, Math.Min(size, room));
         BigCell.Width = size;
         BigCell.Height = size;
 

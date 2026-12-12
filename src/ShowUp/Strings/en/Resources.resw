@@ -1592,4 +1592,22 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   <data name="AccountDeleteConfirm" xml:space="preserve">
     <value>Delete account</value>
   </data>
+  <data name="PenThickness" xml:space="preserve">
+    <value>Pen thickness</value>
+  </data>
+  <data name="PenThicknessDescription" xml:space="preserve">
+    <value>How thick the marker draws, for your own crosses and the automatic X</value>
+  </data>
+  <data name="PenThickness_Thin" xml:space="preserve">
+    <value>Thin</value>
+  </data>
+  <data name="PenThickness_Medium" xml:space="preserve">
+    <value>Medium</value>
+  </data>
+  <data name="PenThickness_Thick" xml:space="preserve">
+    <value>Thick</value>
+  </data>
+  <data name="PenColorLockedHelp" xml:space="preserve">
+    <value>Pen colors come with Pro</value>
+  </data>
 </root>

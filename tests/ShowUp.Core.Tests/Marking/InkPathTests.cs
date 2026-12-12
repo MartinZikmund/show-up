@@ -24,7 +24,12 @@ public class InkPathTests
 
         path.Curves.Should().BeEmpty();
         path.End.Should().Be(path.Start);
+        path.IsDot.Should().BeTrue();
     }
+
+    [TestMethod]
+    public void IsDot_AStrokeThatGoesSomewhere_IsFalse() =>
+        InkPath.Smooth([new(0.1f, 0.1f), new(0.9f, 0.9f)], 10, 10)!.IsDot.Should().BeFalse();
 
     [TestMethod]
     public void Smooth_NoPoints_IsNull()

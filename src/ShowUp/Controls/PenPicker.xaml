@@ -1,0 +1,92 @@
+﻿<UserControl
+    x:Class="ShowUp.Controls.PenPicker"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:ShowUp.Controls"
+    xmlns:markup="using:ShowUp.Markup"
+    xmlns:vm="using:ShowUp.Core.ViewModels">
+
+    <!--  Pen color and thickness for the drawing dialog; the same global settings as Settings > Crossing off  -->
+    <StackPanel HorizontalAlignment="Center" Spacing="6">
+        <controls:MarkerSwatchPicker
+            x:Name="ColorPicker"
+            HorizontalAlignment="Center"
+            AutomationProperties.AutomationId="PenColorPicker"
+            AutomationProperties.HelpText="{x:Bind ViewModel.ColorHelpText, Mode=OneWay}"
+            AutomationProperties.Name="{markup:Localize Key=MarkerColor}"
+            IsEnabled="{x:Bind ViewModel.CanChangeMarkerColor, Mode=OneWay}"
+            IsItemClickEnabled="False"
+            ItemContainerStyle="{StaticResource MarkerSwatchItemStyle}"
+            ItemsSource="{x:Bind ViewModel.MarkerSwatches}"
+            Opacity="{x:Bind controls:PenPicker.LockedOpacity(ViewModel.CanChangeMarkerColor), Mode=OneWay}"
+            SelectedItem="{x:Bind ViewModel.SelectedMarkerSwatch, Mode=TwoWay}"
+            SelectionMode="Single">
+            <controls:MarkerSwatchPicker.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </controls:MarkerSwatchPicker.ItemsPanel>
+            <controls:MarkerSwatchPicker.ItemTemplate>
+                <DataTemplate x:DataType="vm:MarkerSwatch">
+                    <Grid
+                        Width="38"
+                        Height="38"
+                        ToolTipService.ToolTip="{x:Bind Name}">
+                        <Ellipse
+                            Margin="1"
+                            Stroke="{ThemeResource TextFillColorPrimaryBrush}"
+                            StrokeThickness="2"
+                            Visibility="{x:Bind IsSelected, Mode=OneWay}" />
+                        <controls:MarkerSwatchDot Color="{x:Bind Color}" />
+                    </Grid>
+                </DataTemplate>
+            </controls:MarkerSwatchPicker.ItemTemplate>
+        </controls:MarkerSwatchPicker>
+        <TextBlock
+            HorizontalAlignment="Center"
+            Foreground="{ThemeResource MutedTextBrush}"
+            Style="{StaticResource CaptionTextBlockStyle}"
+            Text="{markup:Localize Key=ProUnlockLink}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind ViewModel.IsMarkerColorLocked, Mode=OneWay}" />
+
+        <controls:MarkerSwatchPicker
+            x:Name="ThicknessPicker"
+            HorizontalAlignment="Center"
+            AutomationProperties.AutomationId="PenThicknessPicker"
+            AutomationProperties.Name="{markup:Localize Key=PenThickness}"
+            IsItemClickEnabled="False"
+            ItemContainerStyle="{StaticResource MarkerSwatchItemStyle}"
+            ItemsSource="{x:Bind ViewModel.Thicknesses}"
+            SelectedItem="{x:Bind ViewModel.SelectedThickness, Mode=TwoWay}"
+            SelectionMode="Single">
+            <controls:MarkerSwatchPicker.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" />
+                </ItemsPanelTemplate>
+            </controls:MarkerSwatchPicker.ItemsPanel>
+            <controls:MarkerSwatchPicker.ItemTemplate>
+                <DataTemplate x:DataType="vm:PenThicknessOption">
+                    <Grid
+                        Width="56"
+                        Height="34"
+                        ToolTipService.ToolTip="{x:Bind Name}">
+                        <Rectangle
+                            Margin="1"
+                            RadiusX="6"
+                            RadiusY="6"
+                            Stroke="{ThemeResource TextFillColorPrimaryBrush}"
+                            StrokeThickness="2"
+                            Visibility="{x:Bind IsSelected, Mode=OneWay}" />
+                        <Rectangle
+                            Width="30"
+                            Height="{x:Bind controls:PenPicker.SampleHeight(Thickness)}"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Fill="{ThemeResource MarkerBrush}" />
+                    </Grid>
+                </DataTemplate>
+            </controls:MarkerSwatchPicker.ItemTemplate>
+        </controls:MarkerSwatchPicker>
+    </StackPanel>
+</UserControl>

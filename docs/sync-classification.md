@@ -17,9 +17,9 @@ When you add a setting or a table, add it here first.
 | Android `planned-reminders.json` | app files | per device (what this device scheduled with the OS) |
 | `primary-enrollment` | `ISyncedSettings` | synced |
 | `custom-deleted:{programId}` | `ISyncedSettings` | synced |
-| `MarkerColor`, `CrossOffStyle`, `UnitSystem` | `ISyncedSettings` through `SyncedPersonalization` | synced |
+| `MarkerColor`, `CrossOffStyle`, `UnitSystem`, `PenThickness` | `ISyncedSettings` through `SyncedPersonalization` | synced |
 
-`MarkerColor`, `CrossOffStyle` and `UnitSystem` are still read and written through `IAppPreferences` (so callers did not change),
+`MarkerColor`, `CrossOffStyle`, `UnitSystem` and `PenThickness` are still read and written through `IAppPreferences` (so callers did not change),
 but `AppPreferences` hands them to `SyncedPersonalization`: reads come from memory, writes persist in order in the background,
 and `DataChangedMessage` reloads them after a sync pull. The first start after the upgrade moves the old per-device values
 into synced settings and removes the old keys.
