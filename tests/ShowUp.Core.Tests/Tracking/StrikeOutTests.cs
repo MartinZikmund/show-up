@@ -391,6 +391,86 @@ public sealed class StrikeOutTests
         _settings.Values.Should().NotContainKey(ActiveEnrollmentService.StruckOutShownPrefix + active.Id.ToString("D"));
     }
 
+    [TestMethod]
+    public async Task Reopen_NoNewCrossOnAStrikeDay_NeverReopens()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+        (await RowAsync(active.Id)).StrikesAtEnd.Should().Be("0;1;2");
+
+        // Much later, with a cross on a day that wasn't a strike: no evidence against the strikes.
+        _repository.AddCompletion(active.Id, new CompletedSession(5, 0, Guid.NewGuid(), _today.AddDays(5), CompletedAt: new(_today.AddDays(5).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero), OffsetMinutes: 0));
+        Advance(9);
+        await _service.StrikeOutAsync();
+
+        (await RowAsync(active.Id)).EndReason.Should().Be(EnrollmentEndReason.Failed);
+    }
+
+    [TestMethod]
+    public async Task Reopen_LateCrossOnAStrikeDay_IsNoEvidence()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+
+        // Day 1 crossed, but after its cut-off: still a strike.
+        _repository.AddCompletion(active.Id, new CompletedSession(1, 0, Guid.NewGuid(), _today.AddDays(2), CompletedAt: new(_today.AddDays(2).ToDateTime(new TimeOnly(15, 0)), TimeSpan.Zero), OffsetMinutes: 0));
+        await _service.StrikeOutAsync();
+
+        (await RowAsync(active.Id)).EndReason.Should().Be(EnrollmentEndReason.Failed);
+    }
+
+    [TestMethod]
+    public async Task Reopen_AnAddedFinishedProgramIsNotMovingOn()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+
+        // History tidying after the end: a program finished before the app (#102) is created ended, in the past.
+        var program = (await _catalog.GetProgramAsync("q"))!;
+        await _service.AddFinishedAsync(program, program.Tracks[0], _today.AddDays(-30), _today.AddDays(-25));
+        _repository.AddCompletion(active.Id, new CompletedSession(1, 0, Guid.NewGuid(), _today.AddDays(1), CompletedAt: new(_today.AddDays(1).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero), OffsetMinutes: 0));
+        await _service.StrikeOutAsync();
+
+        (await RowAsync(active.Id)).EndedAt.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task SetStrikes_OffIsAPause_TheDaysOffNeverCount()
+    {
+        var active = await StartAsync();
+        await _service.CrossAsync(active.Id, 0, 0);
+        Advance(1, hour: 9);
+        await _service.SetStrikesAsync(active.Id, on: false);
+
+        // Five days off, none crossed; then back on.
+        Advance(6, hour: 9);
+        await _service.SetStrikesAsync(active.Id, on: true);
+
+        var row = await RowAsync(active.Id);
+        row.StrikesSince.Should().Be(_today.AddDays(6), "back on counts from that day");
+        Advance(6, hour: 18);
+        (await _service.StrikeOutAsync()).Should().BeEmpty("the days while it was off never count");
+    }
+
+    [TestMethod]
+    public async Task SetStrikes_OffAndOn_DropsAStrictYesterdayBeforeNoon()
+    {
+        // Ruling: switching off and on again before noon lets an open yesterday go. Martin chose leniency.
+        var active = await StartAsync();
+        await _service.CrossAsync(active.Id, 0, 0);
+        Advance(2, hour: 11);
+
+        await _service.SetStrikesAsync(active.Id, on: false);
+        await _service.SetStrikesAsync(active.Id, on: true);
+        Advance(2, hour: 18);
+
+        var off = () => _service.SetStrikesAsync(active.Id, on: false);
+        await off.Should().NotThrowAsync("day 1 never became a strike, so it can still be switched off");
+    }
+
     private void Lapse()
     {
         _entitlements.IsPro = false;

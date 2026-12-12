@@ -220,9 +220,80 @@ public sealed class StrikeSyncTests
         (await laptop.Sim.Engine.CountPendingAsync("alice")).Should().Be(0);
     }
 
-    private Phone Device(string name, ShowUp.Core.Tests.Entitlements.FakeEntitlementService? entitlements = null)
+    [TestMethod]
+    public async Task WesternDevice_NeverReopensWithoutANewCross()
+    {
+        if (!TimeZoneInfo.TryFindSystemTimeZoneById("Europe/Prague", out var pragueZone))
+        {
+            Assert.Inconclusive("No Prague time zone on this machine.");
+        }
+
+        if (!TimeZoneInfo.TryFindSystemTimeZoneById("America/New_York", out var newYorkZone))
+        {
+            Assert.Inconclusive("No New York time zone on this machine.");
+        }
+
+        var prague = Device("prague", zone: pragueZone);
+        var newYork = Device("ny", zone: newYorkZone);
+        var program = (await _catalog.GetProgramAsync("s"))!;
+        var today = DateOnly.FromDateTime(prague.Sim.Clock.GetLocalNow().DateTime);
+        var active = await prague.Service.EnrollAsync(program, program.Tracks[0], today, TrackingMode.Strict, strikes: true);
+        await SyncAsync(prague);
+        await SyncAsync(newYork);
+
+        // Nobody crosses days 0-2. Day 2 (Dec 12) closes Dec 13 12:00 Prague = 11:00 UTC.
+        _world.Advance(new DateTimeOffset(2026, 12, 13, 11, 10, 0, TimeSpan.Zero) - _world.ServerClock.GetUtcNow());
+        await SyncAsync(prague);
+        (await prague.Service.StrikeOutAsync()).Should().Equal([active.Id]);
+        await SyncAsync(prague);
+        await SyncAsync(newYork);
+
+        // A day later, in New York, with a sync after the end. As of the end (06:10 there) day 2 hadn't closed, but there's no cross.
+        _world.Advance(TimeSpan.FromHours(30));
+        await SyncAsync(newYork);
+        await newYork.Service.StrikeOutAsync();
+
+        var row = (await newYork.Sim.Tracking.GetAllEnrollmentsAsync()).Single();
+        row.EndReason.Should().Be(EnrollmentEndReason.Failed, "no cross is no evidence");
+        row.StrikesAtEnd.Should().Be("0;1;2");
+    }
+
+    [TestMethod]
+    public async Task PhoneWithOnTimeCrosses_ReopensOnThePullThatBringsTheEnd()
+    {
+        var phone = Device("phone");
+        var laptop = Device("laptop");
+        var active = await StartAsync(phone);
+        await SyncAsync(phone);
+        await SyncAsync(laptop);
+        for (int day = 0; day < 3; day++)
+        {
+            await phone.Service.CrossAsync(active.Id, day, 0);
+            _world.Advance(TimeSpan.FromDays(1));
+        }
+
+        _world.Advance(TimeSpan.FromMinutes(10));
+        await SyncAsync(laptop);
+        (await laptop.Service.StrikeOutAsync()).Should().Equal([active.Id]);
+        await SyncAsync(laptop);
+
+        // Two hours later the phone pulls the end; its own crosses prove it wrong at once.
+        _world.Advance(TimeSpan.FromHours(2));
+        await SyncAsync(phone);
+        (await phone.Service.GetStruckOutAsync()).Should().BeNull("a program about to be reopened never offers Start again");
+        await phone.Service.StrikeOutAsync();
+
+        (await phone.Sim.Tracking.GetAllEnrollmentsAsync()).Single().EndedAt.Should().BeNull();
+    }
+
+    private Phone Device(string name, ShowUp.Core.Tests.Entitlements.FakeEntitlementService? entitlements = null, TimeZoneInfo? zone = null)
     {
         var sim = _world.AddDevice(name);
+        if (zone is not null)
+        {
+            sim.Clock.SetLocalTimeZone(zone);
+        }
+
         FakeSyncFreshness freshness = new();
         return new(sim, freshness, TestEnrollments.Create(sim.Tracking, _catalog, new WeakReferenceMessenger(), entitlements: entitlements, time: sim.Clock, freshness: freshness));
     }

@@ -221,6 +221,40 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
     }
 
     [TestMethod]
+    public async Task SetStrikes_OffCarriesThenOnCountsFromThatDay()
+    {
+        var repo = CreateRepository();
+        var e = await repo.EnrollAsync("p", 1, "t", _today, strikes: true);
+
+        await repo.SetStrikesAsync(e.Id, on: false, [1]);
+        var off = (await repo.GetActiveEnrollmentsAsync()).Single();
+        off.HasStrikes.Should().BeFalse();
+        off.StrikesCarried.Should().Be("1");
+
+        Time.Advance(TimeSpan.FromDays(4));
+        await repo.SetStrikesAsync(e.Id, on: true);
+
+        var on = (await repo.GetActiveEnrollmentsAsync()).Single();
+        on.StrikesSince.Should().Be(_today.AddDays(4));
+        on.StrikesCarried.Should().Be("1", "strikes from before the pause stay");
+    }
+
+    [TestMethod]
+    public async Task FailEnrollment_StoresTheStrikeDays_ReopenClearsThem()
+    {
+        var repo = CreateRepository();
+        var e = await repo.EnrollAsync("p", 1, "t", _today, strikes: true);
+
+        await repo.FailEnrollmentAsync(e.Id, [0, 2, 3]);
+        (await repo.GetAllEnrollmentsAsync()).Single().StrikesAtEnd.Should().Be("0;2;3");
+
+        await repo.ReopenFailedAsync(e.Id, [0, 3]);
+        var reopened = (await repo.GetActiveEnrollmentsAsync()).Single();
+        reopened.StrikesAtEnd.Should().BeNull();
+        reopened.StrikesCarried.Should().Be("0;3");
+    }
+
+    [TestMethod]
     public async Task SetMode_EndedEnrollment_Throws()
     {
         var (repo, e) = await EnrolledAsync();
