@@ -172,6 +172,145 @@ public sealed class StrikeOutTests
     }
 
     [TestMethod]
+    public async Task ProLapsedAWeekThenRenewed_TheReadOnlyDaysNeverStrike()
+    {
+        var older = await StartAsync("q");
+        var newer = await StartAsync();
+        await _service.SetPrimaryAsync(newer.Id);
+        await _service.CrossAsync(older.Id, 0, 0);
+        await _service.CrossAsync(newer.Id, 0, 0);
+        Lapse();
+
+        await _service.StrikeOutAsync();
+        (await RowAsync(older.Id)).StrikesPausedOn.Should().Be(_today);
+
+        // A week without crossing the read-only program, then Pro is back.
+        Advance(7);
+        (await _service.StrikeOutAsync()).Should().NotContain(older.Id);
+        Renew();
+        (await _service.StrikeOutAsync()).Should().BeEmpty();
+
+        var row = await RowAsync(older.Id);
+        row.EndedAt.Should().BeNull();
+        row.StrikesPausedOn.Should().BeNull();
+        row.StrikesSince.Should().Be(_today.AddDays(7));
+        (await _service.StrikeOutAsync()).Should().BeEmpty("renewing doesn't strike out a second program for its read-only days");
+    }
+
+    [TestMethod]
+    public async Task ProLapsed_StrikesFromBeforeTheLapseAreKept()
+    {
+        var older = await StartAsync("q");
+        var newer = await StartAsync();
+        await _service.SetPrimaryAsync(newer.Id);
+        Advance(2);
+
+        // Days 0 and 1 of the older program are strikes when it goes read-only.
+        Lapse();
+        await _service.StrikeOutAsync();
+        (await RowAsync(older.Id)).StrikesCarried.Should().Be("0;1");
+
+        Advance(4);
+        Renew();
+        await _service.StrikeOutAsync();
+        (await RowAsync(older.Id)).EndedAt.Should().BeNull("two strikes carried, none since");
+
+        // One more miss after the renewal is the third.
+        Advance(5);
+        (await _service.StrikeOutAsync()).Should().Contain(older.Id);
+    }
+
+    [TestMethod]
+    public async Task RevivedAfterStartAgain_IsEndedAgainEvenReadOnly()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+        var again = await _service.StartAgainAsync(active.Id);
+        await _service.SetPrimaryAsync(again.Id);
+
+        // A stale edit from another device made the struck-out row active again (last writer wins), and Pro lapsed.
+        var row = await RowAsync(active.Id);
+        row.EndedAt = null;
+        row.EndReason = null;
+        Lapse();
+
+        await _service.StrikeOutAsync();
+
+        (await RowAsync(active.Id)).EndReason.Should().Be(EnrollmentEndReason.Failed);
+        (await _service.GetAllAsync()).Should().ContainSingle().Which.Id.Should().Be(again.Id);
+    }
+
+    [TestMethod]
+    public async Task StrikeOut_SyncNotSinceTheThirdCutOff_Waits()
+    {
+        FakeSyncFreshness freshness = new() { LastPassStartedAt = new DateTimeOffset(_today.ToDateTime(new TimeOnly(10, 0)), TimeSpan.Zero) };
+        var service = TestEnrollments.Create(_repository, _catalog, _messenger, _settings, _entitlements, _preferences, freshness: freshness);
+        var program = (await _catalog.GetProgramAsync("s"))!;
+        var active = await service.EnrollAsync(program, program.Tracks[0], _today, TrackingMode.Strict, strikes: true);
+        Advance(3);
+
+        (await service.StrikeOutAsync()).Should().BeEmpty("the last pass started before day 2 closed");
+
+        // The third strike (day 2) closed at noon on day 3; a pass starting at 12:00 is enough.
+        freshness.Synced(new DateTimeOffset(_today.AddDays(3).ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero));
+        (await service.StrikeOutAsync()).Should().Equal(active.Id);
+    }
+
+    [TestMethod]
+    public async Task StrikeOut_SignedOut_DecidesOnLocalData()
+    {
+        var service = TestEnrollments.Create(_repository, _catalog, _messenger, _settings, _entitlements, _preferences, freshness: new FakeSyncFreshness { Applies = false });
+        var program = (await _catalog.GetProgramAsync("s"))!;
+        var active = await service.EnrollAsync(program, program.Tracks[0], _today, TrackingMode.Strict, strikes: true);
+        Advance(3);
+
+        (await service.StrikeOutAsync()).Should().Equal(active.Id);
+    }
+
+    [TestMethod]
+    public async Task Reopen_FewerThanThreeAfterAll_ReopensAndLetsTheMomentShowAgainLater()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+        await _service.MarkStruckOutShownAsync(active.Id, startedAgain: false);
+
+        // A cross made on time on another device arrives: day 1 was done after all.
+        _repository.AddCompletion(active.Id, new CompletedSession(1, 0, Guid.NewGuid(), _today.AddDays(1), CompletedAt: new(_today.AddDays(1).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero), OffsetMinutes: 0));
+        await _service.StrikeOutAsync();
+
+        (await RowAsync(active.Id)).EndedAt.Should().BeNull();
+        _settings.Values[ActiveEnrollmentService.StruckOutShownPrefix + active.Id.ToString("D")].Should().Be(ActiveEnrollmentService.StruckOutReopened);
+    }
+
+    [TestMethod]
+    public async Task Reopen_StartAgainTakenButNotSyncedYet_StaysEnded()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+        await _settings.SetAsync(ActiveEnrollmentService.StruckOutShownPrefix + active.Id.ToString("D"), ActiveEnrollmentService.StruckOutStartedAgain);
+        _repository.AddCompletion(active.Id, new CompletedSession(1, 0, Guid.NewGuid(), _today.AddDays(1), CompletedAt: new(_today.AddDays(1).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero), OffsetMinutes: 0));
+
+        await _service.StrikeOutAsync();
+
+        (await RowAsync(active.Id)).EndReason.Should().Be(EnrollmentEndReason.Failed);
+    }
+
+    private void Lapse()
+    {
+        _entitlements.IsPro = false;
+        _service.Invalidate();
+    }
+
+    private void Renew()
+    {
+        _entitlements.IsPro = true;
+        _service.Invalidate();
+    }
+
+    [TestMethod]
     public async Task SetStrikes_OnLater_CountsOnlyFromThatDay()
     {
         var active = await StartAsync(strikes: false);

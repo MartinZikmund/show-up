@@ -344,6 +344,9 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         return Task.CompletedTask;
     }
 
+    /// <summary>A completion as a sync pull brings it in.</summary>
+    public void AddCompletion(Guid enrollmentId, CompletedSession completion) => _completions.Add((enrollmentId, completion));
+
     private IEnumerable<CompletedSession> Of(Guid enrollmentId) => _completions.Where(c => c.Enrollment == enrollmentId).Select(c => c.Completion);
 }
 
@@ -384,7 +387,8 @@ internal static class TestEnrollments
         ISyncedSettings? settings = null,
         ShowUp.Core.Entitlements.IEntitlementService? entitlements = null,
         ShowUp.Services.Settings.IAppPreferences? preferences = null,
-        TimeProvider? time = null) =>
+        TimeProvider? time = null,
+        ShowUp.Core.Sync.ISyncFreshness? freshness = null) =>
         new(
             repository,
             catalog,
@@ -393,5 +397,16 @@ internal static class TestEnrollments
             entitlements ?? new ShowUp.Core.Tests.Entitlements.FakeEntitlementService { IsPro = true },
             messenger,
             time ?? (repository as FakeTrackingRepository)?.Time ?? TimeProvider.System,
-            Microsoft.Extensions.Logging.Abstractions.NullLogger<ActiveEnrollmentService>.Instance);
+            Microsoft.Extensions.Logging.Abstractions.NullLogger<ActiveEnrollmentService>.Instance,
+            freshness);
+}
+
+/// <summary>A device's sync freshness, moved by the test: <see cref="Synced"/> records a pass that started then.</summary>
+internal sealed class FakeSyncFreshness : ShowUp.Core.Sync.ISyncFreshness
+{
+    public bool Applies { get; set; } = true;
+
+    public DateTimeOffset? LastPassStartedAt { get; set; }
+
+    public void Synced(DateTimeOffset started) => LastPassStartedAt = started;
 }

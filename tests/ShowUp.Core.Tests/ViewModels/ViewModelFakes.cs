@@ -28,10 +28,13 @@ internal sealed class FakeCrossMoment : ICrossMoment
 
     public List<CrossMomentDrawRequest> DrawRequests { get; } = [];
 
+    /// <summary>When set, a shown moment stays up until it completes (the user dismisses it).</summary>
+    public TaskCompletionSource? Hold { get; set; }
+
     public Task ShowAsync(CrossMomentInfo info)
     {
         Shown.Add(info);
-        return Task.CompletedTask;
+        return Hold?.Task ?? Task.CompletedTask;
     }
 
     /// <summary>Runs while the user is "drawing", e.g. to let the clock pass a cut-off.</summary>

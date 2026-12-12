@@ -166,11 +166,20 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
     /// <summary>What the next <see cref="StrikeOutAsync"/> ends.</summary>
     public List<Guid> StrikeOuts { get; } = [];
 
-    public int StrikeOutCalls { get; private set; }
+    private int _strikeOutCalls;
+
+    public int StrikeOutCalls => Volatile.Read(ref _strikeOutCalls);
+
+    public Exception? StrikeOutFailure { get; set; }
 
     public Task<IReadOnlyList<Guid>> StrikeOutAsync()
     {
-        StrikeOutCalls++;
+        Interlocked.Increment(ref _strikeOutCalls);
+        if (StrikeOutFailure is not null)
+        {
+            return Task.FromException<IReadOnlyList<Guid>>(StrikeOutFailure);
+        }
+
         List<Guid> ended = [.. StrikeOuts];
         StrikeOuts.Clear();
         All.RemoveAll(e => ended.Contains(e.Id));

@@ -246,6 +246,10 @@ public class MigrationsTests : StorageTestBase
             (await connection.ExecuteScalarAsync<int>("PRAGMA user_version")).Should().Be(9);
             (await connection.ExecuteScalarAsync<int>("""SELECT "Mode" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().Be(1);
             (await connection.ExecuteScalarAsync<int?>("""SELECT "StrikesSinceDayNumber" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().BeNull();
+            (await connection.ExecuteScalarAsync<int?>("""SELECT "StrikesPausedOnDayNumber" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().BeNull();
+            (await connection.ExecuteScalarAsync<string?>("""SELECT "StrikesCarried" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().BeNull();
+            (await connection.ExecuteScalarAsync<int?>("""SELECT "WeekStart" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().BeNull("older programs fall back to the culture");
+            (await connection.ExecuteScalarAsync<int>("""SELECT COUNT(*) FROM pragma_table_info('CompletionEntity') WHERE name = 'CompletedOffsetMinutes'""")).Should().Be(1);
         }
         finally
         {

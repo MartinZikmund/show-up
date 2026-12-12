@@ -1,6 +1,7 @@
 using System.Globalization;
 using AwesomeAssertions;
 using Microsoft.Extensions.Time.Testing;
+using ShowUp.Core.Storage;
 using ShowUp.Core.Tracking;
 
 namespace ShowUp.Core.Tests.Tracking;
@@ -278,6 +279,78 @@ public class StrikeCalculatorTests
         var rules = TrackingRules.For(new ModeTimeline(TrackingMode.Strict, []), time, CultureInfo.GetCultureInfo("cs-CZ"), day);
 
         StrikeCalculator.Of([Status(0, day, 'x')], [cross], rules).Count.Should().Be(expected);
+    }
+
+    [TestMethod]
+    [DataRow(11, 30, 0)]
+    [DataRow(12, 1, 1)]
+    public void Of_CrossedInNewYork_IsJudgedOnNewYorkTimeWhereverItsCounted(int hour, int minute, int expected)
+    {
+        // Crossed at 11:30 or 12:01 the next day in New York (UTC-5), counted on a device in Prague.
+        var nextDay = Day(1).ToDateTime(new TimeOnly(hour, minute));
+        CompletedSession cross = new(0, 0, Guid.NewGuid(), Day(1), CompletedAt: new DateTimeOffset(nextDay, TimeSpan.FromHours(-5)), OffsetMinutes: -300);
+        TrackingRules prague = new(new(TrackingMode.Strict, []), Day(3).ToDateTime(new TimeOnly(9, 0)), DayOfWeek.Monday, Day(0));
+
+        StrikeCalculator.Of([Status(0, Day(0), 'x')], [cross], prague).Count.Should().Be(expected);
+    }
+
+    [TestMethod]
+    [DataRow(1, 0)]
+    [DataRow(2, 1)]
+    public void Of_CrossWithoutAnOffset_InTimeWhenMadeByTheNextDay(int crossedOn, int expected)
+    {
+        // Rows from before offsets were stored get the benefit of the doubt.
+        CompletedSession cross = new(0, 0, Guid.NewGuid(), Day(crossedOn), CompletedAt: new DateTimeOffset(Day(crossedOn).ToDateTime(new TimeOnly(23, 0)), TimeSpan.Zero));
+
+        StrikeCalculator.Of([Status(0, Day(0), 'x')], [cross], Strict(3)).Count.Should().Be(expected);
+    }
+
+    [TestMethod]
+    [DataRow("cs-CZ")]
+    [DataRow("en-US")]
+    public void Of_StoredWeekStart_EveryCultureCountsAlike(string culture)
+    {
+        // Day 5 is a Sunday, day 6 a Monday. Monday weeks (stored): one graced miss in each week, no strike.
+        DateOnly sunday = new(2026, 12, 6);
+        DayStatus[] days = [Status(0, sunday, '.'), Status(1, sunday.AddDays(1), '.')];
+        EnrollmentEntity enrollment = new() { Mode = TrackingMode.Lenient, StartDate = sunday, StrikesSince = sunday, WeekStart = DayOfWeek.Monday };
+        FakeTimeProvider time = new(new DateTimeOffset(sunday.AddDays(3).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero));
+        time.SetLocalTimeZone(TimeZoneInfo.Utc);
+
+        var rules = TrackingRules.For(enrollment, time, CultureInfo.GetCultureInfo(culture));
+
+        StrikeCalculator.Of(days, [], rules).Count.Should().Be(0);
+        StreakCalculator.Walk(days, rules).Count(d => d.Outcome == DayOutcome.Graced).Should().Be(2, "the streak's grace agrees");
+    }
+
+    [TestMethod]
+    public void Of_NoStoredWeekStart_FallsBackToTheCulture()
+    {
+        DateOnly sunday = new(2026, 12, 6);
+        DayStatus[] days = [Status(0, sunday, '.'), Status(1, sunday.AddDays(1), '.')];
+        EnrollmentEntity enrollment = new() { Mode = TrackingMode.Lenient, StartDate = sunday, StrikesSince = sunday };
+        FakeTimeProvider time = new(new DateTimeOffset(sunday.AddDays(3).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero));
+        time.SetLocalTimeZone(TimeZoneInfo.Utc);
+
+        StrikeCalculator.Of(days, [], TrackingRules.For(enrollment, time, CultureInfo.GetCultureInfo("en-US"))).Count.Should().Be(1, "Sunday weeks: one week, two misses");
+    }
+
+    [TestMethod]
+    public void Of_Paused_DaysWhileReadOnlyNeverCount()
+    {
+        StrikeState state = new(Day(0), PausedOn: Day(2), Carried: [1]);
+        TrackingRules rules = new(new(TrackingMode.Strict, []), Day(6).ToDateTime(new TimeOnly(18, 0)), DayOfWeek.Monday, state);
+
+        StrikeCalculator.Of(Days("x.....x"), Crosses("x.....x"), rules).Days.Select(d => d.DayIndex).Should().Equal(1);
+    }
+
+    [TestMethod]
+    public void Of_Resumed_CarriedStrikesStayAndNewOnesAdd()
+    {
+        StrikeState state = new(Day(4), Carried: [1]);
+        TrackingRules rules = new(new(TrackingMode.Strict, []), Day(6).ToDateTime(new TimeOnly(18, 0)), DayOfWeek.Monday, state);
+
+        StrikeCalculator.Of(Days("x.....x"), Crosses("x.....x"), rules).Days.Select(d => d.DayIndex).Should().Equal(1, 4, 5);
     }
 
     [TestMethod]

@@ -858,6 +858,38 @@ public sealed class ProgramCalendarViewModelTests
     }
 
     [TestMethod]
+    public async Task Refresh_StrikeOutFails_StillShowsTheCalendar()
+    {
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-1), TrackingMode.Strict, "run", "run", "run");
+        _counting!.FailStrikeOut = true;
+        await _service!.CrossAsync(_enrollmentId, 1, 0);
+
+        var refresh = () => viewModel.RefreshAsync();
+
+        await refresh.Should().NotThrowAsync();
+        Day(viewModel, 1).IsComplete.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task StruckOutMoment_MarkedOnlyOnceDismissed()
+    {
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
+        _crossMoment.Hold = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        _time.Advance(TimeSpan.FromHours(2.5));
+
+        await viewModel.RefreshAsync();
+        _settings.Values.Should().NotContainKey(ActiveEnrollmentService.StruckOutShownPrefix + _enrollmentId.ToString("D"), "still on screen");
+
+        _crossMoment.Hold.SetResult();
+        for (int i = 0; i < 100 && !_settings.Values.ContainsKey(ActiveEnrollmentService.StruckOutShownPrefix + _enrollmentId.ToString("D")); i++)
+        {
+            await Task.Delay(10);
+        }
+
+        _settings.Values[ActiveEnrollmentService.StruckOutShownPrefix + _enrollmentId.ToString("D")].Should().Be(ActiveEnrollmentService.StruckOutSeen);
+    }
+
+    [TestMethod]
     public async Task UncrossLast_DayStillOpen_IsNoStrike()
     {
         var viewModel = await LoadStrikesAsync(_today, TrackingMode.Strict, "run", "run");
@@ -1063,7 +1095,10 @@ public sealed class ProgramCalendarViewModelTests
 
         public Task SetStrikesAsync(Guid enrollmentId, bool on) => Write(() => inner.SetStrikesAsync(enrollmentId, on));
 
-        public Task<IReadOnlyList<Guid>> StrikeOutAsync() => inner.StrikeOutAsync();
+        public bool FailStrikeOut { get; set; }
+
+        public Task<IReadOnlyList<Guid>> StrikeOutAsync() =>
+            FailStrikeOut ? Task.FromException<IReadOnlyList<Guid>>(new InvalidOperationException("Database locked.")) : inner.StrikeOutAsync();
 
         public Task<int> StrikesAfterUncrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex) =>
             inner.StrikesAfterUncrossAsync(enrollmentId, dayIndex, sessionIndex);

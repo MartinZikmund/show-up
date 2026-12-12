@@ -164,6 +164,32 @@ public sealed class SyncEngineTests
     }
 
     [TestMethod]
+    [DataRow(3, null, null)]
+    [DataRow(null, 7, null)]
+    [DataRow(null, null, 2000)]
+    public async Task Server_RefusesWhatTheCheckConstraintsRefuse(int? endReason, int? weekStart, int? offset)
+    {
+        var rest = _world.Server.ClientFor(() => "alice");
+        EnrollmentRow enrollment = new()
+        {
+            Id = Guid.NewGuid(), UserId = "alice", DeviceId = "d", CreatedAt = SyncWorld.Start, UpdatedAt = SyncWorld.Start,
+            ProgramId = "p", ProgramRevision = 1, TrackId = "t",
+            EndReason = (EnrollmentEndReason?)endReason, WeekStart = (DayOfWeek?)weekStart,
+        };
+        CompletionRow completion = new()
+        {
+            Id = Guid.NewGuid(), UserId = "alice", DeviceId = "d", CreatedAt = SyncWorld.Start, UpdatedAt = SyncWorld.Start,
+            EnrollmentId = enrollment.Id, CompletedAt = SyncWorld.Start, CompletedOffsetMinutes = offset,
+        };
+
+        Func<Task> act = offset is null
+            ? () => rest.UpsertAsync("enrollments", [enrollment], SyncJsonContext.Default.EnrollmentRow)
+            : () => rest.UpsertAsync("completions", [completion], SyncJsonContext.Default.CompletionRow);
+
+        (await act.Should().ThrowAsync<SupabaseException>()).Which.ErrorCode.Should().Be("23514");
+    }
+
+    [TestMethod]
     public async Task Sync_BackfilledCross_ArrivesBackfilled()
     {
         var (phone, laptop, enrollment) = await TwoDevicesWithEnrollmentAsync();
