@@ -1895,4 +1895,55 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   <data name="CrossMomentAchievementFormat" xml:space="preserve">
     <value>Nový odznak: {0}</value>
   </data>
+  <data name="TrackingStrikes" xml:space="preserve">
+    <value>T&#345;ikr&#225;t a dost</value>
+  </data>
+  <data name="TrackingStrikesDescription" xml:space="preserve">
+    <value>T&#345;i zme&#353;kan&#233; tr&#233;ninkov&#233; dny program ukon&#269;&#237;. Zme&#353;kan&#253; den se po&#269;&#237;t&#225;, a&#382; se uzav&#345;e; v m&#237;rn&#233;m re&#382;imu nap&#345;ed padne t&#253;denn&#237; omluven&#253; den. Dny volna se nepo&#269;&#237;taj&#237; nikdy.</value>
+  </data>
+  <data name="TrackingStrikesLocked" xml:space="preserve">
+    <value>U&#382; m&#225;te jedno zav&#225;h&#225;n&#237;, tak&#382;e pravidlo z&#367;st&#225;v&#225; pro tento program zapnut&#233;.</value>
+  </data>
+  <data name="StrikesCounterFormat" xml:space="preserve">
+    <value>Zav&#225;h&#225;n&#237;: {0} ze 3</value>
+  </data>
+  <data name="StrikesWarningTitle" xml:space="preserve">
+    <value>Dv&#283; zav&#225;h&#225;n&#237;</value>
+  </data>
+  <data name="StrikesWarningStrict" xml:space="preserve">
+    <value>Je&#353;t&#283; jeden zme&#353;kan&#253; tr&#233;ninkov&#253; den a program skon&#269;&#237;.</value>
+  </data>
+  <data name="StrikesWarningLenient" xml:space="preserve">
+    <value>Je&#353;t&#283; jeden zme&#353;kan&#253; tr&#233;ninkov&#253; den a program skon&#269;&#237;. Kdy&#382; zme&#353;kan&#253; den dodate&#269;n&#283; od&#353;krtnete, jeho zav&#225;h&#225;n&#237; zmiz&#237;.</value>
+  </data>
+  <data name="CalendarDayStrikeFormat" xml:space="preserve">
+    <value>zav&#225;h&#225;n&#237; {0} ze 3</value>
+  </data>
+  <data name="UncrossStrikeConfirmFormat" xml:space="preserve">
+    <value>Den {0}: {1} se vr&#225;t&#237; mezi nehotov&#233; a den bude zav&#225;h&#225;n&#237; {2} ze 3.</value>
+  </data>
+  <data name="UncrossStrikeOutConfirmFormat" xml:space="preserve">
+    <value>Den {0}: {1} se vr&#225;t&#237; mezi nehotov&#233;. To je t&#345;et&#237; zav&#225;h&#225;n&#237;: program skon&#269;&#237;.</value>
+  </data>
+  <data name="DayDetailUncrossStrikeFormat" xml:space="preserve">
+    <value>Zru&#353;en&#237;m od&#353;krtnut&#237; bude den zav&#225;h&#225;n&#237; {0} ze 3.</value>
+  </data>
+  <data name="DayDetailUncrossStrikeOut" xml:space="preserve">
+    <value>Zru&#353;en&#237; od&#353;krtnut&#237; je t&#345;et&#237; zav&#225;h&#225;n&#237;: program skon&#269;&#237;.</value>
+  </data>
+  <data name="StruckOutTitle" xml:space="preserve">
+    <value>T&#345;ikr&#225;t a dost</value>
+  </data>
+  <data name="StruckOutMessage" xml:space="preserve">
+    <value>T&#345;i zme&#353;kan&#233; tr&#233;ninkov&#233; dny tento program ukon&#269;ily. V&#353;e, co jste od&#353;krtli, z&#367;st&#225;v&#225; v Historii. Za&#269;n&#283;te znovu od 1. dne, a&#382; budete cht&#237;t.</value>
+  </data>
+  <data name="StruckOutStartAgain" xml:space="preserve">
+    <value>Za&#269;&#237;t znovu</value>
+  </data>
+  <data name="HistoryStatusStruckOut" xml:space="preserve">
+    <value>T&#345;ikr&#225;t a dost</value>
+  </data>
+  <data name="HistoryStruckOutDayFormat" xml:space="preserve">
+    <value>Skon&#269;il {0}. den z {1}</value>
+  </data>
 </root>

@@ -72,6 +72,28 @@
                             Style="{StaticResource BodyStrongTextBlockStyle}"
                             TextTrimming="CharacterEllipsis"
                             TextWrapping="Wrap" />
+                        <!--  Struck out: the three strikes, big, where a cross would be  -->
+                        <StackPanel
+                            x:Name="StrikeDots"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            AutomationProperties.AccessibilityView="Raw"
+                            Orientation="Horizontal"
+                            Spacing="12"
+                            Visibility="Collapsed">
+                            <Ellipse
+                                Width="32"
+                                Height="32"
+                                Fill="{ThemeResource StrikeBrush}" />
+                            <Ellipse
+                                Width="32"
+                                Height="32"
+                                Fill="{ThemeResource StrikeBrush}" />
+                            <Ellipse
+                                Width="32"
+                                Height="32"
+                                Fill="{ThemeResource StrikeBrush}" />
+                        </StackPanel>
                         <controls:MarkerCrossControl
                             x:Name="Cross"
                             AnimateChanges="False"
@@ -188,6 +210,15 @@
                                     Asset="PartyPopper"
                                     Playback="Once" />
                             </Border>
+                            <!--  "Struck out": calm, no party popper, no paper bits  -->
+                            <TextBlock
+                                x:Name="StruckOutText"
+                                HorizontalAlignment="Center"
+                                AutomationProperties.AccessibilityView="Raw"
+                                Style="{StaticResource SectionHeaderTextBlockStyle}"
+                                TextAlignment="Center"
+                                TextWrapping="Wrap"
+                                Visibility="Collapsed" />
                             <TextBlock
                                 x:Name="MilestoneText"
                                 HorizontalAlignment="Center"
@@ -288,6 +319,15 @@
                             Click="KeepOpenButton_Click"
                             Content="{markup:Localize Key=FinishProgramLater}" />
                     </StackPanel>
+                    <!--  Struck out waits too; its one offer is to start again from day 1  -->
+                    <Button
+                        x:Name="StartAgainButton"
+                        HorizontalAlignment="Center"
+                        AutomationProperties.AutomationId="CrossMomentStartAgainButton"
+                        Click="StartAgainButton_Click"
+                        Content="{markup:Localize Key=StruckOutStartAgain}"
+                        Style="{StaticResource AccentButtonStyle}"
+                        Visibility="Collapsed" />
                 </StackPanel>
             </ScrollViewer>
             <controls:ConfettiBurst x:Name="Confetti" Ink="{ThemeResource MarkerBrush}" />

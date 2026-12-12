@@ -288,6 +288,24 @@ public sealed class HistoryViewModelTests
     }
 
     [TestMethod]
+    public async Task StruckOut_ShowsHonestlyWithTheDayItEnded()
+    {
+        var failed = await _repository.EnrollAsync("old", 1, "t", _today.AddDays(-5));
+        failed.Mode = TrackingMode.Strict;
+        failed.StrikesSince = _today.AddDays(-5);
+        await _repository.CrossSessionAsync(failed.Id, 0, 0, _today.AddDays(-5));
+        await _repository.FailEnrollmentAsync(failed.Id);
+        var viewModel = Create();
+
+        await viewModel.LoadAsync();
+
+        var program = viewModel.Programs.Should().ContainSingle().Subject;
+        program.Status.Should().Be(HistoryStatus.StruckOut);
+        program.StatusText.Should().Be("HistoryStatusStruckOut");
+        program.ProgressText.Should().Be("HistoryStruckOutDayFormat(4,7)", "days 1-3 missed, the third strike was day 4");
+    }
+
+    [TestMethod]
     public async Task Free_WithSeveralActive_ShowsTheNewestUntilAPrimaryIsChosen()
     {
         _entitlements.IsPro = false;

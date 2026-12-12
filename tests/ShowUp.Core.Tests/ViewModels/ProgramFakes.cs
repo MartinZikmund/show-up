@@ -177,6 +177,11 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
         return Task.FromResult<IReadOnlyList<Guid>>(ended);
     }
 
+    /// <summary>What <see cref="StrikesAfterUncrossAsync"/> answers for any session.</summary>
+    public int StrikesAfterUncross { get; set; }
+
+    public Task<int> StrikesAfterUncrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex) => Task.FromResult(StrikesAfterUncross);
+
     /// <summary>Handed out once by <see cref="TakeStruckOutAsync"/>.</summary>
     public StruckOutProgram? StruckOut { get; set; }
 

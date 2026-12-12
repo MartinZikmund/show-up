@@ -780,6 +780,164 @@ public sealed class ProgramCalendarViewModelTests
         Day(viewModel, 0).IsLocked.Should().BeTrue();
     }
 
+    [TestMethod]
+    public async Task Strikes_Off_HidesTheCounter()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-3), "run", "run", "run", "run");
+
+        viewModel.HasStrikes.Should().BeFalse();
+        viewModel.StrikeCount.Should().Be(0);
+        Day(viewModel, 1).IsStruck.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task Strikes_TwoStrictMisses_CountMarkTheDaysAndWarn()
+    {
+        // 10:00: days 0 and 1 are closed, yesterday (day 2) is still open until noon.
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
+
+        viewModel.HasStrikes.Should().BeTrue();
+        viewModel.StrikeCount.Should().Be(2);
+        viewModel.StrikesText.Should().Be("StrikesCounterFormat(2)");
+        viewModel.ShowStrikeWarning.Should().BeTrue();
+        viewModel.StrikeWarningMessage.Should().Be("StrikesWarningStrict");
+        Day(viewModel, 0).StrikeNumber.Should().Be(1);
+        Day(viewModel, 1).StrikeNumber.Should().Be(2);
+        Day(viewModel, 2).IsStruck.Should().BeFalse();
+        Day(viewModel, 1).AutomationName.Should().Contain("CalendarDayStrikeFormat(2)");
+    }
+
+    [TestMethod]
+    public async Task Strikes_ThirdClosesAtNoon_StrikesOutAndShowsTheMomentOnce()
+    {
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
+        _time.Advance(TimeSpan.FromHours(2.5));
+
+        await viewModel.RefreshAsync();
+        await viewModel.RefreshAsync();
+
+        (await _repository.GetAllEnrollmentsAsync()).Single().EndReason.Should().Be(EnrollmentEndReason.Failed);
+        var moment = _crossMoment.Shown.Should().ContainSingle().Subject;
+        moment.IsStruckOut.Should().BeTrue();
+        moment.DayNumber.Should().Be(3);
+        moment.StrokesAfter.Should().Be(0, "nothing is drawn");
+        viewModel.ShowEmptyState.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task StruckOut_StartAgain_StartsItAgainFromToday()
+    {
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
+        _time.Advance(TimeSpan.FromHours(2.5));
+        await viewModel.RefreshAsync();
+        var failedId = _enrollmentId;
+
+        await _crossMoment.Shown.Single().StartAgain!();
+
+        var again = (await _repository.GetActiveEnrollmentsAsync()).Should().ContainSingle().Subject;
+        again.Id.Should().Be(EnrollmentIds.RestartOf(failedId));
+        again.StartDate.Should().Be(_today);
+        again.Mode.Should().Be(TrackingMode.Strict);
+        viewModel.HasEnrollment.Should().BeTrue();
+        viewModel.StrikeCount.Should().Be(0);
+        _crossMoment.Shown.Should().ContainSingle("the started-again program has nothing to show");
+    }
+
+    [TestMethod]
+    public async Task UncrossLast_WouldStrike_SaysWhichStrike()
+    {
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
+        await _repository.CrossSessionAsync(_enrollmentId, 0, 0, _today.AddDays(-3));
+        await _repository.CrossSessionAsync(_enrollmentId, 1, 0, _today.AddDays(-2));
+        await viewModel.RefreshAsync();
+        viewModel.StrikeCount.Should().Be(0);
+
+        await viewModel.UncrossLastCommand.ExecuteAsync(Day(viewModel, 0));
+
+        _confirmation.Messages.Should().ContainSingle().Which.Should().Be("UncrossStrikeConfirmFormat(1,Run,1)");
+        viewModel.StrikeCount.Should().Be(1);
+    }
+
+    [TestMethod]
+    public async Task UncrossLast_IntoTheThird_SaysItEndsAndStrikesOut()
+    {
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-4), TrackingMode.Strict, [2], "run", "run", "run", "run", "run");
+        viewModel.StrikeCount.Should().Be(2);
+
+        await viewModel.UncrossLastCommand.ExecuteAsync(Day(viewModel, 2));
+
+        _confirmation.Messages.Should().ContainSingle().Which.Should().StartWith("UncrossStrikeOutConfirmFormat");
+        (await _repository.GetAllEnrollmentsAsync()).Single().EndReason.Should().Be(EnrollmentEndReason.Failed);
+        _crossMoment.Shown.Should().ContainSingle().Which.IsStruckOut.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task UncrossLast_Denied_DoesNotStrike()
+    {
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-4), TrackingMode.Strict, [2], "run", "run", "run", "run", "run");
+        _confirmation.Result = ConfirmationResult.Denied;
+
+        await viewModel.UncrossLastCommand.ExecuteAsync(Day(viewModel, 2));
+
+        (await _repository.GetActiveEnrollmentsAsync()).Should().ContainSingle();
+        _crossMoment.Shown.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task ChangeMode_TurnStrikesOn_CountsFromToday()
+    {
+        _prompts.StrikesAnswer = true;
+        var viewModel = await LoadAsync(_today.AddDays(-3), "run", "run", "run", "run");
+
+        await viewModel.ChangeModeCommand.ExecuteAsync(null);
+
+        _prompts.CanTurnOffStrikes.Should().BeTrue();
+        viewModel.HasStrikes.Should().BeTrue();
+        viewModel.StrikeCount.Should().Be(0, "misses before it was on don't count");
+        (await _repository.GetActiveEnrollmentsAsync()).Single().StrikesSince.Should().Be(_today);
+    }
+
+    [TestMethod]
+    public async Task ChangeMode_WithAStrike_CantTurnStrikesOff()
+    {
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-2), TrackingMode.Strict, "run", "run", "run");
+
+        await viewModel.ChangeModeCommand.ExecuteAsync(null);
+
+        _prompts.CanTurnOffStrikes.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task Strikes_LenientWarning_SaysACrossTakesItBack()
+    {
+        // Day 0 uses the week's grace; days 1 and 2 are strikes (one week whichever day it starts on).
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Lenient, "run", "run", "run", "run", "run");
+
+        viewModel.StrikeCount.Should().Be(2);
+        viewModel.StrikeWarningMessage.Should().Be("StrikesWarningLenient");
+    }
+
+    private Task<ProgramCalendarViewModel> LoadStrikesAsync(DateOnly start, TrackingMode mode, params string[] days) =>
+        LoadStrikesAsync(start, mode, [], days);
+
+    private async Task<ProgramCalendarViewModel> LoadStrikesAsync(DateOnly start, TrackingMode mode, int[] crossed, params string[] days)
+    {
+        var program = TestCatalog.Program("p", 1, days);
+        var viewModel = CreateViewModel(new FakeCatalogService(program));
+        var enrollment = await _repository.EnrollAsync("p", 1, "t", start);
+        // Chosen on the start date: that mode and three strikes all along.
+        enrollment.Mode = mode;
+        enrollment.StrikesSince = start;
+        _enrollmentId = enrollment.Id;
+        foreach (var day in crossed)
+        {
+            await _repository.CrossSessionAsync(_enrollmentId, day, 0, start.AddDays(day));
+        }
+
+        await viewModel.LoadAsync();
+        return viewModel;
+    }
+
     private async Task<ProgramCalendarViewModel> LoadStrictAsync(DateOnly start, params string[] days)
     {
         var program = TestCatalog.Program("p", 1, days);
@@ -813,6 +971,7 @@ public sealed class ProgramCalendarViewModelTests
             _time,
             messenger,
             new CrossingCoordinator(_preferences, _crossMoment, new FakeMarkingFeedback(), _counting, new StubJournalService(), _journalDialogs, new ShowUp.Core.Tests.Achievements.FakeAchievementService(), Microsoft.Extensions.Logging.Abstractions.NullLogger<CrossingCoordinator>.Instance),
+            _crossMoment,
             _confirmation,
             _dialogs,
             _prompts,
@@ -882,6 +1041,9 @@ public sealed class ProgramCalendarViewModelTests
 
         public Task<IReadOnlyList<Guid>> StrikeOutAsync() => inner.StrikeOutAsync();
 
+        public Task<int> StrikesAfterUncrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex) =>
+            inner.StrikesAfterUncrossAsync(enrollmentId, dayIndex, sessionIndex);
+
         public Task<StruckOutProgram?> TakeStruckOutAsync() => inner.TakeStruckOutAsync();
 
         public Task<ActiveEnrollment> StartAgainAsync(Guid failedEnrollmentId) => inner.StartAgainAsync(failedEnrollmentId);
@@ -937,12 +1099,22 @@ public sealed class ProgramCalendarViewModelTests
 
         public TrackingMode? ModeAnswer { get; set; }
 
+        public bool? StrikesAnswer { get; set; }
+
+        public bool? CanTurnOffStrikes { get; private set; }
+
         public Task<int?> AskShiftDaysAsync()
         {
             ShiftAsks++;
             return Task.FromResult(ShiftDays);
         }
 
-        public Task<TrackingMode?> AskTrackingModeAsync(TrackingMode current) => Task.FromResult(ModeAnswer);
+        public Task<TrackingChoice?> AskTrackingAsync(TrackingChoice current, bool canTurnOffStrikes)
+        {
+            CanTurnOffStrikes = canTurnOffStrikes;
+            return Task.FromResult<TrackingChoice?>(ModeAnswer is null && StrikesAnswer is null
+                ? null
+                : new TrackingChoice(ModeAnswer ?? current.Mode, StrikesAnswer ?? current.Strikes));
+        }
     }
 }

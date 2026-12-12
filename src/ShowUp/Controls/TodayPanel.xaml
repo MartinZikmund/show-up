@@ -76,6 +76,18 @@
                                     Style="{StaticResource BodyTextBlockStyle}"
                                     Text="{x:Bind StreakText, Mode=OneWay}" />
                             </StackPanel>
+                            <StackPanel
+                                AutomationProperties.AutomationId="TodayStrikes"
+                                Orientation="Horizontal"
+                                Spacing="8"
+                                Visibility="{x:Bind HasStrikes, Mode=OneWay}">
+                                <controls:StrikeCounter Count="{x:Bind StrikeCount, Mode=OneWay}" />
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    Foreground="{ThemeResource MutedTextBrush}"
+                                    Style="{StaticResource BodyTextBlockStyle}"
+                                    Text="{x:Bind StrikesText, Mode=OneWay}" />
+                            </StackPanel>
                         </StackPanel>
 
                         <!--  Lapsed Pro: shown, not crossed  -->

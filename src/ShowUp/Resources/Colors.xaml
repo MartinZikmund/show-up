@@ -37,6 +37,8 @@
             <SolidColorBrush x:Key="MutedTextBrush" Color="#6E6656" />
             <SolidColorBrush x:Key="TabBarBackgroundBrush" Color="#FFFDF7" />
             <SolidColorBrush x:Key="TabBarBorderBrush" Color="#CFC6B2" />
+            <!--  Three strikes: caution amber, so a strike never reads as the red marker X  -->
+            <StaticResource x:Key="StrikeBrush" ResourceKey="SystemFillColorCautionBrush" />
         </ResourceDictionary>
 
         <!--  Chalkboard  -->
@@ -73,6 +75,7 @@
             <SolidColorBrush x:Key="MutedTextBrush" Color="#A9A49A" />
             <SolidColorBrush x:Key="TabBarBackgroundBrush" Color="#2B3035" />
             <SolidColorBrush x:Key="TabBarBorderBrush" Color="#454B52" />
+            <StaticResource x:Key="StrikeBrush" ResourceKey="SystemFillColorCautionBrush" />
         </ResourceDictionary>
 
         <!--  System colors only, flat window color: no grain  -->
@@ -97,6 +100,7 @@
             <StaticResource x:Key="MutedTextBrush" ResourceKey="SystemColorWindowTextColorBrush" />
             <StaticResource x:Key="TabBarBackgroundBrush" ResourceKey="SystemColorWindowColorBrush" />
             <StaticResource x:Key="TabBarBorderBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+            <StaticResource x:Key="StrikeBrush" ResourceKey="SystemColorWindowTextColorBrush" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 

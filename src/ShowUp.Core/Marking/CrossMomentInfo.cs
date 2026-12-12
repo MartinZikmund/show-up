@@ -7,6 +7,10 @@ namespace ShowUp.Core.Marking;
 /// <param name="Milestone">The week, phase or program this cross completed, if any.</param>
 /// <param name="Achievements">The badges this cross earns; empty or null when it earns none.</param>
 /// <param name="Finish">Ends the program as finished; offered only when this cross completed it.</param>
+/// <param name="StartAgain">
+/// Set only for the "Struck out" moment (docs/three-strikes.md): the day is the third strike, nothing is drawn, and this
+/// starts the program again. Like finishing, the moment waits for an answer.
+/// </param>
 public sealed record CrossMomentInfo(
     int DayNumber,
     int TotalDays,
@@ -20,4 +24,8 @@ public sealed record CrossMomentInfo(
     Func<Task>? LogResults = null,
     Milestone? Milestone = null,
     Func<Task>? Finish = null,
-    IReadOnlyList<AchievementDefinition>? Achievements = null);
+    IReadOnlyList<AchievementDefinition>? Achievements = null,
+    Func<Task>? StartAgain = null)
+{
+    public bool IsStruckOut => StartAgain is not null;
+}

@@ -120,6 +120,9 @@ public interface IActiveEnrollmentService
     /// <returns>The ones this call ended.</returns>
     Task<IReadOnlyList<Guid>> StrikeOutAsync();
 
+    /// <summary>The strike count once this session is uncrossed, when that adds a strike; 0 when it doesn't or strikes are off.</summary>
+    Task<int> StrikesAfterUncrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex);
+
     /// <summary>
     /// The newest struck-out program whose moment hasn't been shown yet (on any device: the marker syncs) and that wasn't started
     /// again; marks it shown. Null when there's none.

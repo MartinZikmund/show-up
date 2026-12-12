@@ -120,6 +120,17 @@ public class CrossMomentCaptionTests
         CrossMomentCaption.Create(info, new FormattingLocalizer()).Achievement.Should().Be("Badge earned: First cross, 7-day streak");
     }
 
+    [TestMethod]
+    public void Create_StruckOut_IsCalmWithNoStreakOrMilestone()
+    {
+        var caption = CrossMomentCaption.Create(Info(sessionsDone: 0, streak: 5) with { StartAgain = () => Task.CompletedTask }, new FormattingLocalizer());
+
+        caption.StruckOut.Should().Be("Struck out");
+        caption.Milestone.Should().BeNull("no party popper, no paper bits");
+        caption.Streak.Should().BeNull();
+        caption.Announcement.Should().Be("Struck out. Day 10 of 60. Three missed training days ended this program.");
+    }
+
     private static CrossMomentInfo Info(int sessionsDone, int streak) =>
         new(DayNumber: 10, TotalDays: 60, Title: "Cardio + Core", StrokesBefore: 0, StrokesAfter: 2, Seed: 1,
             SessionsDone: sessionsDone, SessionsRequired: 2, CurrentStreak: streak);
@@ -139,6 +150,8 @@ public class CrossMomentCaptionTests
             ["CrossMomentAchievementFormat"] = "Badge earned: {0}",
             ["Achievement_FirstCross_Title"] = "First cross",
             ["Achievement_Streak7_Title"] = "7-day streak",
+            ["StruckOutTitle"] = "Struck out",
+            ["StruckOutMessage"] = "Three missed training days ended this program.",
         };
 
         public LocalizedString this[string name] => new(name, _strings[name]);

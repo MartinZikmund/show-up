@@ -379,6 +379,18 @@ public sealed class ProgramDetailViewModelTests
     }
 
     [TestMethod]
+    public async Task Start_ThreeStrikes_IsPassedOn()
+    {
+        var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run"));
+        viewModel.SelectedStrikes.Should().BeFalse("three strikes is off by default");
+        viewModel.SelectedStrikes = true;
+
+        await viewModel.StartAsync();
+
+        _enrollments.EnrolledStrikes.Should().BeTrue();
+    }
+
+    [TestMethod]
     public async Task Start_DefaultMode_IsLenient()
     {
         var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run"));

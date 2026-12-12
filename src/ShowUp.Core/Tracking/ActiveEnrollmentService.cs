@@ -312,6 +312,19 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         return ended;
     }
 
+    public async Task<int> StrikesAfterUncrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex)
+    {
+        if (await GetAsync(enrollmentId) is not { Enrollment.StrikesSince: not null } active)
+        {
+            return 0;
+        }
+
+        var statuses = await StatusesAsync(active);
+        var rules = TrackingRules.For(active, _time);
+        var after = StrikeCalculator.AfterUncross(statuses, rules, dayIndex, sessionIndex).Count;
+        return after > StrikeCalculator.Of(statuses, rules).Count ? after : 0;
+    }
+
     public async Task<StruckOutProgram?> TakeStruckOutAsync()
     {
         await _struckOutGate.WaitAsync();

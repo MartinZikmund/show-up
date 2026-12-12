@@ -255,6 +255,15 @@ public sealed class AchievementCalculatorTests
     }
 
     [TestMethod]
+    public void FirstProgram_StruckOut_NeverCountsAsFinished()
+    {
+        var failed = Input(Enroll(14, Enumerable.Range(0, 14).Select(i => Live(i))) with { Failed = true });
+
+        Earned(failed, AchievementId.FirstProgram).Should().BeNull();
+        Earned(failed, AchievementId.FirstWeek).Should().Be(Day(6), "the weeks it did cross still count");
+    }
+
+    [TestMethod]
     public void PerfectPhase_EveryDayCrossedOnItsDay_IsEarned()
     {
         var input = Input(Enroll(14, Enumerable.Range(0, 7).Select(i => Live(i)), phases: [7, 7]));

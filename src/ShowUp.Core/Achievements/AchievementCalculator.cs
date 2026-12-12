@@ -66,7 +66,11 @@ public static class AchievementCalculator
 
             Earn(AchievementId.FirstWeek, EarliestSpan(enrollment, enrollment.Weeks, crossed, liveOnTime: false, input));
             Earn(AchievementId.FirstPhase, EarliestSpan(enrollment, enrollment.Phases, crossed, liveOnTime: false, input));
-            Earn(AchievementId.FirstProgram, EarliestSpan(enrollment, [new(0, enrollment.Shape.Count)], crossed, liveOnTime: false, input));
+            if (!enrollment.Failed)
+            {
+                Earn(AchievementId.FirstProgram, EarliestSpan(enrollment, [new(0, enrollment.Shape.Count)], crossed, liveOnTime: false, input));
+            }
+
             Earn(AchievementId.PerfectPhase, EarliestSpan(enrollment, enrollment.Phases, crossed, liveOnTime: true, input));
             EarnStreaks(input, enrollment, live, Earn);
         }

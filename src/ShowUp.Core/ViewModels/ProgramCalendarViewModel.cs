@@ -22,6 +22,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     private readonly TimeProvider _time;
     private readonly IMessenger _messenger;
     private readonly ICrossingCoordinator _crossing;
+    private readonly ICrossMoment _crossMoment;
     private readonly IConfirmationDialogService _confirmation;
     private readonly IDialogService _dialogs;
     private readonly ICalendarPrompts _prompts;
@@ -40,6 +41,9 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     private IReadOnlyDictionary<string, Workout> _workouts = new Dictionary<string, Workout>();
     private ActiveEnrollment? _active;
     private ModeTimeline _modes = new(TrackingMode.Lenient, []);
+    private DateOnly? _strikesSince;
+    private StrikeTally _strikes = StrikeTally.None;
+    private int _checkStruckOut = 1;
     private DateTime _loadedAt;
     private bool _syncingSelection;
     private readonly LiveRefresher _live;
@@ -51,6 +55,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         TimeProvider time,
         IMessenger messenger,
         ICrossingCoordinator crossing,
+        ICrossMoment crossMoment,
         IConfirmationDialogService confirmation,
         IDialogService dialogs,
         ICalendarPrompts prompts,
@@ -66,6 +71,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         _time = time;
         _messenger = messenger;
         _crossing = crossing;
+        _crossMoment = crossMoment;
         _confirmation = confirmation;
         _dialogs = dialogs;
         _prompts = prompts;
@@ -79,7 +85,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     }
 
     /// <summary>Opening on the current week scrolls the header away, so not while a banner (read-only, finish) has something to say.</summary>
-    public bool ShouldScrollToCurrentWeek => CurrentWeekIndex > 0 && !CanFinish && !IsReadOnly;
+    public bool ShouldScrollToCurrentWeek => CurrentWeekIndex > 0 && !CanFinish && !IsReadOnly && !ShowStrikeWarning;
 
     public ObservableCollection<CalendarWeekViewModel> Weeks { get; } = [];
 
@@ -177,6 +183,25 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     [ObservableProperty]
     public partial string ModeButtonName { get; private set; } = "";
 
+    /// <summary>Three strikes is on for the selected program (docs/three-strikes.md).</summary>
+    [ObservableProperty]
+    public partial bool HasStrikes { get; private set; }
+
+    /// <summary>Strikes so far, 0-3, for the ●●○ counter.</summary>
+    [ObservableProperty]
+    public partial int StrikeCount { get; private set; }
+
+    /// <summary>"2 of 3 strikes"; also the counter's accessible name.</summary>
+    [ObservableProperty]
+    public partial string StrikesText { get; private set; } = "";
+
+    /// <summary>Two strikes: one more miss ends the program.</summary>
+    [ObservableProperty]
+    public partial bool ShowStrikeWarning { get; private set; }
+
+    [ObservableProperty]
+    public partial string StrikeWarningMessage { get; private set; } = "";
+
     [ObservableProperty]
     public partial int CurrentStreak { get; private set; }
 
@@ -191,7 +216,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
     private DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
-    private TrackingRules Rules => TrackingRules.For(_modes, _time);
+    private TrackingRules Rules => TrackingRules.For(_modes, _time, strikesSince: _strikesSince);
 
     public override void ViewLoaded()
     {
@@ -211,7 +236,13 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         if (_live.Activate())
         {
             _messenger.Register<ProgramCalendarViewModel, TrackingChangedMessage>(this, static (r, _) => r._live.OnTrackingChanged());
-            _messenger.Register<ProgramCalendarViewModel, DataChangedMessage>(this, static (r, _) => r._live.OnDataChanged());
+            _messenger.Register<ProgramCalendarViewModel, DataChangedMessage>(this, static (r, _) =>
+            {
+                // A sync may have brought a program another device struck out.
+                Volatile.Write(ref r._checkStruckOut, 1);
+                r._live.OnDataChanged();
+            });
+            Volatile.Write(ref _checkStruckOut, 1);
         }
 
         await RefreshAsync();
@@ -227,7 +258,17 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     public Task RefreshIfDateChangedAsync() =>
         TrackingRules.CrossedBoundary(_loadedAt, _time.GetLocalNow().DateTime) ? RefreshAsync() : Task.CompletedTask;
 
+    /// <summary>Strikes out what the third strike ended, shows what's true now, then offers a struck-out program's moment.</summary>
     public async Task RefreshAsync()
+    {
+        await RefreshCoreAsync();
+        if (Interlocked.Exchange(ref _checkStruckOut, 0) == 1)
+        {
+            await OfferStruckOutAsync();
+        }
+    }
+
+    private async Task RefreshCoreAsync()
     {
         await _refreshGate.WaitAsync();
         try
@@ -235,6 +276,14 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             _loadedAt = _time.GetLocalNow().DateTime;
             var today = DateOnly.FromDateTime(_loadedAt);
             _live.ScheduleNextChange();
+
+            // Deterministic and idempotent: a day closing (noon, midnight), an uncross or a sync can all bring the third strike.
+            IReadOnlyList<Guid> struckOut = [];
+            await _live.WriteAsync(async () => struckOut = await _enrollments.StrikeOutAsync());
+            if (struckOut.Count > 0)
+            {
+                Volatile.Write(ref _checkStruckOut, 1);
+            }
 
             var all = await _enrollments.GetAllAsync();
             var active = await _enrollments.GetSelectedAsync();
@@ -260,7 +309,9 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             }
 
             _modes = ModeTimeline.Of(active.Enrollment);
+            _strikesSince = active.Enrollment.StrikesSince;
             var rules = Rules;
+            _strikes = StrikeCalculator.Of(statuses, rules);
             var completionsByDay = completions.ToLookup(c => c.DayIndex);
             var bonusesByDate = bonuses.GroupBy(b => b.Date).ToDictionary(g => g.Key, g => g.Count());
             foreach (var status in statuses)
@@ -271,7 +322,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
                     [.. _trackDays[status.DayIndex].Sessions.Select(s => WorkoutName(s.WorkoutId))],
                     bonusesByDate.GetValueOrDefault(status.Date),
                     today,
-                    rules.CanCross(status.Date));
+                    rules.CanCross(status.Date),
+                    _strikes.NumberOf(status.DayIndex));
             }
 
             _active = active;
@@ -289,6 +341,11 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             LongestStreak = streaks.Longest;
             StreakText = _localizer["CrossMomentStreakFormat", CurrentStreak].Value;
             LongestStreakText = _localizer["CalendarLongestStreakFormat", LongestStreak].Value;
+            HasStrikes = rules.HasStrikes;
+            StrikeCount = _strikes.Shown;
+            StrikesText = HasStrikes ? _localizer["StrikesCounterFormat", StrikeCount].Value : "";
+            ShowStrikeWarning = HasStrikes && StrikeCount == StrikeCalculator.Limit - 1;
+            StrikeWarningMessage = _localizer[Mode == TrackingMode.Strict ? "StrikesWarningStrict" : "StrikesWarningLenient"].Value;
             HasEnrollment = true;
             ShowEmptyState = false;
         }
@@ -361,10 +418,16 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         try
         {
             var session = _statuses[day.DayIndex].CompletedSessions.Max();
-            // A strict day past its cut-off can't be crossed off again: say so before it's gone.
+            var rules = Rules;
+
+            // Say before it's gone: a new strike (the third ends the program), or a strict day past its cut-off that can't be crossed again.
+            var after = StrikeCalculator.AfterUncross(_statuses, rules, day.DayIndex, session);
+            var message = after.Count > _strikes.Count ? after.IsStruckOut ? "UncrossStrikeOutConfirmFormat" : "UncrossStrikeConfirmFormat"
+                : rules.CanCross(day.Date) ? "UncrossConfirmFormat"
+                : "UncrossFinalConfirmFormat";
             var confirmed = await _confirmation.ShowAsync(
                 _localizer["UncrossConfirmTitle"],
-                _localizer[Rules.CanCross(day.Date) ? "UncrossConfirmFormat" : "UncrossFinalConfirmFormat", day.DayNumber, SessionName(day.DayIndex, session)]);
+                _localizer[message, day.DayNumber, SessionName(day.DayIndex, session), after.Count]);
             if (confirmed != ConfirmationResult.Confirmed)
             {
                 return;
@@ -497,18 +560,28 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         await RefreshAsync();
     }
 
-    /// <summary>Strict or lenient from today on; earlier days keep the result they had.</summary>
+    /// <summary>Strict or lenient from today on (earlier days keep the result they had), and three strikes on or, before any strike, off.</summary>
     [RelayCommand]
     private async Task ChangeModeAsync()
     {
-        if (_active is not { } active || IsReadOnly || await _prompts.AskTrackingModeAsync(Mode) is not { } mode || mode == Mode)
+        TrackingChoice current = new(Mode, HasStrikes);
+        if (_active is not { } active || IsReadOnly
+            || await _prompts.AskTrackingAsync(current, canTurnOffStrikes: _strikes.Count == 0) is not { } choice || choice == current)
         {
             return;
         }
 
         try
         {
-            await _live.WriteAsync(() => _enrollments.SetModeAsync(active.Id, mode));
+            if (choice.Mode != current.Mode)
+            {
+                await _live.WriteAsync(() => _enrollments.SetModeAsync(active.Id, choice.Mode));
+            }
+
+            if (choice.Strikes != current.Strikes)
+            {
+                await _live.WriteAsync(() => _enrollments.SetStrikesAsync(active.Id, choice.Strikes));
+            }
         }
         catch (InvalidOperationException)
         {
@@ -536,6 +609,12 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         IsReadOnly = false;
         CanFinish = false;
         _modes = new(TrackingMode.Lenient, []);
+        _strikesSince = null;
+        _strikes = StrikeTally.None;
+        HasStrikes = false;
+        StrikeCount = 0;
+        StrikesText = "";
+        ShowStrikeWarning = false;
         Mode = TrackingMode.Lenient;
         ModeText = "";
         ModeButtonName = "";
@@ -545,6 +624,51 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         LongestStreakText = "";
         HasEnrollment = false;
         ShowEmptyState = true;
+    }
+
+    // The calm "Struck out" moment, once per program (any device), with Start again as its only offer.
+    private async Task OfferStruckOutAsync()
+    {
+        if (await _enrollments.TakeStruckOutAsync() is not { Strikes.Final: { } final } struck)
+        {
+            return;
+        }
+
+        var workouts = (await _catalog.GetCatalogAsync()).WorkoutsById;
+        var days = _catalog.GetTrackDays(struck.Program.Track);
+        var title = final.DayIndex < days.Count
+            ? string.Join(" + ", days[final.DayIndex].Sessions.Select(s => workouts.TryGetValue(s.WorkoutId, out var w) ? w.Name : s.WorkoutId))
+            : struck.Program.Program.Name;
+        var failedId = struck.Program.Id;
+        CrossMomentInfo info = new(
+            final.DayIndex + 1,
+            struck.Statuses.Count,
+            title,
+            StrokesBefore: 0,
+            StrokesAfter: 0,
+            Seed: final.DayIndex,
+            SessionsDone: 0,
+            SessionsRequired: final.RequiredCount,
+            CurrentStreak: 0,
+            StartAgain: () => StartAgainAsync(failedId));
+        _live.RunInBackground(() => _crossMoment.ShowAsync(info));
+    }
+
+    private async Task StartAgainAsync(Guid failedId)
+    {
+        try
+        {
+            await _live.WriteAsync(() => _enrollments.StartAgainAsync(failedId));
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Free with another program running, or the program is gone: Programs is where to pick what's next.
+            _logger.LogWarning(ex, "Starting struck-out enrollment {EnrollmentId} again failed.", failedId);
+            _navigator.NavigateToSection(NavigationSection.Programs);
+            return;
+        }
+
+        await RefreshAsync();
     }
 
     private void SyncPrograms(IReadOnlyList<ActiveEnrollment> all, ActiveEnrollment selected)
