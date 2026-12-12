@@ -357,7 +357,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
             }
             else if (enrollment.EndReason == EnrollmentEndReason.Failed
                 && enrollment.EndedAt is { } endedAt
-                && !history.Any(h => h.Enrollment.CreatedAt > endedAt)
+                && !history.Any(h => h.Id != record.Id && h.Enrollment.CreatedAt >= endedAt)
                 && await _settings.GetAsync(StruckOutShownPrefix + record.Id.ToString("D")) != StruckOutStartedAgain
                 && CanJudgeEnd(endedAt)
                 && await StrikesAsync(record, asOfEnd: true) is { IsStruckOut: false } atEnd
