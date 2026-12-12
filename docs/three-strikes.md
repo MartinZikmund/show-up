@@ -13,8 +13,9 @@ accountability, not a paywall: Free and Pro both have it. It works with either t
   box is disabled with a note, and `IActiveEnrollmentService.SetStrikesAsync(id, on: false)` throws. Otherwise turning it
   off would be the way out of the third strike.
 
-Only days on or after the day it was turned on count (`EnrollmentEntity.StrikesSince`). Turning it on again keeps the
-first day; turning it off clears it.
+Only days on or after the day it was first turned on count (`EnrollmentEntity.StrikesSince`). Switching it off sets
+`StrikesOff` and keeps that day, so switching it back on counts from the same day again: off and on is no fresh start. Switching
+strikes or the mode also stores a missing week start (programs from before week starts were stored).
 
 ## What counts
 
@@ -44,7 +45,8 @@ A training day is a strike when it **closes without being crossed off**, and it 
 - **Read-only days never count.** When Pro lapses and a program goes read-only it can't be crossed, so strikes pause: the first
   check that sees it read-only stores `StrikesPausedOn` (today) and the strike days so far in `StrikesCarried`; nothing counts
   while it stays read-only, and it is never struck out. Once it can be crossed again, strikes count from that day
-  (`StrikesSince`) and the carried ones stay.
+  (`StrikesSince`) and the carried ones stay. At most one pause or resume a day: no pause on the day counting started, no
+  resume on the day it paused, so two devices that disagree about Pro settle within a day instead of writing on every sync.
 
 Strikes never expire, and there are always three.
 
@@ -99,15 +101,21 @@ same program started anew after it ended) never shows it. A device that's offlin
 
 The principle: **a user must never lose a program unfairly.**
 
-- **A stale device waits.** With sync on and signed in, a program is struck out only once a sync pass that *started* after the
-  third strike's cut-off has finished (`ISyncFreshness.LastPassStartedAt`, recorded by `SyncService`): until then this device
-  may simply not have the crosses another device made in time. Signed out, or in a build without sync, local data is all there
-  is and it decides at once.
-- **Reopened on evidence.** Ending is not strictly one-way any more. A struck-out program is reopened when, after a sync pass
-  that started after it ended, its crosses show fewer than three strikes as of the day it ended (an on-time cross from an
-  offline phone arrived), unless it was started again (its `RestartOf` enrollment exists, or the same program was started anew
-  after it ended) or *Start again* was taken (the `start-again` marker). Its marker turns to `reopened`, so a later third
-  strike shows the moment again.
+- **A stale device waits.** With sync on and signed in, a program is struck out only once a sync pass that *started* at least
+  five minutes after the third strike's cut-off has finished (`ISyncFreshness.LastPassStartedAt`, recorded by `SyncService`;
+  `ActiveEnrollmentService.SyncMargin`): until then this device may simply not have the crosses another device made in time.
+  Meanwhile the Calendar says so: the counter reads "3 of 3 strikes, the third pending sync" and an `InfoBar` says the third
+  strike confirms after the next sync. Signed out, or in a build without sync, local data is all there is and it decides at once.
+- **Reopened on evidence.** Ending is not strictly one-way any more. A struck-out program is reopened when its crosses show
+  fewer than three strikes as of its end (an on-time cross from an offline phone arrived), judged only when:
+  - this device's own clock has passed noon on the day after the end's local date, so every day up to the end has closed here
+    too (the ending device's offset isn't stored; the local clock is the judge), and a sync pass started after the end;
+  - no program at all was started at or after the end (the user moved on; this covers *Start again* and Free and Pro alike);
+  - *Start again* wasn't taken (the `start-again` marker, written only once the restart succeeded).
+
+  A reopen works like a resume after a pause: the strike days as of the end are carried and counting starts today, so the days
+  it spent wrongly ended (when it couldn't be crossed) never count. Its marker turns to `reopened`, so a later third strike
+  shows the moment again.
 - **Idempotent.** `ITrackingRepository.FailEnrollmentAsync` re-reads the row inside its write and ends it only while it's
   active with strikes on. Two devices that both count three strikes each end it; the newer end wins on the server (last writer
   wins) and both agree it failed. Evaluating again changes nothing, so nothing is pushed again.

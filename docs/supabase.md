@@ -101,6 +101,7 @@ Catalog tables (written by the publish job, read by the app):
 | `Mode` | `TrackingMode` | `mode` | `int not null default 0` | enum value: 0 Lenient, 1 Strict (checked) |
 | `ModeHistory` | `string?` | `mode_history` | `text` | as is, capped at 4 KB; see [tracking-modes.md](./tracking-modes.md) |
 | `StrikesSinceDayNumber`, `StrikesPausedOnDayNumber` | `int?` | `strikes_since_day_number`, `strikes_paused_on_day_number` | `int` | null while off / not paused; see [three-strikes.md](./three-strikes.md) |
+| `StrikesOff` | `bool` | `strikes_off` | `boolean not null default false` | switched off, the day kept |
 | `StrikesCarried` | `string?` | `strikes_carried` | `text` | day indexes `"3;5"`, capped at 1 KB |
 | `WeekStart` | `DayOfWeek?` | `week_start` | `int` | 0 Sunday ... 6 Saturday (checked); null on older programs |
 | `CompletedOffsetMinutes` | `int?` | `completed_offset_minutes` | `int` | the crossing device's UTC offset, ±1080 (checked); null on older rows |
