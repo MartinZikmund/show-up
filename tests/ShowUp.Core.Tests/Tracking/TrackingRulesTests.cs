@@ -143,6 +143,51 @@ public class TrackingRulesTests
     }
 
     [TestMethod]
+    [DataRow("2026-12-10T09:00", "2026-12-10T12:00")]
+    [DataRow("2026-12-10T11:59:59", "2026-12-10T12:00")]
+    [DataRow("2026-12-10T12:00", "2026-12-11T00:00")]
+    [DataRow("2026-12-31T18:00", "2027-01-01T00:00")]
+    public void NextBoundary_IsNoonOrMidnight(string now, string expected)
+    {
+        TrackingRules.NextBoundary(DateTime.Parse(now, CultureInfo.InvariantCulture))
+            .Should().Be(DateTime.Parse(expected, CultureInfo.InvariantCulture));
+    }
+
+    [TestMethod]
+    [DataRow("2026-12-10T11:00", "2026-12-10T12:00", true)]
+    [DataRow("2026-12-10T09:00", "2026-12-10T11:59", false)]
+    [DataRow("2026-12-10T12:30", "2026-12-10T23:00", false)]
+    [DataRow("2026-12-10T23:00", "2026-12-11T00:10", true)]
+    [DataRow("2026-12-10T12:30", "2026-12-12T08:00", true)]
+    public void CrossedBoundary_NoonOrMidnightInBetween(string from, string to, bool expected)
+    {
+        TrackingRules.CrossedBoundary(DateTime.Parse(from, CultureInfo.InvariantCulture), DateTime.Parse(to, CultureInfo.InvariantCulture))
+            .Should().Be(expected);
+    }
+
+    [TestMethod]
+    public void UntilNextBoundary_Utc_IsWallClockDifference()
+    {
+        TrackingRules.UntilNextBoundary(new DateTimeOffset(2026, 12, 10, 10, 0, 0, TimeSpan.Zero), TimeZoneInfo.Utc)
+            .Should().Be(TimeSpan.FromHours(2));
+    }
+
+    [TestMethod]
+    [DataRow("2027-03-28T00:00:00Z", 10)] // 01:00 CET; clocks jump to 03:00, noon CEST is 10:00 UTC
+    [DataRow("2027-10-31T00:00:00Z", 11)] // 02:00 CEST; clocks fall back to 02:00 CET, noon CET is 11:00 UTC
+    public void UntilNextBoundary_DaylightSavingDay_IsRealTime(string utcNow, int hours)
+    {
+        if (!TimeZoneInfo.TryFindSystemTimeZoneById("Europe/Prague", out var prague))
+        {
+            Assert.Inconclusive("No Europe/Prague time zone on this machine.");
+        }
+
+        var now = DateTimeOffset.Parse(utcNow, CultureInfo.InvariantCulture);
+
+        TrackingRules.UntilNextBoundary(now, prague).Should().Be(TimeSpan.FromHours(hours));
+    }
+
+    [TestMethod]
     [DataRow(DayOfWeek.Monday, "2026-12-13", "2026-12-07")]  // Sunday ends a Monday-first week
     [DataRow(DayOfWeek.Sunday, "2026-12-13", "2026-12-13")]  // and starts a Sunday-first one
     [DataRow(DayOfWeek.Monday, "2027-01-01", "2026-12-28")]  // a week across New Year is one week

@@ -729,6 +729,57 @@ public sealed class ProgramCalendarViewModelTests
         viewModel.LongestStreak.Should().Be(2);
     }
 
+    [TestMethod]
+    public async Task CrossNext_StrictYesterdayDrawnPastNoon_SaysItsTooLate()
+    {
+        _time.SetUtcNow(new DateTimeOffset(2026, 11, 21, 11, 59, 0, TimeSpan.Zero));
+        _preferences.CrossOffStyle = CrossOffStyle.DrawYourself;
+        _crossMoment.WhileDrawing = () => _time.Advance(TimeSpan.FromMinutes(2));
+        var viewModel = await LoadStrictAsync(_today.AddDays(-1), "run", "run");
+
+        await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 0));
+
+        _repository.Crosses.Should().BeEmpty();
+        _dialogs.Shown.Should().Equal("CrossTooLateTitle");
+    }
+
+    [TestMethod]
+    public async Task UncrossLast_StrictDayPastItsCutOff_WarnsItCantBeCrossedAgain()
+    {
+        var viewModel = await LoadStrictAsync(_today, "run", "run");
+        await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 0));
+        _time.Advance(TimeSpan.FromDays(2));
+        await viewModel.RefreshAsync();
+
+        await viewModel.UncrossLastCommand.ExecuteAsync(Day(viewModel, 0));
+
+        _confirmation.Messages.Should().ContainSingle().Which.Should().StartWith("UncrossFinalConfirmFormat");
+    }
+
+    [TestMethod]
+    public async Task UncrossLast_LenientDay_UsesThePlainConfirmation()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-3), "run", "run", "run", "run");
+        await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 0));
+
+        await viewModel.UncrossLastCommand.ExecuteAsync(Day(viewModel, 0));
+
+        _confirmation.Messages.Should().ContainSingle().Which.Should().StartWith("UncrossConfirmFormat");
+    }
+
+    [TestMethod]
+    public async Task RefreshIfDateChanged_ResumedAfterNoon_LocksAStrictYesterday()
+    {
+        var viewModel = await LoadStrictAsync(_today.AddDays(-1), "run", "run");
+        viewModel.Unload();
+        _time.Advance(TimeSpan.FromHours(3));
+        Day(viewModel, 0).IsLocked.Should().BeFalse("nothing refreshed while unloaded");
+
+        await viewModel.RefreshIfDateChangedAsync();
+
+        Day(viewModel, 0).IsLocked.Should().BeTrue();
+    }
+
     private async Task<ProgramCalendarViewModel> LoadStrictAsync(DateOnly start, params string[] days)
     {
         var program = TestCatalog.Program("p", 1, days);

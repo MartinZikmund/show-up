@@ -159,6 +159,22 @@ public sealed class JournalServiceTests : StorageTestBase
     }
 
     [TestMethod]
+    [DataRow(TrackingMode.Strict, true)]
+    [DataRow(TrackingMode.Lenient, false)]
+    public async Task DayDetail_UncrossingAClosedStrictDay_WarnsItStaysEmpty(TrackingMode mode, bool warns)
+    {
+        await _enrollments.CrossAsync(_id, 0, 0);
+        (await _repository.GetActiveEnrollmentsAsync()).Single().Mode = mode;
+        _enrollments.Invalidate();
+        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, new RecordingLauncher(), Time, NullLogger<DayDetailViewModel>.Instance);
+        await viewModel.LoadAsync(_id, 0);
+
+        viewModel.ToggleUncrossCommand.Execute(viewModel.Sessions[0]);
+
+        viewModel.Sessions[0].ShowsFinalUncrossWarning.Should().Be(warns);
+    }
+
+    [TestMethod]
     public async Task DayDetail_Uncross_AppliedOnSave()
     {
         await _enrollments.CrossAsync(_id, 0, 0);
