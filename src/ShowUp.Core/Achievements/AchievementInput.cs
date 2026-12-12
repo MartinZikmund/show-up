@@ -12,6 +12,7 @@ public readonly record struct DaySpan(int Start, int End);
 /// <param name="Modes">Strict or lenient over time; lenient (grace days) when null.</param>
 /// <param name="RestSessions">Sessions whose workout is rest: crossing one is not a workout.</param>
 /// <param name="Failed">Struck out (docs/three-strikes.md): never a finished program, whatever its crosses say.</param>
+/// <param name="WeekStart">The program's own week start for the lenient grace; the input's when null.</param>
 public sealed partial record AchievementEnrollment(
     Guid Id,
     IReadOnlyList<DayStatus> Shape,
@@ -20,7 +21,8 @@ public sealed partial record AchievementEnrollment(
     IReadOnlyList<DaySpan> Phases,
     ModeTimeline? Modes = null,
     IReadOnlySet<(int Day, int Session)>? RestSessions = null,
-    bool Failed = false)
+    bool Failed = false,
+    DayOfWeek? WeekStart = null)
 {
     /// <summary>Whether a cross of this session counts at all: it exists in the schedule and isn't a rest session.</summary>
     public bool Counts(int dayIndex, int sessionIndex) =>

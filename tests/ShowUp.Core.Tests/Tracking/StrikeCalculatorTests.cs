@@ -19,7 +19,7 @@ public class StrikeCalculatorTests
         [.. pattern.Select((c, i) => (c, i)).Where(p => p.c is 'x' or 'h' or 'l').Select(p => Cross(p.i, p.c == 'l' ? Day(p.i + 3) : Day(p.i)))];
 
     private static CompletedSession Cross(int dayIndex, DateOnly on, int hour = 18, int minute = 0, int session = 0) =>
-        new(dayIndex, session, Guid.NewGuid(), on, CompletedAt: new DateTimeOffset(on.ToDateTime(new TimeOnly(hour, minute)), TimeSpan.Zero));
+        new(dayIndex, session, Guid.NewGuid(), on, CompletedAt: new DateTimeOffset(on.ToDateTime(new TimeOnly(hour, minute)), TimeSpan.Zero), OffsetMinutes: 0);
 
     private static StrikeTally Of(string pattern, TrackingRules rules) => StrikeCalculator.Of(Days(pattern), Crosses(pattern), rules);
 
@@ -128,10 +128,11 @@ public class StrikeCalculatorTests
     }
 
     [TestMethod]
-    public void Of_LenientGraceSpentBeforeStrikesWereOn_StaysSpent()
+    public void Of_LenientMissBeforeStrikesWereOn_DoesNotSpendTheGrace()
     {
-        // Day 1 was forgiven before strikes were on; day 2 is the week's second miss.
-        Of("x..x", Lenient(3, since: 2)).Days.Select(d => d.DayIndex).Should().Equal(2);
+        // Day 1 was missed before strikes were on: it counts for nothing, so day 2 is the week's graced miss.
+        Of("x..x", Lenient(3, since: 2)).Count.Should().Be(0);
+        Of("x...x", Lenient(4, since: 2)).Days.Select(d => d.DayIndex).Should().Equal(3);
     }
 
     [TestMethod]
@@ -272,7 +273,7 @@ public class StrikeCalculatorTests
         FakeTimeProvider time = new(new DateTimeOffset(2027, 3, 28, 16, 0, 0, TimeSpan.Zero));
         time.SetLocalTimeZone(prague);
         DateOnly day = new(2027, 3, 27);
-        CompletedSession cross = new(0, 0, Guid.NewGuid(), day.AddDays(1), CompletedAt: new DateTimeOffset(2027, 3, 28, hour, minute, 0, TimeSpan.Zero));
+        CompletedSession cross = new(0, 0, Guid.NewGuid(), day.AddDays(1), CompletedAt: new DateTimeOffset(2027, 3, 28, hour, minute, 0, TimeSpan.Zero), OffsetMinutes: 120);
 
         var rules = TrackingRules.For(new ModeTimeline(TrackingMode.Strict, []), time, CultureInfo.GetCultureInfo("cs-CZ"), day);
 

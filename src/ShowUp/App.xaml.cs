@@ -160,6 +160,8 @@ public partial class App : Application, IApplication
 #endif
         var reminders = Host.Services.GetRequiredService<ReminderCoordinator>();
         _ = reminders.StartAsync();
+        var strikes = Host.Services.GetRequiredService<StrikeWatcher>();
+        strikes.Start();
         MainWindow.Activated += (_, e) =>
         {
             if (e.WindowActivationState != WindowActivationState.Deactivated)
@@ -167,6 +169,7 @@ public partial class App : Application, IApplication
                 _ = reminders.ResumeAsync();
                 _ = sync.ResumeAsync();
                 _ = catalogUpdates.ResumeAsync();
+                _ = strikes.CheckAsync();
             }
         };
 
@@ -211,6 +214,7 @@ public partial class App : Application, IApplication
         services.AddSingleton<MarkerBrushUpdater>();
         services.AddTransient<PenPickerViewModel>();
         services.AddSingleton<IActiveEnrollmentService, ActiveEnrollmentService>();
+        services.AddSingleton<StrikeWatcher>();
         RegisterEntitlements(context, services);
         RegisterSupabase(context, services);
 #if DEBUG
@@ -395,6 +399,7 @@ public partial class App : Application, IApplication
             sp.GetRequiredService<ILogger<SyncService>>(),
             sp.GetRequiredService<CloudSyncAvailability>()));
         services.AddSingleton<ISyncStatus>(sp => sp.GetRequiredService<SyncService>());
+        services.AddSingleton<ISyncFreshness>(sp => sp.GetRequiredService<SyncService>());
         services.AddSingleton<ICatalogRemote>(sp => new SupabaseCatalogRemote(sp.GetRequiredService<ISupabaseRest>(), options));
         services.AddSingleton<CatalogUpdateService>();
     }

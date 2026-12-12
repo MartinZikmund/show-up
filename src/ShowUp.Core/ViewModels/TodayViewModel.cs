@@ -260,7 +260,7 @@ public partial class TodayViewModel : ViewModelBase
                     status,
                     program.Statuses,
                     dayCompletions,
-                    TrackingRules.For(program.Modes, _time, strikesSince: program.StrikesSince)),
+                    program.Enrollment is { } enrollment ? TrackingRules.For(enrollment, _time) : TrackingRules.For(program.Modes, _time)),
                 new CrossHooks(_live.WriteAsync, RefreshAsync, animate => program.AnimateMarks = animate));
         }
         catch (InvalidOperationException)
@@ -283,8 +283,8 @@ public partial class TodayViewModel : ViewModelBase
         card.ProgramName = active.Program.Name;
         card.IsReadOnly = due.IsReadOnly;
         card.Modes = ModeTimeline.Of(active.Enrollment);
-        card.StrikesSince = active.Enrollment.StrikesSince;
-        var rules = TrackingRules.For(card.Modes, _time, strikesSince: card.StrikesSince);
+        card.Enrollment = active.Enrollment;
+        var rules = TrackingRules.For(active.Enrollment, _time);
         card.CurrentStreak = StreakCalculator.Current(due.Statuses, rules);
         card.StreakText = _localizer["CrossMomentStreakFormat", card.CurrentStreak].Value;
         card.HasStrikes = rules.HasStrikes;

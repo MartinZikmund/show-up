@@ -207,40 +207,58 @@ public sealed class StrikeOutTests
     }
 
     [TestMethod]
-    public async Task TakeStruckOut_ShowsOnceAndMarksItForEveryDevice()
+    public async Task GetStruckOut_StaysUntilDismissedThenIsMarkedForEveryDevice()
     {
         var active = await StartAsync();
         Advance(4);
         await _service.StrikeOutAsync();
 
-        var taken = await _service.TakeStruckOutAsync();
+        var struck = await _service.GetStruckOutAsync();
 
-        taken!.Program.Id.Should().Be(active.Id);
-        taken.Strikes.Final!.DayIndex.Should().Be(2);
-        _settings.Values.Should().ContainKey(ActiveEnrollmentService.StruckOutShownPrefix + active.Id.ToString("D"));
-        (await _service.TakeStruckOutAsync()).Should().BeNull();
+        struck!.Program.Id.Should().Be(active.Id);
+        struck.Strikes.Final!.DayIndex.Should().Be(2);
+        _settings.Values.Should().NotContainKey(ActiveEnrollmentService.StruckOutShownPrefix + active.Id.ToString("D"), "not shown until it's dismissed");
+        (await _service.GetStruckOutAsync()).Should().NotBeNull();
+
+        await _service.MarkStruckOutShownAsync(active.Id, startedAgain: false);
+
+        _settings.Values[ActiveEnrollmentService.StruckOutShownPrefix + active.Id.ToString("D")].Should().Be(ActiveEnrollmentService.StruckOutSeen);
+        (await _service.GetStruckOutAsync()).Should().BeNull();
     }
 
     [TestMethod]
-    public async Task TakeStruckOut_ShownOnAnotherDevice_IsNull()
+    public async Task GetStruckOut_ShownOnAnotherDevice_IsNull()
     {
         var active = await StartAsync();
         Advance(3);
         await _service.StrikeOutAsync();
-        await _settings.SetAsync(ActiveEnrollmentService.StruckOutShownPrefix + active.Id.ToString("D"), "2026-11-24T18:00:00Z");
+        await _settings.SetAsync(ActiveEnrollmentService.StruckOutShownPrefix + active.Id.ToString("D"), ActiveEnrollmentService.StruckOutSeen);
 
-        (await _service.TakeStruckOutAsync()).Should().BeNull();
+        (await _service.GetStruckOutAsync()).Should().BeNull();
     }
 
     [TestMethod]
-    public async Task TakeStruckOut_StartedAgainAlready_IsNull()
+    public async Task MarkStruckOutShown_DismissedAfterStartAgain_KeepsStartAgain()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+
+        await _service.MarkStruckOutShownAsync(active.Id, startedAgain: true);
+        await _service.MarkStruckOutShownAsync(active.Id, startedAgain: false);
+
+        _settings.Values[ActiveEnrollmentService.StruckOutShownPrefix + active.Id.ToString("D")].Should().Be(ActiveEnrollmentService.StruckOutStartedAgain);
+    }
+
+    [TestMethod]
+    public async Task GetStruckOut_StartedAgainAlready_IsNull()
     {
         var active = await StartAsync();
         Advance(3);
         await _service.StrikeOutAsync();
         await _service.StartAgainAsync(active.Id);
 
-        (await _service.TakeStruckOutAsync()).Should().BeNull();
+        (await _service.GetStruckOutAsync()).Should().BeNull();
     }
 
     [TestMethod]

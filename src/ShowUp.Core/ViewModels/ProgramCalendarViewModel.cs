@@ -41,7 +41,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     private IReadOnlyDictionary<string, Workout> _workouts = new Dictionary<string, Workout>();
     private ActiveEnrollment? _active;
     private ModeTimeline _modes = new(TrackingMode.Lenient, []);
-    private DateOnly? _strikesSince;
+    private EnrollmentEntity? _rulesFor;
+    private int _offeringStruckOut;
     private StrikeTally _strikes = StrikeTally.None;
     private int _checkStruckOut = 1;
     private DateTime _loadedAt;
@@ -216,7 +217,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
     private DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
-    private TrackingRules Rules => TrackingRules.For(_modes, _time, strikesSince: _strikesSince);
+    // The program's own week start and strikes state, so this device agrees with every other one.
+    private TrackingRules Rules => _rulesFor is { } enrollment ? TrackingRules.For(enrollment, _time) : TrackingRules.For(_modes, _time);
 
     public override void ViewLoaded()
     {
@@ -239,6 +241,11 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             _messenger.Register<ProgramCalendarViewModel, DataChangedMessage>(this, static (r, _) =>
             {
                 // A sync may have brought a program another device struck out.
+                Volatile.Write(ref r._checkStruckOut, 1);
+                r._live.OnDataChanged();
+            });
+            _messenger.Register<ProgramCalendarViewModel, StruckOutMessage>(this, static (r, _) =>
+            {
                 Volatile.Write(ref r._checkStruckOut, 1);
                 r._live.OnDataChanged();
             });
@@ -278,11 +285,19 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             _live.ScheduleNextChange();
 
             // Deterministic and idempotent: a day closing (noon, midnight), an uncross or a sync can all bring the third strike.
-            IReadOnlyList<Guid> struckOut = [];
-            await _live.WriteAsync(async () => struckOut = await _enrollments.StrikeOutAsync());
-            if (struckOut.Count > 0)
+            // Never in the way of showing the calendar: a failure here is logged and the next refresh tries again.
+            try
             {
-                Volatile.Write(ref _checkStruckOut, 1);
+                IReadOnlyList<Guid> struckOut = [];
+                await _live.WriteAsync(async () => struckOut = await _enrollments.StrikeOutAsync());
+                if (struckOut.Count > 0)
+                {
+                    Volatile.Write(ref _checkStruckOut, 1);
+                }
+            }
+            catch (Exception ex)
+            {
+                _logger.LogError(ex, "Checking three strikes failed.");
             }
 
             var all = await _enrollments.GetAllAsync();
@@ -309,7 +324,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             }
 
             _modes = ModeTimeline.Of(active.Enrollment);
-            _strikesSince = active.Enrollment.StrikesSince;
+            _rulesFor = active.Enrollment;
             var rules = Rules;
             _strikes = StrikeCalculator.Of(statuses, completions, rules);
             var completionsByDay = completions.ToLookup(c => c.DayIndex);
@@ -609,7 +624,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         IsReadOnly = false;
         CanFinish = false;
         _modes = new(TrackingMode.Lenient, []);
-        _strikesSince = null;
+        _rulesFor = null;
         _strikes = StrikeTally.None;
         HasStrikes = false;
         StrikeCount = 0;
@@ -626,11 +641,29 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         ShowEmptyState = true;
     }
 
-    // The calm "Struck out" moment, once per program (any device), with Start again as its only offer.
+    // The calm "Struck out" moment, once per program (any device), with Start again as its only offer. It counts as shown
+    // once it's dismissed or Start again is taken, so a moment closed by a crash shows again.
     private async Task OfferStruckOutAsync()
     {
-        if (await _enrollments.TakeStruckOutAsync() is not { Strikes.Final: { } final } struck)
+        if (Interlocked.Exchange(ref _offeringStruckOut, 1) == 1)
         {
+            return;
+        }
+
+        StruckOutProgram? struck;
+        try
+        {
+            struck = await _enrollments.GetStruckOutAsync();
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Looking for a struck-out program failed.");
+            struck = null;
+        }
+
+        if (struck is not { Strikes.Final: { } final })
+        {
+            Volatile.Write(ref _offeringStruckOut, 0);
             return;
         }
 
@@ -651,7 +684,18 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             SessionsRequired: final.RequiredCount,
             CurrentStreak: 0,
             StartAgain: () => StartAgainAsync(failedId));
-        _live.RunInBackground(() => _crossMoment.ShowAsync(info));
+        _live.RunInBackground(async () =>
+        {
+            try
+            {
+                await _crossMoment.ShowAsync(info);
+                await _enrollments.MarkStruckOutShownAsync(failedId, startedAgain: false);
+            }
+            finally
+            {
+                Volatile.Write(ref _offeringStruckOut, 0);
+            }
+        });
     }
 
     private async Task StartAgainAsync(Guid failedId)

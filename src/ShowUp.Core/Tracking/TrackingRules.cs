@@ -9,29 +9,56 @@ namespace ShowUp.Core.Tracking;
 /// ask this one type. Every day follows the mode that was on for its date.
 /// </summary>
 /// <param name="localNow">The local wall clock; the strict cut-off for yesterday is noon of it.</param>
-/// <param name="strikesSince">Three strikes counts missed days from this date on (docs/three-strikes.md); null when it's off.</param>
-/// <param name="zone">Turns a cross's moment into the local wall clock its day's strike cut-off is judged by; UTC when null.</param>
-public sealed class TrackingRules(ModeTimeline modes, DateTime localNow, DayOfWeek firstDayOfWeek, DateOnly? strikesSince = null, TimeZoneInfo? zone = null)
+/// <param name="firstDayOfWeek">Where a lenient week (its grace day) starts: the program's stored week start, else the culture's.</param>
+/// <param name="strikes">Three strikes for this program (docs/three-strikes.md); null when it's off.</param>
+public sealed class TrackingRules(ModeTimeline modes, DateTime localNow, DayOfWeek firstDayOfWeek, StrikeState? strikes = null)
 {
     /// <summary>In strict mode yesterday can be crossed until this local time.</summary>
     public static readonly TimeSpan StrictYesterdayCutoff = TimeSpan.FromHours(12);
 
-    public static TrackingRules For(ModeTimeline modes, TimeProvider time, CultureInfo? culture = null, DateOnly? strikesSince = null) =>
-        new(modes, time.GetLocalNow().DateTime, (culture ?? CultureInfo.CurrentCulture).DateTimeFormat.FirstDayOfWeek, strikesSince, time.LocalTimeZone);
+    public TrackingRules(ModeTimeline modes, DateTime localNow, DayOfWeek firstDayOfWeek, DateOnly? strikesSince)
+        : this(modes, localNow, firstDayOfWeek, strikesSince is { } since ? new StrikeState(since) : null)
+    {
+    }
 
+    public static TrackingRules For(ModeTimeline modes, TimeProvider time, CultureInfo? culture = null, DateOnly? strikesSince = null) =>
+        new(modes, time.GetLocalNow().DateTime, (culture ?? CultureInfo.CurrentCulture).DateTimeFormat.FirstDayOfWeek, strikesSince);
+
+    /// <summary>The program's own week start when it has one, so every device judges a lenient week alike.</summary>
     public static TrackingRules For(EnrollmentEntity enrollment, TimeProvider time, CultureInfo? culture = null) =>
-        For(ModeTimeline.Of(enrollment), time, culture, enrollment.StrikesSince);
+        new(
+            ModeTimeline.Of(enrollment),
+            time.GetLocalNow().DateTime,
+            enrollment.WeekStart ?? (culture ?? CultureInfo.CurrentCulture).DateTimeFormat.FirstDayOfWeek,
+            StrikeState.Of(enrollment));
 
     public static TrackingRules For(ActiveEnrollment enrollment, TimeProvider time) => For(enrollment.Enrollment, time);
+
+    /// <summary>The rules as they stood when the enrollment ended (now while it runs), so days after its end never count.</summary>
+    public static TrackingRules AtEnd(EnrollmentEntity enrollment, TimeProvider time, CultureInfo? culture = null)
+    {
+        ArgumentNullException.ThrowIfNull(enrollment);
+        var now = time.GetLocalNow().DateTime;
+        var end = enrollment.EndedAt is { } ended ? TimeZoneInfo.ConvertTime(ended, time.LocalTimeZone).DateTime : now;
+        return new(
+            ModeTimeline.Of(enrollment),
+            end < now ? end : now,
+            enrollment.WeekStart ?? (culture ?? CultureInfo.CurrentCulture).DateTimeFormat.FirstDayOfWeek,
+            StrikeState.Of(enrollment));
+    }
 
     public ModeTimeline Modes { get; } = modes;
 
     public DateOnly Today { get; } = DateOnly.FromDateTime(localNow);
 
-    /// <summary>The first date a missed day can be a strike; null when three strikes is off.</summary>
-    public DateOnly? StrikesSince { get; } = strikesSince;
+    public DayOfWeek FirstDayOfWeek { get; } = firstDayOfWeek;
 
-    public bool HasStrikes => StrikesSince is not null;
+    public StrikeState? Strikes { get; } = strikes;
+
+    /// <summary>The first date a missed day can be a strike; null when three strikes is off.</summary>
+    public DateOnly? StrikesSince => Strikes?.Since;
+
+    public bool HasStrikes => Strikes is not null;
 
     /// <summary>
     /// When a day closes for three strikes, in either mode: noon local the next day (strict's cut-off; lenient gets the same
@@ -42,9 +69,23 @@ public sealed class TrackingRules(ModeTimeline modes, DateTime localNow, DayOfWe
     /// <summary>The day's strike cut-off has passed (now at or after it).</summary>
     public bool IsStrikeClosed(DateOnly date) => localNow >= StrikeCloseOf(date);
 
-    /// <summary>Crossed by the day's strike cut-off, on the local wall clock.</summary>
-    public bool CrossedInTime(DateOnly date, DateTimeOffset completedAt) =>
-        TimeZoneInfo.ConvertTime(completedAt, zone ?? TimeZoneInfo.Utc).DateTime <= StrikeCloseOf(date);
+    /// <summary>
+    /// Crossed by the day's strike cut-off on the crossing device's own wall clock (its stored offset), so the answer doesn't
+    /// depend on where the strikes are counted. A backfilled cross was done before the app; a cross from before offsets were
+    /// stored gets the benefit of the doubt when it was made by the next day.
+    /// </summary>
+    public static bool CrossedInTime(DateOnly date, CompletedSession cross)
+    {
+        ArgumentNullException.ThrowIfNull(cross);
+        if (cross.Backfilled)
+        {
+            return true;
+        }
+
+        return cross.OffsetMinutes is { } offset
+            ? cross.CompletedAt.UtcDateTime.AddMinutes(offset) <= StrikeCloseOf(date)
+            : cross.CompletedOn <= date.AddDays(1);
+    }
 
     /// <summary>The mode in effect today.</summary>
     public TrackingMode Mode => Modes.On(Today);

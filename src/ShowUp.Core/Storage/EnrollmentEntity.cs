@@ -35,6 +35,28 @@ public sealed class EnrollmentEntity : SyncableEntity
     /// <summary>Three strikes counts missed days from this day on (storage v9); null when it's off.</summary>
     public int? StrikesSinceDayNumber { get; set; }
 
+    /// <summary>
+    /// Set while the program is read-only (Pro lapsed): strikes are paused from this day, because it can't be crossed. Cleared,
+    /// and <see cref="StrikesSinceDayNumber"/> moved to that day, once it can be crossed again (storage v9).
+    /// </summary>
+    public int? StrikesPausedOnDayNumber { get; set; }
+
+    /// <summary>Day indexes that were strikes before a pause ("3;5"), kept for good; null when none (storage v9).</summary>
+    public string? StrikesCarried { get; set; }
+
+    /// <summary>
+    /// The culture's first day of the week when the program started (storage v9), so every device agrees on a lenient week's
+    /// grace for the streak and for strikes. Null on older programs: the current culture's.
+    /// </summary>
+    public DayOfWeek? WeekStart { get; set; }
+
+    [Ignore]
+    public DateOnly? StrikesPausedOn
+    {
+        get => StrikesPausedOnDayNumber is { } day ? DateOnly.FromDayNumber(day) : null;
+        set => StrikesPausedOnDayNumber = value?.DayNumber;
+    }
+
     [Ignore]
     public DateOnly? StrikesSince
     {

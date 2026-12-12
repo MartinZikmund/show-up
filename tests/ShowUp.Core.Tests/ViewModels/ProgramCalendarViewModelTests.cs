@@ -1068,7 +1068,9 @@ public sealed class ProgramCalendarViewModelTests
         public Task<int> StrikesAfterUncrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex) =>
             inner.StrikesAfterUncrossAsync(enrollmentId, dayIndex, sessionIndex);
 
-        public Task<StruckOutProgram?> TakeStruckOutAsync() => inner.TakeStruckOutAsync();
+        public Task<StruckOutProgram?> GetStruckOutAsync() => inner.GetStruckOutAsync();
+
+        public Task MarkStruckOutShownAsync(Guid failedEnrollmentId, bool startedAgain) => inner.MarkStruckOutShownAsync(failedEnrollmentId, startedAgain);
 
         public Task<ActiveEnrollment> StartAgainAsync(Guid failedEnrollmentId) => inner.StartAgainAsync(failedEnrollmentId);
 

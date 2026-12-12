@@ -113,21 +113,29 @@ public interface IActiveEnrollmentService
     Task SetStrikesAsync(Guid enrollmentId, bool on);
 
     /// <summary>
-    /// Ends every active program with three strikes as <see cref="EnrollmentEndReason.Failed"/>. Deterministic and idempotent:
-    /// an ended one is never touched again, so devices that reach the same count never fight. A read-only program is skipped:
-    /// it can't be crossed, so it can't be held to it.
+    /// Keeps three strikes true to the crosses (docs/three-strikes.md), idempotently:
+    /// <list type="bullet">
+    /// <item>ends an active program with three strikes as <see cref="EnrollmentEndReason.Failed"/>, but with sync on only once
+    /// a sync pass that started after the third strike's cut-off has finished (another device may hold the cross);</item>
+    /// <item>reopens a struck-out one whose crosses now show fewer than three strikes, unless it was started again;</item>
+    /// <item>pauses strikes while a program is read-only (Pro lapsed) and resumes them once it isn't;</item>
+    /// <item>ends again a program revived after it was started again.</item>
+    /// </list>
     /// </summary>
-    /// <returns>The ones this call ended.</returns>
+    /// <returns>The ones this call struck out.</returns>
     Task<IReadOnlyList<Guid>> StrikeOutAsync();
 
     /// <summary>The strike count once this session is uncrossed, when that adds a strike; 0 when it doesn't or strikes are off.</summary>
     Task<int> StrikesAfterUncrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex);
 
     /// <summary>
-    /// The newest struck-out program whose moment hasn't been shown yet (on any device: the marker syncs) and that wasn't started
-    /// again; marks it shown. Null when there's none.
+    /// The newest struck-out program whose moment no device has dealt with yet (the marker syncs) and that wasn't started
+    /// again. Null when there's none. Doesn't mark it: <see cref="MarkStruckOutShownAsync"/> does, once it's dismissed.
     /// </summary>
-    Task<StruckOutProgram?> TakeStruckOutAsync();
+    Task<StruckOutProgram?> GetStruckOutAsync();
+
+    /// <summary>The struck-out moment was dismissed, or Start again was taken (which wins over a dismissal).</summary>
+    Task MarkStruckOutShownAsync(Guid failedEnrollmentId, bool startedAgain);
 
     /// <summary>
     /// Starts a struck-out program again from day 1 today, same track, mode and three strikes, and selects it. Starting the same

@@ -6,6 +6,7 @@ using ShowUp.Core.CustomPrograms;
 using ShowUp.Core.Entitlements;
 using ShowUp.Core.Messages;
 using ShowUp.Core.Storage;
+using ShowUp.Core.Sync;
 using ShowUp.Services.Settings;
 
 namespace ShowUp.Core.Tracking;
@@ -15,8 +16,17 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
     /// <summary>Synced: the program a lapsed user keeps is the same on every device.</summary>
     public const string PrimaryKey = "primary-enrollment";
 
-    /// <summary>Synced, one per struck-out program: its moment was shown, so no device shows it again.</summary>
+    /// <summary>
+    /// Synced, one per struck-out program: its moment was dismissed (<see cref="StruckOutSeen"/>) or Start again was taken
+    /// (<see cref="StruckOutStartedAgain"/>), so no device shows it again; <see cref="StruckOutReopened"/> once it was reopened.
+    /// </summary>
     public const string StruckOutShownPrefix = "struck-out-shown:";
+
+    public const string StruckOutSeen = "seen";
+
+    public const string StruckOutStartedAgain = "start-again";
+
+    public const string StruckOutReopened = "reopened";
 
     private readonly ITrackingRepository _repository;
     private readonly ICatalogService _catalog;
@@ -27,7 +37,8 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
     private readonly TimeProvider _time;
     private readonly ILogger<ActiveEnrollmentService> _logger;
     private readonly SemaphoreSlim _gate = new(1, 1);
-    private readonly SemaphoreSlim _struckOutGate = new(1, 1);
+    private readonly SemaphoreSlim _strikeGate = new(1, 1);
+    private readonly ISyncFreshness? _freshness;
     // Replaced whole after each load, so IsReadOnly (synchronous, any thread) never sees a half-updated state.
     private volatile Snapshot _snapshot = new([], null);
     private int _version;
@@ -41,8 +52,10 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         IEntitlementService entitlements,
         IMessenger messenger,
         TimeProvider time,
-        ILogger<ActiveEnrollmentService> logger)
+        ILogger<ActiveEnrollmentService> logger,
+        ISyncFreshness? freshness = null)
     {
+        _freshness = freshness;
         _repository = repository;
         _catalog = catalog;
         _settings = settings;
@@ -288,28 +301,96 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
 
     public async Task<IReadOnlyList<Guid>> StrikeOutAsync()
     {
-        List<Guid> ended = [];
-        foreach (var active in await GetAllAsync())
+        await _strikeGate.WaitAsync();
+        try
         {
-            if (active.Enrollment.StrikesSince is null || IsReadOnly(active))
-            {
-                continue;
-            }
+            return await EnforceStrikesAsync();
+        }
+        finally
+        {
+            _strikeGate.Release();
+        }
+    }
 
-            if ((await StrikesAsync(active)).IsStruckOut
-                && await _repository.FailEnrollmentAsync(active.Id))
+    private async Task<IReadOnlyList<Guid>> EnforceStrikesAsync()
+    {
+        await GetAllAsync();
+        var history = await GetHistoryAsync();
+        List<Guid> ended = [];
+        bool changed = false;
+        foreach (var record in history.Where(r => r.Enrollment.StrikesSince is not null))
+        {
+            var enrollment = record.Enrollment;
+            if (enrollment.EndedAt is null)
             {
-                _logger.LogInformation("Enrollment {EnrollmentId} struck out.", active.Id);
-                ended.Add(active.Id);
+                // Started again already: a stale edit on another device revived it. It stays ended, read-only or not.
+                if (history.Any(h => h.Id == EnrollmentIds.RestartOf(record.Id)))
+                {
+                    changed |= await _repository.FailEnrollmentAsync(record.Id);
+                    continue;
+                }
+
+                // Days while it's read-only (Pro lapsed) never count: pause on the first sight of it, resume once writable.
+                var readOnly = IsReadOnly(record);
+                if (readOnly != (enrollment.StrikesPausedOn is not null))
+                {
+                    var carried = readOnly ? (await StrikesAsync(record)).Days.Select(d => d.DayIndex).ToList() : [];
+                    await _repository.SetStrikesPausedAsync(record.Id, readOnly, carried);
+                    changed = true;
+                    continue;
+                }
+
+                if (!readOnly
+                    && (await StrikesAsync(record)).Final is { } final
+                    && SyncedSince(TrackingRules.StrikeCloseOf(final.Date))
+                    && await _repository.FailEnrollmentAsync(record.Id))
+                {
+                    _logger.LogInformation("Enrollment {EnrollmentId} struck out.", record.Id);
+                    ended.Add(record.Id);
+                    changed = true;
+                }
+            }
+            else if (enrollment.EndReason == EnrollmentEndReason.Failed
+                && enrollment.EndedAt is { } endedAt
+                && !StartedAgain(record, history)
+                && await _settings.GetAsync(StruckOutShownPrefix + record.Id.ToString("D")) != StruckOutStartedAgain
+                && SyncedSince(TimeZoneInfo.ConvertTime(endedAt, _time.LocalTimeZone).DateTime)
+                && !(await StrikesAsync(record, asOfEnd: true)).IsStruckOut
+                && await _repository.ReopenFailedAsync(record.Id))
+            {
+                // The crosses say it didn't strike out after all (an on-time cross arrived late from another device).
+                _logger.LogInformation("Enrollment {EnrollmentId} reopened: fewer than three strikes after all.", record.Id);
+                changed = true;
+                if (await _settings.GetAsync(StruckOutShownPrefix + record.Id.ToString("D")) is not null)
+                {
+                    await _settings.SetAsync(StruckOutShownPrefix + record.Id.ToString("D"), StruckOutReopened);
+                }
             }
         }
 
-        if (ended.Count > 0)
+        if (changed)
         {
             NotifyChanged();
         }
 
+        if (ended.Count > 0)
+        {
+            _messenger.Send(new StruckOutMessage());
+        }
+
         return ended;
+    }
+
+    // With sync on, this device's data proves nothing about a moment until a sync pass that started after it has finished.
+    private bool SyncedSince(DateTime localMoment)
+    {
+        if (_freshness is not { Applies: true } freshness)
+        {
+            return true;
+        }
+
+        var utc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(localMoment, DateTimeKind.Unspecified), _time.LocalTimeZone);
+        return freshness.LastPassStartedAt is { } started && started.UtcDateTime >= utc;
     }
 
     public async Task<int> StrikesAfterUncrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex)
@@ -325,30 +406,34 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         return after > StrikeCalculator.Of(statuses, completions, rules).Count ? after : 0;
     }
 
-    public async Task<StruckOutProgram?> TakeStruckOutAsync()
+    public async Task<StruckOutProgram?> GetStruckOutAsync()
     {
-        await _struckOutGate.WaitAsync();
-        try
+        var history = await GetHistoryAsync();
+        foreach (var failed in history.Where(e => e.Enrollment is { EndReason: EnrollmentEndReason.Failed, EndedAt: not null }))
         {
-            var history = await GetHistoryAsync();
-            foreach (var failed in history.Where(e => e.Enrollment is { EndReason: EnrollmentEndReason.Failed, EndedAt: not null }))
+            var marker = await _settings.GetAsync(StruckOutShownPrefix + failed.Id.ToString("D"));
+            if (StartedAgain(failed, history) || (marker is not null && marker != StruckOutReopened))
             {
-                var key = StruckOutShownPrefix + failed.Id.ToString("D");
-                if (StartedAgain(failed, history) || await _settings.GetAsync(key) is not null)
-                {
-                    continue;
-                }
-
-                await _settings.SetAsync(key, _time.GetUtcNow().ToString("O", CultureInfo.InvariantCulture));
-                var (statuses, completions) = await DaysAsync(failed);
-                return new(failed, statuses, StrikeCalculator.Of(statuses, completions, TrackingRules.For(failed, _time)));
+                continue;
             }
 
-            return null;
+            var (statuses, completions) = await DaysAsync(failed);
+            return new(failed, statuses, StrikeCalculator.Of(statuses, completions, TrackingRules.AtEnd(failed.Enrollment, _time)));
         }
-        finally
+
+        return null;
+    }
+
+    public async Task MarkStruckOutShownAsync(Guid failedEnrollmentId, bool startedAgain)
+    {
+        var key = StruckOutShownPrefix + failedEnrollmentId.ToString("D");
+        if (startedAgain)
         {
-            _struckOutGate.Release();
+            await _settings.SetAsync(key, StruckOutStartedAgain);
+        }
+        else if (await _settings.GetAsync(key) != StruckOutStartedAgain)
+        {
+            await _settings.SetAsync(key, StruckOutSeen);
         }
     }
 
@@ -357,6 +442,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         var history = await GetHistoryAsync();
         var failed = history.FirstOrDefault(e => e.Id == failedEnrollmentId && e.Enrollment.EndReason == EnrollmentEndReason.Failed)
             ?? throw new InvalidOperationException($"Enrollment {failedEnrollmentId} didn't strike out.");
+        await MarkStruckOutShownAsync(failed.Id, startedAgain: true);
         var restartId = EnrollmentIds.RestartOf(failed.Id);
         if (await GetAsync(restartId) is { } already)
         {
@@ -474,10 +560,10 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         }
     }
 
-    private async Task<StrikeTally> StrikesAsync(ActiveEnrollment active)
+    private async Task<StrikeTally> StrikesAsync(ActiveEnrollment active, bool asOfEnd = false)
     {
         var (statuses, completions) = await DaysAsync(active);
-        return StrikeCalculator.Of(statuses, completions, TrackingRules.For(active, _time));
+        return StrikeCalculator.Of(statuses, completions, asOfEnd ? TrackingRules.AtEnd(active.Enrollment, _time) : TrackingRules.For(active, _time));
     }
 
     private async Task<(IReadOnlyList<DayStatus> Statuses, IReadOnlyList<CompletedSession> Completions)> DaysAsync(ActiveEnrollment active)

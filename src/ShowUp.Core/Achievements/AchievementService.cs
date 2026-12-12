@@ -111,7 +111,8 @@ public sealed class AchievementService : IAchievementService
                 Phases(record.Track),
                 ModeTimeline.Of(record.Enrollment),
                 rest,
-                record.Enrollment.EndReason == EnrollmentEndReason.Failed);
+                record.Enrollment.EndReason == EnrollmentEndReason.Failed,
+                record.Enrollment.WeekStart);
             result.Add(enrollment with { Completions = [.. enrollment.Completions.Where(c => enrollment.Counts(c.DayIndex, c.SessionIndex))] });
         }
 

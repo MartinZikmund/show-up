@@ -185,11 +185,15 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
     /// <summary>Handed out once by <see cref="TakeStruckOutAsync"/>.</summary>
     public StruckOutProgram? StruckOut { get; set; }
 
-    public Task<StruckOutProgram?> TakeStruckOutAsync()
+    public Task<StruckOutProgram?> GetStruckOutAsync() => Task.FromResult(StruckOut);
+
+    public List<(Guid Enrollment, bool StartedAgain)> StruckOutMarks { get; } = [];
+
+    public Task MarkStruckOutShownAsync(Guid failedEnrollmentId, bool startedAgain)
     {
-        var taken = StruckOut;
+        StruckOutMarks.Add((failedEnrollmentId, startedAgain));
         StruckOut = null;
-        return Task.FromResult(taken);
+        return Task.CompletedTask;
     }
 
     public List<Guid> StartedAgain { get; } = [];

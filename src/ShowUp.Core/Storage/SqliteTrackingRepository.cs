@@ -1,3 +1,4 @@
+using System.Globalization;
 using ShowUp.Core.Tracking;
 using SQLite;
 
@@ -120,6 +121,56 @@ public sealed class SqliteTrackingRepository(
         return failed;
     }
 
+    public async Task SetStrikesPausedAsync(Guid enrollmentId, bool paused, IReadOnlyList<int> carried)
+    {
+        ArgumentNullException.ThrowIfNull(carried);
+        DateOnly today = Today;
+        var connection = await ConnectAsync();
+        await connection.RunInTransactionAsync(c =>
+        {
+            if (c.Find<EnrollmentEntity>(enrollmentId) is not { } row || !IsVisible(row) || row.EndedAt is not null || row.StrikesSince is null)
+            {
+                return;
+            }
+
+            if (paused && row.StrikesPausedOn is null)
+            {
+                row.StrikesPausedOn = today;
+                row.StrikesCarried = StrikeState.FormatCarried([.. StrikeState.ParseCarried(row.StrikesCarried), .. carried]);
+            }
+            else if (!paused && row.StrikesPausedOn is not null)
+            {
+                row.StrikesPausedOn = null;
+                row.StrikesSince = today;
+            }
+            else
+            {
+                return;
+            }
+
+            Touch(c, row);
+        });
+    }
+
+    public async Task<bool> ReopenFailedAsync(Guid enrollmentId)
+    {
+        bool reopened = false;
+        var connection = await ConnectAsync();
+        await connection.RunInTransactionAsync(c =>
+        {
+            if (c.Find<EnrollmentEntity>(enrollmentId) is not { } row || !IsVisible(row) || row.EndReason != EnrollmentEndReason.Failed)
+            {
+                return;
+            }
+
+            row.EndedAt = null;
+            row.EndReason = null;
+            Touch(c, row);
+            reopened = true;
+        });
+        return reopened;
+    }
+
     public async Task SetStrikesAsync(Guid enrollmentId, bool on)
     {
         DateOnly today = Today;
@@ -178,6 +229,7 @@ public sealed class SqliteTrackingRepository(
             Mode = modes.Current,
             ModeHistory = modes.FormatHistory(),
             StrikesSince = strikes ? Today : null,
+            WeekStart = CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek,
         };
     }
 
@@ -207,6 +259,7 @@ public sealed class SqliteTrackingRepository(
             SessionIndex = sessionIndex,
             CompletedOn = today,
             CompletedAt = UtcNow,
+            CompletedOffsetMinutes = OffsetMinutes,
             InkJson = inkJson,
         });
         entity.Id = completionId ?? entity.Id;
@@ -265,6 +318,7 @@ public sealed class SqliteTrackingRepository(
             StartDate = startDate,
             EndedAt = LocalNoonUtc(endDate),
             EndReason = EnrollmentEndReason.Finished,
+            WeekStart = CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek,
         });
         int startDay = startDate.DayNumber;
         await connection.RunInTransactionAsync(c =>
@@ -293,6 +347,7 @@ public sealed class SqliteTrackingRepository(
                 SessionIndex = session.SessionIndex,
                 CompletedOn = session.Date,
                 CompletedAt = UtcNow,
+                CompletedOffsetMinutes = OffsetMinutes,
                 Backfilled = true,
             }));
         }
@@ -323,7 +378,7 @@ public sealed class SqliteTrackingRepository(
             .Select(g => g.OrderBy(c => c.CompletedAt).ThenBy(c => c.Id.ToString("D"), StringComparer.Ordinal).First())
             .OrderBy(c => c.DayIndex)
             .ThenBy(c => c.SessionIndex)
-            .Select(c => new CompletedSession(c.DayIndex, c.SessionIndex, c.Id, c.CompletedOn, c.InkJson, c.CompletedAt, c.Backfilled))
+            .Select(c => new CompletedSession(c.DayIndex, c.SessionIndex, c.Id, c.CompletedOn, c.InkJson, c.CompletedAt, c.Backfilled, c.CompletedOffsetMinutes))
             .ToList();
     }
 
@@ -417,6 +472,9 @@ public sealed class SqliteTrackingRepository(
             Tombstone(c, Query<MetricEntryEntity>(c, m => m.BonusWorkoutId == id));
         });
     }
+
+    // The crossing device's UTC offset now, stored with each cross (three strikes judges lateness on this clock).
+    private int OffsetMinutes => (int)Clock.GetLocalNow().Offset.TotalMinutes;
 
     private async Task<EnrollmentEntity> RequireActiveEnrollmentAsync(SQLiteAsyncConnection connection, Guid enrollmentId)
     {

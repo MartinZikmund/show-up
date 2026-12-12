@@ -47,6 +47,14 @@ public sealed partial class EnrollmentRow : SyncRow
 
     /// <summary>Three strikes counts from this day (storage v9); null while it's off.</summary>
     public int? StrikesSinceDayNumber { get; set; }
+
+    public int? StrikesPausedOnDayNumber { get; set; }
+
+    /// <summary>Day indexes "3;5", capped at 1 KB.</summary>
+    public string? StrikesCarried { get; set; }
+
+    /// <summary>0 Sunday ... 6 Saturday; null on older programs.</summary>
+    public DayOfWeek? WeekStart { get; set; }
 }
 
 public sealed partial class CompletionRow : SyncRow
@@ -64,6 +72,8 @@ public sealed partial class CompletionRow : SyncRow
     public string? InkJson { get; set; }
 
     public bool Backfilled { get; set; }
+
+    public int? CompletedOffsetMinutes { get; set; }
 }
 
 public sealed partial class ScheduleShiftRow : SyncRow

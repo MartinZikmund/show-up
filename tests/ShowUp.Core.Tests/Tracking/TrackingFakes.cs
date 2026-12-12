@@ -131,6 +131,39 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         return Task.FromResult(true);
     }
 
+    public Task SetStrikesPausedAsync(Guid enrollmentId, bool paused, IReadOnlyList<int> carried)
+    {
+        if (_enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null && e.StrikesSince is not null) is not { } row)
+        {
+            return Task.CompletedTask;
+        }
+
+        if (paused && row.StrikesPausedOn is null)
+        {
+            row.StrikesPausedOn = Today;
+            row.StrikesCarried = StrikeState.FormatCarried([.. StrikeState.ParseCarried(row.StrikesCarried), .. carried]);
+        }
+        else if (!paused && row.StrikesPausedOn is not null)
+        {
+            row.StrikesPausedOn = null;
+            row.StrikesSince = Today;
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task<bool> ReopenFailedAsync(Guid enrollmentId)
+    {
+        if (_enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndReason == EnrollmentEndReason.Failed) is not { } row)
+        {
+            return Task.FromResult(false);
+        }
+
+        row.EndedAt = null;
+        row.EndReason = null;
+        return Task.FromResult(true);
+    }
+
     public Task SetStrikesAsync(Guid enrollmentId, bool on)
     {
         var row = _enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null)
@@ -160,6 +193,7 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         entity.Mode = modes.Current;
         entity.ModeHistory = modes.FormatHistory();
         entity.StrikesSince = strikes ? Today : null;
+        entity.WeekStart = System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
         _enrollments.Add(entity);
         return Task.FromResult(entity);
     }
@@ -207,7 +241,7 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         CrossesByEnrollment.Add((enrollmentId, dayIndex, sessionIndex));
         if (!_completions.Any(c => c.Enrollment == enrollmentId && c.Completion.DayIndex == dayIndex && c.Completion.SessionIndex == sessionIndex))
         {
-            _completions.Add((enrollmentId, new(dayIndex, sessionIndex, completionId ?? Guid.NewGuid(), Today, inkJson, time.GetUtcNow())));
+            _completions.Add((enrollmentId, new(dayIndex, sessionIndex, completionId ?? Guid.NewGuid(), Today, inkJson, time.GetUtcNow(), OffsetMinutes: (int)time.GetLocalNow().Offset.TotalMinutes)));
         }
     }
 
@@ -262,7 +296,7 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         {
             if (!_completions.Any(c => c.Enrollment == enrollmentId && c.Completion.DayIndex == s.DayIndex && c.Completion.SessionIndex == s.SessionIndex))
             {
-                _completions.Add((enrollmentId, new(s.DayIndex, s.SessionIndex, Guid.NewGuid(), s.Date, null, time.GetUtcNow(), Backfilled: true)));
+                _completions.Add((enrollmentId, new(s.DayIndex, s.SessionIndex, Guid.NewGuid(), s.Date, null, time.GetUtcNow(), Backfilled: true, OffsetMinutes: (int)time.GetLocalNow().Offset.TotalMinutes)));
             }
         }
     }

@@ -118,6 +118,9 @@ public sealed class SyncEngine
                 r.Mode = e.Mode;
                 r.ModeHistory = e.ModeHistory;
                 r.StrikesSinceDayNumber = e.StrikesSinceDayNumber;
+                r.StrikesPausedOnDayNumber = e.StrikesPausedOnDayNumber;
+                r.StrikesCarried = e.StrikesCarried;
+                r.WeekStart = e.WeekStart;
             },
             (r, e) =>
             {
@@ -130,6 +133,9 @@ public sealed class SyncEngine
                 e.Mode = r.Mode;
                 e.ModeHistory = r.ModeHistory;
                 e.StrikesSinceDayNumber = r.StrikesSinceDayNumber;
+                e.StrikesPausedOnDayNumber = r.StrikesPausedOnDayNumber;
+                e.StrikesCarried = r.StrikesCarried;
+                e.WeekStart = r.WeekStart;
             },
             logger),
         new SyncTable<CompletionEntity, CompletionRow>(
@@ -144,6 +150,7 @@ public sealed class SyncEngine
                 r.CompletedAt = e.CompletedAt;
                 r.InkJson = e.InkJson;
                 r.Backfilled = e.Backfilled;
+                r.CompletedOffsetMinutes = e.CompletedOffsetMinutes;
             },
             (r, e) =>
             {
@@ -154,6 +161,7 @@ public sealed class SyncEngine
                 e.CompletedAt = r.CompletedAt;
                 e.InkJson = r.InkJson;
                 e.Backfilled = r.Backfilled;
+                e.CompletedOffsetMinutes = r.CompletedOffsetMinutes;
             },
             logger),
         new SyncTable<ScheduleShiftEntity, ScheduleShiftRow>(

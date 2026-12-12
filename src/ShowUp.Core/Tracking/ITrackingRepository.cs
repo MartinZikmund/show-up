@@ -40,6 +40,19 @@ public interface ITrackingRepository
     /// <returns>Whether this call ended it.</returns>
     Task<bool> FailEnrollmentAsync(Guid enrollmentId);
 
+    /// <summary>
+    /// Pauses three strikes from today while the program is read-only, keeping the strike day indexes counted so far; a second
+    /// pause keeps the first. Resuming counts from today again. Ended or unknown enrollments are left alone.
+    /// </summary>
+    Task SetStrikesPausedAsync(Guid enrollmentId, bool paused, IReadOnlyList<int> carried);
+
+    /// <summary>
+    /// Makes a struck-out enrollment active again, when the crosses show it didn't strike out after all. Only a
+    /// <see cref="EnrollmentEndReason.Failed"/> one; anything else is left alone.
+    /// </summary>
+    /// <returns>Whether this call reopened it.</returns>
+    Task<bool> ReopenFailedAsync(Guid enrollmentId);
+
     /// <summary>Turns three strikes on from today (kept when it's already on) or off; an inactive enrollment throws.</summary>
     Task SetStrikesAsync(Guid enrollmentId, bool on);
 

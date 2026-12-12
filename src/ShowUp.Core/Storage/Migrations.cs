@@ -285,10 +285,15 @@ public static class Migrations
         c.Execute("PRAGMA user_version = 8");
     }
 
-    // Three strikes (docs/three-strikes.md): the day it was turned on, null while it's off. Existing programs have it off.
+    // Three strikes (docs/three-strikes.md): the day it was turned on (null while off), a pause while read-only with the strikes
+    // carried over it, the week start the program began with, and each cross's UTC offset. Existing programs have it off.
     private static void V9(SQLiteConnection c)
     {
         c.Execute("""ALTER TABLE "EnrollmentEntity" ADD COLUMN "StrikesSinceDayNumber" integer""");
+        c.Execute("""ALTER TABLE "EnrollmentEntity" ADD COLUMN "StrikesPausedOnDayNumber" integer""");
+        c.Execute("""ALTER TABLE "EnrollmentEntity" ADD COLUMN "StrikesCarried" varchar""");
+        c.Execute("""ALTER TABLE "EnrollmentEntity" ADD COLUMN "WeekStart" integer""");
+        c.Execute("""ALTER TABLE "CompletionEntity" ADD COLUMN "CompletedOffsetMinutes" integer""");
         c.Execute("PRAGMA user_version = 9");
     }
 }

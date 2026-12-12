@@ -23,6 +23,12 @@ public sealed class CompletionEntity : SyncableEntity
     /// <summary>Marked in bulk for days done before the app (no ink, no cross moment, no milestone).</summary>
     public bool Backfilled { get; set; }
 
+    /// <summary>
+    /// The crossing device's UTC offset when it crossed (storage v9), so "crossed in time" for three strikes is judged on that
+    /// device's wall clock, wherever the strikes are counted. Null on older rows.
+    /// </summary>
+    public int? CompletedOffsetMinutes { get; set; }
+
     [Ignore]
     public DateOnly CompletedOn
     {
