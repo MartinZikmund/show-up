@@ -40,7 +40,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     private IReadOnlyDictionary<string, Workout> _workouts = new Dictionary<string, Workout>();
     private ActiveEnrollment? _active;
     private ModeTimeline _modes = new(TrackingMode.Lenient, []);
-    private DateOnly _loadedToday;
+    private DateTime _loadedAt;
     private bool _syncingSelection;
     private readonly LiveRefresher _live;
 
@@ -74,7 +74,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         _journalDialogs = journalDialogs;
         _navigation = navigation;
         _logger = logger;
-        _live = new(time, logger, "Refreshing the program calendar failed.", RefreshAsync, UntilNextChange);
+        _live = new(time, logger, "Refreshing the program calendar failed.", RefreshAsync, now => TrackingRules.UntilNextBoundary(now, time.LocalTimeZone));
         PageTitle = localizer["Calendar"];
     }
 
@@ -193,10 +193,6 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
     private TrackingRules Rules => TrackingRules.For(_modes, _time);
 
-    // Midnight moves today; noon closes a strict yesterday.
-    private static TimeSpan UntilNextChange(DateTimeOffset now) =>
-        (now.TimeOfDay < TrackingRules.StrictYesterdayCutoff ? now.Date + TrackingRules.StrictYesterdayCutoff : now.Date.AddDays(1)) - now.DateTime;
-
     public override void ViewLoaded()
     {
         base.ViewLoaded();
@@ -227,16 +223,17 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         _messenger.UnregisterAll(this);
     }
 
-    /// <summary>For window activation: the app may have slept through midnight.</summary>
-    public Task RefreshIfDateChangedAsync() => Today != _loadedToday ? RefreshAsync() : Task.CompletedTask;
+    /// <summary>For window activation: the app may have slept through midnight, or through noon closing a strict yesterday.</summary>
+    public Task RefreshIfDateChangedAsync() =>
+        TrackingRules.CrossedBoundary(_loadedAt, _time.GetLocalNow().DateTime) ? RefreshAsync() : Task.CompletedTask;
 
     public async Task RefreshAsync()
     {
         await _refreshGate.WaitAsync();
         try
         {
-            var today = Today;
-            _loadedToday = today;
+            _loadedAt = _time.GetLocalNow().DateTime;
+            var today = DateOnly.FromDateTime(_loadedAt);
             _live.ScheduleNextChange();
 
             var all = await _enrollments.GetAllAsync();

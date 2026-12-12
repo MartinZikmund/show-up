@@ -54,6 +54,31 @@ public sealed class TrackingRules(ModeTimeline modes, DateTime localNow, DayOfWe
 
     public DateOnly WeekOf(DateOnly date) => date.AddDays(-((7 + (int)date.DayOfWeek - (int)firstDayOfWeek) % 7));
 
+    /// <summary>When crossing rules next change on the wall clock: noon (a strict yesterday closes) or midnight.</summary>
+    public static DateTime NextBoundary(DateTime localNow) =>
+        localNow.TimeOfDay < StrictYesterdayCutoff ? localNow.Date + StrictYesterdayCutoff : localNow.Date.AddDays(1);
+
+    /// <summary>Whether a noon or midnight lies between two local wall-clock times (a refresh is due).</summary>
+    public static bool CrossedBoundary(DateTime fromLocal, DateTime toLocal) => toLocal >= NextBoundary(fromLocal);
+
+    /// <summary>
+    /// Real time until the next boundary in <paramref name="zone"/>. Converted through UTC, so a daylight saving change
+    /// before it doesn't make a timer fire an hour early or late.
+    /// </summary>
+    public static TimeSpan UntilNextBoundary(DateTimeOffset now, TimeZoneInfo zone)
+    {
+        var next = DateTime.SpecifyKind(NextBoundary(TimeZoneInfo.ConvertTime(now, zone).DateTime), DateTimeKind.Unspecified);
+
+        // A boundary inside a skipped hour happens when the clocks land after the gap.
+        while (zone.IsInvalidTime(next))
+        {
+            next = next.AddMinutes(15);
+        }
+
+        var until = TimeZoneInfo.ConvertTimeToUtc(next, zone) - now.UtcDateTime;
+        return until > TimeSpan.Zero ? until : TimeSpan.Zero;
+    }
+
     private bool IsStrictOpen(DateOnly date) =>
         date == Today || (date == Today.AddDays(-1) && localNow.TimeOfDay < StrictYesterdayCutoff);
 }
