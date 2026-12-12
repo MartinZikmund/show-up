@@ -47,11 +47,21 @@ public sealed class CalendarPrompts(IDialogCoordinator dialogCoordinator, IXamlR
             XamlRoot = xamlRootProvider.XamlRoot,
         };
 
-        // Cleared, fractional or out of range: no Shift until it's a valid count.
-        days.ValueChanged += (_, _) => dialog.IsPrimaryButtonEnabled = ScheduleShift.DaysFrom(days.Value) is not null;
+        // A typed 2.5 becomes 3 in the value too, not only on screen; cleared leaves Shift off until there's a count.
+        days.ValueChanged += (_, args) =>
+        {
+            var coerced = ScheduleShift.Coerce(args.NewValue);
+            if (!coerced.Equals(args.NewValue))
+            {
+                days.Value = coerced;
+                return;
+            }
+
+            dialog.IsPrimaryButtonEnabled = ScheduleShift.DaysFrom(coerced) is not null;
+        };
 
         var result = await dialogCoordinator.ShowAsync(dialog);
-        return result == ContentDialogResult.Primary ? ScheduleShift.DaysFrom(days.Value) : null;
+        return result == ContentDialogResult.Primary ? ScheduleShift.DaysFrom(ScheduleShift.Coerce(days.Value)) : null;
     }
 
     public async Task<TrackingMode?> AskTrackingModeAsync(TrackingMode current)
