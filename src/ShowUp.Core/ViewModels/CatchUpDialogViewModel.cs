@@ -27,7 +27,10 @@ public sealed partial class CatchUpDialogViewModel : ObservableObject
     [NotifyPropertyChangedFor(nameof(IsUpTo), nameof(CanConfirm), nameof(DaysToMark))]
     public partial CatchUpChoice Choice { get; set; }
 
-    /// <summary>The number box's value (NaN when cleared); editing it picks <see cref="CatchUpChoice.UpTo"/>.</summary>
+    /// <summary>
+    /// The number box's value (NaN when cleared); editing it picks <see cref="CatchUpChoice.UpTo"/>. A typed value is
+    /// rounded half away from zero and clamped to 1..<see cref="PastDays"/>, the same whole day the box shows.
+    /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanConfirm), nameof(DaysToMark))]
     public partial double UpToDay { get; set; }
@@ -43,8 +46,16 @@ public sealed partial class CatchUpDialogViewModel : ObservableObject
         _ => 0,
     };
 
-    // Whole days only: a typed 2.5 is refused, not rounded.
     private bool IsValidDay => double.IsInteger(UpToDay) && UpToDay >= 1 && UpToDay <= PastDays;
 
-    partial void OnUpToDayChanged(double value) => Choice = CatchUpChoice.UpTo;
+    partial void OnUpToDayChanged(double value)
+    {
+        if (!double.IsNaN(value) && Math.Clamp(Math.Round(value, MidpointRounding.AwayFromZero), 1, PastDays) is var day && day != value)
+        {
+            UpToDay = day;
+            return;
+        }
+
+        Choice = CatchUpChoice.UpTo;
+    }
 }
