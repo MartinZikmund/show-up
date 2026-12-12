@@ -6,7 +6,7 @@ default and is how every program ran before modes existed.
 | | Lenient | Strict |
 |---|---|---|
 | Crossing past days | any day up to today | today, and yesterday until 12:00 local time; older days shake like future ones |
-| Shift schedule | always | not while a missed training day sits behind today |
+| Shift schedule | always | not while a strict training day behind today is missed for good (a yesterday before noon doesn't count: it can still be crossed) |
 | *Already done* catch-up at start ([programs.md](./programs.md#starting-a-program-already-under-way)) | offered | not offered |
 | Streak | one missed training day per calendar week is forgiven | any missed training day breaks it |
 
@@ -25,11 +25,21 @@ A switch applies from the day it is made. Days before it keep the mode that was 
 and for the streak:
 
 - lenient → strict: earlier days stay crossable and their graced misses stay graced;
-- strict → lenient: an earlier strict day that was missed stays missed and still broke the streak.
+- strict → lenient: an earlier strict day that was missed stays missed and still broke the streak, but it no longer
+  blocks Shift schedule: that block only applies while today's mode is strict.
 
 Starting a strict program with a start date in the past is the same thing: strict governs from today, and the days
 before today are lenient (they can be crossed by hand; the bulk catch-up is still not offered). Otherwise every
 past day would be missed on day one and the schedule could never shift.
+
+## When a strict day closes
+
+- **Noon.** The Calendar refreshes at noon and midnight. The timer is set from the time zone's real offset, so a
+  daylight saving change doesn't make it fire an hour late, and coming back to the window after noon refreshes too.
+- **Drawing across noon.** A cross started at 11:59 and finished at 12:01 isn't saved; a dialog says strict mode closed
+  yesterday at noon instead of the drawing just disappearing.
+- **Uncrossing.** A strict day past its cut-off can't be crossed off again, so the Calendar's uncross confirmation says
+  so, and the day sheet shows the same note under a session marked to uncross.
 
 Switching back and forth on one day leaves no trace. Switching on or before the start date replaces the mode outright.
 

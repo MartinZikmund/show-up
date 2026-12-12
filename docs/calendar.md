@@ -54,11 +54,11 @@ the X big, the cell lands it without animating. A shift with nothing left to mov
 
 Which days can be crossed, whether the schedule can shift and the streak all come from `TrackingRules`
 (strict or lenient, see [tracking-modes.md](./tracking-modes.md)). In strict mode Shift schedule explains instead of
-asking while a missed day sits behind today. The header's mode button switches the program's mode from today on.
+asking while a missed strict day sits behind today. The header's mode button switches the program's mode from today on.
 
 The view model refreshes on `TrackingChangedMessage` (skipped while its own write is in flight,
 since it refreshes itself right after), at local midnight and noon (when a strict yesterday closes; a `TimeProvider` timer,
-so it's unit-tested with `FakeTimeProvider`) and when the window is activated on a new day.
+so it's unit-tested with `FakeTimeProvider`) and when the window is activated after a midnight or noon passed.
 
 ## The control
 
