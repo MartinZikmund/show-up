@@ -399,7 +399,8 @@ public partial class App : Application, IApplication
             sp.GetRequiredService<ILogger<SyncService>>(),
             sp.GetRequiredService<CloudSyncAvailability>()));
         services.AddSingleton<ISyncStatus>(sp => sp.GetRequiredService<SyncService>());
-        services.AddSingleton<ISyncFreshness>(sp => sp.GetRequiredService<SyncService>());
+        // Deferred: SyncService's graph reaches back to the enrollments, which ask for freshness.
+        services.AddSingleton<ISyncFreshness>(sp => new DeferredSyncFreshness(() => sp.GetRequiredService<SyncService>()));
         services.AddSingleton<ICatalogRemote>(sp => new SupabaseCatalogRemote(sp.GetRequiredService<ISupabaseRest>(), options));
         services.AddSingleton<CatalogUpdateService>();
     }
