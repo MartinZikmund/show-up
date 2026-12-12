@@ -12,7 +12,9 @@ public sealed class StrikeSyncTests
 {
     private static readonly DateOnly _today = DateOnly.FromDateTime(SyncWorld.Start.UtcDateTime);
 
-    private readonly FakeCatalogService _catalog = new(TestCatalog.Program("s", 1, "run", "run", "run", "run", "run", "run", "run", "run"));
+    private readonly FakeCatalogService _catalog = new(
+        TestCatalog.Program("s", 1, "run", "run", "run", "run", "run", "run", "run", "run"),
+        TestCatalog.Program("q", 1, "abs", "abs", "abs", "abs", "abs", "abs", "abs", "abs"));
     private SyncWorld _world = null!;
 
     [TestInitialize]
@@ -147,11 +149,82 @@ public sealed class StrikeSyncTests
         onLaptop.StrikesCarried.Should().Be("1");
     }
 
-    private Phone Device(string name)
+    [TestMethod]
+    public async Task Reopened_DaysWhileWronglyEndedNeverStrikeItOutAgain()
+    {
+        var phone = Device("phone");
+        var laptop = Device("laptop");
+        var active = await StartAsync(phone);
+        await SyncAsync(phone);
+        await SyncAsync(laptop);
+
+        // The phone crosses days 0-2 on time, offline; the laptop strikes it out on what the server had.
+        for (int day = 0; day < 3; day++)
+        {
+            await phone.Service.CrossAsync(active.Id, day, 0);
+            _world.Advance(TimeSpan.FromDays(1));
+        }
+
+        _world.Advance(TimeSpan.FromHours(1));
+        await SyncAsync(laptop);
+        (await laptop.Service.StrikeOutAsync()).Should().Equal([active.Id]);
+        await SyncAsync(laptop);
+
+        // The user sees "Struck out" on the laptop and stops; days 3-5 close while it's ended. Then the phone syncs.
+        _world.Advance(TimeSpan.FromDays(3));
+        await SyncAsync(phone);
+        await phone.Service.StrikeOutAsync();
+        (await phone.Sim.Tracking.GetAllEnrollmentsAsync()).Single().EndedAt.Should().BeNull("the on-time crosses reopened it");
+
+        (await phone.Service.StrikeOutAsync()).Should().BeEmpty("days it couldn't be crossed (ended) never count");
+        await SyncAsync(phone);
+        await SyncAsync(laptop);
+        (await laptop.Service.StrikeOutAsync()).Should().BeEmpty();
+        (await laptop.Sim.Tracking.GetActiveEnrollmentsAsync()).Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task DevicesDisagreeingOnReadOnly_SettleWithinADay()
+    {
+        ShowUp.Core.Tests.Entitlements.FakeEntitlementService pro = new() { IsPro = true };
+        ShowUp.Core.Tests.Entitlements.FakeEntitlementService lapsed = new() { IsPro = false };
+        var phone = Device("phone", pro);
+        var laptop = Device("laptop", lapsed);
+        var first = (await _catalog.GetProgramAsync("q"))!;
+        var second = (await _catalog.GetProgramAsync("s"))!;
+        var withStrikes = await phone.Service.EnrollAsync(first, first.Tracks[0], _today, TrackingMode.Lenient, strikes: true);
+        _world.Advance(TimeSpan.FromMinutes(1));
+        await phone.Service.EnrollAsync(second, second.Tracks[0], _today, TrackingMode.Lenient);
+        await SyncAsync(phone);
+        await SyncAsync(laptop);
+        _world.Advance(TimeSpan.FromDays(1));
+
+        List<string> rows = [];
+        for (int round = 0; round < 4; round++)
+        {
+            _world.Advance(TimeSpan.FromMinutes(1));
+            await laptop.Service.StrikeOutAsync();
+            await SyncAsync(laptop);
+            await SyncAsync(phone);
+            _world.Advance(TimeSpan.FromMinutes(1));
+            await phone.Service.StrikeOutAsync();
+            await SyncAsync(phone);
+            await SyncAsync(laptop);
+            rows.Add(_world.Server.Rows("enrollments").Single(r => r["id"]!.GetValue<Guid>() == withStrikes.Id).ToJsonString());
+        }
+
+        // The laptop pauses once; the phone, which has Pro, doesn't resume on the pause's day. No further writes that day.
+        (await phone.Sim.Tracking.GetAllEnrollmentsAsync()).Single(e => e.Id == withStrikes.Id).StrikesPausedOn.Should().Be(_today.AddDays(1));
+        rows.Distinct().Should().ContainSingle("settled after the first round");
+        (await phone.Sim.Engine.CountPendingAsync("alice")).Should().Be(0);
+        (await laptop.Sim.Engine.CountPendingAsync("alice")).Should().Be(0);
+    }
+
+    private Phone Device(string name, ShowUp.Core.Tests.Entitlements.FakeEntitlementService? entitlements = null)
     {
         var sim = _world.AddDevice(name);
         FakeSyncFreshness freshness = new();
-        return new(sim, freshness, TestEnrollments.Create(sim.Tracking, _catalog, new WeakReferenceMessenger(), time: sim.Clock, freshness: freshness));
+        return new(sim, freshness, TestEnrollments.Create(sim.Tracking, _catalog, new WeakReferenceMessenger(), entitlements: entitlements, time: sim.Clock, freshness: freshness));
     }
 
     private async Task<ActiveEnrollment> StartAsync(Phone device)

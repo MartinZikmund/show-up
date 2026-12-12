@@ -38,6 +38,7 @@ public sealed class ProgramCalendarViewModelTests
     private CountingEnrollmentService? _counting;
     private Guid _enrollmentId;
     private readonly FakeSyncedSettings _settings = new();
+    private FakeSyncFreshness? _freshness;
     private readonly FakeAppPreferences _selection = new();
     private readonly ShowUp.Core.Tests.Entitlements.FakeEntitlementService _entitlements = new() { IsPro = true };
 
@@ -890,6 +891,22 @@ public sealed class ProgramCalendarViewModelTests
     }
 
     [TestMethod]
+    public async Task Strikes_ThirdHeldBackBySync_SaysItsPending()
+    {
+        // Signed in, last synced before the third strike's cut-off: it waits, and the page says so.
+        _freshness = new() { LastPassStartedAt = new DateTimeOffset(_today.AddDays(-1).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero) };
+        _time.Advance(TimeSpan.FromHours(2.5));
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
+
+        (await _repository.GetActiveEnrollmentsAsync()).Should().ContainSingle("not struck out before a sync confirms it");
+        viewModel.StrikeCount.Should().Be(3);
+        viewModel.StrikePending.Should().BeTrue();
+        viewModel.StrikesText.Should().Be("StrikesPendingCounterFormat(3)");
+        viewModel.ShowStrikeWarning.Should().BeFalse();
+        _crossMoment.Shown.Should().BeEmpty();
+    }
+
+    [TestMethod]
     public async Task UncrossLast_DayStillOpen_IsNoStrike()
     {
         var viewModel = await LoadStrikesAsync(_today, TrackingMode.Strict, "run", "run");
@@ -1018,7 +1035,7 @@ public sealed class ProgramCalendarViewModelTests
     private ProgramCalendarViewModel CreateViewModel(FakeCatalogService catalog)
     {
         WeakReferenceMessenger messenger = new();
-        _service = TestEnrollments.Create(_repository, catalog, messenger, _settings, _entitlements, _selection);
+        _service = TestEnrollments.Create(_repository, catalog, messenger, _settings, _entitlements, _selection, freshness: _freshness);
         _counting = new(_service);
         return new(
             new FakeStringLocalizer(),

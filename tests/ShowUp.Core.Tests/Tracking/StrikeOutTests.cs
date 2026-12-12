@@ -303,6 +303,127 @@ public sealed class StrikeOutTests
         (await RowAsync(active.Id)).EndReason.Should().Be(EnrollmentEndReason.Failed);
     }
 
+    [TestMethod]
+    public async Task Reopen_WaitsUntilTheEndsDayHasClosedHere()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+        _repository.AddCompletion(active.Id, new CompletedSession(1, 0, Guid.NewGuid(), _today.AddDays(1), CompletedAt: new(_today.AddDays(1).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero), OffsetMinutes: 0));
+
+        // Ended on day 3 at 18:00; day 3 closes here at noon on day 4.
+        Advance(4, hour: 11);
+        await _service.StrikeOutAsync();
+        (await RowAsync(active.Id)).EndReason.Should().Be(EnrollmentEndReason.Failed);
+
+        Advance(4, hour: 12);
+        await _service.StrikeOutAsync();
+        (await RowAsync(active.Id)).EndedAt.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task Reopen_CarriesTheStrikesAtTheEndAndCountsFromToday()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+        _repository.AddCompletion(active.Id, new CompletedSession(1, 0, Guid.NewGuid(), _today.AddDays(1), CompletedAt: new(_today.AddDays(1).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero), OffsetMinutes: 0));
+
+        // Days 3-5 close while it's (wrongly) ended; it can't be crossed then.
+        Advance(6, hour: 13);
+        await _service.StrikeOutAsync();
+
+        var row = await RowAsync(active.Id);
+        row.EndedAt.Should().BeNull();
+        row.StrikesCarried.Should().Be("0;2", "days 0 and 2 were strikes at the end");
+        row.StrikesSince.Should().Be(_today.AddDays(6));
+        (await _service.StrikeOutAsync()).Should().BeEmpty("the days it spent ended never count");
+    }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public async Task Reopen_AProgramWasStartedAfterTheEnd_StaysStruckOut(bool pro)
+    {
+        _entitlements.IsPro = pro;
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+
+        // The user moved on: another program, before the late cross arrived.
+        await StartAsync("q", strikes: false);
+        _repository.AddCompletion(active.Id, new CompletedSession(1, 0, Guid.NewGuid(), _today.AddDays(1), CompletedAt: new(_today.AddDays(1).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero), OffsetMinutes: 0));
+        Advance(5);
+        await _service.StrikeOutAsync();
+
+        (await RowAsync(active.Id)).EndReason.Should().Be(EnrollmentEndReason.Failed);
+    }
+
+    [TestMethod]
+    public async Task ReadOnly_NoPauseOnTheDayCountingStarted()
+    {
+        var older = await StartAsync("q");
+        var newer = await StartAsync();
+        await _service.SetPrimaryAsync(newer.Id);
+        Lapse();
+
+        await _service.StrikeOutAsync();
+        (await RowAsync(older.Id)).StrikesPausedOn.Should().BeNull("at most one flip a day: it started counting today");
+
+        Advance(1, hour: 9);
+        await _service.StrikeOutAsync();
+        (await RowAsync(older.Id)).StrikesPausedOn.Should().Be(_today.AddDays(1));
+    }
+
+    [TestMethod]
+    public async Task ReadOnly_NoResumeOnThePauseDay()
+    {
+        var older = await StartAsync("q");
+        var newer = await StartAsync();
+        await _service.SetPrimaryAsync(newer.Id);
+        Advance(1, hour: 9);
+        Lapse();
+        await _service.StrikeOutAsync();
+
+        Renew();
+        await _service.StrikeOutAsync();
+        (await RowAsync(older.Id)).StrikesPausedOn.Should().Be(_today.AddDays(1), "paused today: the resume waits for tomorrow");
+
+        Advance(2, hour: 9);
+        await _service.StrikeOutAsync();
+        (await RowAsync(older.Id)).StrikesPausedOn.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task SetStrikes_OffAndOnAgain_CountsFromTheFirstDay()
+    {
+        var active = await StartAsync();
+        await _service.CrossAsync(active.Id, 0, 0);
+        Advance(1, hour: 9);
+        await _service.SetStrikesAsync(active.Id, on: false);
+        Advance(5);
+
+        await _service.SetStrikesAsync(active.Id, on: true);
+
+        (await RowAsync(active.Id)).StrikesSince.Should().Be(_today, "no fresh start through off and on");
+        (await _service.StrikeOutAsync()).Should().Equal(active.Id);
+    }
+
+    [TestMethod]
+    public async Task StartAgain_Fails_LeavesNoMarker()
+    {
+        _entitlements.IsPro = false;
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+        await StartAsync("q", strikes: false);
+
+        var again = () => _service.StartAgainAsync(active.Id);
+
+        await again.Should().ThrowAsync<InvalidOperationException>("Free with another program running");
+        _settings.Values.Should().NotContainKey(ActiveEnrollmentService.StruckOutShownPrefix + active.Id.ToString("D"));
+    }
+
     private void Lapse()
     {
         _entitlements.IsPro = false;

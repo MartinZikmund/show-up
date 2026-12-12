@@ -208,6 +208,21 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
     }
 
     [TestMethod]
+    public async Task SetModeAndSetStrikes_StampAMissingWeekStart()
+    {
+        var (repo, e) = await EnrolledAsync();
+        var connection = await Db.GetConnectionAsync();
+        await connection.ExecuteAsync("""UPDATE "EnrollmentEntity" SET "WeekStart" = NULL""");
+
+        await repo.SetModeAsync(e.Id, TrackingMode.Strict);
+        (await repo.GetActiveEnrollmentsAsync()).Single().WeekStart.Should().Be(System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek);
+
+        await connection.ExecuteAsync("""UPDATE "EnrollmentEntity" SET "WeekStart" = NULL""");
+        await repo.SetStrikesAsync(e.Id, on: true);
+        (await repo.GetActiveEnrollmentsAsync()).Single().WeekStart.Should().Be(System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek);
+    }
+
+    [TestMethod]
     public async Task SetMode_EndedEnrollment_Throws()
     {
         var (repo, e) = await EnrolledAsync();
