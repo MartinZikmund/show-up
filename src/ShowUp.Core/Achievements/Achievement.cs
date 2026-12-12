@@ -43,7 +43,7 @@ public static class AchievementCatalog
         new(AchievementId.Streak7, ""),
         new(AchievementId.Streak30, ""),
         new(AchievementId.Streak100, ""),
-        new(AchievementId.PerfectPhase, ""),
+        new(AchievementId.PerfectPhase, ""),
         new(AchievementId.Workouts10, ""),
         new(AchievementId.Workouts50, ""),
         new(AchievementId.Workouts100, ""),
