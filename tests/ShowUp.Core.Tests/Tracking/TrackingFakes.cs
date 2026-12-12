@@ -9,9 +9,9 @@ internal static class TestCatalog
     public static readonly IReadOnlyList<Workout> Workouts =
     [
         new("run", "Run", 30, WorkoutKind.Cardio, null),
-        new("abs", "Abs", 15, WorkoutKind.Abs, null),
+        new("abs", "Abs", 15, WorkoutKind.Abs, null, null, "https://watch.example/abs"),
         new("rest", "Rest", null, WorkoutKind.Rest, null),
-        new("fit", "Fit Test", 30, WorkoutKind.FitTest, null, [new("jacks", "Jacks", MetricUnit.Reps), new("time", "Time", MetricUnit.Duration)]),
+        new("fit", "Fit Test", 30, WorkoutKind.FitTest, null, [new("jacks", "Jacks", MetricUnit.Reps), new("time", "Time", MetricUnit.Duration)], "https://watch.example/fit"),
     ];
 
     /// <summary>One phase; each string is a day, "+" joins its sessions and "?" marks one optional (e.g. "run+abs?").</summary>

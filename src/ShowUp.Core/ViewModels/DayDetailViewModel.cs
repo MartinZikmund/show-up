@@ -1,7 +1,9 @@
 using System.Globalization;
 using Microsoft.Extensions.Logging;
+using ShowUp.Core.Catalog;
 using ShowUp.Core.Storage;
 using ShowUp.Core.Tracking;
+using ShowUp.Services;
 using ShowUp.Services.Settings;
 
 namespace ShowUp.Core.ViewModels;
@@ -10,8 +12,10 @@ public sealed partial class DaySessionViewModel : ObservableObject
 {
     private readonly string _initialNote;
 
-    internal DaySessionViewModel(SessionJournal session, ResultsEditorViewModel? results, string optionalFormat, bool isLocked = false)
+    internal DaySessionViewModel(SessionJournal session, ResultsEditorViewModel? results, string optionalFormat, bool isLocked = false, Func<Uri, Task>? launch = null)
     {
+        StreamUri = LinkRules.AsOpenable(session.StreamUrl);
+        WatchCommand = new AsyncRelayCommand(() => StreamUri is { } uri && launch is not null ? launch(uri) : Task.CompletedTask);
         IsLocked = isLocked;
         Index = session.SessionIndex;
         Name = session.IsOptional ? string.Format(CultureInfo.CurrentCulture, optionalFormat, session.Name) : session.Name;
@@ -23,6 +27,13 @@ public sealed partial class DaySessionViewModel : ObservableObject
     public int Index { get; }
 
     public string Name { get; }
+
+    /// <summary>This workout on the publisher's streaming service, when the catalog has it.</summary>
+    public Uri? StreamUri { get; }
+
+    public bool HasStream => StreamUri is not null;
+
+    public IAsyncRelayCommand WatchCommand { get; }
 
     public ResultsEditorViewModel? Results { get; }
 
@@ -76,6 +87,7 @@ public sealed partial class DayDetailViewModel(
     IActiveEnrollmentService enrollments,
     IStringLocalizer localizer,
     IAppPreferences preferences,
+    ILauncherService launcher,
     ILogger<DayDetailViewModel> logger) : ObservableObject
 {
     private string _initialDayNote = "";
@@ -127,7 +139,7 @@ public sealed partial class DayDetailViewModel(
         Title = localizer["CalendarDayNumberFormat", dayIndex + 1];
         DateLabel = day.Date.ToString("D", CultureInfo.CurrentCulture);
         var optional = localizer["ProgramOptionalFormat"].Value;
-        Sessions = [.. day.Sessions.Select(s => new DaySessionViewModel(s, s.Results is { } r ? new ResultsEditorViewModel(r, localizer, metric) : null, optional, IsReadOnly))];
+        Sessions = [.. day.Sessions.Select(s => new DaySessionViewModel(s, s.Results is { } r ? new ResultsEditorViewModel(r, localizer, metric) : null, optional, IsReadOnly, launcher.LaunchUriAsync))];
         Bonuses = [.. day.Bonuses.Select(b => new DayBonusViewModel(b.Bonus, b.Results is { } r ? new ResultsEditorViewModel(r, localizer, metric) : null))];
         DayNote = _initialDayNote = day.Note;
 

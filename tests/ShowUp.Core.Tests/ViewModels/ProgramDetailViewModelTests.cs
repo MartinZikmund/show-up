@@ -25,6 +25,7 @@ public sealed class ProgramDetailViewModelTests
     private readonly RecordingSectionNavigator _navigator = new();
     private readonly RecordingNavigationService _navigation = new();
     private readonly RecordingDialogService _dialogs = new();
+    private readonly ShowUp.Core.Tests.Entitlements.RecordingLauncher _launcher = new();
 
     public ProgramDetailViewModelTests() => _time.SetLocalTimeZone(TimeZoneInfo.Utc);
 
@@ -464,6 +465,81 @@ public sealed class ProgramDetailViewModelTests
         _navigation.BackCount.Should().Be(0);
     }
 
+    [TestMethod]
+    public async Task Links_AllThree_AreOfferedInOrder()
+    {
+        var viewModel = await LoadAsync(WithLinks(new ProgramLinks("https://pub.example/p", "https://watch.example/p", "https://shop.example/p")));
+
+        viewModel.HasLinks.Should().BeTrue();
+        viewModel.Links.Select(l => (l.Label, l.Uri.AbsoluteUri)).Should().Equal(
+            ("ProgramLinkOfficial", "https://pub.example/p"),
+            ("ProgramLinkStream", "https://watch.example/p"),
+            ("ProgramLinkBuy", "https://shop.example/p"));
+    }
+
+    [TestMethod]
+    public async Task Links_OnlyWhatTheCatalogHas()
+    {
+        var viewModel = await LoadAsync(WithLinks(new ProgramLinks(Stream: "https://watch.example/p")));
+
+        viewModel.Links.Should().ContainSingle().Which.Label.Should().Be("ProgramLinkStream");
+    }
+
+    [TestMethod]
+    public async Task Links_SameUrlTwice_IsShownOnce()
+    {
+        var viewModel = await LoadAsync(WithLinks(new ProgramLinks("https://pub.example/p", "https://pub.example/p")));
+
+        viewModel.Links.Should().ContainSingle().Which.Label.Should().Be("ProgramLinkOfficial");
+    }
+
+    [TestMethod]
+    public async Task Links_NoneInTheCatalog_HidesTheSection()
+    {
+        var viewModel = await LoadAsync(WithLinks(null));
+
+        viewModel.HasLinks.Should().BeFalse();
+        viewModel.Links.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task Links_NonHttpsUrl_IsNeverOffered()
+    {
+        var viewModel = await LoadAsync(WithLinks(new ProgramLinks("http://pub.example/p", "javascript:alert(1)", "https://shop.example/p")));
+
+        viewModel.Links.Should().ContainSingle().Which.Label.Should().Be("ProgramLinkBuy");
+    }
+
+    [TestMethod]
+    public async Task OpenLink_LaunchesTheUrlInTheBrowser()
+    {
+        var viewModel = await LoadAsync(WithLinks(new ProgramLinks("https://pub.example/p", "https://watch.example/p")));
+
+        await viewModel.OpenLinkCommand.ExecuteAsync(viewModel.Links[1]);
+
+        _launcher.Launched.Should().Equal(new Uri("https://watch.example/p"));
+    }
+
+    [TestMethod]
+    public async Task IndependenceNotice_NamesThePublisherAndTheProgram()
+    {
+        var viewModel = await LoadAsync(WithLinks(null));
+
+        viewModel.ShowIndependenceNotice.Should().BeTrue();
+        viewModel.IndependenceNotice.Should().Be("ProgramIndependenceNoticeFormat(Pub Co,Program p r1)");
+    }
+
+    [TestMethod]
+    public async Task IndependenceNotice_CustomProgram_AndLinks_AreHidden()
+    {
+        var viewModel = await LoadAsync(Custom());
+
+        viewModel.ShowIndependenceNotice.Should().BeFalse();
+        viewModel.HasLinks.Should().BeFalse();
+    }
+
+    private static WorkoutProgram WithLinks(ProgramLinks? links) => TestCatalog.Program("p", 1, "run") with { Publisher = "Pub Co", Links = links };
+
     private static WorkoutProgram Custom() => TestCatalog.Program("custom-a", 7, "run") with { Verification = VerificationLevel.Custom };
 
     private async Task<ProgramDetailViewModel> LoadAsync(WorkoutProgram program)
@@ -487,6 +563,7 @@ public sealed class ProgramDetailViewModelTests
             _entitlements,
             _customPrograms,
             _messenger,
+            _launcher,
             NullLogger<ProgramDetailViewModel>.Instance);
 
     private static async Task WaitForHintAsync(ProgramDetailViewModel viewModel, bool expected)

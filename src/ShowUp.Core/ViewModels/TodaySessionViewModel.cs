@@ -47,6 +47,13 @@ public sealed partial class TodaySessionViewModel : ObservableObject
 
     public bool IsOptional { get; }
 
+    /// <summary>This workout on the publisher's streaming service, when the catalog has it.</summary>
+    public Uri? StreamUri { get; init; }
+
+    public bool HasStream => StreamUri is not null;
+
+    public IAsyncRelayCommand? WatchCommand { get; init; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOpen))]
     public partial bool IsDone { get; set; }

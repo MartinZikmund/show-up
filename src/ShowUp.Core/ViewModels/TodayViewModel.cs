@@ -8,6 +8,7 @@ using ShowUp.Core.Navigation;
 using ShowUp.Core.Services;
 using ShowUp.Core.Storage;
 using ShowUp.Core.Tracking;
+using ShowUp.Services;
 using ShowUp.Services.Dialogs;
 
 namespace ShowUp.Core.ViewModels;
@@ -35,6 +36,7 @@ public partial class TodayViewModel : ViewModelBase
     private DateOnly _loadedToday;
     private int _loadedGreetingHour = -1;
     private readonly LiveRefresher _live;
+    private readonly ILauncherService _launcher;
 
     public TodayViewModel(
         IStringLocalizer localizer,
@@ -49,8 +51,10 @@ public partial class TodayViewModel : ViewModelBase
         ISectionNavigator navigator,
         IJournalDialogs journalDialogs,
         INavigationService navigation,
+        ILauncherService launcher,
         ILogger<TodayViewModel> logger)
     {
+        _launcher = launcher;
         _localizer = localizer;
         _enrollments = enrollments;
         _schedule = schedule;
@@ -320,6 +324,8 @@ public partial class TodayViewModel : ViewModelBase
             {
                 Program = card,
                 IsReadOnly = due.IsReadOnly,
+                StreamUri = LinkRules.AsOpenable(workout?.StreamUrl),
+                WatchCommand = LinkRules.AsOpenable(workout?.StreamUrl) is { } stream ? new AsyncRelayCommand(() => _launcher.LaunchUriAsync(stream)) : null,
             });
         }
 

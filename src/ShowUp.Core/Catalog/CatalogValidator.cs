@@ -20,6 +20,10 @@ public static partial class CatalogValidator
         foreach (var workout in allWorkouts)
         {
             ValidateMetrics(workout, errors);
+            if (workout.StreamUrl is not null && LinkRules.Problem(workout.StreamUrl) is { } problem)
+            {
+                errors.Add($"Workout '{workout.Id}': streamUrl {problem}.");
+            }
         }
 
         foreach (var dup in allPrograms.GroupBy(p => (p.Id, p.Revision)).Where(g => g.Count() > 1))
@@ -138,25 +142,12 @@ public static partial class CatalogValidator
                 continue;
             }
 
-            if (!Uri.TryCreate(url, UriKind.Absolute, out var uri) || uri.Scheme != Uri.UriSchemeHttps)
+            if (LinkRules.Problem(url) is { } problem)
             {
-                errors.Add($"{p}: link '{key}' must be an absolute https URL.");
-            }
-            else if (HasTrackingParameter(uri))
-            {
-                errors.Add($"{p}: link '{key}' has an affiliate or tracking parameter; use the plain URL.");
+                errors.Add($"{p}: link '{key}' {problem}.");
             }
         }
     }
-
-    // ref, aff*, utm_* and tag: the usual affiliate and campaign markers.
-    private static bool HasTrackingParameter(Uri uri) =>
-        uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries)
-            .Select(pair => Uri.UnescapeDataString(pair.Split('=')[0]))
-            .Any(key => key.Equals("ref", StringComparison.OrdinalIgnoreCase)
-                || key.Equals("tag", StringComparison.OrdinalIgnoreCase)
-                || key.StartsWith("aff", StringComparison.OrdinalIgnoreCase)
-                || key.StartsWith("utm_", StringComparison.OrdinalIgnoreCase));
 
     // Custom programs carry their own workouts, namespaced by the program id so they can't shadow catalog ones.
     private static IReadOnlyDictionary<string, Workout> WithOwnWorkouts(WorkoutProgram program, IReadOnlyDictionary<string, Workout> workouts, string p, List<string> errors)

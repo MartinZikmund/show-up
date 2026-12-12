@@ -246,6 +246,22 @@ public class CatalogValidatorTests
     }
 
     [TestMethod]
+    [DataRow("http://watch.example/w", "https")]
+    [DataRow("watch.example/w", "https")]
+    [DataRow("https://watch.example/w?utm_source=app", "tracking")]
+    [DataRow("https://watch.example/w?tag=x", "tracking")]
+    public void Validate_BadWorkoutStreamUrl_ReturnsError(string url, string reason)
+    {
+        var errors = Validate(c => c with { Workouts = [c.Workouts[0] with { StreamUrl = url }, .. c.Workouts.Skip(1)] });
+
+        errors.Should().ContainSingle(e => e.Contains("streamUrl") && e.Contains(reason));
+    }
+
+    [TestMethod]
+    public void Validate_CleanWorkoutStreamUrl_IsValid() =>
+        Validate(c => c with { Workouts = [c.Workouts[0] with { StreamUrl = "https://www.youtube.com/watch?v=abc_DEF-123" }, .. c.Workouts.Skip(1)] }).Should().BeEmpty();
+
+    [TestMethod]
     public void Validate_CustomProgramWithLinks_ReturnsError()
     {
         var errors = Validate(c => WithProgram(c, p => CustomWithOwnWorkout(p) with { Links = new ProgramLinks(Official: "https://example.com") }));
