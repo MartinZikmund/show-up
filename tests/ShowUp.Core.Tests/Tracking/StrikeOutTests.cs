@@ -120,6 +120,42 @@ public sealed class StrikeOutTests
     }
 
     [TestMethod]
+    public async Task StrikeOut_LenientDaysCrossedLate_StillStrikeOut()
+    {
+        var active = await StartAsync(mode: TrackingMode.Lenient);
+        Advance(6);
+
+        // Six missed days over two weeks, two of them graced: four strikes. Crossing them late keeps every one.
+        foreach (var day in new[] { 2, 3, 4, 5 })
+        {
+            await _service.CrossAsync(active.Id, day, 0);
+        }
+
+        (await _service.StrikeOutAsync()).Should().Equal(active.Id);
+    }
+
+    [TestMethod]
+    public async Task StrikeOut_CaughtUpDays_NeverStrike()
+    {
+        var active = await StartAsync(mode: TrackingMode.Lenient);
+        Advance(3);
+        await _service.CatchUpAsync(active.Id, 3);
+
+        (await _service.StrikeOutAsync()).Should().BeEmpty("a catch-up cross is done on its day");
+        (await _service.StrikesAfterUncrossAsync(active.Id, 3, 0)).Should().Be(0);
+    }
+
+    [TestMethod]
+    public async Task StrikeOut_AddedFinishedProgram_IsLeftFinished()
+    {
+        var program = (await _catalog.GetProgramAsync("s"))!;
+        var id = await _service.AddFinishedAsync(program, program.Tracks[0], _today.AddDays(-20), _today.AddDays(-12));
+
+        (await _service.StrikeOutAsync()).Should().BeEmpty();
+        (await RowAsync(id)).EndReason.Should().Be(EnrollmentEndReason.Finished);
+    }
+
+    [TestMethod]
     public async Task StrikeOut_ReadOnlyProgram_IsLeftAlone()
     {
         var older = await StartAsync("q");

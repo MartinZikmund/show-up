@@ -27,7 +27,7 @@ public class StrikeCalculatorTests
         index,
         date,
         c == 'r' ? 0 : c == 'h' ? 2 : 1,
-        c is 'x' or 'h' ? new HashSet<int> { 0 } : new HashSet<int>(),
+        c is 'x' or 'h' or 'l' ? new HashSet<int> { 0 } : new HashSet<int>(),
         c == 'r');
 
     private static DateOnly Day(int i) => _start.AddDays(i);
@@ -189,6 +189,94 @@ public class StrikeCalculatorTests
         var days = Enumerable.Range(0, 6).Select(i => Status(i, calendar.DateOf(i), i == 0 ? 'x' : '.')).ToList();
 
         StrikeCalculator.Of(days, [Cross(0, Day(0))], Strict(3)).Days.Select(d => d.DayIndex).Should().Equal(1, 2);
+    }
+
+    [TestMethod]
+    public void Of_LenientLateCross_KeepsTheStrike()
+    {
+        // Day 1 used the week's grace; day 2 was crossed three days late: done, but still a strike.
+        var days = Days("x.lxx");
+
+        var strikes = StrikeCalculator.Of(days, Crosses("x.lxx"), Lenient(5));
+
+        days[2].Progress.Should().Be(DayProgress.Complete);
+        strikes.Days.Select(d => d.DayIndex).Should().Equal(2);
+    }
+
+    [TestMethod]
+    public void Of_LenientLateCross_FirstMissOfTheWeekIsStillGraced()
+    {
+        StrikeCalculator.Of(Days("xlx"), Crosses("xlx"), Lenient(4)).Count.Should().Be(0);
+    }
+
+    [TestMethod]
+    [DataRow(11, 59, 0)]
+    [DataRow(12, 0, 0)]
+    [DataRow(12, 1, 1)]
+    public void Of_CrossedTheNextDay_IsOnTimeUntilNoon(int hour, int minute, int expected)
+    {
+        DayStatus[] days = [Status(0, Day(0), 'x'), Status(1, Day(1), 'x')];
+        CompletedSession[] crosses = [Cross(0, Day(0)), Cross(1, Day(2), hour, minute)];
+
+        // Strict and lenient alike; day 0 spends the lenient grace first so day 1 can strike.
+        StrikeCalculator.Of(days, crosses, Strict(3)).Count.Should().Be(expected);
+        StrikeCalculator.Of([Status(0, Day(0), '.'), .. days[1..]], crosses[1..], Lenient(3)).Count.Should().Be(expected);
+    }
+
+    [TestMethod]
+    public void Of_LenientDayNotCrossed_StrikesAtNoonTheNextDay()
+    {
+        // Day 0 is graced; day 1 (yesterday) closes at noon today in lenient too.
+        Of("..", Lenient(2, hour: 11)).Count.Should().Be(0);
+        Of("..", Lenient(2, hour: 12)).Count.Should().Be(1);
+    }
+
+    [TestMethod]
+    public void Of_BackfilledCrosses_NeverStrike()
+    {
+        // Catch-up and an added finished program stamp the cross when it's made, long after the day: it was done before the app.
+        CompletedSession[] crosses = [.. Enumerable.Range(0, 3).Select(i => Cross(i, Day(10)) with { Backfilled = true })];
+
+        StrikeCalculator.Of(Days("xxx"), crosses, Strict(10)).Count.Should().Be(0);
+    }
+
+    [TestMethod]
+    public void AfterUncross_DayStillOpen_AddsNothing()
+    {
+        // Yesterday before noon, in either mode.
+        StrikeCalculator.AfterUncross(Days("xxx"), Crosses("xxx"), Strict(2, hour: 11), 1, 0).Count.Should().Be(0);
+        StrikeCalculator.AfterUncross(Days("x.xx"), Crosses("x.xx"), Lenient(3, hour: 11), 2, 0).Count.Should().Be(0);
+    }
+
+    [TestMethod]
+    public void AfterUncross_ThenCrossedAgain_StaysAStrike()
+    {
+        // Uncrossed after its cut-off and crossed again: the new cross is late.
+        var days = Days("xxx");
+        CompletedSession[] recrossed = [Cross(0, Day(0)), Cross(1, Day(2)), Cross(2, Day(2))];
+
+        StrikeCalculator.Of(days, recrossed, Strict(2)).Days.Select(d => d.DayIndex).Should().Equal(1);
+    }
+
+    [TestMethod]
+    [DataRow(9, 59, 0)]  // 09:59 UTC = 11:59 CEST
+    [DataRow(10, 1, 1)]  // 10:01 UTC = 12:01 CEST
+    public void Of_DaylightSavingStartDay_LateCrossJudgedByLocalNoon(int hour, int minute, int expected)
+    {
+        if (!TimeZoneInfo.TryFindSystemTimeZoneById("Europe/Prague", out var prague))
+        {
+            Assert.Inconclusive("No Europe/Prague time zone on this machine.");
+        }
+
+        // 2027-03-28: clocks jump from 02:00 to 03:00 in Prague; Saturday the 27th is crossed the next day.
+        FakeTimeProvider time = new(new DateTimeOffset(2027, 3, 28, 16, 0, 0, TimeSpan.Zero));
+        time.SetLocalTimeZone(prague);
+        DateOnly day = new(2027, 3, 27);
+        CompletedSession cross = new(0, 0, Guid.NewGuid(), day.AddDays(1), CompletedAt: new DateTimeOffset(2027, 3, 28, hour, minute, 0, TimeSpan.Zero));
+
+        var rules = TrackingRules.For(new ModeTimeline(TrackingMode.Strict, []), time, CultureInfo.GetCultureInfo("cs-CZ"), day);
+
+        StrikeCalculator.Of([Status(0, day, 'x')], [cross], rules).Count.Should().Be(expected);
     }
 
     [TestMethod]

@@ -858,6 +858,32 @@ public sealed class ProgramCalendarViewModelTests
     }
 
     [TestMethod]
+    public async Task UncrossLast_DayStillOpen_IsNoStrike()
+    {
+        var viewModel = await LoadStrikesAsync(_today, TrackingMode.Strict, "run", "run");
+        await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 0));
+
+        await viewModel.UncrossLastCommand.ExecuteAsync(Day(viewModel, 0));
+
+        _confirmation.Messages.Should().ContainSingle().Which.Should().StartWith("UncrossConfirmFormat");
+        viewModel.StrikeCount.Should().Be(0);
+    }
+
+    [TestMethod]
+    public async Task Strikes_LenientDayCrossedLate_KeepsItsStrike()
+    {
+        // 13:00: day 0 graced, days 1 and 2 strikes; crossing day 2 now marks it done but keeps the strike.
+        _time.Advance(TimeSpan.FromHours(3));
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Lenient, "run", "run", "run", "run", "run");
+
+        await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 2));
+
+        Day(viewModel, 2).IsComplete.Should().BeTrue();
+        Day(viewModel, 2).StrikeNumber.Should().Be(2);
+        viewModel.StrikeCount.Should().Be(2);
+    }
+
+    [TestMethod]
     public async Task UncrossLast_IntoTheThird_SaysItEndsAndStrikesOut()
     {
         var viewModel = await LoadStrikesAsync(_today.AddDays(-4), TrackingMode.Strict, [2], "run", "run", "run", "run", "run");
