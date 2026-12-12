@@ -46,6 +46,18 @@ Windows head (see the uno-issues finding `uno--itemsrepeater-sets-datacontext-on
 `PluralForms` reads `CultureInfo.CurrentUICulture`, the same culture the localizer resolves strings
 with, so the plural form and the string always come from one language.
 
+## Get the program
+
+Below Start, a "Get the program" section lists the catalog's `links` (Official site, Stream, Buy) as buttons that open
+in the browser through `ILauncherService`. Only the keys a program has appear, a repeated address shows once, and
+the section is hidden when there are none. Under it, always, sits the independence line: "Show Up is not affiliated
+with, endorsed by or connected to {publisher}. {program} is a trademark of its owner." Custom programs show neither.
+The general `AboutDisclaimer` (Settings, Programs, here, and the store listing) says the same for every publisher and
+that Show Up is meant to be used next to the original program, which you should own or stream from its publisher.
+
+Where a workout has a `streamUrl`, Today's session cards and the day sheet show a "Watch" link to it.
+Link data and rules are in [catalog.md](./catalog.md#publisher-and-links).
+
 ## ProgramHero
 
 `ProgramHero` (`src/ShowUp/Controls`) draws `HeroImage` when set. Every catalog program has a bundled one:

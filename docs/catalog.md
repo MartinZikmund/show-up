@@ -35,6 +35,17 @@ These are ours, not the source's:
 
 `CatalogFolderTests.CatalogFolder_AllFiles_AreValid` parses and validates the whole folder on every test run.
 
+## Publisher and links
+
+Show Up is independent of the companies behind the programs, and points people to them.
+
+- `publisher` (required on every catalog program): who makes it, e.g. `BODi`, `Hal Higdon`, `Caroline Girvan`, `NHS`. Custom programs have none. Where nobody owns the program (the 30-day squat challenge) the value says so, which is a placeholder to replace if an owner turns up.
+- `links` (optional): `official` (the program's own page), `stream` (where to watch it) and `buy` (where to buy it). Each key is optional and leaving one out beats guessing. For BODi programs the program page is both official and streaming, so only `official` is set.
+- Workouts can carry `streamUrl`: that exact workout on the publisher's own channel. The Today cards and the day sheet show a "Watch" link when it is set.
+- **Rules**, all in `LinkRules` and enforced by `CatalogValidator`: absolute `https` only; no affiliate or tracking query keys (`ref`, `tag`, `aff*`, `utm_*`); the publisher's own or an authorized store or streaming service, never an affiliate.
+- **Every URL is checked and logged.** It must answer HTTP 200 after redirects, and the check date and notes go in the Links section of [`catalog/VERIFICATION.md`](../catalog/VERIFICATION.md) (`CatalogFolderTests` fails if a program link is missing there). Some sites (BODi) answer 200 for any path, so also check the page title names the program.
+- Changing links is a program change: bump `revision` (see [catalog-delivery.md](./catalog-delivery.md)). A changed workout `streamUrl` rides along in the next publish.
+
 ## Proposing a correction
 
 Open an issue with the [bug report template](https://github.com/MartinZikmund/show-up/issues/new?template=bug-report.yml) and link the source that shows the right day. Official calendars win over community pages.
