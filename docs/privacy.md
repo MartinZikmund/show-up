@@ -33,8 +33,12 @@ photos, health data or the microphone.
 ## Deleting your data
 
 - On the device: uninstall the app or clear its data.
-- Your account and the data synced to it: write to **[contact address — to be filled in]** from the email address of
-  the account. Deleting an account from inside the app is not built yet.
+- Your account and the data synced to it: **Settings → Account → Delete account** in the app. It deletes the account
+  and everything synced to it from our server at once, and that account's data from the device you delete it on.
+  Supabase's authentication logs and backups keep it until they rotate out on their own schedule.
+  What you tracked while signed out stays on the device. A Pro subscription is not cancelled by this: cancel it in the
+  store you bought it from.
+- If you can't use the app: write to **[contact address — to be filled in]** from the email address of the account.
 
 ## Children
 

@@ -81,7 +81,7 @@ public partial class AccountViewModel : ObservableObject
     public string CodeSentText => IsCodeSent ? _localizer["AccountCodeSentFormat", Email.Trim()] : "";
 
     [ObservableProperty]
-    [NotifyCanExecuteChangedFor(nameof(SendCodeCommand), nameof(ResendCodeCommand), nameof(VerifyCommand), nameof(SignOutCommand), nameof(ChangeEmailCommand))]
+    [NotifyCanExecuteChangedFor(nameof(SendCodeCommand), nameof(ResendCodeCommand), nameof(VerifyCommand), nameof(SignOutCommand), nameof(DeleteAccountCommand), nameof(ChangeEmailCommand))]
     public partial bool IsBusy { get; private set; }
 
     [ObservableProperty]
@@ -282,9 +282,9 @@ public partial class AccountViewModel : ObservableObject
         ErrorText = null;
     }
 
-    private bool CanSignOut() => !IsBusy;
+    private bool CanUseAccount() => !IsBusy;
 
-    [RelayCommand(CanExecute = nameof(CanSignOut))]
+    [RelayCommand(CanExecute = nameof(CanUseAccount))]
     private async Task SignOutAsync()
     {
         await RunAsync(async () =>
@@ -313,6 +313,26 @@ public partial class AccountViewModel : ObservableObject
             }
 
             await _account.SignOutAsync();
+            Email = "";
+        });
+        Update();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanUseAccount))]
+    private async Task DeleteAccountAsync()
+    {
+        var answer = await _confirmation.ConfirmDestructiveAsync(
+            _localizer["AccountDeleteTitle"],
+            _localizer["AccountDeleteMessage"],
+            _localizer["AccountDeleteConfirm"]);
+        if (answer != ConfirmationResult.Confirmed)
+        {
+            return;
+        }
+
+        await RunAsync(async () =>
+        {
+            await _account.DeleteAccountAsync();
             Email = "";
         });
         Update();

@@ -29,6 +29,38 @@ public sealed class SyncEngineTests
     }
 
     [TestMethod]
+    public async Task DeleteMyAccount_RemovesOnlyTheCallersRowsFromEveryTable()
+    {
+        var alice = _world.AddDevice("phone", "alice");
+        var bob = _world.AddDevice("laptop", "bob");
+        var enrollment = await alice.Tracking.EnrollAsync("p", 1, "t", _today);
+        await alice.Tracking.CrossSessionAsync(enrollment.Id, 0, 0, _today);
+        await alice.Reminders.AddAsync(420, 127);
+        await bob.Tracking.EnrollAsync("q", 1, "t", _today);
+        await alice.SyncAsync();
+        await bob.SyncAsync();
+
+        await alice.Rest.CallAsync("delete_my_account");
+
+        foreach (var table in alice.Engine.Tables.Select(t => t.RemoteName))
+        {
+            _world.Server.Rows(table).Should().NotContain(r => r["user_id"]!.GetValue<string>() == "alice", table);
+        }
+
+        _world.Server.Rows("enrollments").Should().ContainSingle().Which["user_id"]!.GetValue<string>().Should().Be("bob");
+    }
+
+    [TestMethod]
+    public async Task Rpc_UnknownFunction_IsNotFound()
+    {
+        var phone = _world.AddDevice("phone");
+
+        Func<Task> act = () => phone.Rest.CallAsync("drop_everything");
+
+        (await act.Should().ThrowAsync<SupabaseException>()).Which.Kind.Should().Be(SupabaseErrorKind.NotFound);
+    }
+
+    [TestMethod]
     public async Task Sync_TwoDevicesCrossSameSessionOffline_EachShowsOneCross()
     {
         var (phone, laptop, enrollment) = await TwoDevicesWithEnrollmentAsync();

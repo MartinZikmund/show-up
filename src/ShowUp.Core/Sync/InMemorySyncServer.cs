@@ -96,6 +96,27 @@ public sealed class InMemorySyncServer(TimeProvider clock)
         }
     }
 
+    /// <summary>The RPCs of supabase/migrations the app calls; <c>delete_my_account</c> is the <c>auth.users</c> cascade.</summary>
+    private void Call(string function, string? userId)
+    {
+        string uid = userId ?? throw new SupabaseException(SupabaseErrorKind.NotSignedIn, "Sign in first.");
+        if (function != Accounts.AccountService.DeleteAccountFunction)
+        {
+            throw new SupabaseException(SupabaseErrorKind.NotFound, $"Could not find the function public.{function}", 404, "PGRST202");
+        }
+
+        lock (_gate)
+        {
+            foreach (var rows in _tables.Values)
+            {
+                foreach (var id in rows.Where(r => r.Value.UserId == uid).Select(r => r.Key).ToList())
+                {
+                    rows.Remove(id);
+                }
+            }
+        }
+    }
+
     private Dictionary<Guid, Stored> Table(string table)
     {
         if (!_tables.TryGetValue(table, out var rows))
@@ -139,5 +160,12 @@ public sealed class InMemorySyncServer(TimeProvider clock)
 
         public Task<IReadOnlyList<T>> SelectAsync<T>(string table, string? filter, string order, int offset, int limit, JsonTypeInfo<T> typeInfo, CancellationToken ct = default) =>
             Task.FromResult<IReadOnlyList<T>>([]);
+
+        public Task CallAsync(string function, CancellationToken ct = default)
+        {
+            ct.ThrowIfCancellationRequested();
+            server.Call(function, userId());
+            return Task.CompletedTask;
+        }
     }
 }

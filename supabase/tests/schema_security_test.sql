@@ -2,7 +2,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(10);
+select plan(11);
 
 select tables_are('public', array[
   'enrollments', 'completions', 'schedule_shifts', 'bonus_workouts', 'notes', 'metric_entries',
@@ -36,8 +36,14 @@ $$, 'authenticated cannot DELETE or TRUNCATE any public table');
 
 select is_empty($$
   select p.proname from pg_proc p
+  where p.pronamespace = 'public'::regnamespace and p.prosecdef and p.oid <> 'public.delete_my_account()'::regprocedure
+$$, 'no SECURITY DEFINER functions in public but delete_my_account() (no overloads)');
+
+select is_empty($$
+  select p.proname from pg_proc p
   where p.pronamespace = 'public'::regnamespace and p.prosecdef
-$$, 'no SECURITY DEFINER functions in public');
+    and (has_function_privilege('anon', p.oid, 'execute') or not coalesce(p.proconfig @> array['search_path=""'], false))
+$$, 'SECURITY DEFINER functions in public: never executable by anon, always an empty search_path');
 
 select is(
   (select count(distinct t.tgrelid)::int from pg_trigger t

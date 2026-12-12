@@ -113,20 +113,6 @@
                                 Command="{x:Bind ViewModel.Account.ChangeEmailCommand}"
                                 Content="{markup:Localize Key=AccountChangeEmail}" />
                         </StackPanel>
-
-                        <ProgressBar
-                            AutomationProperties.AutomationId="AccountBusyIndicator"
-                            AutomationProperties.Name="{markup:Localize Key=AccountBusy}"
-                            IsIndeterminate="True"
-                            Visibility="{x:Bind ViewModel.Account.IsBusy, Mode=OneWay}" />
-                        <TextBlock
-                            x:Name="AccountErrorText"
-                            AutomationProperties.AutomationId="AccountErrorText"
-                            AutomationProperties.LiveSetting="Assertive"
-                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                            Text="{x:Bind ViewModel.Account.ErrorText, Mode=OneWay}"
-                            TextWrapping="Wrap"
-                            Visibility="{x:Bind ViewModel.Account.HasError, Mode=OneWay}" />
                     </StackPanel>
                 </toolkit:SettingsCard>
 
@@ -166,6 +152,36 @@
                             Content="{markup:Localize Key=AccountSyncNow}" />
                     </StackPanel>
                 </toolkit:SettingsCard>
+
+                <toolkit:SettingsCard
+                    AutomationProperties.AutomationId="AccountDeleteCard"
+                    Description="{markup:Localize Key=AccountDeleteDescription}"
+                    Header="{markup:Localize Key=AccountDeleteHeader}"
+                    Visibility="{x:Bind ViewModel.Account.IsSignedIn, Mode=OneWay}">
+                    <toolkit:SettingsCard.HeaderIcon>
+                        <FontIcon Glyph="&#xE74D;" />
+                    </toolkit:SettingsCard.HeaderIcon>
+                    <Button
+                        AutomationProperties.AutomationId="AccountDeleteButton"
+                        AutomationProperties.Name="{markup:Localize Key=AccountDeleteHeader}"
+                        Command="{x:Bind ViewModel.Account.DeleteAccountCommand}"
+                        Content="{markup:Localize Key=AccountDeleteButton}" />
+                </toolkit:SettingsCard>
+
+                <!--  Below the cards, so a call that fails while signed in (sign-out, delete) shows too  -->
+                <ProgressBar
+                    AutomationProperties.AutomationId="AccountBusyIndicator"
+                    AutomationProperties.Name="{markup:Localize Key=AccountBusy}"
+                    IsIndeterminate="True"
+                    Visibility="{x:Bind ViewModel.Account.IsBusy, Mode=OneWay}" />
+                <TextBlock
+                    x:Name="AccountErrorText"
+                    AutomationProperties.AutomationId="AccountErrorText"
+                    AutomationProperties.LiveSetting="Assertive"
+                    Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                    Text="{x:Bind ViewModel.Account.ErrorText, Mode=OneWay}"
+                    TextWrapping="Wrap"
+                    Visibility="{x:Bind ViewModel.Account.HasError, Mode=OneWay}" />
             </StackPanel>
 
             <!--  General section  -->

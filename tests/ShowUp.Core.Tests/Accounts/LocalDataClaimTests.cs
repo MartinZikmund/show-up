@@ -101,6 +101,45 @@ public sealed class LocalDataClaimTests : StorageTestBase
     }
 
     [TestMethod]
+    public async Task DeleteAccountRows_RemovesOnlyThatAccountsRowsAndCursors()
+    {
+        var tracking = CreateRepository();
+        await tracking.EnrollAsync("signed-out", 1, "t", new DateOnly(2026, 12, 1));
+        User.CurrentUserId = "alice";
+        var enrollment = await tracking.EnrollAsync("p", 1, "t", new DateOnly(2026, 12, 1));
+        await tracking.CrossSessionAsync(enrollment.Id, 0, 0, new DateOnly(2026, 12, 1));
+        await tracking.ShiftScheduleAsync(enrollment.Id, new DateOnly(2026, 12, 5), 1, 30);
+        var removed = await tracking.LogBonusAsync(null, "Oops", new DateOnly(2026, 12, 2), null);
+        await tracking.RemoveBonusAsync(removed.Id);
+        await CreateNotesRepository().SetNotesAsync(enrollment.Id, [new(null, null, "note")]);
+        await CreateMetricsRepository().SetValuesAsync(MetricTarget.ForSession(enrollment.Id, 0, 0, "w"), new Dictionary<string, MetricValue> { ["m"] = new(1) });
+        await CreateReminders().AddAsync(420, 127);
+        await CreateCustomPrograms().SaveNewRevisionAsync("{\"v\":1}");
+        await CreateSettings().SetAsync("MarkerColor", "2");
+        User.CurrentUserId = "bob";
+        await tracking.EnrollAsync("q", 1, "t", new DateOnly(2026, 12, 1));
+        User.CurrentUserId = null;
+        var connection = await Db.GetConnectionAsync();
+        foreach (var user in new[] { "alice", "bob" })
+        {
+            await connection.ExecuteAsync(
+                """INSERT INTO "sync_state" ("TableName", "UserId", "PullCursor", "PullLastId") VALUES (?, ?, ?, ?)""",
+                nameof(EnrollmentEntity), user, 1L, Guid.NewGuid().ToString("D"));
+        }
+
+        var deleted = await new SqliteLocalDataClaim(Db, Time, Device).DeleteAccountRowsAsync("alice");
+
+        deleted.Should().BeGreaterThanOrEqualTo(SqliteLocalDataClaim.SyncedTables.Count, "every table's rows of the account go, tombstones included");
+        foreach (var table in SqliteLocalDataClaim.SyncedTables)
+        {
+            (await connection.ExecuteScalarAsync<int>($"""SELECT COUNT(*) FROM "{table}" WHERE "UserId" = 'alice'""")).Should().Be(0, table);
+        }
+
+        (await connection.Table<EnrollmentEntity>().ToListAsync()).Select(e => e.UserId).Should().BeEquivalentTo([null, "bob"]);
+        (await connection.QueryScalarsAsync<string>("""SELECT "UserId" FROM "sync_state" """)).Should().Equal("bob");
+    }
+
+    [TestMethod]
     public void SyncedTables_CoverEverySyncableEntity()
     {
         var entities = typeof(SyncableEntity).Assembly.GetTypes()

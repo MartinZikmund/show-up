@@ -30,6 +30,22 @@ public sealed class ConfirmationDialogService : IConfirmationDialogService
         return result == ContentDialogResult.Primary ? ConfirmationResult.Confirmed : ConfirmationResult.Denied;
     }
 
+    public async Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = title,
+            Content = text,
+            PrimaryButtonText = confirm,
+            CloseButtonText = Localizer.Instance.GetString("Cancel"),
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = _xamlRootProvider.XamlRoot,
+        };
+
+        var result = await _dialogCoordinator.ShowAsync(dialog);
+        return result == ContentDialogResult.Primary ? ConfirmationResult.Confirmed : ConfirmationResult.Denied;
+    }
+
     public async Task<DialogChoice> ChooseAsync(string title, string text, string primary, string secondary)
     {
         var dialog = new ContentDialog

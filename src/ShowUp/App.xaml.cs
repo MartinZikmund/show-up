@@ -350,9 +350,11 @@ public partial class App : Application, IApplication
         services.AddSingleton(sp => new CloudSyncAvailability(() => isAvailable(sp)));
         services.AddSingleton(sp => new AccountService(
             sp.GetRequiredService<ISupabaseAuth>(),
+            sp.GetRequiredService<ISupabaseRest>(),
             sp.GetRequiredService<UserScope>(),
             sp.GetRequiredService<IEntitlementService>(),
             sp.GetRequiredService<ILocalDataClaim>(),
+            sp.GetRequiredService<MZikmund.Toolkit.WinUI.Services.IPreferences>(),
             sp.GetRequiredService<SyncedPersonalization>(),
             sp.GetRequiredService<DataChangeAnnouncer>(),
             sp.GetRequiredService<TimeProvider>(),

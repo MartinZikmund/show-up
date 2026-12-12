@@ -29,6 +29,7 @@ Server side (tables, RLS, `keep_newest_row`, `server_updated_at`): [supabase.md]
 - **`sync_state(TableName, UserId, PullCursor, PullLastId)`**: the pull cursor per table and account
   (`server_updated_at` as UTC ticks). `PullLastId` records the id of that row for diagnostics only: every sync starts
   in overlap mode from `PullCursor`, so it is never read back.
+  Deleting the account removes its cursors with its rows ([accounts.md](./accounts.md#deleting-the-account)).
 - **Stamps**: every write stamps whole microseconds (what Postgres keeps) and is monotonic per row:
   `UpdatedAt = max(now, previous + 1 µs)` (`Timestamps.Next`). An edit always beats the version it replaces, even
   if this device's clock is behind the one that wrote it. `DeletedAt` takes the same stamp as the tombstone's
@@ -114,8 +115,8 @@ Signing out with pending rows (`ISyncStatus.HasUnsyncedChangesAsync`, false when
 ## Trying it without a hosted project
 
 Debug builds: Settings → Debugging → **Simulate sign-in** also routes sync to an `InMemorySyncServer`
-(`Services/Sync/DebugSupabaseRest`), so the status line, Sync now, and
-the sign-out prompt work end to end. The fake server forgets everything on restart.
+(`Services/Sync/DebugSupabaseRest`), so the status line, Sync now and the sign-out prompt work end to end, and
+**Delete account** removes the simulated account's rows from it. The fake server forgets everything on restart.
 
 ## Tests
 

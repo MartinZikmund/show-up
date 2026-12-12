@@ -20,6 +20,7 @@ public sealed class SupabaseAuth(
     private readonly SemaphoreSlim _storeGate = new(1, 1);
     private Session? _current;
     private Task<Session?>? _refreshing;
+    private string? _endReason;
 
     public Session? Current
     {
@@ -34,6 +35,15 @@ public sealed class SupabaseAuth(
 
     /// <inheritdoc />
     public event EventHandler<Session?>? SessionChanged;
+
+    public string? EndReason => Volatile.Read(ref _endReason);
+
+    public async Task ForgetSessionAsync(CancellationToken ct = default)
+    {
+        SetSession(null);
+        await PersistAsync();
+        RaiseSessionChanged(null);
+    }
 
     public async Task RestoreAsync(CancellationToken ct = default)
     {
@@ -203,6 +213,7 @@ public sealed class SupabaseAuth(
         using HttpResponseMessage response = await SendAsync(request, CancellationToken.None);
 
         Session? next = null;
+        SupabaseException? rejection = null;
         if (response.IsSuccessStatusCode)
         {
             next = await ReadSessionAsync(response, started.Email, CancellationToken.None);
@@ -214,12 +225,19 @@ public sealed class SupabaseAuth(
             {
                 throw error;
             }
+
+            rejection = error;
         }
 
         // Signed out, or signed in as someone else, while this was in flight: the result is not ours to apply.
         if (!SwapSession(started, next))
         {
             return Current;
+        }
+
+        if (next is null)
+        {
+            Volatile.Write(ref _endReason, rejection?.ErrorCode ?? "rejected");
         }
 
         await PersistAsync();
@@ -248,12 +266,15 @@ public sealed class SupabaseAuth(
         return true;
     }
 
+    // Only a refresh the server rejected says why; every other change starts over.
     private void SetSession(Session? session)
     {
         lock (_gate)
         {
             _current = session;
         }
+
+        Volatile.Write(ref _endReason, null);
     }
 
     // After the save, and one throwing subscriber must neither skip the others nor fault the shared refresh.

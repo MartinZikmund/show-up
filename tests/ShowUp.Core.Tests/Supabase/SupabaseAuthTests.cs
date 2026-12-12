@@ -213,6 +213,62 @@ public sealed class SupabaseAuthTests
     }
 
     [TestMethod]
+    [DataRow(HttpStatusCode.Forbidden, """{"code":403,"error_code":"user_not_found","msg":"User from sub claim in JWT does not exist"}""", "user_not_found")]
+    [DataRow(HttpStatusCode.BadRequest, """{"error_code":"refresh_token_not_found"}""", "refresh_token_not_found")]
+    [DataRow(HttpStatusCode.BadRequest, """{"error":"invalid_grant"}""", "invalid_grant")]
+    public async Task RefreshAsync_Rejected_SaysWhyTheSessionEnded(HttpStatusCode status, string body, string reason)
+    {
+        SupabaseAuth auth = await SignedInAsync();
+        _handler.Enqueue(status, body);
+        string? seen = null;
+        auth.SessionChanged += (_, _) => seen = auth.EndReason;
+
+        await auth.RefreshAsync();
+
+        seen.Should().Be(reason, "it is set before SessionChanged is raised");
+    }
+
+    [TestMethod]
+    public async Task EndReason_ClearedByTheNextSignIn()
+    {
+        SupabaseAuth auth = await SignedInAsync();
+        _handler.Enqueue(HttpStatusCode.Forbidden, """{"error_code":"user_not_found"}""");
+        await auth.RefreshAsync();
+        _handler.Enqueue(HttpStatusCode.OK, FakeHandler.Token("access-2", "refresh-2"));
+
+        await auth.VerifyCodeAsync("a@example.com", "123456");
+
+        auth.EndReason.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task SignOutAsync_ByTheUser_HasNoEndReason()
+    {
+        SupabaseAuth auth = await SignedInAsync();
+        _handler.Enqueue(HttpStatusCode.NoContent);
+
+        await auth.SignOutAsync();
+
+        auth.EndReason.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task ForgetSessionAsync_ClearsLocallyWithoutCallingTheServer()
+    {
+        SupabaseAuth auth = await SignedInAsync();
+        int requests = _handler.Requests.Count;
+        List<Session?> changes = [];
+        auth.SessionChanged += (_, s) => changes.Add(s);
+
+        await auth.ForgetSessionAsync();
+
+        _handler.Requests.Should().HaveCount(requests);
+        auth.Current.Should().BeNull();
+        _store.Value.Should().BeNull();
+        changes.Should().ContainSingle().Which.Should().BeNull();
+    }
+
+    [TestMethod]
     public async Task RefreshAsync_ServerDown_KeepsTheSession()
     {
         SupabaseAuth auth = await SignedInAsync();

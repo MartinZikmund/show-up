@@ -5,6 +5,12 @@ public interface ISupabaseAuth : IAccessTokenProvider
     Session? Current { get; }
 
     /// <summary>
+    /// Why the server ended the last session: the GoTrue error code of the rejected refresh (e.g. <c>user_not_found</c>).
+    /// Set before <see cref="SessionChanged"/> is raised; null after a sign-in or a sign-out the user asked for.
+    /// </summary>
+    string? EndReason { get; }
+
+    /// <summary>
     /// Raised on sign-in, sign-out and refresh (including a forced sign-out), on whatever thread finished the call, so
     /// marshal to the UI thread before touching it. Not raised by <see cref="RestoreAsync"/>.
     /// </summary>
@@ -23,4 +29,7 @@ public interface ISupabaseAuth : IAccessTokenProvider
 
     /// <summary>Best-effort server logout; the local session is always cleared.</summary>
     Task SignOutAsync(CancellationToken ct = default);
+
+    /// <summary>Clears the local session without telling the server, e.g. once the account is deleted.</summary>
+    Task ForgetSessionAsync(CancellationToken ct = default);
 }

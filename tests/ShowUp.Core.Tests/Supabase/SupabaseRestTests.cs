@@ -223,6 +223,74 @@ public sealed class SupabaseRestTests
         (await act.Should().ThrowAsync<SupabaseException>()).Which.Kind.Should().Be(SupabaseErrorKind.InvalidResponse);
     }
 
+    [TestMethod]
+    public async Task CallAsync_PostsAnEmptyObjectToTheRpcWithBothAuthHeaders()
+    {
+        _handler.Enqueue(HttpStatusCode.NoContent);
+
+        await Create().CallAsync("delete_my_account");
+
+        SentRequest sent = _handler.Requests.Single();
+        sent.Method.Should().Be(HttpMethod.Post);
+        sent.Uri.ToString().Should().Be($"{Url}/rest/v1/rpc/delete_my_account");
+        sent.Headers["apikey"].Should().Be(Key);
+        sent.Headers["Authorization"].Should().Be("Bearer jwt-1");
+        sent.Headers["Content-Type"].Should().Be("application/json");
+        sent.Body.Should().Be("{}");
+    }
+
+    [TestMethod]
+    public async Task CallAsync_VoidFunctionAnsweringOkWithNull_Succeeds()
+    {
+        _handler.Enqueue(HttpStatusCode.OK, "null");
+
+        Func<Task> act = () => Create().CallAsync("delete_my_account");
+
+        await act.Should().NotThrowAsync();
+    }
+
+    [TestMethod]
+    public async Task CallAsync_ExpiredJwt_RefreshesOnceAndRetries()
+    {
+        _handler.Enqueue(HttpStatusCode.Unauthorized, """{"code":"PGRST303","message":"JWT expired"}""");
+        _handler.Enqueue(HttpStatusCode.NoContent);
+
+        await Create().CallAsync("delete_my_account");
+
+        _handler.Requests.Select(r => r.Headers["Authorization"]).Should().Equal("Bearer jwt-1", "Bearer jwt-2");
+    }
+
+    [TestMethod]
+    public async Task CallAsync_ErrorStatus_Throws()
+    {
+        _handler.Enqueue(HttpStatusCode.Forbidden, """{"code":"42501","message":"permission denied for function delete_my_account"}""");
+
+        Func<Task> act = () => Create().CallAsync("delete_my_account");
+
+        (await act.Should().ThrowAsync<SupabaseException>()).Which.Kind.Should().Be(SupabaseErrorKind.Forbidden);
+    }
+
+    [TestMethod]
+    public async Task CallAsync_ConnectionFails_ThrowsNetwork()
+    {
+        _handler.Throw = new HttpRequestException("down");
+
+        Func<Task> act = () => Create().CallAsync("delete_my_account");
+
+        (await act.Should().ThrowAsync<SupabaseException>()).Which.Kind.Should().Be(SupabaseErrorKind.Network);
+    }
+
+    [TestMethod]
+    public async Task CallAsync_SignedOut_ThrowsNotSignedInWithoutCalling()
+    {
+        _tokens.Current = null;
+
+        Func<Task> act = () => Create().CallAsync("delete_my_account");
+
+        (await act.Should().ThrowAsync<SupabaseException>()).Which.Kind.Should().Be(SupabaseErrorKind.NotSignedIn);
+        _handler.Requests.Should().BeEmpty();
+    }
+
     private static TestRow Row(string name) =>
         new(Id1, name, new DateTimeOffset(2026, 11, 21, 10, 0, 0, TimeSpan.Zero).AddTicks(1234560), null, null);
 

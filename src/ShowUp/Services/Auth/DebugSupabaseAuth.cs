@@ -43,6 +43,8 @@ public sealed class DebugSupabaseAuth : ISupabaseAuth
 
     public Session? Current => Simulate ? _simulated : _real.Current;
 
+    public string? EndReason => Simulate ? null : _real.EndReason;
+
     public event EventHandler<Session?>? SessionChanged;
 
     public Task RestoreAsync(CancellationToken ct = default)
@@ -110,6 +112,8 @@ public sealed class DebugSupabaseAuth : ISupabaseAuth
         SessionChanged?.Invoke(this, null);
         return Task.CompletedTask;
     }
+
+    public Task ForgetSessionAsync(CancellationToken ct = default) => Simulate ? SignOutAsync(ct) : _real.ForgetSessionAsync(ct);
 
     public Task<string?> GetAccessTokenAsync(CancellationToken ct = default) =>
         Simulate ? Task.FromResult<string?>(null) : _real.GetAccessTokenAsync(ct);

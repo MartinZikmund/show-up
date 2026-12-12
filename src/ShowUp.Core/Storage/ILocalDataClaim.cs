@@ -14,4 +14,8 @@ public interface ILocalDataClaim
     /// <summary>In one transaction, gives every live signed-out row of every synced table to <paramref name="userId"/>, stamped so it syncs.</summary>
     /// <returns>How many rows were claimed.</returns>
     Task<int> ClaimAsync(string userId);
+
+    /// <summary>After the account was deleted on the server: in one transaction, removes every row and pull cursor of <paramref name="userId"/>.</summary>
+    /// <returns>How many rows were deleted.</returns>
+    Task<int> DeleteAccountRowsAsync(string userId);
 }

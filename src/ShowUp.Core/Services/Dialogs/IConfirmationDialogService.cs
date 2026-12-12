@@ -13,4 +13,7 @@ public interface IConfirmationDialogService
 
     /// <summary>Two actions and Cancel (the default button).</summary>
     Task<DialogChoice> ChooseAsync(string title, string text, string primary, string secondary);
+
+    /// <summary>An irreversible action named by <paramref name="confirm"/>, and Cancel (the default button).</summary>
+    Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm);
 }

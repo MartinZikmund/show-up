@@ -35,6 +35,26 @@ public sealed class SqliteLocalDataClaim(ShowUpDatabase db, TimeProvider time, I
         return new(programs, crossed, other);
     }
 
+    public async Task<int> DeleteAccountRowsAsync(string userId)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(userId);
+
+        var connection = await db.GetConnectionAsync();
+        int deleted = 0;
+        await connection.RunInTransactionAsync(c =>
+        {
+            // Tombstones too: the server forgot them with the account.
+            foreach (var table in SyncedTables)
+            {
+                deleted += c.Execute($"""DELETE FROM "{table}" WHERE "UserId" = ?""", userId);
+            }
+
+            c.Execute("""DELETE FROM "sync_state" WHERE "UserId" = ?""", userId);
+        });
+
+        return deleted;
+    }
+
     public async Task<int> ClaimAsync(string userId)
     {
         ArgumentException.ThrowIfNullOrEmpty(userId);
