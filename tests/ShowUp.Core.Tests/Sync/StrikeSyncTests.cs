@@ -286,6 +286,45 @@ public sealed class StrikeSyncTests
         (await phone.Sim.Tracking.GetAllEnrollmentsAsync()).Single().EndedAt.Should().BeNull();
     }
 
+    [TestMethod]
+    public async Task Lenient_EvidenceForAGracedDay_Reopens()
+    {
+        var previous = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("en-US"); // weeks start Sunday
+        try
+        {
+            var phone = Device("phone");
+            var laptop = Device("laptop");
+            var program = (await _catalog.GetProgramAsync("s"))!;
+            var active = await phone.Service.EnrollAsync(program, program.Tracks[0], _today, TrackingMode.Lenient, strikes: true);
+            await SyncAsync(phone);
+            await SyncAsync(laptop);
+
+            // Day 0 (Thursday Dec 10) crossed on time on the offline phone; days 1-4 missed.
+            await phone.Service.CrossAsync(active.Id, 0, 0);
+
+            // Laptop: Thu-Sat week, grace on day 0, strikes 1 and 2; from Sunday, grace on day 3, strike 4 (closes Tuesday noon).
+            _world.Advance(new DateTimeOffset(2026, 12, 15, 12, 10, 0, TimeSpan.Zero) - _world.ServerClock.GetUtcNow());
+            await SyncAsync(laptop);
+            (await laptop.Service.StrikeOutAsync()).Should().Equal([active.Id]);
+            (await laptop.Sim.Tracking.GetAllEnrollmentsAsync()).Single().StrikesAtEnd.Should().Be("1;2;4");
+            await SyncAsync(laptop);
+
+            // The phone's day 0 cross is the proof: the grace moves to day 1, so only days 2 and 4 strike.
+            await SyncAsync(phone);
+            (await phone.Service.GetStruckOutAsync()).Should().BeNull("a reopen is due, so no Struck out moment");
+            await phone.Service.StrikeOutAsync();
+
+            var row = (await phone.Sim.Tracking.GetAllEnrollmentsAsync()).Single();
+            row.EndedAt.Should().BeNull();
+            row.StrikesCarried.Should().Be("2;4");
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = previous;
+        }
+    }
+
     private Phone Device(string name, ShowUp.Core.Tests.Entitlements.FakeEntitlementService? entitlements = null, TimeZoneInfo? zone = null)
     {
         var sim = _world.AddDevice(name);

@@ -438,6 +438,38 @@ public sealed class StrikeOutTests
     }
 
     [TestMethod]
+    public async Task Reopen_AProgramAddedAsFinishedEndingToday_IsNotMovingOn()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+
+        // Added after the end, finishing today: created already ended, every cross backfilled.
+        Advance(3, hour: 19);
+        var program = (await _catalog.GetProgramAsync("q"))!;
+        await _service.AddFinishedAsync(program, program.Tracks[0], _today.AddDays(-3), _today.AddDays(3));
+        _repository.AddCompletion(active.Id, new CompletedSession(1, 0, Guid.NewGuid(), _today.AddDays(1), CompletedAt: new(_today.AddDays(1).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero), OffsetMinutes: 0));
+        await _service.StrikeOutAsync();
+
+        (await RowAsync(active.Id)).EndedAt.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task Reopen_AProgramStartedAfterTheEndThenStopped_IsMovingOn()
+    {
+        var active = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+        var other = await StartAsync("q", strikes: false);
+        await _service.EndAsync(other.Id, EnrollmentEndReason.Abandoned);
+
+        _repository.AddCompletion(active.Id, new CompletedSession(1, 0, Guid.NewGuid(), _today.AddDays(1), CompletedAt: new(_today.AddDays(1).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero), OffsetMinutes: 0));
+        await _service.StrikeOutAsync();
+
+        (await RowAsync(active.Id)).EndReason.Should().Be(EnrollmentEndReason.Failed);
+    }
+
+    [TestMethod]
     public async Task SetStrikes_OffIsAPause_TheDaysOffNeverCount()
     {
         var active = await StartAsync();
