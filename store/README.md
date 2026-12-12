@@ -4,6 +4,7 @@ The text that goes on the store pages. The release pipeline does not upload it: 
 App Store Connect and Partner Center when a listing changes.
 
 - `listing/en-US.md`, `listing/cs-CZ.md`: one file per language, with fixed headings.
+- `screenshots/<lang>/<size>/NN-name.png`: generated, never edited by hand; see [store-screenshots.md](../docs/store-screenshots.md).
 
 | Heading | Limit | Goes to |
 |---|---|---|
@@ -36,6 +37,9 @@ These are not done, and each one blocks a store:
    web link where people can request account deletion without the app: the privacy page's "Deleting your data"
    section (the email route) is that link once it's public. In-app deletion itself is done (#95, see
    [accounts.md](../docs/accounts.md#deleting-the-account)).
-2. **Screenshots.** None are captured yet. They should come from a seeded database, not from hand-made data: phone
-   (390 × 844) and desktop (1280 × 800) for Today, Calendar mid-program, the cross moment, Programs and Statistics (#96).
+2. **Screenshots.** Captured from a seeded database, not hand-made data, so they can be redone for every release:
+   `screenshots/<lang>/<size>/NN-name.png` (phone 390 × 844, desktop 1280 × 800; Today, Calendar, the cross moment,
+   Programs, Statistics, Achievements). Regenerate with `tools/store-screenshots/`, see
+   [store-screenshots.md](../docs/store-screenshots.md). The WebAssembly captures are the interim set; swap in the
+   real Windows captures once they exist.
 3. **The app icon** and an age rating questionnaire per store.

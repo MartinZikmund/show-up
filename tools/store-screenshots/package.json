@@ -1,0 +1,9 @@
+{
+  "name": "store-screenshots",
+  "private": true,
+  "description": "Headless store screenshots of the WebAssembly head; see docs/store-screenshots.md",
+  "type": "commonjs",
+  "dependencies": {
+    "playwright-core": "1.56.0"
+  }
+}
