@@ -89,8 +89,9 @@ only hides the *Added later* note there, and is accepted.
 with the rest of the row. An older client never sends the columns and the server keeps what it has; that client runs
 the program as lenient. See [tracking-modes.md](./tracking-modes.md).
 
-**Three strikes** (storage v9) travels on the enrollment row too (`strikes_since_day_number`, and `end_reason` 2 for a
-struck-out program). Ending as struck out is one-way and idempotent, so devices that each count the third strike agree; see
+**Three strikes** (storage v9) travels on the enrollment row (`strikes_*`, `week_start`, and `end_reason` 2 for a struck-out
+program) and on each completion (`completed_offset_minutes`). With sync on, a device strikes a program out only after a sync
+pass that started after the third strike's cut-off, and reopens it when pulled crosses show fewer than three strikes; see
 [three-strikes.md](./three-strikes.md#several-devices).
 
 **Settings seeds.** A synced setting with no value yet is seeded with `UpdatedAt` = 1970-01-01
