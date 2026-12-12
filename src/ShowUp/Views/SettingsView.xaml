@@ -53,67 +53,69 @@
                     <toolkit:SettingsCard.HeaderIcon>
                         <FontIcon Glyph="&#xE77B;" />
                     </toolkit:SettingsCard.HeaderIcon>
-                    <StackPanel
-                        MaxWidth="400"
-                        HorizontalAlignment="Left"
-                        Spacing="12">
-                        <InfoBar
-                            AutomationProperties.AutomationId="AccountSessionEndedBar"
-                            CloseButtonCommand="{x:Bind ViewModel.Account.DismissSessionEndedCommand}"
-                            IsClosable="True"
-                            IsOpen="{x:Bind ViewModel.Account.HasSessionEnded, Mode=OneWay}"
-                            Message="{markup:Localize Key=AccountSessionEnded}"
-                            Severity="Informational" />
-                        <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.Account.IsEnteringEmail, Mode=OneWay}">
-                            <TextBox
-                                MinWidth="280"
-                                AutomationProperties.AutomationId="AccountEmailBox"
-                                Header="{markup:Localize Key=AccountEmailLabel}"
-                                InputScope="EmailSmtpAddress"
-                                IsReadOnly="{x:Bind ViewModel.Account.IsBusy, Mode=OneWay}"
-                                KeyDown="EmailBox_KeyDown"
-                                PlaceholderText="{markup:Localize Key=AccountEmailPlaceholder}"
-                                Text="{x:Bind ViewModel.Account.Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <Button
-                                AutomationProperties.AutomationId="AccountSendCodeButton"
-                                Command="{x:Bind ViewModel.Account.SendCodeCommand}"
-                                Content="{markup:Localize Key=AccountSendCode}"
-                                Style="{StaticResource AccentButtonStyle}" />
-                        </StackPanel>
-
-                        <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.Account.IsEnteringCode, Mode=OneWay}">
-                            <TextBlock
-                                AutomationProperties.AutomationId="AccountCodeSentText"
-                                Text="{x:Bind ViewModel.Account.CodeSentText, Mode=OneWay}"
-                                TextWrapping="Wrap" />
-                            <TextBox
-                                Width="200"
-                                HorizontalAlignment="Left"
-                                AutomationProperties.AutomationId="AccountCodeBox"
-                                Header="{markup:Localize Key=AccountCodeLabel}"
-                                InputScope="Number"
-                                IsReadOnly="{x:Bind ViewModel.Account.IsBusy, Mode=OneWay}"
-                                KeyDown="CodeBox_KeyDown"
-                                PlaceholderText="{markup:Localize Key=AccountCodePlaceholder}"
-                                Text="{x:Bind ViewModel.Account.Code, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
-                            <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" MaxWidth="400" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Spacing="12">
+                            <InfoBar
+                                AutomationProperties.AutomationId="AccountSessionEndedBar"
+                                CloseButtonCommand="{x:Bind ViewModel.Account.DismissSessionEndedCommand}"
+                                IsClosable="True"
+                                IsOpen="{x:Bind ViewModel.Account.HasSessionEnded, Mode=OneWay}"
+                                Message="{markup:Localize Key=AccountSessionEnded}"
+                                Severity="Informational" />
+                            <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.Account.IsEnteringEmail, Mode=OneWay}">
+                                <TextBox
+                                    AutomationProperties.AutomationId="AccountEmailBox"
+                                    Header="{markup:Localize Key=AccountEmailLabel}"
+                                    InputScope="EmailSmtpAddress"
+                                    IsReadOnly="{x:Bind ViewModel.Account.IsBusy, Mode=OneWay}"
+                                    KeyDown="EmailBox_KeyDown"
+                                    PlaceholderText="{markup:Localize Key=AccountEmailPlaceholder}"
+                                    Text="{x:Bind ViewModel.Account.Email, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
                                 <Button
-                                    AutomationProperties.AutomationId="AccountVerifyButton"
-                                    Command="{x:Bind ViewModel.Account.VerifyCommand}"
-                                    Content="{markup:Localize Key=AccountVerify}"
+                                    AutomationProperties.AutomationId="AccountSendCodeButton"
+                                    Command="{x:Bind ViewModel.Account.SendCodeCommand}"
+                                    Content="{markup:Localize Key=AccountSendCode}"
                                     Style="{StaticResource AccentButtonStyle}" />
-                                <HyperlinkButton
-                                    AutomationProperties.AutomationId="AccountResendCodeButton"
-                                    Command="{x:Bind ViewModel.Account.ResendCodeCommand}"
-                                    Content="{markup:Localize Key=AccountResendCode}" />
                             </StackPanel>
-                            <HyperlinkButton
-                                Padding="0"
-                                AutomationProperties.AutomationId="AccountChangeEmailButton"
-                                Command="{x:Bind ViewModel.Account.ChangeEmailCommand}"
-                                Content="{markup:Localize Key=AccountChangeEmail}" />
+
+                            <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.Account.IsEnteringCode, Mode=OneWay}">
+                                <TextBlock
+                                    AutomationProperties.AutomationId="AccountCodeSentText"
+                                    Text="{x:Bind ViewModel.Account.CodeSentText, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                                <TextBox
+                                    Width="200"
+                                    HorizontalAlignment="Left"
+                                    AutomationProperties.AutomationId="AccountCodeBox"
+                                    Header="{markup:Localize Key=AccountCodeLabel}"
+                                    InputScope="Number"
+                                    IsReadOnly="{x:Bind ViewModel.Account.IsBusy, Mode=OneWay}"
+                                    KeyDown="CodeBox_KeyDown"
+                                    PlaceholderText="{markup:Localize Key=AccountCodePlaceholder}"
+                                    Text="{x:Bind ViewModel.Account.Code, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button
+                                        AutomationProperties.AutomationId="AccountVerifyButton"
+                                        Command="{x:Bind ViewModel.Account.VerifyCommand}"
+                                        Content="{markup:Localize Key=AccountVerify}"
+                                        Style="{StaticResource AccentButtonStyle}" />
+                                    <HyperlinkButton
+                                        AutomationProperties.AutomationId="AccountResendCodeButton"
+                                        Command="{x:Bind ViewModel.Account.ResendCodeCommand}"
+                                        Content="{markup:Localize Key=AccountResendCode}" />
+                                </StackPanel>
+                                <HyperlinkButton
+                                    Padding="0"
+                                    AutomationProperties.AutomationId="AccountChangeEmailButton"
+                                    Command="{x:Bind ViewModel.Account.ChangeEmailCommand}"
+                                    Content="{markup:Localize Key=AccountChangeEmail}" />
+                            </StackPanel>
                         </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </toolkit:SettingsCard>
 
                 <toolkit:SettingsCard
