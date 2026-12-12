@@ -17,6 +17,9 @@ public sealed partial class PenPicker : UserControl
     /// <summary>Re-reads the settings; call whenever the dialog opens.</summary>
     public void Refresh() => ViewModel.Refresh();
 
+    /// <summary>A locked swatch row is dimmed, since the custom item template has no disabled look of its own.</summary>
+    public static double LockedOpacity(bool canChange) => canChange ? 1 : 0.4;
+
     // A visual hint of the width: thin, medium and thick bars.
     public static double SampleHeight(PenThickness thickness) => 4 * thickness.Scale() + 1;
 }

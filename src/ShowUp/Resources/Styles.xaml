@@ -419,7 +419,8 @@
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="ListViewItem">
-                    <Grid>
+                    <!--  Transparent, not null: only painted areas take pointer hits, and the swatch dot itself is not hit-testable  -->
+                    <Grid Background="Transparent">
                         <ContentPresenter
                             x:Name="ContentPresenter"
                             Padding="{TemplateBinding Padding}"

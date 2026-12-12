@@ -268,6 +268,7 @@
                         IsItemClickEnabled="False"
                         ItemContainerStyle="{StaticResource MarkerSwatchItemStyle}"
                         ItemsSource="{x:Bind ViewModel.MarkerSwatches}"
+                        Opacity="{x:Bind controls:PenPicker.LockedOpacity(ViewModel.CanChangeMarkerColor), Mode=OneWay}"
                         SelectedItem="{x:Bind ViewModel.SelectedMarkerSwatch, Mode=TwoWay}"
                         SelectionMode="Single">
                         <controls:MarkerSwatchPicker.ItemsPanel>
