@@ -1,4 +1,4 @@
-﻿<local:ProgramCalendarViewBase
+<local:ProgramCalendarViewBase
     x:Class="ShowUp.Views.ProgramCalendarView"
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -27,7 +27,7 @@
                     x:Name="PanelHost"
                     MaxWidth="640"
                     Padding="16,12,16,12"
-                    HorizontalAlignment="Stretch">
+                    HorizontalAlignment="Center">
                     <controls:TodayPanel x:Name="Panel" ViewModel="{x:Bind TodayViewModel, Mode=OneWay}" />
                 </Border>
             </ScrollViewer>
