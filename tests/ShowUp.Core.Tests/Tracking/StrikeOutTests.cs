@@ -179,10 +179,12 @@ public sealed class StrikeOutTests
         await _service.SetPrimaryAsync(newer.Id);
         await _service.CrossAsync(older.Id, 0, 0);
         await _service.CrossAsync(newer.Id, 0, 0);
+        Advance(1, hour: 9);
+        await _service.CrossAsync(older.Id, 1, 0);
         Lapse();
 
         await _service.StrikeOutAsync();
-        (await RowAsync(older.Id)).StrikesPausedOn.Should().Be(_today);
+        (await RowAsync(older.Id)).StrikesPausedOn.Should().Be(_today.AddDays(1));
 
         // A week without crossing the read-only program, then Pro is back.
         Advance(7);
@@ -252,8 +254,10 @@ public sealed class StrikeOutTests
 
         (await service.StrikeOutAsync()).Should().BeEmpty("the last pass started before day 2 closed");
 
-        // The third strike (day 2) closed at noon on day 3; a pass starting at 12:00 is enough.
-        freshness.Synced(new DateTimeOffset(_today.AddDays(3).ToDateTime(new TimeOnly(12, 0)), TimeSpan.Zero));
+        // The third strike (day 2) closed at noon on day 3; a pass starting five minutes after it is enough.
+        freshness.Synced(new DateTimeOffset(_today.AddDays(3).ToDateTime(new TimeOnly(12, 4)), TimeSpan.Zero));
+        (await service.StrikeOutAsync()).Should().BeEmpty("a pass right at the cut-off may miss a cross pushed then");
+        freshness.Synced(new DateTimeOffset(_today.AddDays(3).ToDateTime(new TimeOnly(12, 5)), TimeSpan.Zero));
         (await service.StrikeOutAsync()).Should().Equal(active.Id);
     }
 
@@ -276,8 +280,9 @@ public sealed class StrikeOutTests
         await _service.StrikeOutAsync();
         await _service.MarkStruckOutShownAsync(active.Id, startedAgain: false);
 
-        // A cross made on time on another device arrives: day 1 was done after all.
+        // A cross made on time on another device arrives: day 1 was done after all. Judged once the end's day has closed here.
         _repository.AddCompletion(active.Id, new CompletedSession(1, 0, Guid.NewGuid(), _today.AddDays(1), CompletedAt: new(_today.AddDays(1).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero), OffsetMinutes: 0));
+        Advance(4, hour: 12);
         await _service.StrikeOutAsync();
 
         (await RowAsync(active.Id)).EndedAt.Should().BeNull();
@@ -342,7 +347,7 @@ public sealed class StrikeOutTests
 
         await _service.SetStrikesAsync(active.Id, on: false);
 
-        (await RowAsync(active.Id)).StrikesSince.Should().BeNull();
+        (await RowAsync(active.Id)).HasStrikes.Should().BeFalse();
     }
 
     [TestMethod]

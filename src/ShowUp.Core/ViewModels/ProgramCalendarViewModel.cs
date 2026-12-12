@@ -86,7 +86,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     }
 
     /// <summary>Opening on the current week scrolls the header away, so not while a banner (read-only, finish) has something to say.</summary>
-    public bool ShouldScrollToCurrentWeek => CurrentWeekIndex > 0 && !CanFinish && !IsReadOnly && !ShowStrikeWarning;
+    public bool ShouldScrollToCurrentWeek => CurrentWeekIndex > 0 && !CanFinish && !IsReadOnly && !ShowStrikeWarning && !StrikePending;
 
     public ObservableCollection<CalendarWeekViewModel> Weeks { get; } = [];
 
@@ -202,6 +202,10 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial string StrikeWarningMessage { get; private set; } = "";
+
+    /// <summary>A third strike this device holds back until a sync confirms it (another device may have crossed the day in time).</summary>
+    [ObservableProperty]
+    public partial bool StrikePending { get; private set; }
 
     [ObservableProperty]
     public partial int CurrentStreak { get; private set; }
@@ -358,7 +362,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             LongestStreakText = _localizer["CalendarLongestStreakFormat", LongestStreak].Value;
             HasStrikes = rules.HasStrikes;
             StrikeCount = _strikes.Shown;
-            StrikesText = HasStrikes ? _localizer["StrikesCounterFormat", StrikeCount].Value : "";
+            StrikePending = HasStrikes && _strikes.IsStruckOut;
+            StrikesText = !HasStrikes ? "" : _localizer[StrikePending ? "StrikesPendingCounterFormat" : "StrikesCounterFormat", StrikeCount].Value;
             ShowStrikeWarning = HasStrikes && StrikeCount == StrikeCalculator.Limit - 1;
             StrikeWarningMessage = _localizer[Mode == TrackingMode.Strict ? "StrikesWarningStrict" : "StrikesWarningLenient"].Value;
             HasEnrollment = true;
@@ -630,6 +635,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         StrikeCount = 0;
         StrikesText = "";
         ShowStrikeWarning = false;
+        StrikePending = false;
         Mode = TrackingMode.Lenient;
         ModeText = "";
         ModeButtonName = "";

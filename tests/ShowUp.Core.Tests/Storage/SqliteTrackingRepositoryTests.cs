@@ -114,7 +114,9 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
 
         await repo.SetStrikesAsync(e.Id, on: false);
 
-        (await repo.GetActiveEnrollmentsAsync()).Single().StrikesSince.Should().BeNull();
+        var stored = (await repo.GetActiveEnrollmentsAsync()).Single();
+        stored.HasStrikes.Should().BeFalse();
+        stored.StrikesSince.Should().Be(_today, "switching it back on counts from the same day");
     }
 
     [TestMethod]
@@ -199,8 +201,8 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
         await repo.FailEnrollmentAsync(failed.Id);
         await repo.EndEnrollmentAsync(stopped.Id, EnrollmentEndReason.Abandoned);
 
-        (await repo.ReopenFailedAsync(failed.Id)).Should().BeTrue();
-        (await repo.ReopenFailedAsync(stopped.Id)).Should().BeFalse();
+        (await repo.ReopenFailedAsync(failed.Id, [])).Should().BeTrue();
+        (await repo.ReopenFailedAsync(stopped.Id, [])).Should().BeFalse();
 
         (await repo.GetActiveEnrollmentsAsync()).Should().ContainSingle().Which.Id.Should().Be(failed.Id);
     }

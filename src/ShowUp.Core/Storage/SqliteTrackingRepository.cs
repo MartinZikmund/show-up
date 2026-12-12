@@ -108,7 +108,7 @@ public sealed class SqliteTrackingRepository(
         // Read inside the write: another device's end may have arrived by sync since the strikes were counted.
         await connection.RunInTransactionAsync(c =>
         {
-            if (c.Find<EnrollmentEntity>(enrollmentId) is not { } row || !IsVisible(row) || row.EndedAt is not null || row.StrikesSinceDayNumber is null)
+            if (c.Find<EnrollmentEntity>(enrollmentId) is not { } row || !IsVisible(row) || row.EndedAt is not null || !row.HasStrikes)
             {
                 return;
             }
@@ -128,7 +128,7 @@ public sealed class SqliteTrackingRepository(
         var connection = await ConnectAsync();
         await connection.RunInTransactionAsync(c =>
         {
-            if (c.Find<EnrollmentEntity>(enrollmentId) is not { } row || !IsVisible(row) || row.EndedAt is not null || row.StrikesSince is null)
+            if (c.Find<EnrollmentEntity>(enrollmentId) is not { } row || !IsVisible(row) || row.EndedAt is not null || !row.HasStrikes)
             {
                 return;
             }
@@ -152,8 +152,10 @@ public sealed class SqliteTrackingRepository(
         });
     }
 
-    public async Task<bool> ReopenFailedAsync(Guid enrollmentId)
+    public async Task<bool> ReopenFailedAsync(Guid enrollmentId, IReadOnlyList<int> carried)
     {
+        ArgumentNullException.ThrowIfNull(carried);
+        DateOnly today = Today;
         bool reopened = false;
         var connection = await ConnectAsync();
         await connection.RunInTransactionAsync(c =>
@@ -165,6 +167,9 @@ public sealed class SqliteTrackingRepository(
 
             row.EndedAt = null;
             row.EndReason = null;
+            row.StrikesCarried = StrikeState.FormatCarried([.. StrikeState.ParseCarried(row.StrikesCarried), .. carried]);
+            row.StrikesSince = today;
+            row.StrikesPausedOn = null;
             Touch(c, row);
             reopened = true;
         });
@@ -182,13 +187,16 @@ public sealed class SqliteTrackingRepository(
                 throw new InvalidOperationException($"Enrollment {enrollmentId} does not exist or is not active.");
             }
 
-            int? since = on ? row.StrikesSinceDayNumber ?? today.DayNumber : null;
-            if (since == row.StrikesSinceDayNumber)
+            var weekStart = row.WeekStart ?? CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
+            var since = row.StrikesSinceDayNumber ?? (on ? today.DayNumber : null);
+            if (since == row.StrikesSinceDayNumber && row.StrikesOff == !on && weekStart == row.WeekStart)
             {
                 return;
             }
 
             row.StrikesSinceDayNumber = since;
+            row.StrikesOff = !on;
+            row.WeekStart = weekStart;
             Touch(c, row);
         });
     }
@@ -205,14 +213,17 @@ public sealed class SqliteTrackingRepository(
                 throw new InvalidOperationException($"Enrollment {enrollmentId} does not exist or is not active.");
             }
 
+            // A program from before week starts were stored gets this device's now, so every device's grace agrees from here.
+            var weekStart = row.WeekStart ?? CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
             var modes = ModeTimeline.Of(row).SwitchTo(mode, today, row.StartDate);
-            if (modes.Current == row.Mode && modes.FormatHistory() == row.ModeHistory)
+            if (modes.Current == row.Mode && modes.FormatHistory() == row.ModeHistory && weekStart == row.WeekStart)
             {
                 return;
             }
 
             row.Mode = modes.Current;
             row.ModeHistory = modes.FormatHistory();
+            row.WeekStart = weekStart;
             Touch(c, row);
         });
     }

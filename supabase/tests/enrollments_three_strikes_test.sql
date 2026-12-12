@@ -2,11 +2,13 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 
-select plan(16);
+select plan(18);
 
 select has_column('public', 'enrollments', 'strikes_since_day_number', 'enrollments has strikes_since_day_number');
 select col_type_is('public', 'enrollments', 'strikes_since_day_number', 'integer', 'strikes_since_day_number is an int');
 select col_is_null('public', 'enrollments', 'strikes_since_day_number', 'strikes_since_day_number is nullable (off)');
+select col_type_is('public', 'enrollments', 'strikes_off', 'boolean', 'strikes_off is a boolean');
+select col_default_is('public', 'enrollments', 'strikes_off', 'false', 'strikes_off defaults to false (older clients)');
 select col_type_is('public', 'enrollments', 'strikes_paused_on_day_number', 'integer', 'strikes_paused_on_day_number is an int');
 select col_type_is('public', 'enrollments', 'strikes_carried', 'text', 'strikes_carried is text');
 select col_type_is('public', 'enrollments', 'week_start', 'integer', 'week_start is an int');

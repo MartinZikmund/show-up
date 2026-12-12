@@ -318,7 +318,8 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         var history = await GetHistoryAsync();
         List<Guid> ended = [];
         bool changed = false;
-        foreach (var record in history.Where(r => r.Enrollment.StrikesSince is not null))
+        var today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
+        foreach (var record in history.Where(r => r.Enrollment.HasStrikes))
         {
             var enrollment = record.Enrollment;
             if (enrollment.EndedAt is null)
@@ -330,9 +331,12 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
                     continue;
                 }
 
-                // Days while it's read-only (Pro lapsed) never count: pause on the first sight of it, resume once writable.
+                // Days while it's read-only (Pro lapsed) never count: pause on the first sight of it, resume once writable. At most
+                // one flip a day, so two devices that disagree about Pro don't write back and forth on every sync.
                 var readOnly = IsReadOnly(record);
-                if (readOnly != (enrollment.StrikesPausedOn is not null))
+                if (readOnly != (enrollment.StrikesPausedOn is not null)
+                    && !(readOnly && enrollment.StrikesSince == today)
+                    && !(!readOnly && enrollment.StrikesPausedOn == today))
                 {
                     var carried = readOnly ? (await StrikesAsync(record)).Days.Select(d => d.DayIndex).ToList() : [];
                     await _repository.SetStrikesPausedAsync(record.Id, readOnly, carried);
@@ -341,6 +345,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
                 }
 
                 if (!readOnly
+                    && enrollment.StrikesPausedOn is null
                     && (await StrikesAsync(record)).Final is { } final
                     && SyncedSince(TrackingRules.StrikeCloseOf(final.Date))
                     && await _repository.FailEnrollmentAsync(record.Id))
@@ -352,13 +357,15 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
             }
             else if (enrollment.EndReason == EnrollmentEndReason.Failed
                 && enrollment.EndedAt is { } endedAt
-                && !StartedAgain(record, history)
+                && !history.Any(h => h.Enrollment.CreatedAt > endedAt)
                 && await _settings.GetAsync(StruckOutShownPrefix + record.Id.ToString("D")) != StruckOutStartedAgain
-                && SyncedSince(TimeZoneInfo.ConvertTime(endedAt, _time.LocalTimeZone).DateTime)
-                && !(await StrikesAsync(record, asOfEnd: true)).IsStruckOut
-                && await _repository.ReopenFailedAsync(record.Id))
+                && CanJudgeEnd(endedAt)
+                && await StrikesAsync(record, asOfEnd: true) is { IsStruckOut: false } atEnd
+                && await _repository.ReopenFailedAsync(record.Id, [.. atEnd.Days.Select(d => d.DayIndex)]))
             {
-                // The crosses say it didn't strike out after all (an on-time cross arrived late from another device).
+                // The crosses say it didn't strike out after all (an on-time cross arrived late from another device). It goes on
+                // like after a pause: the strikes it had are kept and counting starts today, so its days spent ended never count.
+                // The user moving on (any program started after the end) leaves the strike-out in place.
                 _logger.LogInformation("Enrollment {EnrollmentId} reopened: fewer than three strikes after all.", record.Id);
                 changed = true;
                 if (await _settings.GetAsync(StruckOutShownPrefix + record.Id.ToString("D")) is not null)
@@ -381,7 +388,19 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         return ended;
     }
 
-    // With sync on, this device's data proves nothing about a moment until a sync pass that started after it has finished.
+    /// <summary>How long after a cut-off the sync pass that confirms it must start, so a cross pushed right at it is pulled.</summary>
+    public static readonly TimeSpan SyncMargin = TimeSpan.FromMinutes(5);
+
+    // A reopen is judged only once this device has seen every day up to the end close (noon the day after the end, on its own
+    // clock), on a sync pass that started after the end.
+    private bool CanJudgeEnd(DateTimeOffset endedAt)
+    {
+        var endedLocal = TimeZoneInfo.ConvertTime(endedAt, _time.LocalTimeZone).DateTime;
+        return _time.GetLocalNow().DateTime >= TrackingRules.StrikeCloseOf(DateOnly.FromDateTime(endedLocal)) && SyncedSince(endedLocal);
+    }
+
+    // With sync on, this device's data proves nothing about a moment until a sync pass that started after it (with a margin)
+    // has finished.
     private bool SyncedSince(DateTime localMoment)
     {
         if (_freshness is not { Applies: true } freshness)
@@ -390,12 +409,12 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         }
 
         var utc = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(localMoment, DateTimeKind.Unspecified), _time.LocalTimeZone);
-        return freshness.LastPassStartedAt is { } started && started.UtcDateTime >= utc;
+        return freshness.LastPassStartedAt is { } started && started.UtcDateTime >= utc + SyncMargin;
     }
 
     public async Task<int> StrikesAfterUncrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex)
     {
-        if (await GetAsync(enrollmentId) is not { Enrollment.StrikesSince: not null } active)
+        if (await GetAsync(enrollmentId) is not { Enrollment.HasStrikes: true } active)
         {
             return 0;
         }
@@ -442,11 +461,11 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         var history = await GetHistoryAsync();
         var failed = history.FirstOrDefault(e => e.Id == failedEnrollmentId && e.Enrollment.EndReason == EnrollmentEndReason.Failed)
             ?? throw new InvalidOperationException($"Enrollment {failedEnrollmentId} didn't strike out.");
-        await MarkStruckOutShownAsync(failed.Id, startedAgain: true);
         var restartId = EnrollmentIds.RestartOf(failed.Id);
         if (await GetAsync(restartId) is { } already)
         {
             await SelectAsync(already.Id);
+            await MarkStruckOutShownAsync(failed.Id, startedAgain: true);
             return already;
         }
 
@@ -463,6 +482,9 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         var wasPrimary = ParseId(await _settings.GetAsync(PrimaryKey)) == failed.Id;
         var today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
         var created = await _repository.RestartEnrollmentAsync(failed.Id, program.Id, program.Revision, track.Id, today, failed.Enrollment.Mode);
+
+        // Only once it's really there: a failed restart leaves the moment (and a reopen) possible.
+        await MarkStruckOutShownAsync(failed.Id, startedAgain: true);
         _preferences.SelectedEnrollmentId = created.Id;
         if (wasPrimary)
         {

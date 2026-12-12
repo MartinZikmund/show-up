@@ -48,6 +48,9 @@ public sealed partial class EnrollmentRow : SyncRow
     /// <summary>Three strikes counts from this day (storage v9); null while it's off.</summary>
     public int? StrikesSinceDayNumber { get; set; }
 
+    /// <summary>Switched off; the server defaults to false for rows from older clients.</summary>
+    public bool StrikesOff { get; set; }
+
     public int? StrikesPausedOnDayNumber { get; set; }
 
     /// <summary>Day indexes "3;5", capped at 1 KB.</summary>

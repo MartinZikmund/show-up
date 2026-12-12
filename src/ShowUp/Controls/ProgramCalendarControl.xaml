@@ -197,6 +197,15 @@
                     </InfoBar.ActionButton>
                 </InfoBar>
 
+                <!--  A third strike held back until a sync confirms it  -->
+                <InfoBar
+                    Title="{markup:Localize Key=StrikesPendingTitle}"
+                    AutomationProperties.AutomationId="CalendarStrikePending"
+                    IsClosable="False"
+                    IsOpen="{x:Bind ViewModel.StrikePending, Mode=OneWay}"
+                    Message="{markup:Localize Key=StrikesPendingMessage}"
+                    Severity="Warning" />
+
                 <!--  Two strikes: one more miss ends the program  -->
                 <InfoBar
                     Title="{markup:Localize Key=StrikesWarningTitle}"

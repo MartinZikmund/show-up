@@ -1949,4 +1949,13 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   <data name="HistoryStruckOutDayFormat" xml:space="preserve">
     <value>Ended on day {0} of {1}</value>
   </data>
+  <data name="StrikesPendingCounterFormat" xml:space="preserve">
+    <value>{0} of 3 strikes, the third pending sync</value>
+  </data>
+  <data name="StrikesPendingTitle" xml:space="preserve">
+    <value>Third strike pending</value>
+  </data>
+  <data name="StrikesPendingMessage" xml:space="preserve">
+    <value>It confirms after the next sync, in case another device crossed the day off in time.</value>
+  </data>
 </root>

@@ -47,13 +47,17 @@ public interface ITrackingRepository
     Task SetStrikesPausedAsync(Guid enrollmentId, bool paused, IReadOnlyList<int> carried);
 
     /// <summary>
-    /// Makes a struck-out enrollment active again, when the crosses show it didn't strike out after all. Only a
-    /// <see cref="EnrollmentEndReason.Failed"/> one; anything else is left alone.
+    /// Makes a struck-out enrollment active again, when the crosses show it didn't strike out after all. Like a resume after a
+    /// pause: the strike day indexes as of the end are carried and strikes count from today, so days it spent wrongly ended
+    /// never count. Only a <see cref="EnrollmentEndReason.Failed"/> one; anything else is left alone.
     /// </summary>
     /// <returns>Whether this call reopened it.</returns>
-    Task<bool> ReopenFailedAsync(Guid enrollmentId);
+    Task<bool> ReopenFailedAsync(Guid enrollmentId, IReadOnlyList<int> carried);
 
-    /// <summary>Turns three strikes on from today (kept when it's already on) or off; an inactive enrollment throws.</summary>
+    /// <summary>
+    /// Turns three strikes on from today, or back on from the day it was first on, or off (keeping that day). An inactive
+    /// enrollment throws.
+    /// </summary>
     Task SetStrikesAsync(Guid enrollmentId, bool on);
 
     /// <summary>Switches the mode from today on (<see cref="ModeTimeline.SwitchTo"/>); an inactive enrollment throws.</summary>

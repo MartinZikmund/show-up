@@ -121,7 +121,7 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
 
     public Task<bool> FailEnrollmentAsync(Guid enrollmentId)
     {
-        if (_enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null && e.StrikesSince is not null) is not { } row)
+        if (_enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null && e.HasStrikes) is not { } row)
         {
             return Task.FromResult(false);
         }
@@ -133,7 +133,7 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
 
     public Task SetStrikesPausedAsync(Guid enrollmentId, bool paused, IReadOnlyList<int> carried)
     {
-        if (_enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null && e.StrikesSince is not null) is not { } row)
+        if (_enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null && e.HasStrikes) is not { } row)
         {
             return Task.CompletedTask;
         }
@@ -152,7 +152,7 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         return Task.CompletedTask;
     }
 
-    public Task<bool> ReopenFailedAsync(Guid enrollmentId)
+    public Task<bool> ReopenFailedAsync(Guid enrollmentId, IReadOnlyList<int> carried)
     {
         if (_enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndReason == EnrollmentEndReason.Failed) is not { } row)
         {
@@ -161,6 +161,9 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
 
         row.EndedAt = null;
         row.EndReason = null;
+        row.StrikesCarried = StrikeState.FormatCarried([.. StrikeState.ParseCarried(row.StrikesCarried), .. carried]);
+        row.StrikesSince = Today;
+        row.StrikesPausedOn = null;
         return Task.FromResult(true);
     }
 
@@ -168,7 +171,9 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
     {
         var row = _enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndedAt is null)
             ?? throw new InvalidOperationException("Not active.");
-        row.StrikesSince = on ? row.StrikesSince ?? Today : null;
+        row.StrikesSince ??= on ? Today : null;
+        row.StrikesOff = !on;
+        row.WeekStart ??= System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.FirstDayOfWeek;
         return Task.CompletedTask;
     }
 

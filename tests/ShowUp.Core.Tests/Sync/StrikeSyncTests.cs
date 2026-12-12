@@ -73,7 +73,8 @@ public sealed class StrikeSyncTests
         (await laptop.Service.StrikeOutAsync()).Should().Equal([active.Id], "by everything the server had, three days were missed");
         await SyncAsync(laptop);
 
-        _world.Advance(TimeSpan.FromHours(1));
+        // The next day after noon, once every day up to the end has closed on the phone too.
+        _world.Advance(TimeSpan.FromDays(1));
         await SyncAsync(phone);
         (await phone.Sim.Tracking.GetAllEnrollmentsAsync()).Single().EndReason.Should().Be(EnrollmentEndReason.Failed, "the laptop's end arrived");
         await phone.Service.StrikeOutAsync();

@@ -1946,4 +1946,13 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   <data name="HistoryStruckOutDayFormat" xml:space="preserve">
     <value>Skon&#269;il {0}. den z {1}</value>
   </data>
+  <data name="StrikesPendingCounterFormat" xml:space="preserve">
+    <value>Zav&#225;h&#225;n&#237;: {0} ze 3, t&#345;et&#237; &#269;ek&#225; na synchronizaci</value>
+  </data>
+  <data name="StrikesPendingTitle" xml:space="preserve">
+    <value>T&#345;et&#237; zav&#225;h&#225;n&#237; &#269;ek&#225;</value>
+  </data>
+  <data name="StrikesPendingMessage" xml:space="preserve">
+    <value>Potvrd&#237; se po p&#345;&#237;&#353;t&#237; synchronizaci, pro p&#345;&#237;pad, &#382;e jste den v&#269;as od&#353;krtli na jin&#233;m za&#345;&#237;zen&#237;.</value>
+  </data>
 </root>

@@ -118,6 +118,7 @@ public sealed class SyncEngine
                 r.Mode = e.Mode;
                 r.ModeHistory = e.ModeHistory;
                 r.StrikesSinceDayNumber = e.StrikesSinceDayNumber;
+                r.StrikesOff = e.StrikesOff;
                 r.StrikesPausedOnDayNumber = e.StrikesPausedOnDayNumber;
                 r.StrikesCarried = e.StrikesCarried;
                 r.WeekStart = e.WeekStart;
@@ -133,6 +134,7 @@ public sealed class SyncEngine
                 e.Mode = r.Mode;
                 e.ModeHistory = r.ModeHistory;
                 e.StrikesSinceDayNumber = r.StrikesSinceDayNumber;
+                e.StrikesOff = r.StrikesOff;
                 e.StrikesPausedOnDayNumber = r.StrikesPausedOnDayNumber;
                 e.StrikesCarried = r.StrikesCarried;
                 e.WeekStart = r.WeekStart;

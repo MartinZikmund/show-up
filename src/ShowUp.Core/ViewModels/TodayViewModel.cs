@@ -288,8 +288,10 @@ public partial class TodayViewModel : ViewModelBase
         card.CurrentStreak = StreakCalculator.Current(due.Statuses, rules);
         card.StreakText = _localizer["CrossMomentStreakFormat", card.CurrentStreak].Value;
         card.HasStrikes = rules.HasStrikes;
-        card.StrikeCount = StrikeCalculator.Of(due.Statuses, due.Completions, rules).Shown;
-        card.StrikesText = card.HasStrikes ? _localizer["StrikesCounterFormat", card.StrikeCount].Value : "";
+        var strikes = StrikeCalculator.Of(due.Statuses, due.Completions, rules);
+        card.StrikeCount = strikes.Shown;
+        card.StrikesText = !card.HasStrikes ? ""
+            : _localizer[strikes.IsStruckOut ? "StrikesPendingCounterFormat" : "StrikesCounterFormat", card.StrikeCount].Value;
 
         if (due.Day is not { } status)
         {

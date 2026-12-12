@@ -36,6 +36,16 @@ public sealed class EnrollmentEntity : SyncableEntity
     public int? StrikesSinceDayNumber { get; set; }
 
     /// <summary>
+    /// Three strikes switched off (storage v9). <see cref="StrikesSinceDayNumber"/> is kept, so switching it back on counts from
+    /// the same day: off and on again is no way to start the count over.
+    /// </summary>
+    public bool StrikesOff { get; set; }
+
+    /// <summary>Three strikes is on: turned on once and not switched off.</summary>
+    [Ignore]
+    public bool HasStrikes => StrikesSinceDayNumber is not null && !StrikesOff;
+
+    /// <summary>
     /// Set while the program is read-only (Pro lapsed): strikes are paused from this day, because it can't be crossed. Cleared,
     /// and <see cref="StrikesSinceDayNumber"/> moved to that day, once it can be crossed again (storage v9).
     /// </summary>

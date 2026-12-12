@@ -13,7 +13,7 @@ public sealed record StrikeState(DateOnly Since, DateOnly? PausedOn = null, IRea
     public IReadOnlyList<int> CarriedDays => Carried ?? [];
 
     public static StrikeState? Of(EnrollmentEntity enrollment) =>
-        enrollment.StrikesSince is { } since ? new(since, enrollment.StrikesPausedOn, ParseCarried(enrollment.StrikesCarried)) : null;
+        enrollment.HasStrikes && enrollment.StrikesSince is { } since ? new(since, enrollment.StrikesPausedOn, ParseCarried(enrollment.StrikesCarried)) : null;
 
     /// <summary>"3;5", or null when there are none (<see cref="EnrollmentEntity.StrikesCarried"/>).</summary>
     public static string? FormatCarried(IEnumerable<int> dayIndexes)
