@@ -127,7 +127,7 @@ public sealed class CrossingCoordinator(
     {
         try
         {
-            return await achievements.NewlyEarnedByCrossAsync(target.EnrollmentId, target.DayIndex, target.Session, target.Today);
+            return await achievements.NewlyEarnedByCrossAsync(target.EnrollmentId, target.DayIndex, target.Session, target.Rules.Today);
         }
         catch (Exception)
         {
