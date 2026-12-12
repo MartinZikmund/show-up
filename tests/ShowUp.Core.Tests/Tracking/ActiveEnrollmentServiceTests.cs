@@ -17,7 +17,8 @@ public sealed class ActiveEnrollmentServiceTests
     private readonly FakeCatalogService _catalog = new(
         TestCatalog.Program("p", 1, "run", "run", "run"),
         TestCatalog.Program("p", 2, "run", "run", "run", "run", "run"),
-        TestCatalog.Program("q", 1, "abs", "abs"));
+        TestCatalog.Program("q", 1, "abs", "abs"),
+        TestCatalog.Program("o", 1, "run+abs?", "rest", "run", "run"));
 
     private readonly WeakReferenceMessenger _messenger = new();
     private readonly FakeSyncedSettings _settings = new();
@@ -379,6 +380,132 @@ public sealed class ActiveEnrollmentServiceTests
         await _service.FinishAsync(active.Id);
 
         messages.Should().Be(1);
+    }
+
+    [TestMethod]
+    public async Task CatchUp_FirstDays_CrossesRequiredSessionsOnTheirDates()
+    {
+        var active = await EnrollAsync("o", daysAgo: 3);
+
+        await _service.CatchUpAsync(active.Id, 3);
+
+        _repository.Backfills.Should().ContainSingle().Which.Sessions.Should().Equal(
+            new BackfillSession(0, 0, _today.AddDays(-3)),
+            new BackfillSession(1, 0, _today.AddDays(-2)),
+            new BackfillSession(2, 0, _today.AddDays(-1)));
+        _repository.Crosses.Should().BeEmpty("a backfill is not a live cross");
+    }
+
+    [TestMethod]
+    public async Task CatchUp_ShiftedSchedule_UsesTheShiftedDates()
+    {
+        var active = await EnrollAsync("o", daysAgo: 5);
+        await _service.ShiftAsync(active.Id, _today.AddDays(-4), 2);
+
+        await _service.CatchUpAsync(active.Id, 3);
+
+        _repository.Backfills.Single().Sessions.Select(s => s.Date)
+            .Should().Equal(_today.AddDays(-5), _today.AddDays(-2), _today.AddDays(-1));
+    }
+
+    [TestMethod]
+    public async Task CatchUp_ReadOnlyEnrollment_Throws()
+    {
+        var a = await EnrollAsync("p", daysAgo: 2);
+        var b = await EnrollAsync("o", daysAgo: 2);
+        await _service.SetPrimaryAsync(a.Id);
+        _entitlements.SetPro(false);
+
+        Func<Task> act = () => _service.CatchUpAsync(b.Id, 2);
+
+        await act.Should().ThrowAsync<EnrollmentReadOnlyException>();
+        _repository.Backfills.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task CatchUp_MoreDaysThanTheTrack_StopsAtItsEnd()
+    {
+        var active = await EnrollAsync("q", daysAgo: 5);
+
+        await _service.CatchUpAsync(active.Id, 5);
+
+        _repository.Backfills.Single().Sessions.Select(s => s.DayIndex).Should().Equal(0, 1);
+    }
+
+    [TestMethod]
+    public async Task CatchUp_NoDays_WritesNothing()
+    {
+        var active = await EnrollAsync("o", daysAgo: 3);
+
+        await _service.CatchUpAsync(active.Id, 0);
+
+        _repository.Backfills.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task CatchUp_SendsOneTrackingChangedMessage()
+    {
+        var active = await EnrollAsync("o", daysAgo: 3);
+        var messages = 0;
+        _messenger.Register<TrackingChangedMessage>(this, (_, _) => messages++);
+
+        await _service.CatchUpAsync(active.Id, 2);
+
+        messages.Should().Be(1);
+    }
+
+    [TestMethod]
+    public async Task AddFinished_SpanShorterThanTheTrack_ClampsDatesToTheEnd()
+    {
+        var program = (await _catalog.GetProgramAsync("o"))!;
+        var start = _today.AddDays(-10);
+
+        await _service.AddFinishedAsync(program, program.Tracks[0], start, start.AddDays(2));
+
+        _repository.Backfills.Single().Sessions.Should().Equal(
+            new BackfillSession(0, 0, start),
+            new BackfillSession(1, 0, start.AddDays(1)),
+            new BackfillSession(2, 0, start.AddDays(2)),
+            new BackfillSession(3, 0, start.AddDays(2)));
+    }
+
+    [TestMethod]
+    public async Task AddFinished_FreeWithARunningProgram_LeavesItRunningAndSelected()
+    {
+        _entitlements.IsPro = false;
+        var running = await EnrollAsync("p");
+        var program = (await _catalog.GetProgramAsync("q"))!;
+
+        var added = await _service.AddFinishedAsync(program, program.Tracks[0], _today.AddDays(-30), _today.AddDays(-29));
+
+        (await _service.GetAllAsync()).Should().ContainSingle().Which.Id.Should().Be(running.Id);
+        (await _service.GetSelectedAsync())!.Id.Should().Be(running.Id);
+        var history = await _service.GetHistoryAsync();
+        history.Select(e => e.Id).Should().Equal(running.Id, added);
+        history[1].Enrollment.EndReason.Should().Be(EnrollmentEndReason.Finished);
+    }
+
+    [TestMethod]
+    public async Task AddFinished_SendsOneTrackingChangedMessage()
+    {
+        var program = (await _catalog.GetProgramAsync("q"))!;
+        var messages = 0;
+        _messenger.Register<TrackingChangedMessage>(this, (_, _) => messages++);
+
+        await _service.AddFinishedAsync(program, program.Tracks[0], _today.AddDays(-3), _today.AddDays(-2));
+
+        messages.Should().Be(1);
+    }
+
+    [TestMethod]
+    public async Task AddFinished_EndBeforeStart_Throws()
+    {
+        var program = (await _catalog.GetProgramAsync("q"))!;
+
+        Func<Task> act = () => _service.AddFinishedAsync(program, program.Tracks[0], _today, _today.AddDays(-1));
+
+        await act.Should().ThrowAsync<ArgumentOutOfRangeException>();
+        _repository.Backfills.Should().BeEmpty();
     }
 
     private async Task<ActiveEnrollment> EnrollAsync(string programId, int daysAgo = 0)

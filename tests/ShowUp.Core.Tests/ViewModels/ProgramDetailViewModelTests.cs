@@ -26,6 +26,7 @@ public sealed class ProgramDetailViewModelTests
     private readonly RecordingNavigationService _navigation = new();
     private readonly RecordingDialogService _dialogs = new();
     private readonly ShowUp.Core.Tests.Entitlements.RecordingLauncher _launcher = new();
+    private readonly RecordingCatchUpPrompt _catchUp = new();
 
     public ProgramDetailViewModelTests() => _time.SetLocalTimeZone(TimeZoneInfo.Utc);
 
@@ -52,7 +53,18 @@ public sealed class ProgramDetailViewModelTests
         var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run"));
 
         viewModel.StartDate!.Value.Date.Should().Be(new DateTime(2026, 11, 21));
-        viewModel.MinStartDate.Date.Should().Be(new DateTime(2026, 10, 22));
+    }
+
+    [TestMethod]
+    public async Task Detail_MinStartDate_GoesBackAsFarAsTheTrackIsLong()
+    {
+        var program = TwoTracks();
+        var viewModel = await LoadAsync(program);
+        viewModel.MinStartDate.Date.Should().Be(new DateTime(2026, 11, 19), "today is the last of three days");
+
+        viewModel.SelectedTrack = program.Tracks[1];
+
+        viewModel.MinStartDate.Date.Should().Be(new DateTime(2026, 11, 20));
     }
 
     [TestMethod]
@@ -103,12 +115,12 @@ public sealed class ProgramDetailViewModelTests
         var program = TwoTracks();
         var viewModel = await LoadAsync(program);
         viewModel.SelectedTrack = program.Tracks[1];
-        viewModel.StartDate = new DateTimeOffset(2026, 11, 15, 0, 0, 0, TimeSpan.Zero);
+        viewModel.StartDate = new DateTimeOffset(2026, 11, 20, 0, 0, 0, TimeSpan.Zero);
 
         await viewModel.StartAsync();
 
         _confirmation.Asked.Should().BeEmpty();
-        _enrollments.Enrolled.Should().Be((program, program.Tracks[1], new DateOnly(2026, 11, 15)));
+        _enrollments.Enrolled.Should().Be((program, program.Tracks[1], new DateOnly(2026, 11, 20)));
         _navigator.Sections.Should().Equal(NavigationSection.Calendar);
     }
 
@@ -307,12 +319,91 @@ public sealed class ProgramDetailViewModelTests
     [TestMethod]
     public async Task Start_DateTooFarBack_IsClampedToTheMinimum()
     {
-        var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run"));
+        var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run", "run", "run"));
         viewModel.StartDate = new DateTimeOffset(2026, 1, 1, 0, 0, 0, TimeSpan.Zero);
 
         await viewModel.StartAsync();
 
-        _enrollments.Enrolled!.Value.Start.Should().Be(new DateOnly(2026, 10, 22));
+        _enrollments.Enrolled!.Value.Start.Should().Be(new DateOnly(2026, 11, 19));
+    }
+
+    [TestMethod]
+    public async Task Start_Today_DoesNotAskHowFar()
+    {
+        var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run", "run", "run"));
+
+        await viewModel.StartAsync();
+
+        _catchUp.Asked.Should().BeEmpty();
+        _enrollments.Calls.Should().Equal("Enroll");
+    }
+
+    [TestMethod]
+    public async Task Start_InThePast_AsksHowFarAndMarksThoseDays()
+    {
+        var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run", "run", "run", "run", "run") with { Name = "Insanity" });
+        viewModel.StartDate = new DateTimeOffset(2026, 11, 18, 0, 0, 0, TimeSpan.Zero);
+        _catchUp.Result = 2;
+
+        await viewModel.StartAsync();
+
+        _catchUp.Asked.Should().Equal(("Insanity", 3));
+        _enrollments.Calls.Should().Equal("Enroll", "CatchUp:2");
+        _navigator.Sections.Should().Equal(NavigationSection.Calendar);
+    }
+
+    [TestMethod]
+    public async Task Start_InThePast_LeaveThemEmpty_StartsWithoutMarking()
+    {
+        var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run", "run", "run"));
+        viewModel.StartDate = new DateTimeOffset(2026, 11, 20, 0, 0, 0, TimeSpan.Zero);
+        _catchUp.Result = 0;
+
+        await viewModel.StartAsync();
+
+        _enrollments.Calls.Should().Equal("Enroll");
+    }
+
+    [TestMethod]
+    public async Task Start_InThePast_Cancelled_StartsNothing()
+    {
+        var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run", "run", "run"));
+        viewModel.StartDate = new DateTimeOffset(2026, 11, 20, 0, 0, 0, TimeSpan.Zero);
+        _catchUp.Result = null;
+
+        await viewModel.StartAsync();
+
+        _enrollments.Calls.Should().BeEmpty();
+        _navigator.Sections.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task Start_ReplacingInThePast_MarksTheNewProgram()
+    {
+        _enrollments.Active = ActiveOne();
+        var viewModel = await LoadAsync(TestCatalog.Program("new", 1, "run", "run", "run"));
+        viewModel.StartDate = new DateTimeOffset(2026, 11, 19, 0, 0, 0, TimeSpan.Zero);
+        _catchUp.Result = 2;
+
+        await viewModel.StartAsync();
+
+        _enrollments.Calls.Should().Equal("Replace:Abandoned", "CatchUp:2");
+        _enrollments.CatchUps.Single().Enrollment.Should().NotBe(_enrollments.ReplacedId!.Value);
+    }
+
+    [TestMethod]
+    public async Task Start_MarkingFails_StillStartsAndSaysSo()
+    {
+        var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run", "run", "run"));
+        viewModel.StartDate = new DateTimeOffset(2026, 11, 20, 0, 0, 0, TimeSpan.Zero);
+        _catchUp.Result = 1;
+        _enrollments.CatchUpFailure = new InvalidOperationException("disk full");
+
+        await viewModel.StartAsync();
+
+        _enrollments.Calls.Should().Equal("Enroll");
+        _dialogs.Shown.Should().ContainSingle().Which.Title.Should().Be("ProgramCatchUpFailedTitle");
+        _navigator.Sections.Should().Equal(NavigationSection.Calendar);
     }
 
     [TestMethod]
@@ -564,6 +655,7 @@ public sealed class ProgramDetailViewModelTests
             _customPrograms,
             _messenger,
             _launcher,
+            _catchUp,
             NullLogger<ProgramDetailViewModel>.Instance);
 
     private static async Task WaitForHintAsync(ProgramDetailViewModel viewModel, bool expected)

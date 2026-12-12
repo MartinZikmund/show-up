@@ -476,7 +476,7 @@
     <value>Vyberte datum</value>
   </data>
   <data name="ProgramStartDateHint" xml:space="preserve">
-    <value>U&#382; jste za&#269;ali? Vyberte den skute&#269;n&#233;ho startu, a&#382; 30 dn&#237; zp&#283;t.</value>
+    <value>U&#382; jste za&#269;ali? Vyberte den skute&#269;n&#233;ho startu, klidn&#283; tak daleko zp&#283;t, jak je program dlouh&#253;.</value>
   </data>
   <data name="ProgramStart" xml:space="preserve">
     <value>Zah&#225;jit program</value>
@@ -1627,5 +1627,89 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   </data>
   <data name="WorkoutWatch" xml:space="preserve">
     <value>Sledovat</value>
+  </data>
+  <data name="ProgramCatchUpFailedTitle" xml:space="preserve">
+    <value>D&#345;&#237;v&#283;j&#353;&#237; dny se nepoda&#345;ilo ozna&#269;it</value>
+  </data>
+  <data name="ProgramCatchUpFailedMessage" xml:space="preserve">
+    <value>Program b&#283;&#382;&#237;, ale dny p&#345;ed dne&#353;kem se neozna&#269;ily. M&#367;&#382;ete si je od&#353;krtnout v kalend&#225;&#345;i.</value>
+  </data>
+  <data name="CatchUpTitle" xml:space="preserve">
+    <value>Kolik u&#382; m&#225;te za sebou?</value>
+  </data>
+  <data name="CatchUpMessageFormat" xml:space="preserve">
+    <value>Dnes je {0}. den programu {1}. Kter&#233; dny p&#345;ed dne&#353;kem u&#382; m&#225;te hotov&#233;?</value>
+  </data>
+  <data name="CatchUpAll" xml:space="preserve">
+    <value>Ozna&#269;it v&#353;echny dny p&#345;ed dne&#353;kem jako hotov&#233;</value>
+  </data>
+  <data name="CatchUpUpTo" xml:space="preserve">
+    <value>A&#382; po den</value>
+  </data>
+  <data name="CatchUpDayName" xml:space="preserve">
+    <value>Posledn&#237; hotov&#253; den</value>
+  </data>
+  <data name="CatchUpNone" xml:space="preserve">
+    <value>Nechat je pr&#225;zdn&#233;</value>
+  </data>
+  <data name="CatchUpNote" xml:space="preserve">
+    <value>Ozna&#269;en&#233; dny se po&#269;&#237;taj&#237; jako ka&#382;d&#253; jin&#253; k&#345;&#237;&#382;ek, jen bez oslavy. Voliteln&#233; tr&#233;ninky z&#367;stanou pr&#225;zdn&#233;.</value>
+  </data>
+  <data name="CatchUpConfirm" xml:space="preserve">
+    <value>Za&#269;&#237;t</value>
+  </data>
+  <data name="FinishedProgramTitle" xml:space="preserve">
+    <value>P&#345;idat dokon&#269;en&#253; program</value>
+  </data>
+  <data name="FinishedProgramIntro" xml:space="preserve">
+    <value>Pro program, kter&#253; jste dokon&#269;ili je&#353;t&#283; p&#345;ed aplikac&#237;. V&#353;echny jeho tr&#233;ninky se ozna&#269;&#237; jako hotov&#233;.</value>
+  </data>
+  <data name="FinishedProgramProgram" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="FinishedProgramPlaceholder" xml:space="preserve">
+    <value>Vyberte program</value>
+  </data>
+  <data name="FinishedProgramTrack" xml:space="preserve">
+    <value>Varianta</value>
+  </data>
+  <data name="FinishedProgramStart" xml:space="preserve">
+    <value>Za&#269;&#225;tek</value>
+  </data>
+  <data name="FinishedProgramEnd" xml:space="preserve">
+    <value>Konec</value>
+  </data>
+  <data name="FinishedProgramDateError" xml:space="preserve">
+    <value>Konec nem&#367;&#382;e b&#253;t p&#345;ed za&#269;&#225;tkem.</value>
+  </data>
+  <data name="FinishedProgramSpanWarningFormat" xml:space="preserve">
+    <value>Vybran&#225; data pokr&#253;vaj&#237; {0}, ale tato varianta m&#225; {1}. P&#345;idat ho m&#367;&#382;ete i tak.</value>
+  </data>
+  <data name="FinishedProgramConfirm" xml:space="preserve">
+    <value>P&#345;idat</value>
+  </data>
+  <data name="FinishedProgramFailedTitle" xml:space="preserve">
+    <value>Program se nepoda&#345;ilo p&#345;idat</value>
+  </data>
+  <data name="FinishedProgramFailedMessage" xml:space="preserve">
+    <value>P&#345;i ukl&#225;d&#225;n&#237; n&#283;co selhalo. Zkuste to pros&#237;m znovu.</value>
+  </data>
+  <data name="HistoryAddFinished" xml:space="preserve">
+    <value>P&#345;idat dokon&#269;en&#253; program</value>
+  </data>
+  <data name="HistoryAddedLater" xml:space="preserve">
+    <value>P&#345;id&#225;no dodate&#269;n&#283;</value>
+  </data>
+  <data name="FinishedProgramAddedFormat" xml:space="preserve">
+    <value>P&#345;id&#225;no: {0}.</value>
+  </data>
+  <data name="FinishedProgramAddedProFormat" xml:space="preserve">
+    <value>P&#345;id&#225;no: {0}. Cel&#225; historie je v Pro.</value>
+  </data>
+  <data name="FinishedProgramDuplicateTitle" xml:space="preserve">
+    <value>U&#382; ho m&#225;te</value>
+  </data>
+  <data name="FinishedProgramDuplicateMessageFormat" xml:space="preserve">
+    <value>{0} s t&#283;mito daty u&#382; ve va&#353;&#237; historii je.</value>
   </data>
 </root>

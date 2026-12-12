@@ -12,6 +12,8 @@ The Statistics page shows how much you actually did: workouts per week, what kin
 
 A *workout* is a crossed session that isn't rest, or a bonus workout. A session counts on its **calendar day**, like the X on paper, not on the day you drew the cross: catching up five days on Sunday does not look like five workouts on Sunday.
 
+Crosses marked in bulk for days before the app (backfilled, see [programs.md](./programs.md#starting-a-program-already-under-way) and [history.md](./history.md#adding-a-program-you-finished)) count like any other: in totals, bars, the heatmap, completion rates and streaks. A program added as finished in fewer days than it has counts what's left on the day it ended, never after.
+
 ## Why bars count workouts, not minutes
 
 The catalog verifies calendars, not durations: more than half of its workouts have no known length (most of Insanity, Body Beast and LIIFT4 among them). Minutes would rank those programs at zero, so bars and totals count workouts. Time is shown only where it is known: the catalog length of a session, or what you entered for a bonus workout. That is why the tile says *Time logged* and is hidden while nothing counted has a known length, and why a kind with no known length has no time line instead of "0 min".

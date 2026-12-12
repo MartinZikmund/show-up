@@ -517,6 +517,161 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
         active.Should().ContainSingle().Which.Id.Should().Be(old.Id);
     }
 
+    [TestMethod]
+    public async Task Backfill_Sessions_StoresBackfilledCrossesOnTheirDates()
+    {
+        var (repo, e) = await EnrolledAsync();
+
+        await repo.BackfillAsync(e.Id, [new(0, 0, new DateOnly(2026, 12, 1)), new(1, 1, new DateOnly(2026, 12, 2))]);
+
+        var completions = await repo.GetCompletionsAsync(e.Id);
+        completions.Select(c => (c.DayIndex, c.SessionIndex, c.CompletedOn, c.Backfilled, c.InkJson))
+            .Should().Equal((0, 0, new DateOnly(2026, 12, 1), true, (string?)null), (1, 1, new DateOnly(2026, 12, 2), true, (string?)null));
+    }
+
+    [TestMethod]
+    public async Task Backfill_AlreadyCrossed_KeepsTheLiveCross()
+    {
+        var (repo, e) = await EnrolledAsync();
+        await repo.CrossSessionAsync(e.Id, 0, 0, new DateOnly(2026, 12, 1));
+
+        await repo.BackfillAsync(e.Id, [new(0, 0, new DateOnly(2026, 12, 1)), new(1, 0, new DateOnly(2026, 12, 2))]);
+
+        var completions = await repo.GetCompletionsAsync(e.Id);
+        completions.Should().HaveCount(2);
+        completions[0].Backfilled.Should().BeFalse();
+        completions[1].Backfilled.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task Backfill_OneFutureDay_WritesNothing()
+    {
+        var (repo, e) = await EnrolledAsync();
+
+        Func<Task> act = () => repo.BackfillAsync(e.Id, [new(0, 0, _today), new(1, 0, _today.AddDays(1))]);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        (await repo.GetCompletionsAsync(e.Id)).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task Backfill_EndedEnrollment_Throws()
+    {
+        var (repo, e) = await EnrolledAsync();
+        await repo.EndEnrollmentAsync(e.Id, EnrollmentEndReason.Abandoned);
+
+        Func<Task> act = () => repo.BackfillAsync(e.Id, [new(0, 0, new DateOnly(2026, 12, 1))]);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [TestMethod]
+    public async Task AddFinished_StoresAnEndedEnrollmentWithBackfilledCrosses()
+    {
+        var repo = CreateRepository();
+
+        var enrollment = await repo.AddFinishedEnrollmentAsync(
+            "p", 1, "t", new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 2), [new(0, 0, new DateOnly(2025, 1, 1)), new(1, 0, new DateOnly(2025, 1, 2))]);
+
+        enrollment.EndReason.Should().Be(EnrollmentEndReason.Finished);
+        DateOnly.FromDateTime(enrollment.EndedAt!.Value.UtcDateTime).Should().Be(new DateOnly(2025, 1, 2));
+        (await repo.GetActiveEnrollmentsAsync()).Should().BeEmpty();
+        (await repo.GetAllEnrollmentsAsync()).Should().ContainSingle().Which.Id.Should().Be(enrollment.Id);
+        (await repo.GetCompletionsAsync(enrollment.Id)).Should().HaveCount(2).And.OnlyContain(c => c.Backfilled);
+    }
+
+    [TestMethod]
+    public async Task AddFinished_EndInTheFuture_WritesNothing()
+    {
+        var repo = CreateRepository();
+
+        Func<Task> act = () => repo.AddFinishedEnrollmentAsync("p", 1, "t", _today, _today.AddDays(1), [new(0, 0, _today)]);
+
+        await act.Should().ThrowAsync<ArgumentOutOfRangeException>();
+        (await repo.GetAllEnrollmentsAsync()).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task AddFinished_EndBeforeStart_Throws()
+    {
+        var repo = CreateRepository();
+
+        Func<Task> act = () => repo.AddFinishedEnrollmentAsync("p", 1, "t", _today, _today.AddDays(-1), []);
+
+        await act.Should().ThrowAsync<ArgumentOutOfRangeException>();
+    }
+
+    [TestMethod]
+    public async Task AddFinished_SessionOutsideTheDates_WritesNothing()
+    {
+        var repo = CreateRepository();
+
+        Func<Task> act = () => repo.AddFinishedEnrollmentAsync(
+            "p", 1, "t", new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 2), [new(0, 0, new DateOnly(2025, 1, 1)), new(5, 0, new DateOnly(2025, 1, 6))]);
+
+        await act.Should().ThrowAsync<ArgumentOutOfRangeException>();
+        (await repo.GetAllEnrollmentsAsync()).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task Backfill_WriteFailsMidway_WritesNothing()
+    {
+        var (repo, e) = await EnrolledAsync();
+        await RefuseCompletionOnDayAsync(1);
+
+        Func<Task> act = () => repo.BackfillAsync(e.Id, [new(0, 0, new DateOnly(2026, 12, 1)), new(1, 0, new DateOnly(2026, 12, 2))]);
+
+        await act.Should().ThrowAsync<Exception>();
+        (await repo.GetCompletionsAsync(e.Id)).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task AddFinished_WriteFailsMidway_WritesNothing()
+    {
+        var repo = CreateRepository();
+        await RefuseCompletionOnDayAsync(1);
+
+        Func<Task> act = () => repo.AddFinishedEnrollmentAsync(
+            "p", 1, "t", new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 2), [new(0, 0, new DateOnly(2025, 1, 1)), new(1, 0, new DateOnly(2025, 1, 2))]);
+
+        await act.Should().ThrowAsync<Exception>();
+        (await repo.GetAllEnrollmentsAsync()).Should().BeEmpty();
+        var connection = await Db.GetConnectionAsync();
+        (await connection.Table<CompletionEntity>().CountAsync()).Should().Be(0);
+    }
+
+    [TestMethod]
+    public async Task AddFinished_SameProgramTrackAndDates_IsRefused()
+    {
+        var repo = CreateRepository();
+        await repo.AddFinishedEnrollmentAsync("p", 1, "t", new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 2), [new(0, 0, new DateOnly(2025, 1, 1))]);
+
+        Func<Task> again = () => repo.AddFinishedEnrollmentAsync("p", 2, "t", new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 2), [new(0, 0, new DateOnly(2025, 1, 1))]);
+
+        await again.Should().ThrowAsync<DuplicateFinishedProgramException>();
+        (await repo.GetAllEnrollmentsAsync()).Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task AddFinished_OtherDates_IsAllowed()
+    {
+        var repo = CreateRepository();
+        await repo.AddFinishedEnrollmentAsync("p", 1, "t", new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 2), []);
+
+        await repo.AddFinishedEnrollmentAsync("p", 1, "t", new DateOnly(2025, 1, 1), new DateOnly(2025, 1, 3), []);
+
+        (await repo.GetAllEnrollmentsAsync()).Should().HaveCount(2);
+    }
+
+    private async Task RefuseCompletionOnDayAsync(int dayIndex)
+    {
+        var connection = await Db.GetConnectionAsync();
+        await connection.ExecuteAsync($"""
+            CREATE TRIGGER "RefuseDay" BEFORE INSERT ON "CompletionEntity" WHEN NEW."DayIndex" = {dayIndex}
+            BEGIN SELECT RAISE(ABORT, 'insert refused'); END
+            """);
+    }
+
     private Task InsertCompletionAsync(Guid enrollmentId, string deviceId) =>
         InsertCompletionAsync(enrollmentId, deviceId, Guid.NewGuid(), Time.GetUtcNow());
 

@@ -79,6 +79,22 @@
                             Text="{x:Bind DatesText}"
                             TextWrapping="Wrap" />
                         <StackPanel
+                            Orientation="Horizontal"
+                            Spacing="4"
+                            Visibility="{x:Bind IsAddedLater}">
+                            <FontIcon
+                                VerticalAlignment="Center"
+                                AutomationProperties.AccessibilityView="Raw"
+                                FontSize="12"
+                                Foreground="{ThemeResource MutedTextBrush}"
+                                Glyph="&#xE81C;" />
+                            <TextBlock
+                                VerticalAlignment="Center"
+                                Foreground="{ThemeResource MutedTextBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind AddedLaterText}" />
+                        </StackPanel>
+                        <StackPanel
                             Margin="-8,0,0,0"
                             Orientation="Horizontal"
                             Spacing="4"
@@ -175,15 +191,35 @@
                 Style="{StaticResource SectionHeaderTextBlockStyle}"
                 Text="{x:Bind ViewModel.PageTitle, Mode=OneWay}" />
 
-            <Button
-                HorizontalAlignment="Left"
-                AutomationProperties.AutomationId="HistoryStatsButton"
-                Command="{x:Bind ViewModel.OpenStatsCommand, Mode=OneTime}">
-                <StackPanel Orientation="Horizontal" Spacing="8">
-                    <FontIcon FontSize="16" Glyph="&#xE9D2;" />
-                    <TextBlock Text="{markup:Localize Key=Statistics}" />
-                </StackPanel>
-            </Button>
+            <StackPanel
+                x:Name="ActionsPanel"
+                Orientation="Horizontal"
+                Spacing="8">
+                <Button
+                    HorizontalAlignment="Left"
+                    AutomationProperties.AutomationId="HistoryStatsButton"
+                    Command="{x:Bind ViewModel.OpenStatsCommand, Mode=OneTime}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="16" Glyph="&#xE9D2;" />
+                        <TextBlock Text="{markup:Localize Key=Statistics}" />
+                    </StackPanel>
+                </Button>
+                <Button
+                    HorizontalAlignment="Left"
+                    AutomationProperties.AutomationId="HistoryAddFinishedButton"
+                    Command="{x:Bind ViewModel.AddFinishedCommand, Mode=OneTime}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <FontIcon FontSize="16" Glyph="&#xE710;" />
+                        <TextBlock Text="{markup:Localize Key=HistoryAddFinished}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+
+            <InfoBar
+                AutomationProperties.AutomationId="HistoryAddedNotice"
+                IsOpen="{x:Bind ViewModel.ShowAddedNotice, Mode=TwoWay}"
+                Message="{x:Bind ViewModel.AddedNotice, Mode=OneWay}"
+                Severity="Success" />
 
             <StackPanel
                 AutomationProperties.AutomationId="HistoryEmpty"
@@ -264,6 +300,7 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="ContentPanel.Padding" Value="16,12,16,24" />
+                        <Setter Target="ActionsPanel.Orientation" Value="Vertical" />
                         <Setter Target="Columns.ColumnSpacing" Value="0" />
                         <Setter Target="ProgramsPanel.Margin" Value="0,0,0,24" />
                         <Setter Target="BonusColumn.Width" Value="0" />

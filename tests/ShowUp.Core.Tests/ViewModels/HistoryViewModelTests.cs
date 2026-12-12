@@ -29,6 +29,8 @@ public sealed class HistoryViewModelTests
     private readonly WeakReferenceMessenger _messenger = new();
     private readonly RecordingNavigationService _navigation = new();
     private readonly RecordingSectionNavigator _navigator = new();
+    private readonly StubFinishedProgramDialog _finishedDialog = new();
+    private readonly RecordingDialogService _dialogs = new();
     private ActiveEnrollmentService _service = null!;
 
     public HistoryViewModelTests()
@@ -375,6 +377,127 @@ public sealed class HistoryViewModelTests
         _navigation.Navigations.Should().ContainSingle().Which.Should().Be((typeof(StatsViewModel), (object?)null));
     }
 
+    [TestMethod]
+    public async Task ProgramAddedLater_ShowsTheNote()
+    {
+        var start = _today.AddDays(-100);
+        await _repository.AddFinishedEnrollmentAsync("old", 1, "t", start, start.AddDays(6), [new(0, 0, start), new(1, 0, start.AddDays(1))]);
+        var viewModel = Create();
+
+        await viewModel.LoadAsync();
+
+        var program = viewModel.Programs.Single();
+        program.IsAddedLater.Should().BeTrue();
+        program.Status.Should().Be(HistoryStatus.Finished);
+        program.AutomationName.Should().Contain("HistoryAddedLater");
+    }
+
+    [TestMethod]
+    public async Task ProgramCaughtUpThenCrossedLive_HasNoNote()
+    {
+        var enrollment = await _repository.EnrollAsync("new", 1, "t", _today.AddDays(-1));
+        await _repository.BackfillAsync(enrollment.Id, [new(0, 0, _today.AddDays(-1))]);
+        await _repository.CrossSessionAsync(enrollment.Id, 1, 0, _today);
+        var viewModel = Create();
+
+        await viewModel.LoadAsync();
+
+        viewModel.Programs.Single().IsAddedLater.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task ActiveProgramAllCaughtUp_HasNoNote()
+    {
+        var enrollment = await _repository.EnrollAsync("new", 1, "t", _today.AddDays(-2));
+        await _repository.BackfillAsync(enrollment.Id, [new(0, 0, _today.AddDays(-2)), new(1, 0, _today.AddDays(-1))]);
+        var viewModel = Create();
+
+        await viewModel.LoadAsync();
+
+        viewModel.Programs.Single().IsAddedLater.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task ProgramWithNothingCrossed_HasNoNote()
+    {
+        await _repository.EnrollAsync("new", 1, "t", _today);
+        var viewModel = Create();
+
+        await viewModel.LoadAsync();
+
+        viewModel.Programs.Single().IsAddedLater.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task AddFinished_Confirmed_StoresTheProgram()
+    {
+        var program = (await _catalog.GetProgramAsync("old"))!;
+        _finishedDialog.Result = new(program, program.Tracks[0], _today.AddDays(-60), _today.AddDays(-54));
+        var viewModel = Create();
+
+        await viewModel.AddFinishedCommand.ExecuteAsync(null);
+
+        var stored = (await _repository.GetAllEnrollmentsAsync()).Should().ContainSingle().Subject;
+        stored.ProgramId.Should().Be("old");
+        stored.EndReason.Should().Be(EnrollmentEndReason.Finished);
+        _dialogs.Shown.Should().BeEmpty();
+        viewModel.ShowAddedNotice.Should().BeTrue();
+        viewModel.AddedNotice.Should().Be("FinishedProgramAddedFormat(Program old r1)");
+        viewModel.Programs.Should().ContainSingle(p => p.EnrollmentId == stored.Id);
+    }
+
+    [TestMethod]
+    public async Task AddFinished_FreeWithARunningProgram_SaysWhereItWent()
+    {
+        _entitlements.IsPro = false;
+        await _repository.EnrollAsync("new", 1, "t", _today);
+        var program = (await _catalog.GetProgramAsync("old"))!;
+        _finishedDialog.Result = new(program, program.Tracks[0], _today.AddDays(-60), _today.AddDays(-54));
+        var viewModel = Create();
+
+        await viewModel.AddFinishedCommand.ExecuteAsync(null);
+
+        viewModel.AddedNotice.Should().Be("FinishedProgramAddedProFormat(Program old r1)");
+        viewModel.ShowGate.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task AddFinished_SameAgain_SaysItIsAlreadyThere()
+    {
+        var program = (await _catalog.GetProgramAsync("old"))!;
+        _finishedDialog.Result = new(program, program.Tracks[0], _today.AddDays(-60), _today.AddDays(-54));
+        var viewModel = Create();
+        await viewModel.AddFinishedCommand.ExecuteAsync(null);
+
+        await viewModel.AddFinishedCommand.ExecuteAsync(null);
+
+        (await _repository.GetAllEnrollmentsAsync()).Should().ContainSingle();
+        _dialogs.Shown.Should().ContainSingle().Which.Title.Should().Be("FinishedProgramDuplicateTitle");
+    }
+
+    [TestMethod]
+    public async Task AddFinished_Cancelled_StoresNothing()
+    {
+        var viewModel = Create();
+
+        await viewModel.AddFinishedCommand.ExecuteAsync(null);
+
+        _finishedDialog.Shown.Should().Be(1);
+        (await _repository.GetAllEnrollmentsAsync()).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task AddFinished_Fails_ShowsAnError()
+    {
+        var program = (await _catalog.GetProgramAsync("old"))!;
+        _finishedDialog.Result = new(program, program.Tracks[0], _today, _today.AddDays(1));
+        var viewModel = Create();
+
+        await viewModel.AddFinishedCommand.ExecuteAsync(null);
+
+        _dialogs.Shown.Should().ContainSingle().Which.Title.Should().Be("FinishedProgramFailedTitle");
+    }
+
     private HistoryViewModel Create()
     {
         _service = TestEnrollments.Create(_repository, _catalog, _messenger, _settings, _entitlements);
@@ -387,6 +510,8 @@ public sealed class HistoryViewModelTests
             _messenger,
             new FakeStringLocalizer(),
             _time,
+            _finishedDialog,
+            _dialogs,
             NullLogger<HistoryViewModel>.Instance);
     }
 }

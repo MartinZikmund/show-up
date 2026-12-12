@@ -20,6 +20,9 @@ public sealed class CompletionEntity : SyncableEntity
     /// <summary>The user's strokes (<c>InkCodec</c> JSON) when crossed by drawing; null for the marker X.</summary>
     public string? InkJson { get; set; }
 
+    /// <summary>Marked in bulk for days done before the app (no ink, no cross moment, no milestone).</summary>
+    public bool Backfilled { get; set; }
+
     [Ignore]
     public DateOnly CompletedOn
     {

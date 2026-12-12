@@ -73,6 +73,19 @@ public interface IActiveEnrollmentService
 
     Task EndAsync(Guid enrollmentId, EnrollmentEndReason reason);
 
+    /// <summary>
+    /// Marks the first <paramref name="days"/> days as done before the app, in one write: every required session crossed as
+    /// backfilled on its scheduled date (optional ones stay empty). No cross moment, no milestone.
+    /// </summary>
+    Task CatchUpAsync(Guid enrollmentId, int days);
+
+    /// <summary>
+    /// Records a program finished before the app: an enrollment already ended as finished on <paramref name="endDate"/>, every
+    /// required session crossed as backfilled on start + day, clamped to the end. Never selected, never counts as running.
+    /// </summary>
+    /// <returns>The new enrollment's id.</returns>
+    Task<Guid> AddFinishedAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, DateOnly endDate);
+
     /// <summary>Ends the enrollment as finished, but only once every required session is crossed. Works on a read-only enrollment too.</summary>
     /// <returns>False, with nothing changed, while a day is still open.</returns>
     Task<bool> FinishAsync(Guid enrollmentId);

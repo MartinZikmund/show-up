@@ -79,6 +79,19 @@ public sealed class SyncEngineTests
     }
 
     [TestMethod]
+    public async Task Sync_BackfilledCross_ArrivesBackfilled()
+    {
+        var (phone, laptop, enrollment) = await TwoDevicesWithEnrollmentAsync();
+
+        await phone.Tracking.BackfillAsync(enrollment.Id, [new(0, 0, _today)]);
+        await phone.SyncAsync();
+        await laptop.SyncAsync();
+
+        _world.Server.Rows("completions").Should().ContainSingle().Which["backfilled"]!.GetValue<bool>().Should().BeTrue();
+        (await laptop.Tracking.GetCompletionsAsync(enrollment.Id)).Should().ContainSingle().Which.Backfilled.Should().BeTrue();
+    }
+
+    [TestMethod]
     public async Task Sync_UncrossAfterDuplicateCrosses_TombstonesBothEverywhere()
     {
         var (phone, laptop, enrollment) = await TwoDevicesWithEnrollmentAsync();

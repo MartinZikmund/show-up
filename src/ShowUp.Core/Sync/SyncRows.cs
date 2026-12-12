@@ -53,6 +53,8 @@ public sealed partial class CompletionRow : SyncRow
     public DateTimeOffset CompletedAt { get; set; }
 
     public string? InkJson { get; set; }
+
+    public bool Backfilled { get; set; }
 }
 
 public sealed partial class ScheduleShiftRow : SyncRow

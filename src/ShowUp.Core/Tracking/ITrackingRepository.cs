@@ -22,6 +22,20 @@ public interface ITrackingRepository
     /// </param>
     Task CrossSessionAsync(Guid enrollmentId, int dayIndex, int sessionIndex, DateOnly dayDate, string? inkJson = null, Guid? completionId = null);
 
+    /// <summary>
+    /// Crosses days done before the app in one transaction, as backfilled: no ink, dated by <see cref="BackfillSession.Date"/>.
+    /// Sessions already crossed are kept as they are; a future date or an inactive enrollment writes nothing and throws.
+    /// </summary>
+    Task BackfillAsync(Guid enrollmentId, IReadOnlyList<BackfillSession> sessions);
+
+    /// <summary>
+    /// Stores a program finished before the app in one transaction: an enrollment already ended as finished on
+    /// <paramref name="endDate"/>, with its sessions crossed as backfilled. Dates outside start..end, or an end after today, throw.
+    /// The same program, track, start and finish already finished throws <see cref="DuplicateFinishedProgramException"/>.
+    /// </summary>
+    Task<EnrollmentEntity> AddFinishedEnrollmentAsync(
+        string programId, int revision, string trackId, DateOnly startDate, DateOnly endDate, IReadOnlyList<BackfillSession> sessions);
+
     Task UncrossSessionAsync(Guid enrollmentId, int dayIndex, int sessionIndex);
 
     Task<IReadOnlySet<(int Day, int Session)>> GetCompletedSessionsAsync(Guid enrollmentId);

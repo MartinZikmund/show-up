@@ -13,6 +13,13 @@ public abstract class SqliteRepositoryBase(ShowUpDatabase db, TimeProvider time,
 
     protected DateOnly Today => DateOnly.FromDateTime(time.GetLocalNow().DateTime);
 
+    protected DateOnly LocalDateOf(DateTimeOffset moment) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(moment, time.LocalTimeZone).DateTime);
+
+    /// <summary>Local noon of <paramref name="date"/> (never inside a DST gap), so it reads back as that local day.</summary>
+    protected DateTimeOffset LocalNoonUtc(DateOnly date) =>
+        Timestamps.Truncate(new DateTimeOffset(TimeZoneInfo.ConvertTimeToUtc(date.ToDateTime(new TimeOnly(12, 0)), time.LocalTimeZone), TimeSpan.Zero));
+
     protected bool IsVisible(SyncableEntity e) => e.DeletedAt is null && e.UserId == user.CurrentUserId;
 
     protected Task<SQLiteAsyncConnection> ConnectAsync() => db.GetConnectionAsync();
