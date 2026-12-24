@@ -62,18 +62,18 @@ public sealed class ProgramResultsViewModelTests
     }
 
     [TestMethod]
-    public async Task ViewLoaded_CalledTwice_ListensOnce()
+    public void ViewLoaded_CalledTwice_ListensOnce()
     {
         var viewModel = Create(today: _start);
 
         viewModel.ViewLoaded();
         viewModel.ViewLoaded();
-        await Task.Delay(50);
         var calls = _journal.ResultsCalls;
         _messenger.Send(new JournalChangedMessage());
-        await Task.Delay(50);
 
         _journal.ResultsCalls.Should().Be(calls + 1);
+        // The messenger holds it weakly: in Release the GC could take it before the message.
+        GC.KeepAlive(viewModel);
     }
 
     [TestMethod]
@@ -84,7 +84,6 @@ public sealed class ProgramResultsViewModelTests
 
         var first = viewModel.LoadAsync();
         var second = viewModel.LoadAsync();
-        await Task.Delay(50);
         _journal.ResultsGate.SetResult();
         await Task.WhenAll(first, second);
 

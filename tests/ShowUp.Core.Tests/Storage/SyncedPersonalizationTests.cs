@@ -157,6 +157,8 @@ public sealed class SyncedPersonalizationTests
         await reloaded.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         painted.Should().Equal(MarkerColor.Green);
+        // The messenger holds it weakly: in Release the GC could take it before the message.
+        GC.KeepAlive(personalization);
     }
 
     [TestMethod]
@@ -172,6 +174,8 @@ public sealed class SyncedPersonalizationTests
         await reloaded.Task.WaitAsync(TimeSpan.FromSeconds(5));
 
         painted.Should().Be(0);
+        // The messenger holds it weakly: in Release the GC could take it before the message.
+        GC.KeepAlive(personalization);
     }
 
     [TestMethod]
