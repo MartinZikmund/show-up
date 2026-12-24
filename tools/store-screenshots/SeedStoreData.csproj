@@ -1,0 +1,21 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Writes the seeded showup.db the store screenshots are taken from; see docs/store-screenshots.md. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net11.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>SeedStoreData</RootNamespace>
+    <AssemblyName>SeedStoreData</AssemblyName>
+    <UseAppHost>false</UseAppHost>
+    <!-- Core is an Uno project; this plain console only borrows its repositories and migrations. -->
+    <UnoDisableUNOB0029Validation>true</UnoDisableUNOB0029Validation>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ShowUp.Core\ShowUp.Core.csproj" />
+  </ItemGroup>
+
+</Project>
