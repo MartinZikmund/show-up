@@ -14,7 +14,7 @@ public class MigrationsTests : StorageTestBase
 
         int version = await connection.ExecuteScalarAsync<int>("PRAGMA user_version");
 
-        version.Should().Be(Migrations.LatestVersion).And.Be(8);
+        version.Should().Be(Migrations.LatestVersion).And.Be(9);
     }
 
     [TestMethod]
@@ -219,10 +219,37 @@ public class MigrationsTests : StorageTestBase
 
             await Migrations.ApplyAsync(connection);
 
-            (await connection.ExecuteScalarAsync<int>("PRAGMA user_version")).Should().Be(8);
+            (await connection.ExecuteScalarAsync<int>("PRAGMA user_version")).Should().Be(Migrations.LatestVersion);
             (await connection.ExecuteScalarAsync<string>("""SELECT "ProgramId" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().Be("insanity");
             (await connection.ExecuteScalarAsync<int>("""SELECT "Mode" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().Be(0);
             (await connection.ExecuteScalarAsync<string?>("""SELECT "ModeHistory" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().BeNull();
+        }
+        finally
+        {
+            await connection.CloseAsync();
+            File.Delete(path);
+        }
+    }
+
+    [TestMethod]
+    public async Task Migrate_V8ToV9_AddsStrikesOffAndKeepsData()
+    {
+        string path = Path.Combine(Path.GetTempPath(), $"showup-v8-{Guid.NewGuid():N}.db");
+        SQLiteAsyncConnection connection = new(path);
+        try
+        {
+            await Migrations.ApplyAsync(connection, targetVersion: 8);
+            await connection.ExecuteAsync("""INSERT INTO "EnrollmentEntity" ("Id", "ProgramId", "StartDayNumber", "Mode") VALUES ('e1', 'insanity', 739000, 1)""");
+
+            await Migrations.ApplyAsync(connection);
+
+            (await connection.ExecuteScalarAsync<int>("PRAGMA user_version")).Should().Be(9);
+            (await connection.ExecuteScalarAsync<int>("""SELECT "Mode" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().Be(1);
+            (await connection.ExecuteScalarAsync<int?>("""SELECT "StrikesSinceDayNumber" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().BeNull();
+            (await connection.ExecuteScalarAsync<int?>("""SELECT "StrikesPausedOnDayNumber" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().BeNull();
+            (await connection.ExecuteScalarAsync<string?>("""SELECT "StrikesCarried" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().BeNull();
+            (await connection.ExecuteScalarAsync<int?>("""SELECT "WeekStart" FROM "EnrollmentEntity" WHERE "Id" = 'e1'""")).Should().BeNull("older programs fall back to the culture");
+            (await connection.ExecuteScalarAsync<int>("""SELECT COUNT(*) FROM pragma_table_info('CompletionEntity') WHERE name = 'CompletedOffsetMinutes'""")).Should().Be(1);
         }
         finally
         {

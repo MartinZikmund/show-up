@@ -105,6 +105,10 @@ public partial class ProgramDetailViewModel : ViewModelBase
     [ObservableProperty]
     public partial TrackingMode SelectedMode { get; set; } = TrackingMode.Lenient;
 
+    /// <summary>Three strikes for the program being started, off by default (docs/three-strikes.md).</summary>
+    [ObservableProperty]
+    public partial bool SelectedStrikes { get; set; }
+
     [ObservableProperty]
     public partial bool IsNotFound { get; private set; }
 
@@ -380,8 +384,8 @@ public partial class ProgramDetailViewModel : ViewModelBase
             try
             {
                 started = replaced is null
-                    ? await _enrollments.EnrollAsync(program, track, start, mode)
-                    : await _enrollments.ReplaceAsync(replaced.Id, EnrollmentEndReason.Abandoned, program, track, start, mode);
+                    ? await _enrollments.EnrollAsync(program, track, start, mode, SelectedStrikes)
+                    : await _enrollments.ReplaceAsync(replaced.Id, EnrollmentEndReason.Abandoned, program, track, start, mode, SelectedStrikes);
             }
             catch (Exception ex)
             {
@@ -496,10 +500,9 @@ public partial class ProgramDetailViewModel : ViewModelBase
                         day.IsRestDay(_workouts)));
                 }
 
-                weeks.Add(new WeekPreview(
-                    _localizer["CalendarWeekFormat", weekNumber].Value,
-                    track.Phases.Count > 1 ? phase.Name : "",
-                    days));
+                string label = _localizer["CalendarWeekFormat", weekNumber].Value;
+                bool showsPhase = track.Phases.Count > 1 && !PhaseNaming.RepeatsWeekLabel(phase.Name, label, weekNumber);
+                weeks.Add(new WeekPreview(label, showsPhase ? phase.Name : "", days));
             }
         }
 

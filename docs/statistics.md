@@ -8,7 +8,7 @@ The Statistics page shows how much you actually did: workouts per week, what kin
 - **Workouts per week**: one bar per week, ending with the current one. Weeks start on the culture's first day of the week.
 - **Workouts by kind**: cardio, strength and so on, most workouts first, with the time under the name where it is known.
 - **Consistency**: 26 weeks, one column per week, one square per day. A stronger square means more workouts that day (three or more look the same). Each square's name says the date and the count, so the colour is never the only signal. On a phone it scrolls sideways and starts at the newest week.
-- **Programs**: every program you started, with its completion rate, days crossed out of days due, and best streak. A program that ended stops counting days on the day it ended.
+- **Programs**: every program you started, with its completion rate, days crossed out of days due, and best streak. A program that ended stops counting days on the day it ended, a struck-out one too ([three-strikes.md](./three-strikes.md)): it counts as ended, never as finished.
 
 A *workout* is a crossed session that isn't rest, or a bonus workout. A session counts on its **calendar day**, like the X on paper, not on the day you drew the cross: catching up five days on Sunday does not look like five workouts on Sunday.
 

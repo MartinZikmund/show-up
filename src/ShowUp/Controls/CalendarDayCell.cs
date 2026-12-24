@@ -24,6 +24,7 @@ public enum CalendarCellAction
 [TemplatePart(Name = "PART_Content", Type = typeof(Grid))]
 [TemplatePart(Name = "PART_Shake", Type = typeof(TranslateTransform))]
 [TemplatePart(Name = "PART_DayNumber", Type = typeof(TextBlock))]
+[TemplatePart(Name = "PART_DayNumberPlate", Type = typeof(Border))]
 [TemplatePart(Name = "PART_Date", Type = typeof(TextBlock))]
 [TemplatePart(Name = "PART_DatePlate", Type = typeof(Border))]
 [TemplatePart(Name = "PART_Title", Type = typeof(TextBlock))]
@@ -54,6 +55,7 @@ public sealed partial class CalendarDayCell : Button
     private Grid? _content;
     private TranslateTransform? _shake;
     private TextBlock? _dayNumber;
+    private Border? _dayNumberPlate;
     private TextBlock? _date;
     private Border? _datePlate;
     private TextBlock? _title;
@@ -102,6 +104,7 @@ public sealed partial class CalendarDayCell : Button
         _content = GetTemplateChild("PART_Content") as Grid;
         _shake = GetTemplateChild("PART_Shake") as TranslateTransform;
         _dayNumber = GetTemplateChild("PART_DayNumber") as TextBlock;
+        _dayNumberPlate = GetTemplateChild("PART_DayNumberPlate") as Border;
         _date = GetTemplateChild("PART_Date") as TextBlock;
         _datePlate = GetTemplateChild("PART_DatePlate") as Border;
         _title = GetTemplateChild("PART_Title") as TextBlock;
@@ -210,6 +213,14 @@ public sealed partial class CalendarDayCell : Button
         _bonus!.Visibility = day.BonusCount > 0 ? Visibility.Visible : Visibility.Collapsed;
         _datePlate!.Margin = new Thickness(0, 4, day.BonusCount > 0 ? 24 : -2, 0);
         _missed!.Visibility = day.IsMissed ? Visibility.Visible : Visibility.Collapsed;
+        if (_dayNumberPlate is not null)
+        {
+            // A strike is more than missed: the day number gets a ring, never just the empty hatch.
+            _dayNumberPlate.BorderThickness = new Thickness(day.IsStruck ? 2 : 0);
+            _dayNumberPlate.CornerRadius = new CornerRadius(day.IsStruck ? 12 : 4);
+            _dayNumberPlate.Padding = new Thickness(day.IsStruck ? 6 : 2, 0, day.IsStruck ? 6 : 2, 0);
+        }
+
         _bonusText!.Text = day.BonusCount > 1 ? $"+{day.BonusCount}" : "+";
 
         // Locked and rest days read quieter; the X stays at full strength. High contrast keeps full-strength text.

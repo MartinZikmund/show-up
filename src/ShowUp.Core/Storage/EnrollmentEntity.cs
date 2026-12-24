@@ -7,6 +7,9 @@ public enum EnrollmentEndReason
 {
     Finished,
     Abandoned,
+
+    /// <summary>Struck out: the third strike ended it (docs/three-strikes.md). Never counts as finished.</summary>
+    Failed,
 }
 
 public sealed class EnrollmentEntity : SyncableEntity
@@ -28,6 +31,48 @@ public sealed class EnrollmentEntity : SyncableEntity
 
     /// <summary>The modes before the current one (<see cref="ModeTimeline.FormatHistory"/>); null when it never changed.</summary>
     public string? ModeHistory { get; set; }
+
+    /// <summary>Three strikes counts missed days from this day on (storage v9); null when it's off.</summary>
+    public int? StrikesSinceDayNumber { get; set; }
+
+    /// <summary>Three strikes is on.</summary>
+    [Ignore]
+    public bool HasStrikes => StrikesSinceDayNumber is not null;
+
+    /// <summary>
+    /// Set while the program is read-only (Pro lapsed): strikes are paused from this day, because it can't be crossed. Cleared,
+    /// and <see cref="StrikesSinceDayNumber"/> moved to that day, once it can be crossed again (storage v9).
+    /// </summary>
+    public int? StrikesPausedOnDayNumber { get; set; }
+
+    /// <summary>Day indexes that were strikes before a pause ("3;5"), kept for good; null when none (storage v9).</summary>
+    public string? StrikesCarried { get; set; }
+
+    /// <summary>
+    /// The strike day indexes counted when it struck out ("0;1;2"), the evidence a reopen is judged against; null otherwise
+    /// (storage v9).
+    /// </summary>
+    public string? StrikesAtEnd { get; set; }
+
+    /// <summary>
+    /// The culture's first day of the week when the program started (storage v9), so every device agrees on a lenient week's
+    /// grace for the streak and for strikes. Null on older programs: the current culture's.
+    /// </summary>
+    public DayOfWeek? WeekStart { get; set; }
+
+    [Ignore]
+    public DateOnly? StrikesPausedOn
+    {
+        get => StrikesPausedOnDayNumber is { } day ? DateOnly.FromDayNumber(day) : null;
+        set => StrikesPausedOnDayNumber = value?.DayNumber;
+    }
+
+    [Ignore]
+    public DateOnly? StrikesSince
+    {
+        get => StrikesSinceDayNumber is { } day ? DateOnly.FromDayNumber(day) : null;
+        set => StrikesSinceDayNumber = value?.DayNumber;
+    }
 
     [Ignore]
     public DateOnly StartDate

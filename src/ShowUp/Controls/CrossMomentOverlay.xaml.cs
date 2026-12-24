@@ -56,10 +56,10 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
         _dismissTimer = DispatcherQueue.CreateTimer();
         _dismissTimer.IsRepeating = false;
         _dismissTimer.Interval = AutoDismissDelay;
-        // A finished program waits for an answer; everything else gets out of the way on its own.
+        // A finished or struck-out program waits for an answer; everything else gets out of the way on its own.
         _dismissTimer.Tick += (_, _) =>
         {
-            if (FinishPanel.Visibility != Visibility.Visible)
+            if (FinishPanel.Visibility != Visibility.Visible && StartAgainButton.Visibility != Visibility.Visible)
             {
                 Dismiss();
             }
@@ -143,6 +143,7 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
         StopFades();
         Confetti.Stop();
         FinishPanel.Visibility = Visibility.Collapsed;
+        StartAgainButton.Visibility = Visibility.Collapsed;
         HideCaptionFromAutomation();
 
         // The cell keeps the final X only while open; the next show starts from its own StrokesBefore.
@@ -192,6 +193,10 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
         MilestoneText.Text = caption.Milestone ?? string.Empty;
         MilestoneText.Visibility = caption.Milestone is null ? Visibility.Collapsed : Visibility.Visible;
         MilestoneArtHost.Visibility = MilestoneText.Visibility;
+        StruckOutText.Text = caption.StruckOut ?? string.Empty;
+        StruckOutText.Visibility = caption.StruckOut is null ? Visibility.Collapsed : Visibility.Visible;
+        StrikeDots.Visibility = info.IsStruckOut ? Visibility.Visible : Visibility.Collapsed;
+        StartAgainButton.Visibility = Visibility.Collapsed;
         AchievementText.Text = caption.Achievement ?? string.Empty;
         AchievementText.Visibility = caption.Achievement is null ? Visibility.Collapsed : Visibility.Visible;
         FinishPanel.Visibility = Visibility.Collapsed;
@@ -300,6 +305,32 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
             _dismissTimer.Stop();
             FinishPanel.Visibility = Visibility.Visible;
             FinishProgramButton.Focus(FocusState.Programmatic);
+        }
+
+        if (_info?.StartAgain is not null)
+        {
+            _dismissTimer.Stop();
+            StartAgainButton.Visibility = Visibility.Visible;
+            StartAgainButton.Focus(FocusState.Programmatic);
+        }
+    }
+
+    private async void StartAgainButton_Click(object sender, RoutedEventArgs e)
+    {
+        var startAgain = _info?.StartAgain;
+        Dismiss();
+        if (startAgain is null)
+        {
+            return;
+        }
+
+        try
+        {
+            await startAgain();
+        }
+        catch (Exception ex)
+        {
+            App.Current.Services.GetService<ILogger<CrossMomentOverlay>>()?.LogError(ex, "Starting the program again failed.");
         }
     }
 

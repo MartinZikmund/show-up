@@ -146,7 +146,80 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
         return Task.CompletedTask;
     }
 
-    public Task<ActiveEnrollment> EnrollAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
+    public bool? EnrolledStrikes { get; private set; }
+
+    public List<(Guid Enrollment, bool On)> StrikeChanges { get; } = [];
+
+    public Exception? StrikesFailure { get; set; }
+
+    public Task SetStrikesAsync(Guid enrollmentId, bool on)
+    {
+        if (StrikesFailure is not null)
+        {
+            return Task.FromException(StrikesFailure);
+        }
+
+        StrikeChanges.Add((enrollmentId, on));
+        return Task.CompletedTask;
+    }
+
+    /// <summary>What the next <see cref="StrikeOutAsync"/> ends.</summary>
+    public List<Guid> StrikeOuts { get; } = [];
+
+    private int _strikeOutCalls;
+
+    public int StrikeOutCalls => Volatile.Read(ref _strikeOutCalls);
+
+    public Exception? StrikeOutFailure { get; set; }
+
+    public Task<IReadOnlyList<Guid>> StrikeOutAsync()
+    {
+        Interlocked.Increment(ref _strikeOutCalls);
+        if (StrikeOutFailure is not null)
+        {
+            return Task.FromException<IReadOnlyList<Guid>>(StrikeOutFailure);
+        }
+
+        List<Guid> ended = [.. StrikeOuts];
+        StrikeOuts.Clear();
+        All.RemoveAll(e => ended.Contains(e.Id));
+        return Task.FromResult<IReadOnlyList<Guid>>(ended);
+    }
+
+    /// <summary>What <see cref="StrikesAfterUncrossAsync"/> answers for any session.</summary>
+    public int StrikesAfterUncross { get; set; }
+
+    public Task<int> StrikesAfterUncrossAsync(Guid enrollmentId, int dayIndex, int sessionIndex) => Task.FromResult(StrikesAfterUncross);
+
+    /// <summary>Handed out once by <see cref="TakeStruckOutAsync"/>.</summary>
+    public StruckOutProgram? StruckOut { get; set; }
+
+    public Task<StruckOutProgram?> GetStruckOutAsync() => Task.FromResult(StruckOut);
+
+    public List<(Guid Enrollment, bool StartedAgain)> StruckOutMarks { get; } = [];
+
+    public Task MarkStruckOutShownAsync(Guid failedEnrollmentId, bool startedAgain)
+    {
+        StruckOutMarks.Add((failedEnrollmentId, startedAgain));
+        StruckOut = null;
+        return Task.CompletedTask;
+    }
+
+    public List<Guid> StartedAgain { get; } = [];
+
+    public Task<ActiveEnrollment> StartAgainAsync(Guid failedEnrollmentId)
+    {
+        Calls.Add("StartAgain");
+        StartedAgain.Add(failedEnrollmentId);
+        var failed = History.First(e => e.Id == failedEnrollmentId);
+        ActiveEnrollment restarted = new(new EnrollmentEntity { Id = Guid.NewGuid() }, failed.Program, failed.Track, failed.Calendar);
+        All.Add(restarted);
+        SelectedEnrollmentId = restarted.Id;
+        return Task.FromResult(restarted);
+    }
+
+    public Task<ActiveEnrollment> EnrollAsync(
+        WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient, bool strikes = false)
     {
         if (EnrollFailure is not null)
         {
@@ -156,11 +229,18 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
         Calls.Add("Enroll");
         Enrolled = (program, track, startDate);
         EnrolledMode = mode;
+        EnrolledStrikes = strikes;
         return Task.FromResult(new ActiveEnrollment(new EnrollmentEntity { Id = Guid.NewGuid() }, program, track, new EnrollmentCalendar(startDate, 1, [])));
     }
 
     public Task<ActiveEnrollment> ReplaceAsync(
-        Guid enrollmentId, EnrollmentEndReason reason, WorkoutProgram program, ProgramTrack track, DateOnly startDate, TrackingMode mode = TrackingMode.Lenient)
+        Guid enrollmentId,
+        EnrollmentEndReason reason,
+        WorkoutProgram program,
+        ProgramTrack track,
+        DateOnly startDate,
+        TrackingMode mode = TrackingMode.Lenient,
+        bool strikes = false)
     {
         if (EndFailure is not null)
         {
@@ -177,6 +257,7 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
         ReplacedId = enrollmentId;
         Enrolled = (program, track, startDate);
         EnrolledMode = mode;
+        EnrolledStrikes = strikes;
         All.RemoveAll(e => e.Id == enrollmentId);
         return Task.FromResult(new ActiveEnrollment(new EnrollmentEntity { Id = Guid.NewGuid() }, program, track, new EnrollmentCalendar(startDate, 1, [])));
     }

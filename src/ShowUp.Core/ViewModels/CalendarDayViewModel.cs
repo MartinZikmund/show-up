@@ -59,6 +59,13 @@ public sealed partial class CalendarDayViewModel : ObservableObject
     [ObservableProperty]
     public partial bool IsMissed { get; private set; }
 
+    /// <summary>Which strike this missed day is (1-3, docs/three-strikes.md); 0 when it isn't one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsStruck))]
+    public partial int StrikeNumber { get; private set; }
+
+    public bool IsStruck => StrikeNumber > 0;
+
     /// <summary>Can't be crossed now: a future day, or in strict mode a day older than yesterday (yesterday after noon).</summary>
     [ObservableProperty]
     public partial bool IsLocked { get; private set; }
@@ -103,7 +110,8 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         IReadOnlyList<string> sessionNames,
         int bonusCount,
         DateOnly today,
-        bool canCross = true)
+        bool canCross = true,
+        int strikeNumber = 0)
     {
         var autos = completions.Where(c => c.InkJson is null).Select(c => c.SessionIndex).ToHashSet();
         IReadOnlyList<SessionItem> sessions =
@@ -122,6 +130,7 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         IsToday = status.Date == today;
         IsFuture = status.Date > today;
         IsMissed = status.IsMissed(today);
+        StrikeNumber = strikeNumber;
         IsLocked = IsFuture || !canCross;
         IsRestDay = status.CountsAsRest;
         IsComplete = status.Progress == DayProgress.Complete || status.CompletedSessions.Count >= status.SessionCount;
@@ -170,6 +179,11 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         else if (!IsRestDay && !IsFuture)
         {
             parts.Add(_localizer[IsMissed ? "CalendarDayMissed" : "CalendarDayNotDone"].Value);
+        }
+
+        if (IsStruck)
+        {
+            parts.Add(_localizer["CalendarDayStrikeFormat", StrikeNumber].Value);
         }
 
         if (IsToday)

@@ -90,6 +90,17 @@ public sealed class ProgramDetailViewModelTests
     }
 
     [TestMethod]
+    public async Task Detail_WeekPreview_HidesPhaseNamedLikeItsWeek()
+    {
+        var program = TestCatalog.Program("p", 1, "run");
+        ScheduleWeek Week() => new([new ScheduleDay([new ScheduledSession("run")])]);
+        var track = program.Tracks[0] with { Phases = [new ProgramPhase("Week 1", [Week()]), new ProgramPhase("Build", [Week()])] };
+        var viewModel = await LoadAsync(program with { Tracks = [track] });
+
+        viewModel.WeekPreviews.Select(w => w.PhaseName).Should().Equal("", "Build");
+    }
+
+    [TestMethod]
     public async Task Detail_SelectingAnotherTrack_RebuildsThePreview()
     {
         var program = TwoTracks();
@@ -365,6 +376,18 @@ public sealed class ProgramDetailViewModelTests
         _catchUp.Asked.Should().BeEmpty();
         _enrollments.Calls.Should().Equal("Enroll");
         _enrollments.EnrolledMode.Should().Be(TrackingMode.Strict);
+    }
+
+    [TestMethod]
+    public async Task Start_ThreeStrikes_IsPassedOn()
+    {
+        var viewModel = await LoadAsync(TestCatalog.Program("p", 1, "run"));
+        viewModel.SelectedStrikes.Should().BeFalse("three strikes is off by default");
+        viewModel.SelectedStrikes = true;
+
+        await viewModel.StartAsync();
+
+        _enrollments.EnrolledStrikes.Should().BeTrue();
     }
 
     [TestMethod]

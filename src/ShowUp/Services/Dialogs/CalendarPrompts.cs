@@ -1,4 +1,5 @@
 using ShowUp.Controls;
+using ShowUp.Core.Services;
 using ShowUp.Core.Tracking;
 using ShowUp.Services.Localization;
 using Windows.Globalization.NumberFormatting;
@@ -64,9 +65,9 @@ public sealed class CalendarPrompts(IDialogCoordinator dialogCoordinator, IXamlR
         return result == ContentDialogResult.Primary ? ScheduleShift.DaysFrom(ScheduleShift.Coerce(days.Value)) : null;
     }
 
-    public async Task<TrackingMode?> AskTrackingModeAsync(TrackingMode current)
+    public async Task<TrackingChoice?> AskTrackingAsync(TrackingChoice current, bool canTurnOffStrikes)
     {
-        TrackingModePicker picker = new() { Mode = current };
+        TrackingModePicker picker = new() { Mode = current.Mode, Strikes = current.Strikes, CanTurnOffStrikes = canTurnOffStrikes };
         ContentDialog dialog = new()
         {
             Title = Localizer.Instance["TrackingModeDialogTitle"],
@@ -93,6 +94,6 @@ public sealed class CalendarPrompts(IDialogCoordinator dialogCoordinator, IXamlR
         AutomationProperties.SetAutomationId(dialog, "TrackingModeDialog");
 
         var result = await dialogCoordinator.ShowAsync(dialog);
-        return result == ContentDialogResult.Primary ? picker.Mode : null;
+        return result == ContentDialogResult.Primary ? new TrackingChoice(picker.Mode, picker.Strikes) : null;
     }
 }

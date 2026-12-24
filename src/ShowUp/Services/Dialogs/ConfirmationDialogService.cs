@@ -37,10 +37,12 @@ public sealed class ConfirmationDialogService : IConfirmationDialogService
             Title = title,
             Content = text,
             PrimaryButtonText = confirm,
+            PrimaryButtonStyle = (Style)Application.Current.Resources["DestructiveButtonStyle"],
             CloseButtonText = Localizer.Instance.GetString("Cancel"),
             DefaultButton = ContentDialogButton.Close,
             XamlRoot = _xamlRootProvider.XamlRoot,
         };
+        KeepCancelNeutral(dialog);
 
         var result = await _dialogCoordinator.ShowAsync(dialog);
         return result == ContentDialogResult.Primary ? ConfirmationResult.Confirmed : ConfirmationResult.Denied;
@@ -59,11 +61,40 @@ public sealed class ConfirmationDialogService : IConfirmationDialogService
             XamlRoot = _xamlRootProvider.XamlRoot,
         };
 
+        KeepCancelNeutral(dialog);
+
         return await _dialogCoordinator.ShowAsync(dialog) switch
         {
             ContentDialogResult.Primary => DialogChoice.Primary,
             ContentDialogResult.Secondary => DialogChoice.Secondary,
             _ => DialogChoice.Cancel,
         };
+    }
+
+    // A default button gets the accent style (red in this app), and the safe button shouldn't be the loud one.
+    // So no default button: the Cancel button takes focus instead, which keeps Enter and Space on it.
+    private static void KeepCancelNeutral(ContentDialog dialog)
+    {
+        dialog.DefaultButton = ContentDialogButton.None;
+        dialog.Opened += (_, _) => FindCloseButton(dialog)?.Focus(FocusState.Programmatic);
+    }
+
+    private static Button? FindCloseButton(DependencyObject parent)
+    {
+        for (int i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is Button { Name: "CloseButton" } button)
+            {
+                return button;
+            }
+
+            if (FindCloseButton(child) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
     }
 }

@@ -12,6 +12,9 @@ public sealed partial class TodayProgramViewModel(Guid enrollmentId) : Observabl
     /// <summary>The program's strict and lenient periods, for its streak.</summary>
     internal ModeTimeline Modes { get; set; } = new(TrackingMode.Lenient, []);
 
+    /// <summary>The enrollment as last loaded: its week start and strikes state make the rules every device agrees on.</summary>
+    internal ShowUp.Core.Storage.EnrollmentEntity? Enrollment { get; set; }
+
     [ObservableProperty]
     public partial string ProgramName { get; internal set; } = "";
 
@@ -27,6 +30,17 @@ public sealed partial class TodayProgramViewModel(Guid enrollmentId) : Observabl
 
     [ObservableProperty]
     public partial string StreakText { get; internal set; } = "";
+
+    /// <summary>Three strikes is on (docs/three-strikes.md).</summary>
+    [ObservableProperty]
+    public partial bool HasStrikes { get; internal set; }
+
+    [ObservableProperty]
+    public partial int StrikeCount { get; internal set; }
+
+    /// <summary>"1 of 3 strikes"; the counter's accessible name.</summary>
+    [ObservableProperty]
+    public partial string StrikesText { get; internal set; } = "";
 
     /// <summary>Today is a rest day (or all of its sessions are optional).</summary>
     [ObservableProperty]
