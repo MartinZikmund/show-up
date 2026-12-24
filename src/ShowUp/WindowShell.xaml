@@ -166,6 +166,8 @@
                     <VisualState.Setters>
                         <Setter Target="NavView.PaneDisplayMode" Value="LeftMinimal" />
                         <Setter Target="NavView.IsPaneToggleButtonVisible" Value="False" />
+                        <!--  Sub-pages have their own Back link; this one would sit on top of the page title  -->
+                        <Setter Target="NavView.IsBackButtonVisible" Value="Collapsed" />
                         <Setter Target="TabBar.Visibility" Value="Visible" />
                         <Setter Target="BottomInset.Visibility" Value="Collapsed" />
                     </VisualState.Setters>
