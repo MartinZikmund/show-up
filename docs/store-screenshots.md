@@ -57,11 +57,17 @@ node capture-wasm.js --site ../../artifacts/wasm-prod/wwwroot --db ../../artifac
 
 `--site` takes the published `wwwroot` folder (the script serves it itself) or a URL. Options: `--out <dir>` (default
 `store/screenshots`), `--langs en,cs`, `--sizes phone,desktop`, `--boot <ms>` (how long the app gets to start, default
-15000), `--crossMs <ms>` (how far into the cross animation `03-cross-moment` is taken).
+15000), `--crossMs <ms>` (how long after the X counts `03-cross-moment` is taken, default 700; the overlay closes itself
+about two seconds after it, and the script fails if that happened first).
 
 Playwright is `playwright-core`; if its own browser is not installed the script falls back to any
 `chromium_headless_shell-*` in the shared `ms-playwright` cache, or `CHROMIUM_PATH`. Otherwise
 `npx playwright install chromium-headless-shell`.
+
+Look at every image before committing: a capture that ran too early or too late still writes a file.
+
+The four `--langs`/`--sizes` combinations can run at the same time, each as its own process, which takes about 90 seconds.
+Use a longer `--boot` then (25000).
 
 The browser runs in UTC with `colorScheme: light`, matching the seed (which is written in UTC). Run the seed and the
 capture on the same day.

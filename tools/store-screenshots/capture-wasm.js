@@ -71,16 +71,25 @@ async function find(page, text, prefix) {
   }, [text, prefix]);
 }
 
-async function tap(page, text, prefix = false) {
+// Waits for a control to show up and hold still (a click during a page transition is lost), and returns its centre.
+async function waitFor(page, text, prefix = false) {
   let box = null;
-  for (let i = 0; i < 20 && !box; i++) {
-    box = await find(page, text, prefix);
-    if (!box) { await page.waitForTimeout(500); }
+  let still = false;
+  for (let i = 0; i < 40 && !still; i++) {
+    const next = await find(page, text, prefix);
+    still = !!next && !!box && next.x === box.x && next.y === box.y;
+    box = next;
+    if (!still) { await page.waitForTimeout(250); }
   }
-  if (!box) {
+  if (!still) {
     const seen = await page.evaluate(() => [...document.querySelectorAll('#uno-semantics-root *')].map((e) => e.getAttribute('aria-label') || (e.children.length ? '' : e.textContent.trim())).filter(Boolean));
     throw new Error(`Nothing on screen reads "${text}". On screen: ${seen.join(' | ')}`);
   }
+  return box;
+}
+
+async function tap(page, text, prefix = false) {
+  const box = await waitFor(page, text, prefix);
   await page.mouse.move(box.x, box.y);
   await page.waitForTimeout(250);
   await page.mouse.click(box.x, box.y);
@@ -99,6 +108,10 @@ async function capture(browser, origin, lang, sizeName) {
   await page.waitForTimeout(bootMs);
   await enableSemantics(page);
 
+  const save = async (name) => {
+    await page.screenshot({ path: path.join(dir, `${name}.png`) });
+    console.log(`  ${lang}/${sizeName}/${name}.png`);
+  };
   const shot = async (name) => {
     // Park the pointer in the empty top-right corner so no tooltip or hover state ends up in the picture.
     // Uno leaves the nav pane's "Close Navigation" tooltip open on desktop; hovering its button and leaving dismisses it.
@@ -109,8 +122,7 @@ async function capture(browser, origin, lang, sizeName) {
     await page.mouse.move(size.width - 40, 400, { steps: 5 });
     await page.mouse.move(size.width - 3, 3, { steps: 5 });
     await page.waitForTimeout(1200);
-    await page.screenshot({ path: path.join(dir, `${name}.png`) });
-    console.log(`  ${lang}/${sizeName}/${name}.png`);
+    await save(name);
   };
   const scrollAt = async (x, y, dy) => {
     await page.mouse.move(x, y);
@@ -119,21 +131,28 @@ async function capture(browser, origin, lang, sizeName) {
 
   await tap(page, t.Calendar);
   await shot('01-today');
+  // Twice: the first jump stops short of the top while the list re-estimates its height.
+  await scrollAt(...size.calendar, -3000);
+  await page.waitForTimeout(1000);
   await scrollAt(...size.calendar, -3000);
   await shot('02-calendar');
   await tap(page, t.Programs);
   await shot('04-programs');
   await tap(page, t.History);
   await tap(page, t.Statistics);
+  await waitFor(page, t.StatsWeeksHeader);
   await shot('05-statistics');
   await tap(page, t.Back);
   await tap(page, t.Achievements);
+  await waitFor(page, t.Achievement_FirstCross_Title, true);
   await shot('06-achievements');
 
   // The one mutating step goes last: it crosses today's session.
   await tap(page, t.Calendar);
-  await page.waitForTimeout(1000);
+  await page.waitForTimeout(2000);
   await tap(page, t.TodayCrossOffFormat.split('{0}')[0], true);
+  // Strokes made before the pad is up are lost, which leaves half an X.
+  await waitFor(page, t.DrawPadName);
   await page.waitForTimeout(800);
   // Two quick strokes in the drawing square: an X in the user's own hand.
   const [px, py, side] = size.pad;
@@ -145,8 +164,14 @@ async function capture(browser, origin, lang, sizeName) {
     await page.mouse.up();
     await page.waitForTimeout(150);
   }
-  await page.waitForTimeout(+(args.crossMs || 300));
-  await shot('03-cross-moment');
+  // Cancel goes away once the X counts; the caption fades in, and two seconds later the overlay closes itself.
+  await page.mouse.move(size.width - 3, 3);
+  for (let i = 0; i < 100 && await find(page, t.Cancel); i++) { await page.waitForTimeout(100); }
+  await page.waitForTimeout(+(args.crossMs || 700));
+  await save('03-cross-moment');
+  if (!await find(page, t.CrossMomentName)) {
+    throw new Error('The cross moment closed before the picture was taken. Lower --crossMs.');
+  }
   await ctx.close();
 }
 
