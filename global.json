@@ -5,7 +5,7 @@
     "allowPrerelease": false
   },
   "msbuild-sdks": {
-    "Uno.Sdk": "7.1.0-dev.72",
+    "Uno.Sdk": "7.1.0-dev.78",
     "MSTest.Sdk": "4.5.3"
   },
   "test": {
