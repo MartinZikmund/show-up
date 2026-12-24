@@ -18,7 +18,7 @@ Crosses marked in bulk for days before the app (backfilled, see [programs.md](./
 
 ## Why bars count workouts, not minutes
 
-The catalog verifies calendars, not durations: more than half of its workouts have no known length (most of Insanity, Body Beast and LIIFT4 among them). Minutes would rank those programs at zero, so bars and totals count workouts. Time is shown only where it is known: the catalog length of a session, or what you entered for a bonus workout. That is why the tile says *Time logged* and is hidden while nothing counted has a known length, and why a kind with no known length has no time line instead of "0 min".
+The catalog verifies calendars, not durations: many of its workouts have no known length (most of Insanity, Body Beast and LIIFT4 among them). Minutes would rank those programs at zero, so bars and totals count workouts. Time is shown only where it is known: the catalog length of a session, or what you entered for a bonus workout. That is why the tile says *Time logged* and is hidden while nothing counted has a known length, and why a kind with no known length has no time line instead of "0 min".
 
 ## Free and Pro
 

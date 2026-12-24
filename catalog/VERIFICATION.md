@@ -40,7 +40,7 @@ Adversarial pass on 2026-11-21 (Hal Higdon and Caroline Girvan programs added an
 
 ## Durations (workout lengths)
 
-Added 2026-12-11 for #88. Official source, or two independent sources that agree; everything else stays empty. 180 of 270 non-rest workouts had none; coverage is now 126 of 294 (the new programs add 25 workouts).
+Added 2026-12-11 for #88. Official source, or two independent sources that agree; everything else stays empty. 180 of 270 non-rest workouts had none; coverage was 126 of 294 after that pass. Since 2026-12-24 the EPIC lengths are in too, and 214 of 557 workouts have none.
 
 | Workouts | Minutes | Level | Sources |
 |---|---|---|---|
@@ -48,6 +48,7 @@ Added 2026-12-11 for #88. Official source, or two independent sources that agree
 | MAX:30 Pulse | 20 | official | [Max Out guide](https://cdn.sanity.io/files/eonsdgcj/production/540d8e66e9d573cf70867c4f1d5d86bbbaf95ba0.pdf) ("TRT 20 min.") |
 | P90X3 X3 Ab Ripper, Fit Test | 15, 40 | official | [P90X3 Fitness Guide](https://res.cloudinary.com/beachbody/image/upload/v1421088101/P90X3_FitnessGuide_P90X3FitnessGuide_ofpctw.pdf) ("15-minute trunk burner"; Fit Test "takes approximately 40 minutes") |
 | P90X2: all 12 workouts | 53-68 | community | [Sorey](https://soreyfitness.com/fitness/p90x2) and [TheTVDB](https://thetvdb.com/series/p90x2/seasons/dvd/2) agree on every one |
+| EPIC I, III and Endgame: all 150 (added 2026-12-24) | 32-68 | official | The length YouTube shows in Caroline Girvan's own playlists ([EPIC I](https://www.youtube.com/playlist?list=PLhu1QCKrfgPW3VAMHM-wefcO4ZyXf6cwt), [EPIC III](https://www.youtube.com/playlist?list=PLhu1QCKrfgPXAMz4TJv5Ub4IFvdXjuFXy), [Endgame](https://www.youtube.com/playlist?list=PLhu1QCKrfgPUj7yv484Qhtm-mLZvilnbL)), rounded to the nearest minute. Matched on the day number in the video title, and every title compared with our name for that day. EPIC Heat keeps the 30 minutes its guide states; its videos run about 38 with warm-up and cool-down |
 | Insanity Cardio Power & Resistance, Max Interval Plyo | 40, 55 | community | [Healthline](https://www.healthline.com/health/insanity-workout), [Sorey](https://soreyfitness.com/fitness/insanity-calendar-schedule), SquatWolf |
 
 Left empty on purpose: LIIFT4 and Body Beast (only Sorey lists lengths, and LIIFT4 lengths differ by week), Hip Hop Abs (the sources differ on Total Body Burn: 40 vs 45), P90X (Yoga X 90 vs 92, no per-workout official list), Asylum Vol. 2 Upper Elite (Sorey 25 vs TheTVDB 60) and Agility Tutorial (one source), Insanity Max Interval Circuit, Max Cardio Conditioning and Max Recovery (Healthline, Sorey and the older reference data disagree), 10 Rounds, 9 Week Control Freak, Unhinged, Shaun Week (no source found), squat challenge sets (not workouts with a length), Cold Start (no stated length). BODi's per-workout pages need a login.
