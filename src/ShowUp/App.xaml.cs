@@ -1,15 +1,11 @@
 using CommunityToolkit.Mvvm.Messaging;
 using ShowUp.Core.Accounts;
 using ShowUp.Core.Catalog;
-using ShowUp.Core.CustomPrograms;
 using ShowUp.Core.Entitlements;
 using ShowUp.Core.Infrastructure;
 using ShowUp.Core.Marking;
-using ShowUp.Core.Messages;
 using ShowUp.Core.Reminders;
 using ShowUp.Core.Services;
-using ShowUp.Core.Achievements;
-using ShowUp.Core.Stats;
 using ShowUp.Core.Storage;
 using ShowUp.Core.Supabase;
 using ShowUp.Core.Sync;
@@ -178,16 +174,20 @@ public partial class App : Application, IApplication
 
     private static void RegisterServices(HostBuilderContext context, IServiceCollection services)
     {
+        SupabaseOptions supabase = new()
+        {
+            Url = context.Configuration["Supabase:Url"] ?? "",
+            PublishableKey = context.Configuration["Supabase:PublishableKey"] ?? "",
+        };
+        // First: what follows may replace a Core registration.
+        services.AddShowUpCore(supabase);
+
         // Singleton services
         services.AddSingleton<IApplication>(sp => Current);
         services.AddSingleton<MZikmund.Toolkit.WinUI.Services.IPreferences, Preferences>();
-        services.AddSingleton<SyncedPersonalization>();
         services.AddSingleton<IAppPreferences, AppPreferences>();
         services.AddSingleton<IDisplayRequestManager, DisplayRequestManager>();
         services.AddSingleton<IAppUpdater, Infrastructure.AppUpdater>();
-        services.AddSingleton(TimeProvider.System);
-        services.AddSingleton<UserScope>();
-        services.AddSingleton<IUserScope>(sp => sp.GetRequiredService<UserScope>());
         services.AddSingleton<IDeviceIdProvider, PreferencesDeviceIdProvider>();
         services.AddSingleton(_ => new ShowUpDatabase(
             Path.Combine(ApplicationData.Current.LocalFolder.Path, "showup.db"),
@@ -195,44 +195,20 @@ public partial class App : Application, IApplication
             OperatingSystem.IsBrowser()
                 ? async () => await ApplicationData.Current.LocalFolder.CreateFolderAsync("db", CreationCollisionOption.OpenIfExists)
                 : null));
-        services.AddSingleton<ITrackingRepository, SqliteTrackingRepository>();
-        services.AddSingleton<INotesRepository, SqliteNotesRepository>();
-        services.AddSingleton<IMetricsRepository, SqliteMetricsRepository>();
-        services.AddSingleton<IReminderRepository, SqliteReminderRepository>();
-        services.AddSingleton<ICustomProgramRepository, SqliteCustomProgramRepository>();
-        services.AddSingleton<ISyncedSettings, SqliteSyncedSettings>();
-        services.AddSingleton<ILocalDataClaim, SqliteLocalDataClaim>();
-        services.AddSingleton<DataChangeAnnouncer>();
         services.AddSingleton<IBundledCatalogSource, Services.Catalog.BundledCatalogSource>();
-        services.AddSingleton<ICatalogCache, SqliteCatalogCache>();
-        services.AddSingleton<CatalogService>();
-        services.AddSingleton<ICatalogService>(sp => sp.GetRequiredService<CatalogService>());
-        services.AddSingleton<ICatalogUpdateTarget>(sp => sp.GetRequiredService<CatalogService>());
         services.AddSingleton<IMarkingFeedback, MarkingFeedback>();
         services.AddSingleton<IMotionPreference, MotionPreference>();
-        services.AddSingleton<IMessenger>(WeakReferenceMessenger.Default);
         services.AddSingleton<MarkerBrushUpdater>();
-        services.AddTransient<PenPickerViewModel>();
-        services.AddSingleton<IActiveEnrollmentService, ActiveEnrollmentService>();
-        services.AddSingleton<StrikeWatcher>();
         RegisterEntitlements(context, services);
-        RegisterSupabase(context, services);
+        services.AddSingleton<ITokenStore>(_ => CreateTokenStore());
 #if DEBUG
         DecorateEntitlementsForDebug(services);
+        SimulateSupabaseForDebug(services, supabase);
 #endif
         services.AddSingleton(new ProLinks(
             new Uri(context.Configuration["Legal:TermsUrl"] is { Length: > 0 } terms ? terms : "https://github.com/MartinZikmund/show-up/blob/main/docs/terms.md"),
             new Uri(context.Configuration["Legal:PrivacyUrl"] is { Length: > 0 } privacy ? privacy : "https://github.com/MartinZikmund/show-up/blob/main/docs/privacy.md")));
-        services.AddSingleton<ICustomProgramService, CustomProgramService>();
-        services.AddSingleton<IJournalService, JournalService>();
-        services.AddSingleton<IScheduleQuery, ScheduleQuery>();
-        services.AddSingleton<IStatsService, StatsService>();
-        services.AddSingleton<IAchievementService, AchievementService>();
-        services.AddSingleton<LapseCoordinator>();
         RegisterReminderScheduler(services);
-        services.AddSingleton<IReminderDayProvider, ReminderDayProvider>();
-        services.AddSingleton<ReminderMessageBuilder>(sp => new ReminderMessageBuilder(sp.GetRequiredService<IStringLocalizer>()));
-        services.AddSingleton<ReminderCoordinator>();
         services.AddScoped<IAppRatingService, AppRatingService>();
 
         // Per-window scoped services
@@ -252,11 +228,8 @@ public partial class App : Application, IApplication
         services.AddScoped<ICatchUpPrompt, CatchUpPrompt>();
         services.AddScoped<IFinishedProgramDialog, FinishedProgramDialogService>();
         services.AddScoped<ISessionPickerDialog, SessionPickerDialogService>();
-        services.AddScoped<JournalSaveGuard>();
         services.AddScoped<IJournalDialogs, JournalDialogService>();
-        services.AddScoped<ICrossingCoordinator, CrossingCoordinator>();
         services.AddScoped<IPrimaryProgramPrompt, PrimaryProgramPrompt>();
-        services.AddScoped<ISectionNavigator>(sp => sp.GetRequiredService<WindowShellViewModel>());
         services.AddScoped<INavigationService>(sp =>
         {
             var service = new NavigationService(sp.GetRequiredService<IFrameProvider>());
@@ -273,27 +246,6 @@ public partial class App : Application, IApplication
             service.RegisterView(typeof(Views.ScheduleBuilderView), typeof(ScheduleBuilderViewModel));
             return service;
         });
-
-        // Scoped ViewModels
-        services.AddScoped<WindowShellViewModel>();
-
-        // Transient ViewModels (new instance per navigation)
-        services.AddTransient<TodayViewModel>();
-        services.AddTransient<ProgramCalendarViewModel>();
-        services.AddTransient<ProgramsViewModel>();
-        services.AddTransient<ProgramDetailViewModel>();
-        services.AddTransient<ProgramResultsViewModel>();
-        services.AddTransient<DayDetailViewModel>();
-        services.AddTransient<LogResultsViewModel>();
-        services.AddTransient<HistoryViewModel>();
-        services.AddTransient<StatsViewModel>();
-        services.AddTransient<AchievementsViewModel>();
-        services.AddTransient<SettingsViewModel>();
-        services.AddTransient<AccountViewModel>();
-        services.AddTransient<CreditsViewModel>();
-        services.AddTransient<ProViewModel>();
-        services.AddTransient<RemindersViewModel>();
-        services.AddTransient<ScheduleBuilderViewModel>();
     }
 
 #if DEBUG
@@ -331,79 +283,21 @@ public partial class App : Application, IApplication
 #endif
     }
 
-    private static void RegisterSupabase(HostBuilderContext context, IServiceCollection services)
-    {
-        SupabaseOptions options = new()
-        {
-            Url = context.Configuration["Supabase:Url"] ?? "",
-            PublishableKey = context.Configuration["Supabase:PublishableKey"] ?? "",
-        };
-        services.AddSingleton(options);
-        services.AddSingleton<ITokenStore>(_ => CreateTokenStore());
-        services.AddSingleton(sp => new SupabaseAuth(
-            new HttpClient { Timeout = TimeSpan.FromSeconds(30) },
-            options,
-            sp.GetRequiredService<ITokenStore>(),
-            sp.GetRequiredService<TimeProvider>(),
-            sp.GetRequiredService<ILogger<SupabaseAuth>>()));
 #if DEBUG
+    // Settings > Debugging can then sign in without a server.
+    private static void SimulateSupabaseForDebug(IServiceCollection services, SupabaseOptions options)
+    {
         services.AddSingleton(sp => new Services.Auth.DebugSupabaseAuth(
             sp.GetRequiredService<SupabaseAuth>(),
             sp.GetRequiredService<MZikmund.Toolkit.WinUI.Services.IPreferences>()));
         services.AddSingleton<ISupabaseAuth>(sp => sp.GetRequiredService<Services.Auth.DebugSupabaseAuth>());
-#else
-        services.AddSingleton<ISupabaseAuth>(sp => sp.GetRequiredService<SupabaseAuth>());
-#endif
-#if DEBUG
-        Func<IServiceProvider, bool> isAvailable = sp => options.IsConfigured || sp.GetRequiredService<Services.Auth.DebugSupabaseAuth>().Simulate;
-#else
-        Func<IServiceProvider, bool> isAvailable = _ => options.IsConfigured;
-#endif
-        services.AddSingleton(sp => new CloudSyncAvailability(() => isAvailable(sp)));
-        services.AddSingleton(sp => new AccountService(
-            sp.GetRequiredService<ISupabaseAuth>(),
-            sp.GetRequiredService<ISupabaseRest>(),
-            sp.GetRequiredService<UserScope>(),
-            sp.GetRequiredService<IEntitlementService>(),
-            sp.GetRequiredService<ILocalDataClaim>(),
-            sp.GetRequiredService<MZikmund.Toolkit.WinUI.Services.IPreferences>(),
-            sp.GetRequiredService<SyncedPersonalization>(),
-            sp.GetRequiredService<DataChangeAnnouncer>(),
-            sp.GetRequiredService<TimeProvider>(),
-            sp.GetRequiredService<ILogger<AccountService>>(),
-            () => isAvailable(sp)));
-        services.AddSingleton<IAccessTokenProvider>(sp => sp.GetRequiredService<ISupabaseAuth>());
-        services.AddSingleton(sp => new SupabaseRest(
-            new HttpClient { Timeout = TimeSpan.FromSeconds(60) },
-            options,
-            sp.GetRequiredService<IAccessTokenProvider>()));
-#if DEBUG
         services.AddSingleton<ISupabaseRest>(sp => new Services.Sync.DebugSupabaseRest(
             sp.GetRequiredService<SupabaseRest>(),
             sp.GetRequiredService<Services.Auth.DebugSupabaseAuth>(),
             sp.GetRequiredService<TimeProvider>()));
-#else
-        services.AddSingleton<ISupabaseRest>(sp => sp.GetRequiredService<SupabaseRest>());
-#endif
-        services.AddSingleton(sp => new SyncEngine(
-            sp.GetRequiredService<ShowUpDatabase>(),
-            sp.GetRequiredService<ISupabaseRest>(),
-            sp.GetRequiredService<ILogger<SyncEngine>>()));
-        services.AddSingleton(sp => new SyncService(
-            sp.GetRequiredService<SyncEngine>(),
-            sp.GetRequiredService<ShowUpDatabase>(),
-            sp.GetRequiredService<IUserScope>(),
-            sp.GetRequiredService<DataChangeAnnouncer>(),
-            sp.GetRequiredService<MZikmund.Toolkit.WinUI.Services.IPreferences>(),
-            sp.GetRequiredService<TimeProvider>(),
-            sp.GetRequiredService<ILogger<SyncService>>(),
-            sp.GetRequiredService<CloudSyncAvailability>()));
-        services.AddSingleton<ISyncStatus>(sp => sp.GetRequiredService<SyncService>());
-        // Deferred: SyncService's graph reaches back to the enrollments, which ask for freshness.
-        services.AddSingleton<ISyncFreshness>(sp => new DeferredSyncFreshness(() => sp.GetRequiredService<SyncService>()));
-        services.AddSingleton<ICatalogRemote>(sp => new SupabaseCatalogRemote(sp.GetRequiredService<ISupabaseRest>(), options));
-        services.AddSingleton<CatalogUpdateService>();
+        services.AddSingleton(sp => new CloudSyncAvailability(() => options.IsConfigured || sp.GetRequiredService<Services.Auth.DebugSupabaseAuth>().Simulate));
     }
+#endif
 
     // Where the session lives per head: see docs/supabase.md.
     private static ITokenStore CreateTokenStore()

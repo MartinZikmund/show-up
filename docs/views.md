@@ -42,10 +42,13 @@ The XAML root element is the intermediate base, not the view itself:
 <local:SettingsViewBase x:Class="ShowUp.Views.SettingsView" ...>
 ```
 
-Register the pair in `App.RegisterServices`:
+Register the pair in `App.RegisterServices`, and the view model in `CoreServices.AddViewModels` (Core):
 
 ```csharp
 service.RegisterView(typeof(Views.SettingsView), typeof(SettingsViewModel));
+```
+
+```csharp
 services.AddTransient<SettingsViewModel>();
 ```
 

@@ -23,7 +23,8 @@ description: Project layout, MVVM, DI, navigation, and localization conventions
 - `ViewBase<TViewModel>` resolves the VM from the per-window scope and sets `DataContext`. **Never** `new` a ViewModel or assign `DataContext` by hand.
 
 ## Dependency injection
-- Everything is registered in `App.RegisterServices` (`src/ShowUp/App.xaml.cs`).
+- Core's own services and view models are registered in `AddShowUpCore` (`src/ShowUp.Core/Infrastructure/CoreServices.cs`). `App.RegisterServices` (`src/ShowUp/App.xaml.cs`) calls it first, then adds what the head brings: platform services, dialogs, navigation. A later registration of the same type wins.
+- `CoreServicesTests` builds that graph and resolves every service. When Core starts to need a new head service, add a stand-in to its `AddHeadServices`. A timeout there means a **dependency cycle**, which would hang the app on its splash screen.
 - Lifetimes: **Singleton** for app-wide state, **Scoped** for per-window services (resolved from the `WindowShell` scope), **Transient** for page ViewModels.
 - Scope validation (`ValidateScopes`/`ValidateOnBuild`) is on — a captive dependency (e.g. a singleton holding a scoped service) fails at startup. Get lifetimes right.
 
@@ -38,7 +39,7 @@ description: Project layout, MVVM, DI, navigation, and localization conventions
 ## Adding a page (recipe)
 1. Create `XViewModel : ViewModelBase` — in Core by default; in the head only if it depends on a head-defined type or service.
 2. Create the view as a pair: `XViewBase : ViewBase<XViewModel>` in code-behind, and `XView : XViewBase` (carrying `[NavigationInfo(NavigationSection.X)]`) with the XAML rooted at `<local:XViewBase x:Class="…XView" …>`.
-3. In `RegisterServices`: `service.RegisterView(typeof(Views.XView), typeof(XViewModel));` and `services.AddTransient<XViewModel>();`.
+3. Register the view in `App.RegisterServices`: `service.RegisterView(typeof(Views.XView), typeof(XViewModel));`, and the view model in `CoreServices.AddViewModels` (or in `App.RegisterServices` if it lives in the head): `services.AddTransient<XViewModel>();`.
 
 ## Localization
 - **Never hardcode user-facing strings.** Add the key to **both** `src/ShowUp/Strings/en/Resources.resw` and `src/ShowUp/Strings/cs/Resources.resw`.
