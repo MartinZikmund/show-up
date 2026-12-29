@@ -555,5 +555,12 @@
   {"id": "core-de-force-chisel-agility", "name": "Chisel Agility", "durationMinutes": 39, "kind": "cardio", "family": "Core De Force", "streamUrl": "https://www.bodi.com/app/us/en/programs/core-de-force?slug=chisel-agility-mch20318b13"},
   {"id": "core-de-force-8x8", "name": "8x8", "durationMinutes": 24, "kind": "strength", "family": "Core De Force", "streamUrl": "https://www.bodi.com/app/us/en/programs/core-de-force?slug=8x8-ytjf00001b01"},
   {"id": "core-de-force-grab-bag-power", "name": "Grab Bag: Power", "durationMinutes": 35, "kind": "mixed", "family": "Core De Force", "streamUrl": "https://www.bodi.com/app/us/en/programs/core-de-force?slug=grab-bag-power-ytjf00002b02"},
-  {"id": "core-de-force-yoga-flex", "name": "Yoga Flex", "durationMinutes": 15, "kind": "yoga", "family": "Core De Force", "streamUrl": "https://www.bodi.com/app/us/en/programs/core-de-force?slug=yoga-flex-2-tmt03614b05"}
+  {"id": "core-de-force-yoga-flex", "name": "Yoga Flex", "durationMinutes": 15, "kind": "yoga", "family": "Core De Force", "streamUrl": "https://www.bodi.com/app/us/en/programs/core-de-force?slug=yoga-flex-2-tmt03614b05"},
+  {"id": "t25-speed-3-0", "name": "Speed 3.0", "durationMinutes": 25, "kind": "cardio", "family": "Focus T25", "streamUrl": "https://www.bodi.com/app/us/en/programs/focus-t25?slug=speed-3-0-workout-t2514689d04"},
+  {"id": "t25-rip-t-up", "name": "Rip't Up", "durationMinutes": 25, "kind": "strength", "family": "Focus T25", "streamUrl": "https://www.bodi.com/app/us/en/programs/focus-t25?slug=ript-up-t2514691d02"},
+  {"id": "t25-extreme-circuit", "name": "Extreme Circuit", "durationMinutes": 25, "kind": "strength", "family": "Focus T25", "streamUrl": "https://www.bodi.com/app/us/en/programs/focus-t25?slug=extreme-circuit-t2514682d03"},
+  {"id": "t25-the-pyramid", "name": "The Pyramid", "durationMinutes": 25, "kind": "mixed", "family": "Focus T25", "streamUrl": "https://www.bodi.com/app/us/en/programs/focus-t25?slug=the-pyramid-t2514680d01"},
+  {"id": "core-de-force-agility-strength", "name": "Agility Strength", "durationMinutes": 37, "kind": "mixed", "family": "Core De Force", "streamUrl": "https://www.bodi.com/app/us/en/programs/core-de-force?slug=agility-strength-cdf011b011"},
+  {"id": "core-de-force-agility-power", "name": "Agility Power", "durationMinutes": 27, "kind": "mixed", "family": "Core De Force", "streamUrl": "https://www.bodi.com/app/us/en/programs/core-de-force?slug=agility-power-cdf012b012"},
+  {"id": "core-de-force-mma-kick-butt", "name": "MMA Kick Butt", "durationMinutes": 38, "kind": "cardio", "family": "Core De Force", "streamUrl": "https://www.bodi.com/app/us/en/programs/core-de-force?slug=mma-kick-butt-cdf013b013"}
 ]
