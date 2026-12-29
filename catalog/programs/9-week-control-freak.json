@@ -1,6 +1,6 @@
 {
   "id": "9-week-control-freak",
-  "revision": 2,
+  "revision": 3,
   "name": "9 Week Control Freak",
   "family": "9 Week Control Freak",
   "publisher": "BODi",
@@ -33,74 +33,24 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-back-biceps"
+                      "workoutId": "9-week-control-freak-dct-t-back-biceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-1-dct-t-back-biceps-9wcf008"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-chest-triceps"
+                      "workoutId": "9-week-control-freak-dct-t-chest-triceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-2-dct-t-chest-triceps-9wcf009"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-tabata-cardio"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "rest"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-dct-t-shoulders"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-total-body-tone"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "rest"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "days": [
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-dct-t-back-biceps"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-dct-t-chest-triceps"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-tabata-cardio"
+                      "workoutId": "9-week-control-freak-tabata-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-3-tabata-cardio-9wcf010"
                     }
                   ]
                 },
@@ -114,14 +64,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-shoulders"
+                      "workoutId": "9-week-control-freak-dct-t-shoulders",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-4-dct-t-shoulders-9wcf011"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-total-body-tone"
+                      "workoutId": "9-week-control-freak-total-body-tone",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-5-total-body-tone-9wcf012"
                     }
                   ]
                 },
@@ -139,21 +91,24 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-back-biceps"
+                      "workoutId": "9-week-control-freak-dct-t-back-biceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-1-dct-t-back-biceps-2-9wcf013"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-chest-triceps"
+                      "workoutId": "9-week-control-freak-dct-t-chest-triceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-2-dct-t-chest-triceps-2-9wcf014"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-tabata-cardio"
+                      "workoutId": "9-week-control-freak-tabata-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-3-tabata-cardio-2-9wcf015"
                     }
                   ]
                 },
@@ -167,14 +122,74 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-shoulders"
+                      "workoutId": "9-week-control-freak-dct-t-shoulders",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-4-dct-t-shoulders-2-9wcf016"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-total-body-tone"
+                      "workoutId": "9-week-control-freak-total-body-tone",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-5-total-body-tone-2-9wcf017"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-dct-t-back-biceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-1-dct-t-back-biceps-4-9wcf018"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-dct-t-chest-triceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-1-week-3-workout-2-dct-t-chest-triceps-9wcf019"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-tabata-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-1-week-3-workout-3-tabata-cardio-9wcf020"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-dct-t-shoulders",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-1-week-3-workout-4-dct-t-shoulders-9wcf021"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-total-body-tone",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-1-week-3-workout-5-total-body-tone-9wcf022"
                     }
                   ]
                 },
@@ -197,35 +212,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-tabata-cardio"
+                      "workoutId": "9-week-control-freak-tabata-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=workout-1-tabata-cardio-9wcf095"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-shoulders"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "rest"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-dct-t-biceps-triceps"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-total-body-tone"
+                      "workoutId": "9-week-control-freak-dct-t-shoulders",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-2-dct-t-shoulders-9wcf096"
                     }
                   ]
                 },
@@ -239,7 +235,31 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-back-chest"
+                      "workoutId": "9-week-control-freak-dct-t-biceps-triceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=dwcf-workout-3-dct-t-biceps-triceps-9wcf097"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-total-body-tone",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-4-total-body-tone-9wcf098"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-dct-t-back-chest",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-workout-5-dct-t-back-chest-9wcf099"
                     }
                   ]
                 }
@@ -250,35 +270,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-tabata-cardio"
+                      "workoutId": "9-week-control-freak-tabata-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-2-week-2-workout-1-tabata-cardio-9wcf100"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-shoulders"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "rest"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-dct-t-biceps-triceps"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-total-body-tone"
+                      "workoutId": "9-week-control-freak-dct-t-shoulders",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-2-week-2-workout-2-dct-t-shoulders-9wcf101"
                     }
                   ]
                 },
@@ -292,7 +293,31 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-back-chest"
+                      "workoutId": "9-week-control-freak-dct-t-biceps-triceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-2-week-2-workout-3-dct-t-biceps-triceps-9wcf102"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-total-body-tone",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-2-week-2-workout-4-total-body-tone-9wcf103"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-dct-t-back-chest",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-2-week-2-workout-5-dct-t-back-chest-9wcf104"
                     }
                   ]
                 }
@@ -303,35 +328,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-tabata-cardio"
+                      "workoutId": "9-week-control-freak-tabata-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-2-week-3-workout-1-tabata-cardio-9wcf105"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-shoulders"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "rest"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-dct-t-biceps-triceps"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-total-body-tone"
+                      "workoutId": "9-week-control-freak-dct-t-shoulders",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-2-week-3-workout-2-dct-t-shoulders-9wcf106"
                     }
                   ]
                 },
@@ -345,7 +351,31 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-back-chest"
+                      "workoutId": "9-week-control-freak-dct-t-biceps-triceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-2-week-3-workout-3-dct-t-biceps-triceps-9wcf107"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-total-body-tone",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-2-week-3-workout-4-total-body-tone-9wcf108"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-dct-t-back-chest",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-2-week-3-workout-5-dct-t-back-chest-9wcf109"
                     }
                   ]
                 }
@@ -361,67 +391,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-back-legs"
+                      "workoutId": "9-week-control-freak-dct-t-back-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-1workout-1-dct-t-back-legs-9wcf112"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-tabata-cardio"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "rest"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-total-body-tone"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-dct-t-chest-triceps"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-dct-t-shoulders-biceps"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "rest"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "days": [
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-dct-t-back-legs"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "9-week-control-freak-tabata-cardio"
+                      "workoutId": "9-week-control-freak-tabata-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-1-workout-2-tabata-cardio-9wcf113"
                     }
                   ]
                 },
@@ -435,21 +414,24 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-total-body-tone"
+                      "workoutId": "9-week-control-freak-total-body-tone",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-1-workout-3-total-body-tone-9wcf114"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-chest-triceps"
+                      "workoutId": "9-week-control-freak-dct-t-chest-triceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-1-workout-4-dct-t-chest-triceps-9wcf115"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-shoulders-biceps"
+                      "workoutId": "9-week-control-freak-dct-t-shoulders-biceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-1-workout-5-dct-t-shoulders-biceps-9wcf116"
                     }
                   ]
                 },
@@ -467,14 +449,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-back-legs"
+                      "workoutId": "9-week-control-freak-dct-t-back-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-2-workout-1-dct-t-back-legs-9wcf122"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-tabata-cardio"
+                      "workoutId": "9-week-control-freak-tabata-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-2-workout-2-tabata-cardio-9wcf123"
                     }
                   ]
                 },
@@ -488,21 +472,82 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-total-body-tone"
+                      "workoutId": "9-week-control-freak-total-body-tone",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-2-workout-3-total-body-tone-9wcf124"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-chest-triceps"
+                      "workoutId": "9-week-control-freak-dct-t-chest-triceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-2-workout-4-dct-t-chest-triceps-9wcf125"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "9-week-control-freak-dct-t-shoulders-biceps"
+                      "workoutId": "9-week-control-freak-dct-t-shoulders-biceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-2-workout-5-dct-t-shoulders-biceps-9wcf126"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-dct-t-back-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-3-workout-1-dct-t-back-legs-9wcf132"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-tabata-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-3-workout-2-tabata-cardio-9wcf133"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-total-body-tone",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-3-workout-3-total-body-tone-9wcf134"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-dct-t-chest-triceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-3-workout-4-dct-t-chest-triceps-9wcf135"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "9-week-control-freak-dct-t-shoulders-biceps",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/9-week-control-freak?slug=9wcf-phase-3-week-3-workout-5-dct-t-shoulders-biceps-9wcf136"
                     }
                   ]
                 },

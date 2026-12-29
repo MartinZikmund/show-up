@@ -1,6 +1,6 @@
 {
   "id": "liift4",
-  "revision": 2,
+  "revision": 3,
   "name": "LIIFT4",
   "family": "LIIFT4",
   "publisher": "BODi",
@@ -29,35 +29,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-chest-triceps-liift-50-50"
+                      "workoutId": "liift4-chest-triceps-liift-50-50",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-1-chest-triceps-liift-50-50-li4b1001"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-back-biceps-circuit"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "rest"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "liift4-shoulders-liift-intervals"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "liift4-legs-liift-50-50"
+                      "workoutId": "liift4-back-biceps-circuit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-2-back-biceps-circuit-li4b1002"
                     }
                   ]
                 },
@@ -71,46 +52,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "rest"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "days": [
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "liift4-chest-triceps-circuit"
+                      "workoutId": "liift4-shoulders-liift-intervals",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-3-shoulders-liift-intervals-li4b1003"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-back-biceps-liift-50-50"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "rest"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "liift4-shoulders-liift-intervals"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "liift4-legs-hiit"
+                      "workoutId": "liift4-legs-liift-50-50",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-4-legs-liift-50-50-2-li4b1004"
                     }
                   ]
                 },
@@ -135,35 +86,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-chest-triceps-liift-50-50"
+                      "workoutId": "liift4-chest-triceps-circuit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-1-chest-triceps-circuit-li4b1007"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-back-biceps-circuit"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "rest"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "liift4-shoulders-liift-intervals"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "liift4-legs-liift-50-50"
+                      "workoutId": "liift4-back-biceps-liift-50-50",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-2-back-biceps-liift-50-50-li4b1008"
                     }
                   ]
                 },
@@ -177,46 +109,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "rest"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "days": [
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "liift4-chest-triceps-circuit"
+                      "workoutId": "liift4-shoulders-liift-intervals",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-3-shoulders-liift-intervals-2-li4b1009"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-back-biceps-liift-50-50"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "rest"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "liift4-shoulders-liift-intervals"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "liift4-legs-hiit"
+                      "workoutId": "liift4-legs-hiit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-4-legs-hiit-li4b1010ep"
                     }
                   ]
                 },
@@ -241,14 +143,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-chest-triceps-liift-50-50"
+                      "workoutId": "liift4-chest-triceps-liift-50-50",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-1-chest-triceps-liift-50-50-2-li4b1011"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-back-biceps-circuit"
+                      "workoutId": "liift4-back-biceps-circuit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-2-back-biceps-circuit-2-li4b1012"
                     }
                   ]
                 },
@@ -262,14 +166,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-shoulders-liift-intervals"
+                      "workoutId": "liift4-shoulders-liift-intervals",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-3-shoulders-liift-intervals-3-li4b1013"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-legs-liift-50-50"
+                      "workoutId": "liift4-legs-liift-50-50",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-4-legs-liift-50-50-3-li4b1014ep"
                     }
                   ]
                 },
@@ -294,14 +200,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-chest-triceps-circuit"
+                      "workoutId": "liift4-chest-triceps-circuit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-1-chest-triceps-circuit-2-li4b1015"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-back-biceps-liift-50-50"
+                      "workoutId": "liift4-back-biceps-liift-50-50",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-2-back-biceps-liift-50-50-2-li4b1016"
                     }
                   ]
                 },
@@ -315,14 +223,130 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-shoulders-liift-intervals"
+                      "workoutId": "liift4-shoulders-liift-intervals",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-3-shoulders-liift-intervals-4-li4b1017"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-legs-hiit"
+                      "workoutId": "liift4-legs-hiit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-4-legs-hiit-2-li4b1018ep"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "liift4-chest-triceps-liift-50-50",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-1-chest-triceps-liift-50-50-3-li4b1019"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "liift4-back-biceps-circuit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-2-back-biceps-circuit-3-li4b1020"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "liift4-shoulders-liift-intervals",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-3-shoulders-liift-intervals-5-li4b1021"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "liift4-legs-liift-50-50",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=day-4-legs-liift-50-50-4-li4b1022ep"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "liift4-chest-triceps-circuit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=week-6-day-1-chest-triceps-circuit-li4b1023"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "liift4-back-biceps-liift-50-50",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=week-6-day-2-back-biceps-liift-50-50-li4b1024"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "liift4-shoulders-liift-intervals",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=week-6-day-3-shoulders-liift-intervals-li4b1025"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "liift4-legs-hiit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=week-6-day-4-legs-hiit-li4b1026ep"
                     }
                   ]
                 },
@@ -352,14 +376,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-chest-back-circuit"
+                      "workoutId": "liift4-chest-back-circuit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=week-7-day-1-chest-back-circuit-li4b1027"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-legs-liift-50-50"
+                      "workoutId": "liift4-legs-liift-50-50",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=week-7-day-2-legs-liift-50-50-li4b1028"
                     }
                   ]
                 },
@@ -373,14 +399,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-shoulders-arms-circuit"
+                      "workoutId": "liift4-shoulders-arms-circuit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=week-7-day-3-shoulders-arms-circuit-li4b1029"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-full-body-hiit"
+                      "workoutId": "liift4-full-body-hiit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=week-7-day-4-full-body-hiit-li4b1030ep"
                     }
                   ]
                 },
@@ -405,14 +433,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-chest-back-circuit"
+                      "workoutId": "liift4-chest-back-circuit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=week-8-day-1-chest-back-circuit-li4b1031"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-legs-liift-50-50"
+                      "workoutId": "liift4-legs-liift-50-50",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=week-8-day-2-legs-liift-50-50-li4b1032"
                     }
                   ]
                 },
@@ -426,14 +456,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-shoulders-arms-circuit"
+                      "workoutId": "liift4-shoulders-arms-circuit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=week-8-day-3-shoulders-arms-circuit-li4b1033"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "liift4-full-body-hiit"
+                      "workoutId": "liift4-full-body-hiit",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/liift4?slug=week-8-day-4-full-body-hiit-li4b1034"
                     }
                   ]
                 },

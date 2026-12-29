@@ -1,6 +1,6 @@
 {
   "id": "80-day-obsession",
-  "revision": 2,
+  "revision": 3,
   "name": "80 Day Obsession",
   "family": "80 Day Obsession",
   "publisher": "BODi",
@@ -33,42 +33,48 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-total-body-core"
+                      "workoutId": "80-day-obsession-total-body-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-1-total-body-core-2-8do001b001"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-booty"
+                      "workoutId": "80-day-obsession-booty",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-2-booty-2-8do001b002"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-core"
+                      "workoutId": "80-day-obsession-cardio-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-3-cardio-core-8do001b003"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-aaa"
+                      "workoutId": "80-day-obsession-aaa",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-4-aaa-8do001b004"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-legs"
+                      "workoutId": "80-day-obsession-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-5-legs-2-8do001b005"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-flow"
+                      "workoutId": "80-day-obsession-cardio-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-6-cardio-flow-2-8do001b006b"
                     }
                   ]
                 },
@@ -86,42 +92,48 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-total-body-core"
+                      "workoutId": "80-day-obsession-total-body-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-8-total-body-core-8do001b008"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-booty"
+                      "workoutId": "80-day-obsession-booty",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-9-booty-8do001b009"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-core"
+                      "workoutId": "80-day-obsession-cardio-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-10-cardio-core-8do001b010"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-aaa"
+                      "workoutId": "80-day-obsession-aaa",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-11-aaa-8do001b011"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-legs"
+                      "workoutId": "80-day-obsession-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-12-legs-8do001b012"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-flow"
+                      "workoutId": "80-day-obsession-cardio-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-13-cardio-flow-2-8do001b013b"
                     }
                   ]
                 },
@@ -139,42 +151,48 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-total-body-core"
+                      "workoutId": "80-day-obsession-total-body-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-15-total-body-core-8do001b015"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-booty"
+                      "workoutId": "80-day-obsession-booty",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-16-booty-8do001b016"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-core"
+                      "workoutId": "80-day-obsession-cardio-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-17-cardio-core-8do001b017"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-aaa"
+                      "workoutId": "80-day-obsession-aaa",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-18-aaa-8do001b018"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-legs"
+                      "workoutId": "80-day-obsession-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-19-legs-8do001b019"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-flow"
+                      "workoutId": "80-day-obsession-cardio-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-20-cardio-flow-2-8do001b020b"
                     }
                   ]
                 },
@@ -192,42 +210,48 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-total-body-core"
+                      "workoutId": "80-day-obsession-total-body-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-21-total-body-core-8do001b021"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-booty"
+                      "workoutId": "80-day-obsession-booty",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-22-booty-8do001b022"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-core"
+                      "workoutId": "80-day-obsession-cardio-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-23-cardio-core-8do001b023"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-aaa"
+                      "workoutId": "80-day-obsession-aaa",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-24-aaa-8do001b024"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-legs"
+                      "workoutId": "80-day-obsession-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-25-legs-8do001b025"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-flow"
+                      "workoutId": "80-day-obsession-cardio-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-26-cardio-flow-2-8do001b026b"
                     }
                   ]
                 },
@@ -250,95 +274,48 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-booty"
+                      "workoutId": "80-day-obsession-booty",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-27-booty-8do001b027"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-core"
+                      "workoutId": "80-day-obsession-cardio-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-28-cardio-core-8do001b028"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-total-body-core"
+                      "workoutId": "80-day-obsession-total-body-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-29-total-body-core-8do001b029"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-legs"
+                      "workoutId": "80-day-obsession-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-30-legs-8do001b030"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-aaa"
+                      "workoutId": "80-day-obsession-aaa",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-31-aaa-8do001b031"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-flow"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "rest"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "days": [
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "80-day-obsession-booty"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "80-day-obsession-cardio-core"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "80-day-obsession-total-body-core"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "80-day-obsession-legs"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "80-day-obsession-aaa"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "80-day-obsession-cardio-flow"
+                      "workoutId": "80-day-obsession-cardio-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-32-cardio-flow-2-8do001b032b"
                     }
                   ]
                 },
@@ -356,42 +333,48 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-booty"
+                      "workoutId": "80-day-obsession-booty",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-33-booty-8do001b033"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-core"
+                      "workoutId": "80-day-obsession-cardio-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-34-cardio-core-8do001b034"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-total-body-core"
+                      "workoutId": "80-day-obsession-total-body-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-35-total-body-core-8do001b035"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-legs"
+                      "workoutId": "80-day-obsession-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-36-legs-8do001b036"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-aaa"
+                      "workoutId": "80-day-obsession-aaa",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-37-aaa-8do001b037"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-flow"
+                      "workoutId": "80-day-obsession-cardio-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-38-cardio-flow-2-8do001b038b"
                     }
                   ]
                 },
@@ -409,42 +392,107 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-booty"
+                      "workoutId": "80-day-obsession-booty",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-39-booty-8do001b039"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-core"
+                      "workoutId": "80-day-obsession-cardio-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-40-cardio-core-8do001b040"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-total-body-core"
+                      "workoutId": "80-day-obsession-total-body-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-41-total-body-core-8do001b041"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-legs"
+                      "workoutId": "80-day-obsession-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-42-legs-8do001b042"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-aaa"
+                      "workoutId": "80-day-obsession-aaa",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-43-aaa-8do001b043"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-flow"
+                      "workoutId": "80-day-obsession-cardio-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-44-cardio-flow-2-8do001b044b"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "80-day-obsession-booty",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-45-booty-8do001b045"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "80-day-obsession-cardio-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-46-cardio-core-8do001b046"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "80-day-obsession-total-body-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-47-total-body-core-8do001b047"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "80-day-obsession-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-48-legs-8do001b048"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "80-day-obsession-aaa",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-49-aaa-8do001b049"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "80-day-obsession-cardio-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-50-cardio-flow-2-8do001b050b"
                     }
                   ]
                 },
@@ -467,95 +515,48 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-aaa"
+                      "workoutId": "80-day-obsession-aaa",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-51-aaa-8do001b051"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-flow"
+                      "workoutId": "80-day-obsession-cardio-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-52-cardio-flow-8do001b052"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-legs"
+                      "workoutId": "80-day-obsession-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-53-legs-8do001b053"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-total-body-core"
+                      "workoutId": "80-day-obsession-total-body-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-54-total-body-core-8do001b054"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-core"
+                      "workoutId": "80-day-obsession-cardio-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-55-cardio-core-8do001b055"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-booty"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "rest"
-                    }
-                  ]
-                }
-              ]
-            },
-            {
-              "days": [
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "80-day-obsession-aaa"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "80-day-obsession-cardio-flow"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "80-day-obsession-legs"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "80-day-obsession-total-body-core"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "80-day-obsession-cardio-core"
-                    }
-                  ]
-                },
-                {
-                  "sessions": [
-                    {
-                      "workoutId": "80-day-obsession-booty"
+                      "workoutId": "80-day-obsession-booty",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-56-booty-2-8do001b056b"
                     }
                   ]
                 },
@@ -573,42 +574,48 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-aaa"
+                      "workoutId": "80-day-obsession-aaa",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-57-aaa-8do001b057"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-flow"
+                      "workoutId": "80-day-obsession-cardio-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-58-cardio-flow-8do001b058"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-legs"
+                      "workoutId": "80-day-obsession-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-59-legs-8do001b059"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-total-body-core"
+                      "workoutId": "80-day-obsession-total-body-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-60-total-body-core-8do001b060"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-core"
+                      "workoutId": "80-day-obsession-cardio-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-61-cardio-core-8do001b061"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-booty"
+                      "workoutId": "80-day-obsession-booty",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-62-booty-2-8do001b062b"
                     }
                   ]
                 },
@@ -626,42 +633,107 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-aaa"
+                      "workoutId": "80-day-obsession-aaa",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-63-aaa-8do001b063"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-flow"
+                      "workoutId": "80-day-obsession-cardio-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-64-cardio-flow-8do001b064"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-legs"
+                      "workoutId": "80-day-obsession-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-65-legs-8do001b065"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-total-body-core"
+                      "workoutId": "80-day-obsession-total-body-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-66-total-body-core-8do001b066"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-core"
+                      "workoutId": "80-day-obsession-cardio-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-67-cardio-core-8do001b067"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-booty"
+                      "workoutId": "80-day-obsession-booty",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-68-booty-2-8do001b068b"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "80-day-obsession-aaa",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-69-aaa-8do001b069"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "80-day-obsession-cardio-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-70-cardio-flow-8do001b070"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "80-day-obsession-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-71-legs-8do001b071"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "80-day-obsession-total-body-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-72-total-body-core-8do001b072"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "80-day-obsession-cardio-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-73-cardio-core-8do001b073"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "80-day-obsession-booty",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-74-booty-2-8do001b074b"
                     }
                   ]
                 },
@@ -684,42 +756,48 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-aaa"
+                      "workoutId": "80-day-obsession-aaa",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-75-aaa-phase-1-8do001b075"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-flow"
+                      "workoutId": "80-day-obsession-cardio-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-76-cardio-flow-8do001b076"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-legs"
+                      "workoutId": "80-day-obsession-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-77-legs-phase-1-8do001b077"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-total-body-core"
+                      "workoutId": "80-day-obsession-total-body-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-78-total-body-core-phase-3-8do001b078"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-cardio-core"
+                      "workoutId": "80-day-obsession-cardio-core",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-79-cardio-core-phase-2-8do001b079"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "80-day-obsession-booty"
+                      "workoutId": "80-day-obsession-booty",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/80-day-obsession?slug=day-80-booty-phase-2-8do001b080"
                     }
                   ]
                 }

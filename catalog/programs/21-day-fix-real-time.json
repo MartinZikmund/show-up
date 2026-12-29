@@ -1,6 +1,6 @@
 {
   "id": "21-day-fix-real-time",
-  "revision": 2,
+  "revision": 3,
   "name": "21 Day Fix Real Time",
   "family": "21 Day Fix Real Time",
   "publisher": "BODi",
@@ -33,24 +33,28 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
+                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-1-total-body-cardio-fix-2-21drt001"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-lower-fix"
+                      "workoutId": "21-day-fix-real-time-lower-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-2-lower-fix-2-21drt002"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-upper-fix"
+                      "workoutId": "21-day-fix-real-time-upper-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-3-upper-fix-2-21drt003"
                     },
                     {
                       "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-3-bonus-10-minute-fix-for-abs-2-21drt004",
                       "optional": true
                     }
                   ]
@@ -58,17 +62,20 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-pilates-fix"
+                      "workoutId": "21-day-fix-real-time-pilates-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-4-pilates-fix-2-21drt005"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-cardio-fix"
+                      "workoutId": "21-day-fix-real-time-cardio-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-5-cardio-fix-2-21drt006"
                     },
                     {
                       "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-5-bonus-10-minute-fix-for-abs-2-21drt007",
                       "optional": true
                     }
                   ]
@@ -76,14 +83,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-dirty-30"
+                      "workoutId": "21-day-fix-real-time-dirty-30",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-6-dirty-30-2-21drt008"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-yoga-fix"
+                      "workoutId": "21-day-fix-real-time-yoga-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-7-yoga-fix-2-21drt009"
                     }
                   ]
                 }
@@ -94,17 +103,20 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-cardio-fix"
+                      "workoutId": "21-day-fix-real-time-cardio-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-8-cardio-fix-2-21drt010"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-dirty-30"
+                      "workoutId": "21-day-fix-real-time-dirty-30",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-9-dirty-30-2-21drt011"
                     },
                     {
                       "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-9-bonus-10-minute-fix-for-abs-2-21drt012",
                       "optional": true
                     }
                   ]
@@ -112,24 +124,28 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-upper-fix"
+                      "workoutId": "21-day-fix-real-time-upper-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-10-upper-fix-2-21drt013"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-yoga-fix"
+                      "workoutId": "21-day-fix-real-time-yoga-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-11-yoga-fix-2-21drt014"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-lower-fix"
+                      "workoutId": "21-day-fix-real-time-lower-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-12-lower-fix-2-21drt015"
                     },
                     {
                       "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-12-bonus-10-minute-fix-for-abs-2-21drt016",
                       "optional": true
                     }
                   ]
@@ -137,14 +153,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
+                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-13-total-body-cardio-fix-2-21drt017"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-pilates-fix"
+                      "workoutId": "21-day-fix-real-time-pilates-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-14-pilates-fix-2-21drt018"
                     }
                   ]
                 }
@@ -155,49 +173,56 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-lower-fix"
+                      "workoutId": "21-day-fix-real-time-lower-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-15-lower-fix-2-21drt019"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
+                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-16-total-body-cardio-fix-2-21drt021"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-upper-fix"
+                      "workoutId": "21-day-fix-real-time-upper-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-17-upper-fix-2-21drt023"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-pilates-fix"
+                      "workoutId": "21-day-fix-real-time-pilates-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-18-pilates-fix-2-21drt025"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-cardio-fix"
+                      "workoutId": "21-day-fix-real-time-cardio-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-19-cardio-fix-2-21drt027"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-dirty-30"
+                      "workoutId": "21-day-fix-real-time-dirty-30",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-20-dirty-30-2-21drt029"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-yoga-fix"
+                      "workoutId": "21-day-fix-real-time-yoga-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-21-yoga-fix-2-21drt031"
                     }
                   ]
                 }
@@ -219,24 +244,28 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
+                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-1-total-body-cardio-fix-2-21drt001"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-lower-fix"
+                      "workoutId": "21-day-fix-real-time-lower-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-2-lower-fix-2-21drt002"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-upper-fix"
+                      "workoutId": "21-day-fix-real-time-upper-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-3-upper-fix-2-21drt003"
                     },
                     {
                       "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-3-bonus-10-minute-fix-for-abs-2-21drt004",
                       "optional": true
                     }
                   ]
@@ -244,17 +273,20 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-pilates-fix"
+                      "workoutId": "21-day-fix-real-time-pilates-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-4-pilates-fix-2-21drt005"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-cardio-fix"
+                      "workoutId": "21-day-fix-real-time-cardio-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-5-cardio-fix-2-21drt006"
                     },
                     {
                       "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-5-bonus-10-minute-fix-for-abs-2-21drt007",
                       "optional": true
                     }
                   ]
@@ -262,14 +294,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-dirty-30"
+                      "workoutId": "21-day-fix-real-time-dirty-30",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-6-dirty-30-2-21drt008"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-yoga-fix"
+                      "workoutId": "21-day-fix-real-time-yoga-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-7-yoga-fix-2-21drt009"
                     }
                   ]
                 }
@@ -280,17 +314,20 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-cardio-fix"
+                      "workoutId": "21-day-fix-real-time-cardio-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-8-cardio-fix-2-21drt010"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-dirty-30"
+                      "workoutId": "21-day-fix-real-time-dirty-30",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-9-dirty-30-2-21drt011"
                     },
                     {
                       "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-9-bonus-10-minute-fix-for-abs-2-21drt012",
                       "optional": true
                     }
                   ]
@@ -298,24 +335,28 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-upper-fix"
+                      "workoutId": "21-day-fix-real-time-upper-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-10-upper-fix-2-21drt013"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-yoga-fix"
+                      "workoutId": "21-day-fix-real-time-yoga-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-11-yoga-fix-2-21drt014"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-lower-fix"
+                      "workoutId": "21-day-fix-real-time-lower-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-12-lower-fix-2-21drt015"
                     },
                     {
                       "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-12-bonus-10-minute-fix-for-abs-2-21drt016",
                       "optional": true
                     }
                   ]
@@ -323,14 +364,16 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
+                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-13-total-body-cardio-fix-2-21drt017"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-pilates-fix"
+                      "workoutId": "21-day-fix-real-time-pilates-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-14-pilates-fix-2-21drt018"
                     }
                   ]
                 }
@@ -341,7 +384,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-lower-fix"
+                      "workoutId": "21-day-fix-real-time-lower-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-15-lower-fix-2-21drt019"
                     },
                     {
                       "workoutId": "21-day-fix-real-time-pilates-fix"
@@ -351,17 +395,20 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
+                      "workoutId": "21-day-fix-real-time-total-body-cardio-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-16-total-body-cardio-fix-2-21drt021"
                     },
                     {
-                      "workoutId": "21-day-fix-real-time-10-minute-fix-abs"
+                      "workoutId": "21-day-fix-real-time-10-minute-fix-abs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-16-bonus-10-minute-fix-for-abs-2-21drt022"
                     }
                   ]
                 },
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-upper-fix"
+                      "workoutId": "21-day-fix-real-time-upper-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-17-upper-fix-2-21drt023"
                     },
                     {
                       "workoutId": "21-day-fix-real-time-cardio-fix"
@@ -371,7 +418,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-pilates-fix"
+                      "workoutId": "21-day-fix-real-time-pilates-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-18-pilates-fix-2-21drt025"
                     },
                     {
                       "workoutId": "21-day-fix-real-time-total-body-cardio-fix"
@@ -381,7 +429,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-cardio-fix"
+                      "workoutId": "21-day-fix-real-time-cardio-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-19-cardio-fix-2-21drt027"
                     },
                     {
                       "workoutId": "21-day-fix-real-time-upper-fix"
@@ -391,7 +440,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-dirty-30"
+                      "workoutId": "21-day-fix-real-time-dirty-30",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-20-dirty-30-2-21drt029"
                     },
                     {
                       "workoutId": "21-day-fix-real-time-lower-fix"
@@ -401,7 +451,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "21-day-fix-real-time-yoga-fix"
+                      "workoutId": "21-day-fix-real-time-yoga-fix",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/21-day-fix-real-time?slug=day-21-yoga-fix-2-21drt031"
                     }
                   ]
                 }

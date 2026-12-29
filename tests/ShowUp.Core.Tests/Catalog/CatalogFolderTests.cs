@@ -102,6 +102,41 @@ public class CatalogFolderTests
     }
 
     [TestMethod]
+    public void BodiSessions_AllOfferAStream_ExceptTheKnownGaps()
+    {
+        // BODi has no video for this one, and doesn't say which day's video the Doubles track repeats.
+        string[] noVideo = ["p90x3-fit-test"];
+        var catalog = LoadCatalog(FindCatalogDir());
+
+        var missing =
+            from program in catalog.Programs
+            where program.Publisher == "BODi"
+            from track in program.Tracks
+            where (program.Id, track.Id) != ("21-day-fix-real-time", "doubles")
+            from session in track.Days.SelectMany(d => d.Sessions)
+            let workout = catalog.WorkoutsById[session.WorkoutId]
+            where workout.Kind != WorkoutKind.Rest && !noVideo.Contains(workout.Id) && session.StreamUrlOr(workout) is null
+            select $"{program.Id}/{track.Id}: {workout.Id}";
+
+        missing.Distinct().Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public void SessionStreamUrls_AreUniqueWithinATrackAndOnTheProgramsOwnPage()
+    {
+        foreach (var program in LoadCatalog(FindCatalogDir()).Programs)
+        {
+            foreach (var track in program.Tracks)
+            {
+                var urls = track.Days.SelectMany(d => d.Sessions).Select(s => s.StreamUrl).OfType<string>().ToList();
+
+                urls.Should().OnlyHaveUniqueItems($"{program.Id}/{track.Id} links a session only when each day has its own video");
+                urls.Should().OnlyContain(u => u.StartsWith(program.Links!.Official + "?slug="), program.Id);
+            }
+        }
+    }
+
+    [TestMethod]
     public void EveryHero_PassesHeroImagePolicy()
     {
         LoadCatalog(FindCatalogDir()).Programs.Should().OnlyContain(p => p.HeroImage != null && HeroImagePolicy.IsAllowed(p.HeroImage, null));

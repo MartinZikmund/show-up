@@ -128,4 +128,35 @@ A workout's optional `streamUrl` is that exact workout on the publisher's own ch
 
 Each of the 200 URLs is a `youtube.com/watch?v=` address with no playlist or tracking parameters. Every video answered YouTube's oEmbed endpoint with HTTP 200, author "Caroline Girvan" and a title equal to the playlist entry it was taken from. Warm-up videos in the playlists are not scheduled workouts and are not linked.
 
-Not linked, and why: BODi programs (the app is a single-page site; there are no public per-workout URLs, only the program pages above), Hal Higdon and the NHS plans (no video per day), the two community challenges. Left empty rather than guessed.
+BODi, added 2026-12-29. The links are the ones BODi's own Share button gives, `<program page>?slug=<workout>`, read from the program pages while signed in as a member. Each was matched by workout name, and in the second table by week and day as well. "No Music" and mirrored versions are not used.
+
+| Program | Workouts linked | Notes |
+|---|---|---|
+| Insanity | 11 of 11 | |
+| Insanity MAX:30 | 14 of 14 | |
+| Insanity: The Asylum Vol. 1, Vol. 2 | 8 of 8, 9 of 9 | Vol. 1 Fit Test is BODi's "Sports Performance Assessment" ("this is your fit test") |
+| Insanity Unhinged | 45 of 46 | No video of the Fit Test is listed |
+| Shaun Week | 7 of 7 | |
+| Focus T25 | 11 of 11 | |
+| P90X, P90X2 | 12 of 12, 12 of 12 | |
+| P90X3 | 20 of 21 | No video of the Fit Test is listed |
+| 21 Day Fix, 21 Day Fix Extreme | 10 of 10, 7 of 7 | |
+| Body Beast | 14 of 14 | |
+| Core De Force | 16 of 16 | The Hybrid track's borrowed workouts open on the Core De Force page too |
+| Hip Hop Abs | 4 of 4 | |
+| 10 Rounds (boxing) | 18 of 18 | |
+| 80 Day Obsession (Day 7 and Day 14 recovery) | 2 of 2 | |
+
+These programs film the same workout anew each week, so the link sits on the session (`streamUrl` in the program file):
+
+| Program | Sessions linked | Matched on |
+|---|---|---|
+| LIIFT4 | 32 of 32 | "Week N Day N" and the name |
+| 80 Day Obsession | 78 of 78 | "Day N" and the name |
+| 9 Week Control Freak | 45 of 45 | Phase, week, workout number and the name. The Control Track videos, not the "Off the Wall" ones |
+| 10 Rounds (lifting) | 12 of 12 | The order on BODi's week-by-week page |
+| 21 Day Fix Real Time | 51 of 56 | "Day N" and the name. The second workout on Doubles days 15 and 17-20 is not linked: BODi doesn't say which day's video to repeat |
+
+Links that were opened one by one landed on the right workout; the rest come from the same page data. Without a membership BODi shows its home page instead, as it does for the program links above.
+
+Not linked, and why: Hal Higdon and the NHS plans (no video per day), the two community challenges. Left empty rather than guessed.
