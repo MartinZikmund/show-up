@@ -1,0 +1,706 @@
+{
+  "id": "22-minute-hard-corps",
+  "revision": 1,
+  "name": "22 Minute Hard Corps",
+  "family": "22 Minute Hard Corps",
+  "publisher": "BODi",
+  "links": {
+    "official": "https://www.bodi.com/app/us/en/programs/22-minute-hard-corps"
+  },
+  "description": "Tony Horton's eight-week boot camp: 22-minute cardio and resistance workouts, six days a week, with an optional core finisher. The Hell Week challenge doubles up for seven days.",
+  "heroImage": "Assets/heroes/22-minute-hard-corps.jpg",
+  "accentColor": "#A51C20",
+  "verification": "official",
+  "sources": [
+    {
+      "url": "https://cdn.sanity.io/files/eonsdgcj/production/521c934e6b26e85d68d6084fe8356c9296bda898.pdf",
+      "confirms": "Official 8-week calendar from the program materials on BODi, with optional core workouts, Special Ops alternatives and the Hell Week option"
+    },
+    {
+      "url": "https://cdn.sanity.io/files/eonsdgcj/production/a7a2e6fbba35267e8c04ba87ef94cc108c320ae8.pdf",
+      "confirms": "Official Hell Week challenge card, days 1-7"
+    }
+  ],
+  "verifiedOn": "2026-12-29",
+  "tracks": [
+    {
+      "id": "main",
+      "name": "8 Weeks",
+      "phases": [
+        {
+          "name": "8 Weeks",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-pt-fit-test"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-1"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-1",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-1"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-1"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-1",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-1"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-2"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-1",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-1"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-2"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-2",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-core"
+                      ]
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-1",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-1"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-1",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-core"
+                      ]
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-1",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-2"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-2"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-1",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-1"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-1",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-1"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-2"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-1",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-2"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-1",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-core"
+                      ]
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-1",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-2"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-3"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-2"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-1",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-1"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-3"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-1",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-2",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-resistance"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-1",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-cardio"
+                      ]
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-1",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-pt-fit-test"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-2"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-2",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-cardio"
+                      ]
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-3"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-3"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-2",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-resistance"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-2",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-core"
+                      ]
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-1"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-2",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-core"
+                      ]
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-3"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-1"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-2",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-resistance"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-2",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-cardio"
+                      ]
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-3"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-1"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-1",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-resistance"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-3",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-cardio"
+                      ]
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-3"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-3",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-core"
+                      ]
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-3",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-resistance"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-3"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-2"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-2",
+                      "alternates": [
+                        "22-minute-hard-corps-special-ops-core"
+                      ]
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-3"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-3"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-pt-fit-test"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "hell-week",
+      "name": "Hell Week",
+      "phases": [
+        {
+          "name": "Hell Week",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-1"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-2"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-1"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-1"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-3"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-1"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-3"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-2"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-3"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-2"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-3"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-3"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-resistance-1"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-3"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-cardio-1"
+                    },
+                    {
+                      "workoutId": "22-minute-hard-corps-core-2"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

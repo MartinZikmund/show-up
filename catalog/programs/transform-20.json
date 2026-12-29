@@ -1,0 +1,398 @@
+{
+  "id": "transform-20",
+  "revision": 1,
+  "name": "Transform :20",
+  "family": "Transform :20",
+  "publisher": "BODi",
+  "links": {
+    "official": "https://www.bodi.com/app/us/en/programs/transform-20"
+  },
+  "description": "Shaun T's six weeks of 20-minute workouts with a step, six days a week. Each has three one-minute Transformers: count your reps and watch the numbers climb.",
+  "heroImage": "Assets/heroes/transform-20.jpg",
+  "accentColor": "#C4D600",
+  "verification": "official",
+  "sources": [
+    {
+      "url": "https://cdn.sanity.io/files/eonsdgcj/production/cdf42caa8f28336a5b7032ec329d78afc2923a3f.pdf",
+      "confirms": "Official Hybrid Wall Calendar/Tracker from the program materials on BODi: days 1-42 and the Transformer moves to count in each workout. The bonus workouts with weights name no day and are not encoded"
+    }
+  ],
+  "verifiedOn": "2026-12-29",
+  "tracks": [
+    {
+      "id": "main",
+      "name": "6 Weeks",
+      "phases": [
+        {
+          "name": "Commit",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-burn",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-1-burn-tf201000"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-faster",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-1-faster-tf201001"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-stronger",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-1-stronger-tf201002"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-powerful",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-1-powerful-tf201003"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-cut",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-1-cut-tf201004"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-balanced",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-1-balanced-tf201005"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-burn",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-2-burn-tf201006"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-faster",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-2-faster-tf201007"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-stronger",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-2-stronger-tf201008"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-powerful",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-2-powerful-tf201009"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-cut",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-2-cut-tf201010"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-balanced",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-2-balanced-tf201011"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Climb",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-burn",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-3-burn-tf201012"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-faster",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-3-faster-tf201013"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-stronger",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-3-stronger-tf201014"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-powerful",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-3-powerful-tf201015"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-cut",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-3-cut-tf201016"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-balanced",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-3-balanced-tf201017"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-burn",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-4-burn-tf201018"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-faster",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-4-faster-tf201019"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-stronger",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-4-stronger-tf201020"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-powerful",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-4-powerful-tf201021"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-cut",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-4-cut-tf201022"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-balanced",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-4-balanced-tf201023"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Conquer",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-burn",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-5-burn-tf201024"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-faster",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-5-faster-tf201025"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-stronger",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-5-stronger-tf201026"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-powerful",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-5-powerful-tf201027"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-cut",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-5-cut-tf201028"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-balanced",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-5-balanced-tf201029"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-burn",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-6-burn-tf201030"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-faster",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-6-faster-tf201031"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-stronger",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-6-stronger-tf201032"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-powerful",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-6-powerful-tf201033"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-cut-shaun-a-thon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-6-cut-shaun-a-thon-tf201034"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "transform-20-balanced",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/transform-20?slug=week-6-balanced-tf201035"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

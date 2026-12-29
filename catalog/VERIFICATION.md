@@ -33,6 +33,12 @@ Adversarial pass on 2026-11-21 (Hal Higdon and Caroline Girvan programs added an
 | higdon-intermediate-10k | main (56) | official | [Hal Higdon Intermediate 10K](https://www.halhigdon.com/training-programs/10k-training/intermediate-10k/) | Miles table, all 8 weeks. Monday is a run in this plan |
 | higdon-novice-1-half-marathon | main (84) | official | [Hal Higdon Novice 1 Half Marathon](https://www.halhigdon.com/training-programs/half-marathon-training/novice-1-half-marathon/) | Miles table, all 12 weeks. "N mi run or cross" is the run with cross-training as alternate; "Rest or easy run" is rest with the easy run as alternate |
 | higdon-novice-1-marathon | main (126) | official | [Hal Higdon Novice 1 Marathon](https://www.halhigdon.com/training-programs/marathon-training/novice-1-marathon/) | Miles table, all 18 weeks. Saturday cells are bare numbers (long run in miles); Sunday is "Cross" |
+| piyo | classic, strength, p90x3-hybrid, t25-hybrid (56 each) | official | [Calendar PDF](https://cdn.sanity.io/files/eonsdgcj/production/429893785e89b0743ab4713097c4e9254803d870.pdf), [P90X3 hybrid PDF](https://cdn.sanity.io/files/eonsdgcj/production/894100a10bee207b4dbe8ef03fb863453e617a68.pdf), [T25 hybrid PDF](https://cdn.sanity.io/files/eonsdgcj/production/2039d49d9fe433a14b3704661c8309593f184ef3.pdf) | Verified 2026-12-29, every cell compared with the PDF text. All four match. "Core or Hardcore on the Floor" and the like are the first option with the other as alternate |
+| shift-shop | main (28), hybrid (21) | official | [Calendar PDF](https://cdn.sanity.io/files/eonsdgcj/production/4e4db2ff926e829fb4685aec34686148db8d56fb.pdf), [Hybrid PDF](https://cdn.sanity.io/files/eonsdgcj/production/9b0b7e4818b4c8a44a3eeb7587e39a1f8a1f7d6d.pdf) | Verified 2026-12-29, every cell compared with the PDF text. Both match. The main track starts with the prep week. The maintenance week ("any speed", "any strength") is not encoded. "Speed :50" and "Strength :50" are BODi's Super Speed :50 and Super Strength :50 |
+| 22-minute-hard-corps | main (56), hell-week (7) | official | [Calendar PDF](https://cdn.sanity.io/files/eonsdgcj/production/521c934e6b26e85d68d6084fe8356c9296bda898.pdf), [Hell Week PDF](https://cdn.sanity.io/files/eonsdgcj/production/a7a2e6fbba35267e8c04ba87ef94cc108c320ae8.pdf) | Verified 2026-12-29, every cell compared with the PDF text. Both match. Starred core workouts are `optional: true`; "or Special Ops" is an alternate. The PT Fit Test sits on the two Sundays it is printed on |
+| 4-weeks-for-every-body | main (28) | official | [Calendar PDF](https://cdn.sanity.io/files/eonsdgcj/production/9bfa730e0deb243ad6ff67a8e1a4f9f903c45a07.pdf) | Verified 2026-12-29, every cell compared with the PDF text. Matches |
+| transform-20 | main (42) | official | [Hybrid Wall Calendar/Tracker PDF](https://cdn.sanity.io/files/eonsdgcj/production/cdf42caa8f28336a5b7032ec329d78afc2923a3f.pdf) | Verified 2026-12-29, every cell compared with the PDF text. Days 1-42 match (Day 0 is photos only). Bonus workouts with weights (Built Stronger, Rip 'N Cut) name no day and are not encoded |
+| morning-meltdown-100 | 100-day (100), 100-day-doubles (100), 60-day-doubles (60) | official | [Wall calendar PDF](https://cdn.sanity.io/files/eonsdgcj/production/30a4d33c730d6fccd66b3c5c57d49e6be761ba7b.pdf), [100 days with doubles PDF](https://cdn.sanity.io/files/eonsdgcj/production/a5a560ede645cf8e96392d293b269cab457968a3.pdf), [60 days with doubles PDF](https://cdn.sanity.io/files/eonsdgcj/production/5250f37c8452ba64d752acf63b90aab06d538927.pdf) | Verified 2026-12-29, every cell compared with the PDF text. The two doubles calendars match. The wall calendar prints numbers only; the names are those of the numbered videos |
 | epic-heat | main (70) | official | [EPIC Heat guide, p. 39](https://carolinegirvan.com/epic-heat-program.pdf) | All 10 weeks. Cell text read by position from the PDF (week labels sit under each row). Thursday "Rest day / active rest day" is rest with an active rest alternate. 30 minutes each, per the guide cover |
 | epic-i | main (70) | official | [EPIC program guide, p. 25](https://carolinegirvan.com/epic-program.pdf) | All 10 weeks, Monday to Sunday. Source typo "ISOMETIRC", "DYMANIC" fixed in workout names |
 | epic-iii | main (70) | official | [EPIC III guide, p. 41](https://carolinegirvan.com/epic3guide.pdf) | All 10 weeks. Thursday "Active / rest day" is rest with an active rest alternate |
@@ -40,7 +46,7 @@ Adversarial pass on 2026-11-21 (Hal Higdon and Caroline Girvan programs added an
 
 ## Durations (workout lengths)
 
-Added 2026-12-11 for #88. Official source, or two independent sources that agree; everything else stays empty. 180 of 270 non-rest workouts had none; coverage was 126 of 294 after that pass. Since 2026-12-24 the EPIC lengths are in too, and since 2026-12-29 the BODi ones: 77 of 564 workouts have none, rest and the running and squat sessions among them.
+Added 2026-12-11 for #88. Official source, or two independent sources that agree; everything else stays empty. 180 of 270 non-rest workouts had none; coverage was 126 of 294 after that pass. Since 2026-12-24 the EPIC lengths are in too, and since 2026-12-29 the BODi ones: 79 of 630 workouts have none, rest and the running and squat sessions among them.
 
 | Workouts | Minutes | Level | Sources |
 |---|---|---|---|
@@ -52,10 +58,11 @@ Added 2026-12-11 for #88. Official source, or two independent sources that agree
 | Insanity Cardio Power & Resistance, Max Interval Plyo | 40, 55 | community | [Healthline](https://www.healthline.com/health/insanity-workout), [Sorey](https://soreyfitness.com/fitness/insanity-calendar-schedule), SquatWolf |
 | T25 Gamma: 4 workouts (added 2026-12-29) | 25 | official | The 25 minutes the program states; the videos run 28 to 31 with intro and cool-down |
 | Core De Force Deluxe: Agility Strength, Agility Power, MMA Kick Butt (added 2026-12-29) | 37, 27, 38 | official | The length of the video on BODi's program page |
+| PiYo, Shift Shop, 22 Minute Hard Corps, 4 Weeks for Every Body, Transform :20, Morning Meltdown 100: 64 workouts (added 2026-12-29) | 10-66 | official | The length of the video on BODi's program page; the median where the videos change but stay within 5 minutes. Shift Shop's names count the work only: Speed :25 runs 30 minutes with its warm-up and cool-down |
 | BODi: 137 workouts that had no length (added 2026-12-29) | 13-94 | official | The length of the video on the program's own BODi page (needs a membership), rounded to the nearest minute, read from the same video each workout links to. Where the video changes from week to week and the lengths are at most 5 minutes apart, the median |
 | Insanity Cardio Abs, Cardio Recovery, Fit Test, Plyometric Cardio Circuit (corrected 2026-12-29) | 18, 34, 27, 43 | official | The same BODi pages. They replace 20, 40, 30 and 40 from earlier reference data |
 
-Left empty on purpose: eight workouts whose weekly videos are more than 5 minutes apart (10 Rounds Lift Lower and Upper Body, 9 Week Control Freak Total Body Tone, and 80 Day Obsession AAA, Booty, Cardio Core, Cardio Flow and Legs), the Unhinged Fit Test (no video), and squat challenge sets (not workouts with a length).
+Left empty on purpose: nine workouts whose weekly videos are more than 5 minutes apart (Transform :20 Balanced, 10 Rounds Lift Lower and Upper Body, 9 Week Control Freak Total Body Tone, and 80 Day Obsession AAA, Booty, Cardio Core, Cardio Flow and Legs), the Unhinged and 22 Minute Hard Corps fit tests (no video), and squat challenge sets (not workouts with a length).
 
 Where a program states a length, that one stays even if the video runs a few minutes longer with its intro and cool-down: 25 for T25, 30 for P90X3, MAX:30 and 21 Day Fix.
 
@@ -72,6 +79,7 @@ Verified on 2026-11-21 against the official program materials on BODi (`/app/pro
 | insanity-asylum-fit-test | 9 moves, reps (Agility Heisman ... Agility Bear Crawl; "Pull-ups/Push-ups" is one row, as printed) | [ASY_Worksheet.pdf](https://cdn.sanity.io/files/eonsdgcj/production/db0240ba7e65de064b72a68c87e021ad3b7ed6f8.pdf) p. 17, [fitness guide](https://cdn.sanity.io/files/eonsdgcj/production/5a06a17beb16dd99df1145539f5d9ecd2c27898f.pdf) | "Mark down the number of reps you can do for each exercise", Day 1/15/30 |
 | insanity-asylum-2-championship-fit-test | Number of Sudden Death Rotations (count) | [A2_Worksheets.pdf](https://cdn.sanity.io/files/eonsdgcj/production/3e4f1a465807b4c6239bdc3438581b1e19466b8f.pdf) p. 2 | 3-minute Sudden Death OT after Championship each week; "record the number of rounds you complete" |
 | insanity-unhinged-fit-test | 6 moves: Hand Release Push Ups, Halo Reverse Lunges, Burpee, Single-Leg V-Ups (reps); Renegade Row and Thrusters (weight + reps each) | [Unhinged Fit Test PDF](https://cdn.sanity.io/files/eonsdgcj/production/2397ad92b72c378f92b6947b84115c10f22f807f.pdf) | Taken at the start, the end of each phase and the end. The calendar has no Fit Test day, so the workout is not scheduled: log it as a bonus workout and it joins the results table |
+| transform-20: burn, faster, stronger, powerful, cut, balanced, cut-shaun-a-thon | The three Transformers of each workout (nine for the Shaun-A-Thon), reps | [Hybrid Wall Calendar/Tracker](https://cdn.sanity.io/files/eonsdgcj/production/cdf42caa8f28336a5b7032ec329d78afc2923a3f.pdf) | Added 2026-12-29. One-minute moves. Printed abbreviations written out: "OBL" is Oblique, "HAND REL" is Hand Release |
 
 Not researched yet: Focus T25, P90X3, 21 Day Fix.
 
@@ -120,6 +128,12 @@ For BODi programs the program page is both the official page and where it stream
 | shaun-week | BODi | official | <https://www.bodi.com/app/us/en/programs/shaun-week> | BODi answers 200 for any slug, so the page title was checked to name the program |
 | squat-challenge-30 | Unknown (public challenge) | none | none | No identifiable owner of the challenge, so no links |
 | t25 | BODi | official | <https://www.bodi.com/app/us/en/programs/focus-t25> | BODi answers 200 for any slug, so the page title was checked to name the program |
+| piyo | BODi | official | <https://www.bodi.com/app/us/en/programs/piyo> | Added 2026-12-29. BODi answers 200 for any slug, so the page title was checked to name the program |
+| shift-shop | BODi | official | <https://www.bodi.com/app/us/en/programs/shift-shop> | Added 2026-12-29. BODi answers 200 for any slug, so the page title was checked to name the program |
+| 22-minute-hard-corps | BODi | official | <https://www.bodi.com/app/us/en/programs/22-minute-hard-corps> | Added 2026-12-29. BODi answers 200 for any slug, so the page title was checked to name the program |
+| 4-weeks-for-every-body | BODi | official | <https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body> | Added 2026-12-29. BODi answers 200 for any slug, so the page title was checked to name the program |
+| transform-20 | BODi | official | <https://www.bodi.com/app/us/en/programs/transform-20> | Added 2026-12-29. BODi answers 200 for any slug, so the page title was checked to name the program |
+| morning-meltdown-100 | BODi | official | <https://www.bodi.com/app/us/en/programs/morning-meltdown-100> | Added 2026-12-29. BODi answers 200 for any slug, so the page title was checked to name the program |
 
 ### Workout links
 
@@ -143,15 +157,18 @@ BODi, added 2026-12-29. The links are the ones BODi's own Share button gives, `<
 | Insanity: The Asylum Vol. 1, Vol. 2 | 8 of 8, 9 of 9 | Vol. 1 Fit Test is BODi's "Sports Performance Assessment" ("this is your fit test") |
 | Insanity Unhinged | 45 of 46 | No video of the Fit Test is listed |
 | Shaun Week | 7 of 7 | |
-| Focus T25 | 11 of 11 | |
+| Focus T25 | 15 of 15 | |
 | P90X, P90X2 | 12 of 12, 12 of 12 | |
 | P90X3 | 20 of 21 | No video of the Fit Test is listed |
 | 21 Day Fix, 21 Day Fix Extreme | 10 of 10, 7 of 7 | |
 | Body Beast | 14 of 14 | |
-| Core De Force | 16 of 16 | The Hybrid track's borrowed workouts open on the Core De Force page too |
+| Core De Force | 19 of 19 | The Hybrid track's borrowed workouts open on the Core De Force page too |
 | Hip Hop Abs | 4 of 4 | |
 | 10 Rounds (boxing) | 18 of 18 | |
 | 80 Day Obsession (Day 7 and Day 14 recovery) | 2 of 2 | |
+| PiYo | 12 of 12 | |
+| Shift Shop | 20 of 20 | The Hybrid track's five borrowed workouts open on the Shift Shop page too |
+| 22 Minute Hard Corps | 11 of 12 | No video of the PT Fit Test is listed |
 
 These programs film the same workout anew each week, so the link sits on the session (`streamUrl` in the program file):
 
@@ -161,6 +178,9 @@ These programs film the same workout anew each week, so the link sits on the ses
 | 80 Day Obsession | 78 of 78 | "Day N" and the name |
 | 9 Week Control Freak | 45 of 45 | Phase, week, workout number and the name. The Control Track videos, not the "Off the Wall" ones |
 | 10 Rounds (lifting) | 12 of 12 | The order on BODi's week-by-week page |
+| 4 Weeks for Every Body | 16 of 16 | Week, day and the name |
+| Transform :20 | 36 of 36 | "Week N" and the name |
+| Morning Meltdown 100 | 100 of 100 | "Workout N" and the name |
 | 21 Day Fix Real Time | 51 of 56 | "Day N" and the name. The second workout on Doubles days 15 and 17-20 is not linked: BODi doesn't say which day's video to repeat |
 
 Links that were opened one by one landed on the right workout; the rest come from the same page data. Without a membership BODi shows its home page instead, as it does for the program links above.

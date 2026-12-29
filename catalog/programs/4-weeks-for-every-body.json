@@ -1,0 +1,262 @@
+{
+  "id": "4-weeks-for-every-body",
+  "revision": 1,
+  "name": "4 Weeks for Every Body",
+  "family": "4 Weeks for Every Body",
+  "publisher": "BODi",
+  "links": {
+    "official": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body"
+  },
+  "description": "Autumn Calabrese's month without any impact on the joints: four workouts of about 30 minutes a week, three with weights and one cardio, with new videos every week.",
+  "heroImage": "Assets/heroes/4-weeks-for-every-body.jpg",
+  "accentColor": "#7F9471",
+  "verification": "official",
+  "sources": [
+    {
+      "url": "https://cdn.sanity.io/files/eonsdgcj/production/9bfa730e0deb243ad6ff67a8e1a4f9f903c45a07.pdf",
+      "confirms": "Official 4-week calendar from the program materials on BODi, day by day"
+    }
+  ],
+  "verifiedOn": "2026-12-29",
+  "tracks": [
+    {
+      "id": "main",
+      "name": "4 Weeks",
+      "phases": [
+        {
+          "name": "4 Weeks",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-pull",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-1-pull-4we0005"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-2-legs-4we0006"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-push",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-3-push-4we0007"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-4-cardio-4we0008"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-pull",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-1-pull-2-4we0009"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-2-legs-2-4we0010"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-push",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-3-push-2-4we0011"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-4-cardio-2-4we0012"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-1-legs-4we0013"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-push",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-2-push-week-3-4we0014"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-3-cardio-week-3-4we0015"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-pull",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-4-pull-week-3-4we0016"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-legs",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-1-legs-week-4-4we0018"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-push",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-2-push-week-4-4we0019"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-3-cardioweek-4-4we0020"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "4-weeks-for-every-body-pull",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body?slug=4web-day-4-pull-week-4-4we0021"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
