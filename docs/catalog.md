@@ -17,7 +17,7 @@ These are ours, not the source's:
 - **10 Rounds** has two rest days after each five-workout week; the official calendar only says "rest two days a week".
 - **Couch to 5K** is our weekday layout of the NHS plan: Run, Rest, Run, Rest, Run, Rest, Rest.
 - **P90X2** uses the official minimum phase lengths.
-- **80 Day Obsession** has ten Sundays the calendar leaves unnumbered (after Day 20), so its 80 numbered days run over 90 calendar days. Workout lengths change weekly, so only the recovery workouts carry one.
+- **80 Day Obsession** has ten Sundays the calendar leaves unnumbered (after Day 20), so its 80 numbered days run over 90 calendar days. Most workout lengths change by more than five minutes from week to week, so those workouts carry none.
 - **21 Day Fix Real Time** encodes the calendar's "Bonus" 10-minute ab workouts as optional sessions.
 - **Ab Maximizer** and **Hybrid** are extra tracks on Insanity MAX:30 and Core De Force. Where the calendar says to do Ab Attack:10 if you lack a workout, that is an alternate.
 - **Hal Higdon** plans use the miles tables. His "rest or run/walk", "run or cross" and "rest or easy run" days are the first option with the other as an alternate. Cross-training days are a generic "Cross-training" workout.

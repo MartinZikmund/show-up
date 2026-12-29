@@ -122,6 +122,38 @@ public class CatalogFolderTests
     }
 
     [TestMethod]
+    public void BodiWorkouts_AllHaveALength_ExceptWhereTheVideosDifferTooMuch()
+    {
+        // The video changes from week to week, and the lengths are more than five minutes apart.
+        string[] varies =
+        [
+            "10-rounds-lift-lower-body", "10-rounds-lift-upper-body", "9-week-control-freak-total-body-tone", "80-day-obsession-aaa",
+            "80-day-obsession-booty", "80-day-obsession-cardio-core", "80-day-obsession-cardio-flow", "80-day-obsession-legs",
+        ];
+        var catalog = LoadCatalog(FindCatalogDir());
+
+        var missing =
+            from program in catalog.Programs
+            where program.Publisher == "BODi"
+            from session in program.Tracks.SelectMany(t => t.Days).SelectMany(d => d.Sessions)
+            let workout = catalog.WorkoutsById[session.WorkoutId]
+            where workout.Kind != WorkoutKind.Rest && workout.DurationMinutes is null
+            select workout.Id;
+
+        missing.Distinct().Should().BeEquivalentTo(varies);
+    }
+
+    [TestMethod]
+    [DataRow("insanity-cardio-abs", 18)]
+    [DataRow("insanity-cardio-recovery", 34)]
+    [DataRow("insanity-fit-test", 27)]
+    [DataRow("insanity-plyometric-cardio-circuit", 43)]
+    public void OlderInsanityLengths_MatchTheVideo(string workoutId, int minutes)
+    {
+        LoadCatalog(FindCatalogDir()).WorkoutsById[workoutId].DurationMinutes.Should().Be(minutes);
+    }
+
+    [TestMethod]
     public void SessionStreamUrls_AreUniqueWithinATrackAndOnTheProgramsOwnPage()
     {
         foreach (var program in LoadCatalog(FindCatalogDir()).Programs)
