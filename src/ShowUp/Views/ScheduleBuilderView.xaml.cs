@@ -1,5 +1,5 @@
 using Microsoft.UI.Xaml.Media;
-using ShowUp.Controls;
+using ShowUp.Core.Catalog;
 using ShowUp.Core.Navigation;
 using ShowUp.Core.ViewModels;
 
@@ -14,7 +14,7 @@ public sealed partial class ScheduleBuilderView : ScheduleBuilderViewBase
 
     public static Visibility Shows(string? text) => string.IsNullOrEmpty(text) ? Visibility.Collapsed : Visibility.Visible;
 
-    public static Brush BrushOf(string hex) => new SolidColorBrush(ProgramHero.ParseColor(hex));
+    public static Brush BrushOf(string hex) => new SolidColorBrush(ProgramPalette.Parse(hex));
 
     private void WideWeeks_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {

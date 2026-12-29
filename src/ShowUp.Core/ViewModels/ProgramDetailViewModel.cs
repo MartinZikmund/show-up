@@ -123,6 +123,13 @@ public partial class ProgramDetailViewModel : ViewModelBase
     [ObservableProperty]
     public partial string TrackSummary { get; private set; } = "";
 
+    /// <summary>The selected track, day by day, for the cover's calendar.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<ProgramDayKind> DayKinds { get; private set; } = [];
+
+    [ObservableProperty]
+    public partial string AverageText { get; private set; } = "";
+
     /// <summary>"Custom · v2" for the user's own programs.</summary>
     [ObservableProperty]
     public partial string VersionText { get; private set; } = "";
@@ -138,7 +145,12 @@ public partial class ProgramDetailViewModel : ViewModelBase
     /// <summary>A custom program after a lapse: visible, but read-only until Pro is back.</summary>
     public bool ShowCustomLockedHint => IsCustom && !CanEditCustom;
 
-    public string FamilyText => IsCustom ? _localizer["CustomProgramFamily"] : Program?.Family ?? "";
+    /// <summary>The publisher, shown above the name on the cover.</summary>
+    public string CoverCaption => IsCustom ? _localizer["CustomProgramFamily"] : Program?.Publisher ?? "";
+
+    public int IntensityLevel => (int)(Program?.Intensity ?? 0);
+
+    public string IntensityText => Program?.Intensity is { } intensity ? _localizer[$"Intensity{intensity}"] : "";
 
     public bool ShowContent => Program is not null;
 
@@ -249,7 +261,9 @@ public partial class ProgramDetailViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsCommunityVerified));
             OnPropertyChanged(nameof(IsCustom));
             OnPropertyChanged(nameof(ShowCustomLockedHint));
-            OnPropertyChanged(nameof(FamilyText));
+            OnPropertyChanged(nameof(CoverCaption));
+            OnPropertyChanged(nameof(IntensityLevel));
+            OnPropertyChanged(nameof(IntensityText));
             OnPropertyChanged(nameof(VerificationGlyph));
             OnPropertyChanged(nameof(VerificationText));
             OnPropertyChanged(nameof(VerificationTooltip));
@@ -467,6 +481,11 @@ public partial class ProgramDetailViewModel : ViewModelBase
         StartCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(MinStartDate));
         WeekPreviews = value is null ? [] : BuildWeeks(value);
+        var days = value is null ? [] : _catalog.GetTrackDays(value);
+        DayKinds = ProgramFacts.DayKinds(days, _workouts);
+        AverageText = value is null ? ""
+            : ProgramFacts.AverageMinutes(days, _workouts) is { } minutes ? _localizer["ProgramAverageFormat", minutes].Value
+            : _localizer["ProgramLengthVaries"].Value;
         TrackSummary = value is null
             ? ""
             : _localizer["ProgramCardSummaryFormat", _localizer.Format("ProgramDays", _catalog.GetTrackDays(value).Count), _localizer.Format("ProgramWeeks", WeekPreviews.Count)].Value;

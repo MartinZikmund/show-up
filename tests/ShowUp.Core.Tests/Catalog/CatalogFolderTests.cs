@@ -59,17 +59,13 @@ public class CatalogFolderTests
     }
 
     [TestMethod]
-    public void EveryProgram_HasABundledHeroThatExists()
-    {
-        var catalogDir = FindCatalogDir();
-        var catalog = LoadCatalog(catalogDir);
+    public void EveryProgram_HasAnIntensity() =>
+        LoadCatalog(FindCatalogDir()).Programs.Should().OnlyContain(p => p.Intensity != null);
 
-        foreach (var program in catalog.Programs)
-        {
-            program.HeroImage.Should().Be($"Assets/heroes/{program.Id}.jpg", $"{program.Id} needs hero art");
-            File.Exists(Path.Combine(catalogDir, "heroes", $"{program.Id}.jpg")).Should().BeTrue($"catalog/heroes/{program.Id}.jpg must exist");
-        }
-    }
+    // The tile shows the publisher right above the name.
+    [TestMethod]
+    public void NoProgramName_RepeatsThePublisher() =>
+        LoadCatalog(FindCatalogDir()).Programs.Should().OnlyContain(p => !p.Name.Contains(p.Publisher!));
 
     [TestMethod]
     public void EveryProgram_NamesItsPublisher()
@@ -207,38 +203,13 @@ public class CatalogFolderTests
         }
     }
 
-    [TestMethod]
-    public void EveryHero_PassesHeroImagePolicy()
-    {
-        LoadCatalog(FindCatalogDir()).Programs.Should().OnlyContain(p => p.HeroImage != null && HeroImagePolicy.IsAllowed(p.HeroImage, null));
-    }
-
-    [TestMethod]
-    public void EveryHero_IsAJpegOfAtMost150KB_AndBelongsToAProgram()
-    {
-        var catalogDir = FindCatalogDir();
-        var ids = LoadCatalog(catalogDir).Programs.Select(p => p.Id).ToHashSet();
-        var heroes = Directory.Exists(Path.Combine(catalogDir, "heroes")) ? Directory.GetFiles(Path.Combine(catalogDir, "heroes")) : [];
-
-        heroes.Should().NotBeEmpty();
-        foreach (var hero in heroes)
-        {
-            ids.Should().Contain(Path.GetFileNameWithoutExtension(hero), "a hero without a program is dead weight in every package");
-            Path.GetExtension(hero).Should().Be(".jpg");
-            new FileInfo(hero).Length.Should().BeLessThanOrEqualTo(150 * 1024, Path.GetFileName(hero));
-
-            // JPEG files start with FF D8 FF.
-            File.ReadAllBytes(hero).Take(3).Should().Equal((byte)0xFF, (byte)0xD8, (byte)0xFF);
-        }
-    }
-
-    private static WorkoutCatalog LoadCatalog(string catalogDir) =>
+    internal static WorkoutCatalog LoadCatalog(string catalogDir) =>
         CatalogParser.Parse(
             1,
             File.ReadAllText(Path.Combine(catalogDir, "workouts.json")),
             Directory.GetFiles(Path.Combine(catalogDir, "programs"), "*.json").Select(File.ReadAllText));
 
-    private static string FindCatalogDir()
+    internal static string FindCatalogDir()
     {
         for (DirectoryInfo? dir = new(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
         {

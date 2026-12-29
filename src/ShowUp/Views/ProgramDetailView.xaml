@@ -49,14 +49,15 @@
                 <controls:ProgramHero
                     x:Name="Hero"
                     Grid.ColumnSpan="2"
-                    Height="200"
+                    Height="240"
                     VerticalAlignment="Top"
                     AccentColor="{x:Bind ViewModel.Program.AccentColor, Mode=OneWay, FallbackValue=''}"
                     AutomationProperties.AutomationId="ProgramDetailHero"
                     AutomationProperties.Name="{x:Bind ViewModel.Program.Name, Mode=OneWay}"
-                    Family="{x:Bind ViewModel.FamilyText, Mode=OneWay}"
-                    HeroImage="{x:Bind ViewModel.Program.HeroImage, Mode=OneWay}"
+                    Caption="{x:Bind ViewModel.CoverCaption, Mode=OneWay}"
+                    Days="{x:Bind ViewModel.DayKinds, Mode=OneWay}"
                     ProgramName="{x:Bind ViewModel.Program.Name, Mode=OneWay, FallbackValue=''}"
+                    ScheduleHeight="110"
                     TitleFontSize="40" />
 
                 <StackPanel
@@ -112,11 +113,20 @@
                         </ScrollViewer>
                     </StackPanel>
 
-                    <TextBlock
-                        AutomationProperties.AutomationId="ProgramTrackSummary"
-                        Foreground="{ThemeResource MutedTextBrush}"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind ViewModel.TrackSummary, Mode=OneWay}" />
+                    <StackPanel Spacing="4">
+                        <TextBlock AutomationProperties.AutomationId="ProgramTrackSummary" Text="{x:Bind ViewModel.TrackSummary, Mode=OneWay}" />
+                        <TextBlock
+                            AutomationProperties.AutomationId="ProgramAverageText"
+                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                            Text="{x:Bind ViewModel.AverageText, Mode=OneWay}" />
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <controls:IntensityBars
+                                VerticalAlignment="Center"
+                                BarBrush="{ThemeResource TextFillColorPrimaryBrush}"
+                                Level="{x:Bind ViewModel.IntensityLevel, Mode=OneWay}" />
+                            <TextBlock AutomationProperties.AutomationId="ProgramIntensityText" Text="{x:Bind ViewModel.IntensityText, Mode=OneWay}" />
+                        </StackPanel>
+                    </StackPanel>
 
                     <StackPanel Spacing="4">
                         <CalendarDatePicker

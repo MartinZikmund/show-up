@@ -16,8 +16,8 @@ public class CatalogLoaderTests
         local.Errors.Should().BeEmpty();
         local.Programs.Should().NotBeEmpty();
         local.Workouts.Select(w => w.Id).Should().BeEquivalentTo(local.LockedWorkoutIds);
-        // Every program ships bundled hero art, which a publish uploads under a content-hashed name.
-        local.Programs.Should().OnlyContain(p => p.Hero != null && File.Exists(p.Hero.FilePath) && p.Hero.PublicUrl.EndsWith(".jpg", StringComparison.Ordinal));
+        // Covers are drawn from the schedule, so there is no art to upload.
+        local.Programs.Should().OnlyContain(p => p.Hero == null);
     }
 
     [TestMethod]

@@ -1,6 +1,6 @@
 {
   "id": "piyo",
-  "revision": 1,
+  "revision": 2,
   "name": "PiYo",
   "family": "PiYo",
   "publisher": "BODi",
@@ -8,8 +8,9 @@
     "official": "https://www.bodi.com/app/us/en/programs/piyo"
   },
   "description": "Chalene Johnson's eight-week mix of Pilates and yoga moves at a cardio pace: low impact, six workouts a week. The strength schedule adds slides, and two hybrids mix in P90X3 or Focus T25.",
-  "heroImage": "Assets/heroes/piyo.jpg",
+  "heroImage": null,
   "accentColor": "#9B1B64",
+  "intensity": "moderate",
   "verification": "official",
   "sources": [
     {

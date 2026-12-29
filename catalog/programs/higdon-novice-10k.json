@@ -1,14 +1,15 @@
 {
-  "revision": 2,
-  "heroImage": "Assets/heroes/higdon-novice-10k.jpg",
+  "revision": 3,
+  "heroImage": null,
   "verifiedOn": "2026-12-11",
   "id": "higdon-novice-10k",
-  "name": "Hal Higdon Novice 10K",
+  "name": "Novice 10K",
   "family": "Hal Higdon",
   "publisher": "Hal Higdon",
   "links": { "official": "https://www.halhigdon.com/training-programs/10k-training/novice-10k/" },
   "description": "An eight-week plan for a first 10K, in miles: runs on Tuesday, Thursday and Sunday, cross-training on Wednesday and Saturday, and a 10K on the last Sunday.",
-  "accentColor": "#00897B",
+  "accentColor": "#3FB4EE",
+  "intensity": "moderate",
   "verification": "official",
   "sources": [
     {

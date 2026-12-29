@@ -4,7 +4,7 @@
   "title": "WorkoutProgram",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "revision", "name", "family", "publisher", "description", "heroImage", "accentColor", "verification", "sources", "verifiedOn", "tracks"],
+  "required": ["id", "revision", "name", "family", "publisher", "description", "heroImage", "accentColor", "intensity", "verification", "sources", "verifiedOn", "tracks"],
   "$defs": {
     "publisherUrl": {
       "type": "string",
@@ -30,6 +30,7 @@
     "description": { "type": "string" },
     "heroImage": { "type": ["string", "null"] },
     "accentColor": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+    "intensity": { "enum": ["easy", "moderate", "hard", "veryHard"] },
     "verification": { "enum": ["official", "community"] },
     "sources": {
       "type": "array",

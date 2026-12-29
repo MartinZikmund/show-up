@@ -1,13 +1,14 @@
 {
   "id": "10-rounds",
-  "revision": 3,
+  "revision": 4,
   "name": "10 Rounds",
   "family": "10 Rounds",
   "publisher": "BODi",
   "links": { "official": "https://www.bodi.com/app/us/en/programs/10-rounds" },
   "description": "Joel Freeman's six-week boxing program: three boxing workouts and two lifting workouts a week, built on ten three-minute rounds. Days are in order but you choose when to train and rest.",
-  "heroImage": "Assets/heroes/10-rounds.jpg",
-  "accentColor": "#E5202E",
+  "heroImage": null,
+  "accentColor": "#4FB0E6",
+  "intensity": "hard",
   "verification": "official",
   "sources": [
     {

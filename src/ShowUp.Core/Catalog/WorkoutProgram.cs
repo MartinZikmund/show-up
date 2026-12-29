@@ -58,7 +58,8 @@ public sealed partial record WorkoutProgram(
     IReadOnlyList<ProgramTrack> Tracks,
     IReadOnlyList<Workout>? Workouts = null,
     string? Publisher = null,
-    ProgramLinks? Links = null)
+    ProgramLinks? Links = null,
+    [property: JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)] ProgramIntensity? Intensity = null)
 {
     /// <summary>The user's own workouts, carried inline; only custom programs have them.</summary>
     [JsonIgnore]
