@@ -318,6 +318,7 @@ public partial class TodayViewModel : ViewModelBase
         {
             var workout = workouts.GetValueOrDefault(scheduled[i].WorkoutId);
             var kind = workout?.Kind ?? WorkoutKind.Mixed;
+            var streamUri = LinkRules.AsOpenable(scheduled[i].StreamUrlOr(workout));
             sessions.Add(new TodaySessionViewModel(
                 i,
                 workout?.Name ?? scheduled[i].WorkoutId,
@@ -332,8 +333,8 @@ public partial class TodayViewModel : ViewModelBase
             {
                 Program = card,
                 IsReadOnly = due.IsReadOnly,
-                StreamUri = LinkRules.AsOpenable(workout?.StreamUrl),
-                WatchCommand = LinkRules.AsOpenable(workout?.StreamUrl) is { } stream ? new AsyncRelayCommand(() => _launcher.LaunchUriAsync(stream)) : null,
+                StreamUri = streamUri,
+                WatchCommand = streamUri is not null ? new AsyncRelayCommand(() => _launcher.LaunchUriAsync(streamUri)) : null,
             });
         }
 
@@ -357,11 +358,11 @@ public partial class TodayViewModel : ViewModelBase
         card.MarkStrokes = MarkerAppearance.StrokesFor(status, autos);
     }
 
-    // Same sessions as before: flip IsDone in place so a card only animates what changed.
+    // Same sessions as before (and the same videos, which can differ from week to week): flip IsDone in place so a card only animates what changed.
     private static void UpdateSessions(TodayProgramViewModel card, List<TodaySessionViewModel> fresh)
     {
         var current = card.Sessions;
-        if (current.Count == fresh.Count && current.Zip(fresh).All(p => p.First.Name == p.Second.Name))
+        if (current.Count == fresh.Count && current.Zip(fresh).All(p => p.First.Name == p.Second.Name && p.First.StreamUri == p.Second.StreamUri))
         {
             foreach (var (old, update) in current.Zip(fresh))
             {

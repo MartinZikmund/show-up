@@ -121,7 +121,7 @@ public sealed class JournalService(
                 session.Optional,
                 dayNotes.FirstOrDefault(n => n.SessionIndex == s)?.Text ?? "",
                 workout is { HasMetrics: true } ? Sheet(workout, target, date, dayIndex + 1, entries) : null,
-                workout?.StreamUrl));
+                session.StreamUrlOr(workout)));
         }
 
         var bonuses = await enrollments.GetBonusWorkoutsAsync(date, date);

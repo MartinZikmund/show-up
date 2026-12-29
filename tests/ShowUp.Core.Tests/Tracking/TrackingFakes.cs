@@ -36,6 +36,16 @@ internal static class TestCatalog
             new DateOnly(2026, 1, 1),
             [new ProgramTrack("t", "Track", [new ProgramPhase("Phase", weeks)])]);
     }
+
+    /// <summary>The program with its own stream link on the first session of a day (first week only).</summary>
+    public static WorkoutProgram WithSessionStream(this WorkoutProgram program, int dayIndex, string url)
+    {
+        var track = program.Tracks[0];
+        var phase = track.Phases[0];
+        List<ScheduleDay> days = [.. phase.Weeks[0].Days];
+        days[dayIndex] = new ScheduleDay([days[dayIndex].Sessions[0] with { StreamUrl = url }, .. days[dayIndex].Sessions.Skip(1)]);
+        return program with { Tracks = [track with { Phases = [phase with { Weeks = [new ScheduleWeek(days), .. phase.Weeks.Skip(1)] }] }] };
+    }
 }
 
 internal sealed class FakeCatalogService(params WorkoutProgram[] programs) : ICatalogService

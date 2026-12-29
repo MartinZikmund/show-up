@@ -202,6 +202,11 @@ public static partial class CatalogValidator
                         errors.Add($"{where}, day {d + 1}: unknown workout '{id}'.");
                     }
                 }
+
+                if (session.StreamUrl is not null && LinkRules.Problem(session.StreamUrl) is { } problem)
+                {
+                    errors.Add($"{where}, day {d + 1}: streamUrl {problem}.");
+                }
             }
         }
     }
