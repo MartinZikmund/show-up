@@ -105,4 +105,4 @@ The output goes to `store/screenshots-windows/` so it never overwrites the WebAs
 - The greeting ("Good afternoon") follows the time of day the capture runs.
 - Phone `02-calendar` is the calendar's own scroller under the Today block; at 390 px the program title wraps to three lines.
   That is how the page lays out today, not something the script can fix.
-- The Programs shot shows the catalog's generated artwork, which carries program names; no publisher logos appear.
+- The Programs shot shows tiles drawn from the catalog, which carry program and publisher names; no publisher logos appear.
