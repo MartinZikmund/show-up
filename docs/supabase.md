@@ -8,7 +8,8 @@ catalog that anyone can read.
 
 ```
 supabase/
-  config.toml                         # local stack (supabase init, CLI v3)
+  config.toml                         # local stack, plus [remotes.production] for the hosted project
+  templates/code.html                 # the sign-in code email
   migrations/<timestamp>_initial.sql  # schema, RLS, grants, triggers
   migrations/<timestamp>_catalog_heroes_bucket.sql  # public Storage bucket for program hero images
   migrations/<timestamp>_completions_backfilled.sql  # completions.backfilled (storage v7)
@@ -231,8 +232,8 @@ delete from auth.users where id = (select auth.uid());
 A small client in `ShowUp.Core/Supabase/`, no community SDK: `HttpClient` plus `System.Text.Json` source
 generation, so it is trim and AOT safe. It only knows what the app needs.
 
-- `SupabaseOptions` is bound from `Supabase:Url` and `Supabase:PublishableKey` (`appsettings.json`, both
-  empty in the repo). Empty means `IsConfigured` is false: calls throw `SupabaseException` with kind
+- `SupabaseOptions` is bound from `Supabase:Url` and `Supabase:PublishableKey` (`appsettings.json`).
+  Empty means `IsConfigured` is false: calls throw `SupabaseException` with kind
   `NotConfigured` and the UI should hide every Supabase feature. Only the publishable key (`sb_publishable_...`)
   ever ships; it goes in the `apikey` header, never as a bearer token.
 - `ISupabaseAuth` is GoTrue email codes: `SendCodeAsync` (`POST /auth/v1/otp`, `create_user: true`),
@@ -280,49 +281,45 @@ A file or keychain entry that cannot be decrypted reads as "signed out", never a
 
 ## Going live
 
-Nothing in the repo touches a hosted project by itself. These are the steps you do once, by hand.
+The hosted project is `show-up` (ref `iezwetsdzdnryilftqhf`, Free plan, eu-west-1). Nothing in CI touches it except the
+catalog publish. The Free plan pauses a project after a week without activity.
 
-1. **Create the project** in the Supabase dashboard (Free plan is fine to start). Note the project ref
-   (20 lowercase letters, in the dashboard URL) and set the database password.
-2. **Link and push the schema.** CLI v3 is local by default, so hosted commands need `--remote` and an
-   explicit confirmation:
+| Step | State |
+|---|---|
+| Schema (all migrations up to `20261212160000`) | live since 2026-12-30 |
+| Auth settings: 6-digit code, valid 10 minutes, a new one after 30 s | live since 2026-12-30 |
+| `Supabase:Url` and the publishable key in `appsettings.json` | in the repo |
+| Custom SMTP and the code email | **to do** |
+| `SUPABASE_URL` / `SUPABASE_SECRET_KEY` and the first catalog publish | **to do** |
 
-   ```bash
-   npx supabase@3 login                      # or SUPABASE_ACCESS_TOKEN with a scoped token
-   npx supabase@3 link --project-ref <ref>
-   npx supabase@3 db push --remote --dry-run # lists the migrations it would apply
-   npx supabase@3 db push --remote           # asks for confirmation; --yes (or SUPABASE_YES) skips it
-   ```
+**Linking and migrations.** `npx supabase@3 login` once, then:
 
-   This applies every migration, including the `catalog-heroes` bucket. `db push` connects with the database
-   password (`--password` or `SUPABASE_DB_PASSWORD`), so the token's scope doesn't limit it.
-3. **Data API.** The migrations grant explicitly, so they work either way, but keep *Automatically expose new
-   tables* off (Dashboard, Integrations, Data API, Settings) to match `config.toml`. Then check that
-   `anon`/`authenticated` can read the catalog tables and nothing else.
-4. **Auth settings** (Authentication in the dashboard):
-   - Email provider on. Sign-in is a code: put `{{ .Token }}` in **both** the **Magic Link** template (returning
-     users) and the **Confirm signup** template (new users get that one while email confirmation is on); see
-     [accounts.md](./accounts.md). Verify in the dashboard, then by signing up a fresh address and checking the
-     mail shows a code, not just a link.
-   - Email OTP length 6 (the app's code field expects six digits) and a short *Email OTP expiration* (the
-     default is 1 hour; shorter is safer).
-   - **Custom SMTP.** The built-in sender only mails project team members and is limited to 2 messages an
-     hour, so real users never get a code. Add an SMTP provider (Authentication, Emails, SMTP Settings), then
-     raise the rate limits to match. Set this up before the first public build.
-5. **Keys for the app.** Put the project URL and the **publishable** key (`sb_publishable_...`) in
-   `appsettings.json` as `Supabase:Url` and `Supabase:PublishableKey` (or the build's configuration source).
-   The host of `Supabase:Url` must equal the host of the `SUPABASE_URL` secret: the app only loads hero images
-   from its own Supabase host, so a mismatch drops every remote hero.
-   Never the secret key. Empty values keep every Supabase feature hidden.
-6. **Keys for CI.** In GitHub, Settings, Environments, create `catalog`, set *Deployment branches* to `main` only (the
-   workflow also refuses to publish from any other branch), and add required reviewers if you want a
-   manual gate on every publish. Then add the secrets `SUPABASE_URL` and `SUPABASE_SECRET_KEY`
-   (`sb_secret_...`, from Settings, API Keys; create a dedicated one so it can be rotated alone). Without them
-   the publish workflow just prints a notice. Any CLI token CI ever needs must be a scoped access token
-   limited to this project, never a classic one.
-7. **First publish.** Run the *Catalog publish* workflow by hand with *dry run* ticked, read the plan, then run
-   it again without. Storage uploads are only exercised by the first publish that carries a hero image, so treat that one
-   as the real test of the bucket: check the image opens at its public URL. See [catalog-delivery.md](./catalog-delivery.md#publishing).
+```bash
+npx supabase@3 link --project-ref iezwetsdzdnryilftqhf
+npx supabase@3 db push --remote --dry-run # lists the migrations it would apply
+npx supabase@3 db push --remote           # asks for confirmation; --yes skips it
+```
+
+**Settings.** `[remotes.production]` in `config.toml` holds the values that differ from the local stack. Preview with
+`npx supabase@3 config diff`, apply with `npx supabase@3 config push`.
+
+**Email.** Until custom SMTP is set up, nobody outside the project's team gets a code: the built-in sender mails only
+team members, 2 messages an hour, and a Free project can't change the email text without its own SMTP server.
+
+1. Add the SMTP provider in the dashboard (Authentication, Emails, SMTP Settings). The password stays there, not in
+   `config.toml`.
+2. `npx supabase@3 config push` sends the code email (`supabase/templates/code.html`, for both the *Confirm signup* and
+   the *Magic Link* template). It is expected to be refused before step 1.
+3. Check the email rate limit (30 an hour after enabling SMTP) against the expected sign-ups.
+4. Sign in with a fresh address and with an existing one: both emails must show a code.
+
+**Catalog.** In GitHub, Settings, Environments, `catalog`: limit *Deployment branches* to `main` (the workflow also refuses
+any other branch) and add the secrets `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (`sb_secret_...`, from Settings, API Keys;
+a dedicated one, so it can be rotated alone). Then run *Catalog publish* with *dry run* ticked, read the plan, and run it
+again without. Without the secrets the workflow only prints a notice. See [catalog-delivery.md](./catalog-delivery.md#publishing).
+The host of `Supabase:Url` must equal the host of `SUPABASE_URL`: the app only loads hero images from its own Supabase host.
+
+Any CLI token CI ever needs must be a scoped access token limited to this project, never a classic one.
 
 The secret key maps to the `service_role` role and bypasses RLS; the grants still apply, which is why the
 catalog tables give it write access and the user tables give it none.

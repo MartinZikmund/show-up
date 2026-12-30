@@ -1451,7 +1451,7 @@
     <value>Vaše relace skončila. Přihlaste se znovu, aby synchronizace pokračovala.</value>
   </data>
   <data name="AccountSignedOutDescription" xml:space="preserve">
-    <value>Nepovinné. Přihlaste se e-mailem a připravte si synchronizaci mezi zařízeními.</value>
+    <value>Nepovinné. Přihlaste se e-mailem a váš postup se bude synchronizovat mezi zařízeními.</value>
   </data>
   <data name="AccountEmailLabel" xml:space="preserve">
     <value>E-mail</value>
