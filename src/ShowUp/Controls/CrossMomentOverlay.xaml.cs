@@ -180,7 +180,7 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
     private Task Open(CrossMomentInfo info)
     {
         _info = info;
-        _inkCrossed = info.InkJson is not null;
+        _inkCrossed = info.Inks is not null;
         _shown = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         var caption = _caption = CrossMomentCaption.Create(info, App.Current.Services.GetRequiredService<IStringLocalizer>());
@@ -209,7 +209,7 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
 
         Cross.AnimateChanges = false;
         Cross.Seed = info.Seed;
-        Cross.Inks = info.InkJson is { } ink ? [ink] : null;
+        Cross.Inks = info.Inks;
         Cross.Strokes = info.StrokesBefore;
 
         _previousFocus = XamlRoot is { } root ? FocusManager.GetFocusedElement(root) as UIElement : null;

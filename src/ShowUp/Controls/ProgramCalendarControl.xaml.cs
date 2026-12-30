@@ -20,6 +20,7 @@ public sealed partial class ProgramCalendarControl : UserControl
     private const double NarrowWidth = 640;
 
     private CalendarDayCell? _landingCell;
+    private int? _landingDay;
 
     public ProgramCalendarControl() => InitializeComponent();
 
@@ -103,6 +104,7 @@ public sealed partial class ProgramCalendarControl : UserControl
         _landingCell = AnimationsEnabled && TodayCell() is { } cell && IsOnScreen(cell) ? cell : null;
         if (_landingCell is not null)
         {
+            _landingDay = _landingCell.Day?.DayIndex;
             _landingCell.HoldsMarks = true;
         }
     }
@@ -115,7 +117,9 @@ public sealed partial class ProgramCalendarControl : UserControl
         }
 
         _landingCell = null;
-        if (cell.HasNewMarks && IsLoaded && IsOnScreen(cell))
+
+        // Another week can be on screen by now, and the cell show another day
+        if (cell.Day?.DayIndex == _landingDay && cell.HasNewMarks && IsLoaded && IsOnScreen(cell))
         {
             await InkFlight.PlayAsync(sender.CrossOnPhoto, cell, cell.InkColor, FlightLayer);
         }
@@ -184,6 +188,8 @@ public sealed partial class ProgramCalendarControl : UserControl
 
         switch (action)
         {
+            case CalendarCellAction.Cross when day.IsToday && CrossOnPhoto(viewModel, day):
+                break;
             case CalendarCellAction.Cross:
                 viewModel.CrossNextCommand.Execute(day);
                 break;
@@ -197,6 +203,29 @@ public sealed partial class ProgramCalendarControl : UserControl
                 viewModel.OpenDayCommand.Execute(day);
                 break;
         }
+    }
+
+    // Today is crossed on its photo, so it's the workout named there, and never twice at once
+    private bool CrossOnPhoto(ProgramCalendarViewModel viewModel, CalendarDayViewModel day)
+    {
+        if (Today?.Hero is not { } hero || hero.EnrollmentId != viewModel.EnrollmentId || hero.Program.DayNumber != day.DayNumber)
+        {
+            return false;
+        }
+
+        if (hero.CrossCommand.IsRunning)
+        {
+            Hero.StartBringIntoView();
+            return true;
+        }
+
+        if (!hero.CrossCommand.CanExecute(null))
+        {
+            return false;
+        }
+
+        hero.CrossCommand.Execute(null);
+        return true;
     }
 
     // Arrow keys, Home and End walk the days; the whole grid is one tab stop.

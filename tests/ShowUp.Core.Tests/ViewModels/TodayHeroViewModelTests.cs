@@ -238,6 +238,121 @@ public sealed class TodayHeroViewModelTests
     }
 
     [TestMethod]
+    public async Task Undo_RequiredCrossedBeforeOptional_TakesTheLatestByTime()
+    {
+        var hero = (await LoadAsync(_today, "abs?+run")).Hero!;
+        await hero.CrossCommand.ExecuteAsync(null);
+        _time.Advance(TimeSpan.FromMinutes(5));
+        await hero.CrossCommand.ExecuteAsync(null);
+
+        await hero.UndoCommand.ExecuteAsync(null);
+
+        hero.State.Should().Be(HeroState.Done, "the run is still crossed");
+        hero.OptionalText.Should().Be("TodayCrossOffFormat(Abs)");
+    }
+
+    [TestMethod]
+    public async Task Undo_ReadOnlyProgram_IsNotOffered()
+    {
+        var (viewModel, p, q) = await LoadTwoAsync();
+        await viewModel.Hero!.CrossCommand.ExecuteAsync(null);
+        viewModel.Hero.CanUndo.Should().BeTrue();
+
+        await _service!.SetPrimaryAsync(p);
+        await _service.SelectAsync(q);
+        _entitlements.SetPro(false);
+        await viewModel.RefreshAsync();
+
+        viewModel.Hero!.CanUndo.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task ResultText_SecondWorkoutStillOpen_IsEmpty()
+    {
+        _journal.Headlines = [Reps(0, "run", 14)];
+        var hero = (await LoadAsync(_today, "run+abs")).Hero!;
+
+        await hero.CrossCommand.ExecuteAsync(null);
+
+        hero.ResultText.Should().BeEmpty("it would read as the result of the workout named beside it");
+    }
+
+    [TestMethod]
+    public async Task Switch_TwoOpen_CrossesTheOtherOneFirst()
+    {
+        var hero = (await LoadAsync(_today, "run+abs")).Hero!;
+        hero.SwitchText.Should().Be("TodaySwitchFormat(Abs)");
+
+        hero.SwitchCommand.Execute(null);
+        hero.Title.Should().Be("Abs");
+        hero.SwitchText.Should().Be("TodaySwitchFormat(Run)");
+        await hero.CrossCommand.ExecuteAsync(null);
+
+        hero.State.Should().Be(HeroState.PartlyDone);
+        hero.Title.Should().Be("Run", "the abs are done");
+        hero.SwitchText.Should().BeEmpty();
+        hero.SwitchCommand.CanExecute(null).Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task Switch_ThenRefresh_KeepsTheChoice()
+    {
+        var viewModel = await LoadAsync(_today, "run+abs");
+        viewModel.Hero!.SwitchCommand.Execute(null);
+
+        await viewModel.RefreshAsync();
+
+        viewModel.Hero.Title.Should().Be("Abs");
+    }
+
+    [TestMethod]
+    public async Task Switch_NextDay_StartsWithTheFirstAgain()
+    {
+        var viewModel = await LoadAsync(_today, "run+abs", "run+abs");
+        viewModel.Hero!.SwitchCommand.Execute(null);
+
+        _time.Advance(TimeSpan.FromDays(1));
+        await viewModel.RefreshAsync();
+
+        viewModel.Hero.Title.Should().Be("Run");
+    }
+
+    [TestMethod]
+    public async Task Offers_OnlyTheWorkoutOnThePhoto()
+    {
+        var hero = (await LoadAsync(_today, "run+abs")).Hero!;
+        var run = Info(hero);
+
+        hero.Offers(run).Should().BeTrue();
+        hero.Offers(run with { SessionIndex = 1 }).Should().BeFalse();
+        hero.Offers(run with { EnrollmentId = Guid.NewGuid() }).Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task Offers_CrossedOnAnotherDevice_IsOver()
+    {
+        var viewModel = await LoadAsync(_today, "run+abs");
+        var run = Info(viewModel.Hero!);
+
+        await _repository.CrossSessionAsync(run.EnrollmentId, 0, 0, _today, null);
+        await viewModel.RefreshAsync();
+
+        viewModel.Hero!.Offers(run).Should().BeFalse("the ink would be lost: that workout has its cross");
+    }
+
+    [TestMethod]
+    public async Task Offers_AfterMidnight_IsOver()
+    {
+        var viewModel = await LoadAsync(_today, "run", "run");
+        var yesterday = Info(viewModel.Hero!);
+
+        _time.Advance(TimeSpan.FromDays(1));
+        await viewModel.RefreshAsync();
+
+        viewModel.Hero!.Offers(yesterday).Should().BeFalse("the photo shows the new day");
+    }
+
+    [TestMethod]
     public async Task LogResults_WorkoutHasMetrics_OpensTheDialog()
     {
         var hero = (await LoadAsync(_today, "run+fit")).Hero!;
@@ -261,6 +376,9 @@ public sealed class TodayHeroViewModelTests
 
         _launcher.Launched.Should().Equal(new Uri("https://watch.example/abs"));
     }
+
+    private static CrossMomentInfo Info(TodayHeroViewModel hero) =>
+        new(hero.Program.DayNumber ?? 0, 2, "Run", 0, 1, 1, 1, 2, 1) { EnrollmentId = hero.EnrollmentId, IsToday = true };
 
     private static HeadlineResult Reps(int day, string workout, int value) =>
         new(day, 0, workout, MetricUnit.Reps, new MetricValue(value));

@@ -9,6 +9,9 @@ public interface ICrossSurface
     Task<CrossMomentResult> DrawAsync(CrossMomentDrawRequest request);
 
     Task ShowAsync(CrossMomentInfo info);
+
+    /// <summary>A celebration over the page has closed: the keyboard goes on from here.</summary>
+    void TakeFocus();
 }
 
 public interface ICrossSurfaceHost
@@ -47,12 +50,18 @@ public sealed class CrossMomentRouter(ICrossMoment overlay) : ICrossMoment, ICro
         if (result.Crossed && request.Info.IsCelebration)
         {
             // Not awaited: the cross is saved when this returns, not when the celebration is closed
-            _ = overlay.ShowAsync(result.InkJson is { } ink
-                ? request.Info with { InkJson = ink, StrokesAfter = request.DrawnStrokesAfter }
+            _ = CelebrateAsync(photo.Surface, result.InkJson is { } ink
+                ? request.Info with { Inks = [.. request.PriorInks, ink], StrokesAfter = request.DrawnStrokesAfter }
                 : request.Info);
         }
 
         return result;
+    }
+
+    private async Task CelebrateAsync(ICrossSurface surface, CrossMomentInfo info)
+    {
+        await overlay.ShowAsync(info);
+        surface.TakeFocus();
     }
 
     public IDisposable Register(ICrossSurface surface)

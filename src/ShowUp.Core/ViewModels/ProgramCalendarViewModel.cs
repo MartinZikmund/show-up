@@ -245,6 +245,9 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     [ObservableProperty]
     public partial int CurrentStreak { get; private set; }
 
+    /// <summary>The program on screen.</summary>
+    public Guid? EnrollmentId => _active?.Id;
+
     private DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
     // The program's own week start and strikes state, so this device agrees with every other one.

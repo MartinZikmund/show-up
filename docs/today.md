@@ -15,8 +15,7 @@ is the landing page (cold start, reminder taps and notification clicks all open 
 5. the bonus workouts of the last seven days (`BonusList`).
 
 The page resolves `TodayViewModel` itself and forwards its load, unload and date-change refresh, since `ViewBase`
-only drives the calendar's view model. Without a program the photo is hidden and the empty state invites to Programs;
-bonus workouts still work.
+only drives the calendar's view model. Without a program only the empty state shows, which invites to Programs.
 
 ## Today's photo
 
@@ -31,7 +30,8 @@ animation is never cut short.
 | `Done` | what was done and today's logged number; `OptionalText` offers a workout that is still open |
 | `Rest`, `OffSchedule`, `ReadOnly` | `MessageText` |
 
-`CrossCommand` takes required workouts first, then optional ones. `UndoCommand` takes the latest cross back and asks
+`CrossCommand` takes required workouts first, then optional ones; with more than one open, `SwitchCommand` ("Abs first")
+offers another one instead. `UndoCommand` takes the latest cross back and asks
 with the same words as the calendar (`UncrossPrompt`). `ToGoText` counts open workout days from today on, so a missed
 day isn't "to go". The logged numbers come from `IJournalService.GetHeadlineResultsAsync` ([results.md](./results.md))
 and refresh on `JournalChangedMessage`.
@@ -42,7 +42,8 @@ streak is hidden at 0.
 **Cross it off** turns the photo into the drawing area: the workout's name dims and one X, or any scribble that counts,
 takes the day. Then the X moves to its place, the photo floods with the program's colour, the streak rolls up and a copy
 of the X flies into the day below (`InkFlight`). With animations off in the system everything is simply in its place.
-Esc, **Cancel**, leaving the page, switching the program and resizing across 600 px cancel the drawing. How the photo
+Esc, **Cancel**, leaving the page, switching the program and resizing across 600 px cancel the drawing. So does a refresh
+after which the photo no longer offers that workout (`TodayHeroViewModel.Offers`): midnight, or a cross from another device. How the photo
 stands in for the big drawing dialog is in [marking.md](./marking.md#drawing-on-todays-photo).
 
 ## One crossing flow

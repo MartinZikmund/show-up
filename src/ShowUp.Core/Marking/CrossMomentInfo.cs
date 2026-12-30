@@ -13,7 +13,8 @@ namespace ShowUp.Core.Marking;
 /// </param>
 /// <param name="EnrollmentId">The program the day belongs to.</param>
 /// <param name="IsToday">Today's cross can be drawn on the photo.</param>
-/// <param name="InkJson">The cross as the user drew it (<see cref="InkCodec"/> JSON), when it was drawn somewhere else already.</param>
+/// <param name="Inks">The day's drawn crosses (<see cref="InkCodec"/> JSON), when this one was drawn somewhere else already.</param>
+/// <param name="SessionIndex">The workout of the day that is being crossed.</param>
 public sealed record CrossMomentInfo(
     int DayNumber,
     int TotalDays,
@@ -31,7 +32,8 @@ public sealed record CrossMomentInfo(
     Func<Task>? StartAgain = null,
     Guid EnrollmentId = default,
     bool IsToday = false,
-    string? InkJson = null)
+    IReadOnlyList<string>? Inks = null,
+    int SessionIndex = 0)
 {
     /// <summary>More than an ordinary cross: a week, phase or program finished, or a badge earned.</summary>
     public bool IsCelebration => Milestone is not null || Finish is not null || Achievements is { Count: > 0 };

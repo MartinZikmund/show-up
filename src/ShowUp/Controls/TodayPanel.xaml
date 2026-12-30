@@ -198,8 +198,9 @@
                                         <Button
                                             Grid.Row="1"
                                             Grid.ColumnSpan="2"
-                                            Height="48"
-                                            HorizontalAlignment="Stretch"
+                                            MinWidth="200"
+                                            MinHeight="40"
+                                            HorizontalAlignment="Left"
                                             AutomationProperties.AutomationId="CrossItOffButton"
                                             AutomationProperties.Name="{x:Bind CrossAutomationName}"
                                             Command="{x:Bind CrossCommand}"

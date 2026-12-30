@@ -62,6 +62,7 @@ public sealed partial class TodayHero : UserControl, ICrossSurface
     private bool _landsInCalendar;
     private bool _animateMarks;
     private bool _rollStreak;
+    private bool _isCelebrating;
     private bool _focusWhenEnabled;
     private FocusState _focusState = FocusState.Programmatic;
     private int _shownStreak;
@@ -129,7 +130,7 @@ public sealed partial class TodayHero : UserControl, ICrossSurface
         string.Join("  ·  ", new[] { progress, duration, lastTime, result, toGo }.Where(t => !string.IsNullOrEmpty(t)));
 
     public bool CanShow(CrossMomentInfo info) =>
-        IsLoaded && !IsDrawing && Hero is { } hero && hero.EnrollmentId == info.EnrollmentId && hero.Program.DayNumber == info.DayNumber;
+        IsLoaded && !IsDrawing && Hero?.Offers(info) == true;
 
     public Task<CrossMomentResult> DrawAsync(CrossMomentDrawRequest request)
     {
@@ -145,6 +146,10 @@ public sealed partial class TodayHero : UserControl, ICrossSurface
         ActionsHost.MinHeight = ActionsHost.ActualHeight;
         ActionsHost.MinWidth = _isNarrow ? 0 : ActionsHost.ActualWidth;
         ResetPad();
+
+        // The cross before this one may still be on its way
+        _isStroking = false;
+        OnMaybeLanded();
         Pad.Session = _session;
         Pad.IsHitTestVisible = true;
         Pad.Visibility = Visibility.Visible;
@@ -175,6 +180,8 @@ public sealed partial class TodayHero : UserControl, ICrossSurface
         AnnounceCaption(info);
         return Task.CompletedTask;
     }
+
+    public void TakeFocus() => FocusActions();
 
     private void OnLoaded(object sender, RoutedEventArgs e)
     {
@@ -236,6 +243,10 @@ public sealed partial class TodayHero : UserControl, ICrossSurface
         if (_isLanding)
         {
             EndLanding();
+        }
+        else if (_request is { } request && Hero?.Offers(request.Info) == false)
+        {
+            Cancel();
         }
         else
         {
@@ -448,6 +459,7 @@ public sealed partial class TodayHero : UserControl, ICrossSurface
     private void StartLanding(CrossMomentInfo info)
     {
         _isLanding = true;
+        _isCelebrating = info.IsCelebration;
         _rollStreak = !info.IsCelebration;
         _saveTimer.Start();
         if (!info.IsCelebration)
@@ -476,7 +488,11 @@ public sealed partial class TodayHero : UserControl, ICrossSurface
         _isStroking &= Cross.Strokes > strokes;
         _animateMarks = false;
         _rollStreak = false;
-        FocusActions();
+        if (!_isCelebrating)
+        {
+            FocusActions();
+        }
+
         OnMaybeLanded();
     }
 
@@ -492,10 +508,10 @@ public sealed partial class TodayHero : UserControl, ICrossSurface
     // The button is disabled until the cancelled crossing has unwound
     private void CrossButton_IsEnabledChanged(object sender, DependencyPropertyChangedEventArgs e)
     {
-        if (_focusWhenEnabled && CrossButton.IsEnabled)
+        if (_focusWhenEnabled && sender is Button { IsEnabled: true, Visibility: Visibility.Visible } button)
         {
             _focusWhenEnabled = false;
-            CrossButton.Focus(_focusState);
+            button.Focus(_focusState);
         }
     }
 
@@ -508,7 +524,12 @@ public sealed partial class TodayHero : UserControl, ICrossSurface
         }
 
         Actions.UpdateLayout();
-        var next = CrossButton.Visibility == Visibility.Visible ? CrossButton : UndoButton;
+        Button[] buttons = [CrossButton, UndoButton, OptionalButton];
+        if (Array.Find(buttons, b => b.Visibility == Visibility.Visible) is not { } next)
+        {
+            return;
+        }
+
         next.Focus(_focusState);
         _focusWhenEnabled = !next.IsEnabled;
     }

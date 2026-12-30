@@ -77,7 +77,8 @@ so it's unit-tested with `FakeTimeProvider`) and when the window is activated af
 
 `ProgramCalendarControl` (`src/ShowUp/Controls`) is the whole page: the header with the commands, today's photo and the
 other programs ([today.md](./today.md)), the calendar and the empty state. It takes the view models as `ViewModel` and
-`Today`. Crossing today from the calendar scrolls the photo into view and draws there.
+`Today`. Pressing today in the calendar crosses the workout
+named on the photo, and draws there.
 
 - A `SelectorBar` switches the view. The Week view ends with a strip of all weeks, one dot per workout day.
 - `CalendarWeekCells` is a panel of seven equal columns. Days are 84 px high, 44 px on phones (below 500 px); with

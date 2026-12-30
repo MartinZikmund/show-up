@@ -115,7 +115,7 @@ while drawing, the cross is cancelled.
 - The rules are the same (`InkScore`, 900 ms pause, sounds), but there is no meter, Undo or Done: the photo takes the
   ink as soon as it counts and the pause is over. The pen picker is behind the **Pen** button.
 - A cross that finishes something (`CrossMomentInfo.IsCelebration`) also opens the overlay, with the ink just drawn
-  (`InkJson`) already on it, and no copy flies into the day.
+  (`Inks`) already on it, and no copy flies into the day. The photo takes the keyboard focus back when it closes.
 
 ### Stored ink
 

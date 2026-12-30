@@ -71,7 +71,7 @@ public sealed class CrossMomentRouterTests
         await _router.DrawAsync(Request(WeekDone()) with { DrawnStrokesAfter = 0 });
 
         var shown = _overlay.Shown.Should().ContainSingle().Subject;
-        shown.InkJson.Should().Be("ink");
+        shown.Inks.Should().Equal("ink");
         shown.StrokesAfter.Should().Be(0, "the drawn cross replaces the generated one");
         shown.Milestone.Should().NotBeNull();
     }
@@ -85,8 +85,31 @@ public sealed class CrossMomentRouterTests
         await _router.DrawAsync(Request(WeekDone()));
 
         var shown = _overlay.Shown.Should().ContainSingle().Subject;
-        shown.InkJson.Should().BeNull();
+        shown.Inks.Should().BeNull();
         shown.StrokesAfter.Should().Be(2);
+    }
+
+    [TestMethod]
+    public async Task Draw_WeekFinishedWithTheSecondCross_KeepsTheFirstOne()
+    {
+        _router.Register(_photo);
+
+        await _router.DrawAsync(new(WeekDone(), ["earlier"], 0));
+
+        _overlay.Shown.Should().ContainSingle().Which.Inks.Should().Equal("earlier", "ink");
+    }
+
+    [TestMethod]
+    public async Task Draw_WeekFinished_GivesThePhotoFocusOnceTheCelebrationCloses()
+    {
+        _overlay.Hold = new();
+        _router.Register(_photo);
+
+        await _router.DrawAsync(Request(WeekDone()));
+        _photo.FocusTaken.Should().Be(0, "Esc and Enter belong to the celebration");
+
+        _overlay.Hold.SetResult();
+        _photo.FocusTaken.Should().Be(1);
     }
 
     [TestMethod]
@@ -175,6 +198,10 @@ public sealed class CrossMomentRouterTests
         public List<CrossMomentDrawRequest> Drawn { get; } = [];
 
         public List<CrossMomentInfo> Shown { get; } = [];
+
+        public int FocusTaken { get; private set; }
+
+        public void TakeFocus() => FocusTaken++;
 
         public bool CanShow(CrossMomentInfo info) => info.EnrollmentId == _program;
 

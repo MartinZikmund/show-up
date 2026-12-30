@@ -1,5 +1,6 @@
 using ShowUp.Core.Catalog;
 using ShowUp.Core.Localization;
+using ShowUp.Core.Marking;
 using ShowUp.Core.Tracking;
 
 namespace ShowUp.Core.ViewModels;
@@ -27,14 +28,18 @@ public enum HeroState
 public sealed partial class TodayHeroViewModel : ObservableObject
 {
     private TodaySessionViewModel? _next;
+    private TodaySessionViewModel? _other;
+    private (int Day, int Session)? _chosen;
+    private Action? _updateAgain;
     private int? _resultSession;
 
     internal TodayHeroViewModel(TodayProgramViewModel program, Func<Task> undo, Func<int, Task> logResults)
     {
         Program = program;
         CrossCommand = new AsyncRelayCommand(() => _next?.CrossCommand.ExecuteAsync(null) ?? Task.CompletedTask, () => _next is not null && !IsReadOnly);
-        UndoCommand = new AsyncRelayCommand(undo, () => CanUndo && !IsReadOnly);
+        UndoCommand = new AsyncRelayCommand(undo, () => CanUndo);
         LogResultsCommand = new AsyncRelayCommand(() => _resultSession is { } session ? logResults(session) : Task.CompletedTask, () => CanLogResults);
+        SwitchCommand = new RelayCommand(Switch, () => _other is not null && !IsReadOnly);
         WatchCommand = new AsyncRelayCommand(() => _next?.WatchCommand?.ExecuteAsync(null) ?? Task.CompletedTask, () => CanWatch);
     }
 
@@ -90,6 +95,10 @@ public sealed partial class TodayHeroViewModel : ObservableObject
     [ObservableProperty]
     public partial string OptionalText { get; private set; } = "";
 
+    /// <summary>"Abs first", when more than one workout is open.</summary>
+    [ObservableProperty]
+    public partial string SwitchText { get; private set; } = "";
+
     [ObservableProperty]
     public partial int Streak { get; private set; }
 
@@ -108,7 +117,7 @@ public sealed partial class TodayHeroViewModel : ObservableObject
     [ObservableProperty]
     public partial bool CanWatch { get; private set; }
 
-    /// <summary>Crosses the next workout off: required ones first, then optional ones.</summary>
+    /// <summary>Crosses the workout on the photo off: required ones come first, unless the user switched.</summary>
     public IAsyncRelayCommand CrossCommand { get; }
 
     /// <summary>Takes the latest cross of today back, after asking.</summary>
@@ -118,13 +127,23 @@ public sealed partial class TodayHeroViewModel : ObservableObject
 
     public IAsyncRelayCommand WatchCommand { get; }
 
+    /// <summary>Offers another open workout of the day instead: the order is up to the user.</summary>
+    public IRelayCommand SwitchCommand { get; }
+
+    /// <summary>False once the day or the workout on the photo is no longer the one being drawn: midnight, or a cross from elsewhere.</summary>
+    public bool Offers(CrossMomentInfo info) =>
+        info.EnrollmentId == EnrollmentId && info.DayNumber == Program.DayNumber && info.SessionIndex == _next?.Index;
+
     internal void Update(DueProgram due, IReadOnlyDictionary<string, Workout> workouts, IReadOnlyList<HeadlineResult> headlines, UnitSystem units, IStringLocalizer localizer)
     {
+        _updateAgain = () => Update(due, workouts, headlines, units, localizer);
         var active = due.Active;
         var day = due.Day;
         var sessions = Program.Sessions;
         var open = sessions.Where(s => !s.IsDone).ToList();
-        _next = open.FirstOrDefault(s => !s.IsOptional) ?? open.FirstOrDefault();
+        List<TodaySessionViewModel> order = [.. open.OrderBy(s => s.IsOptional)];
+        _next = order.Find(s => _chosen == (Program.DayIndex, s.Index)) ?? order.FirstOrDefault();
+        _other = _next is not null && order.Count > 1 ? order[(order.IndexOf(_next) + 1) % order.Count] : null;
         List<TodaySessionViewModel> done = [.. sessions.Where(s => s.IsDone)];
 
         State = StateOf(due);
@@ -146,6 +165,8 @@ public sealed partial class TodayHeroViewModel : ObservableObject
             : "";
         OptionalText = _next is { IsOptional: true } && State is HeroState.Done or HeroState.Rest ? _next?.CrossAutomationName ?? "" : "";
 
+        SwitchText = _other is not null && State is not (HeroState.ReadOnly or HeroState.OffSchedule) ? localizer["TodaySwitchFormat", _other.Name].Value : "";
+
         var toGo = due.Statuses.Count(s => s.Date >= due.Today && !s.CountsAsRest && s.Progress != DayProgress.Complete);
         ToGoText = toGo > 0 ? localizer.Format("TodayToGo", toGo) : "";
         Streak = Program.CurrentStreak;
@@ -156,21 +177,31 @@ public sealed partial class TodayHeroViewModel : ObservableObject
             ? HeadlineResults.LastBefore(headlines, next.WorkoutId, Program.DayIndex)
             : null;
         LastTimeText = last is null ? "" : localizer["TodayLastTimeFormat", MetricFormat.Value(last.Unit, last.Value, units)].Value;
-        ResultText = headlines.Where(h => h.DayIndex == Program.DayIndex).OrderBy(h => h.SessionIndex).FirstOrDefault() is { } result
+        ResultText = State == HeroState.Done && headlines.Where(h => h.DayIndex == Program.DayIndex).OrderBy(h => h.SessionIndex).FirstOrDefault() is { } result
             ? MetricFormat.Value(result.Unit, result.Value, units)
             : "";
 
         _resultSession = done.LastOrDefault(s => workouts.GetValueOrDefault(s.WorkoutId) is { HasMetrics: true })?.Index;
         CanLogResults = _resultSession is not null;
-        CanUndo = done.Count > 0;
+        CanUndo = done.Count > 0 && !IsReadOnly;
         CanWatch = _next is { HasStream: true };
 
         // The next session can change without any of the properties above
         CrossCommand.NotifyCanExecuteChanged();
+        SwitchCommand.NotifyCanExecuteChanged();
         UndoCommand.NotifyCanExecuteChanged();
         LogResultsCommand.NotifyCanExecuteChanged();
         WatchCommand.NotifyCanExecuteChanged();
         Updated?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void Switch()
+    {
+        if (_other is { } other)
+        {
+            _chosen = (Program.DayIndex, other.Index);
+            _updateAgain?.Invoke();
+        }
     }
 
     private static HeroState StateOf(DueProgram due) => due switch

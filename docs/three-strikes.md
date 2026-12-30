@@ -71,7 +71,7 @@ int which = strikes.NumberOf(dayIndex);                 // 1-3, 0 when the day i
 
 - **Counter.** ●●○ and "2 of 3 strikes" in the Calendar header and on the cards of other programs (`StrikeCounter`). The dots are
   `StrikeBrush`: the Fluent caution colour, so a strike never reads as the red marker X; window text in high contrast.
-- **Struck days.** The day number gets a ring in the same colour, over the missed-day hatch, and the cell's accessible name
+- **Struck days.** The day number gets a ring in the same colour, and the cell's accessible name
   adds "strike 2 of 3".
 - **Two strikes.** A warning `InfoBar` on the Calendar: one more missed training day ends the program (in lenient it adds
   to cross each day off by noon the next day).

@@ -673,6 +673,9 @@
   <data name="TodayDrawPrompt" xml:space="preserve">
     <value>Draw your X anywhere on the picture</value>
   </data>
+  <data name="TodaySwitchFormat" xml:space="preserve">
+    <value>{0} first</value>
+  </data>
   <data name="TodayDrawPen" xml:space="preserve">
     <value>Pen</value>
   </data>
@@ -742,15 +745,6 @@
   <data name="TodayOffScheduleMessage" xml:space="preserve">
     <value>Your program has no workout for today. A bonus workout is always welcome.</value>
   </data>
-  <data name="TodayNoProgramTitle" xml:space="preserve">
-    <value>No program yet</value>
-  </data>
-  <data name="TodayNoProgramMessage" xml:space="preserve">
-    <value>Pick a program to get a daily plan, or just log what you did.</value>
-  </data>
-  <data name="TodayBrowsePrograms" xml:space="preserve">
-    <value>Browse programs</value>
-  </data>
   <data name="TodayBonusHeader" xml:space="preserve">
     <value>Bonus workouts</value>
   </data>
@@ -791,7 +785,7 @@
     <value>The ink you cross days off with</value>
   </data>
   <data name="MarkerColor_Auto" xml:space="preserve">
-    <value>Auto: the program's colour</value>
+    <value>Auto: the program's color</value>
   </data>
   <data name="MarkerColor_Red" xml:space="preserve">
     <value>Red</value>
@@ -1894,9 +1888,6 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   </data>
   <data name="TrackingModeDialogConfirm" xml:space="preserve">
     <value>Change</value>
-  </data>
-  <data name="CalendarTrackingMode" xml:space="preserve">
-    <value>Tracking mode</value>
   </data>
   <data name="CalendarTrackingModeFormat" xml:space="preserve">
     <value>Tracking mode: {0}</value>

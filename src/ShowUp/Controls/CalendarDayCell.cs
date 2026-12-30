@@ -152,10 +152,10 @@ public sealed partial class CalendarDayCell : Button
         }
     }
 
-    /// <summary>The program's colour as a brush, for marks that stand for a crossed day; the system highlight in high contrast.</summary>
+    /// <summary>A small mark for a crossed day: the program's colour, deep enough to see on a light page; the system highlight in high contrast.</summary>
     public static Brush FillBrush(string accentColor) => IsHighContrast
         ? (Brush)Application.Current.Resources["SystemColorHighlightColorBrush"]
-        : new SolidColorBrush(ProgramPalette.Parse(accentColor));
+        : new SolidColorBrush(ProgramPalette.For(accentColor).Deep);
 
     protected override void OnApplyTemplate()
     {

@@ -197,7 +197,16 @@
                             AutomationProperties.AutomationId="CrossOptionalButton"
                             Command="{x:Bind Hero.CrossCommand, Mode=OneWay}"
                             Content="{x:Bind Hero.OptionalText, Mode=OneWay}"
+                            IsEnabledChanged="CrossButton_IsEnabledChanged"
                             Visibility="{x:Bind controls:TodayHero.VisibleWithText(Hero.OptionalText), Mode=OneWay}" />
+                        <Button
+                            x:Name="SwitchButton"
+                            MinHeight="40"
+                            HorizontalAlignment="Right"
+                            AutomationProperties.AutomationId="TodaySwitchButton"
+                            Command="{x:Bind Hero.SwitchCommand, Mode=OneWay}"
+                            Content="{x:Bind Hero.SwitchText, Mode=OneWay}"
+                            Visibility="{x:Bind controls:TodayHero.VisibleWithText(Hero.SwitchText), Mode=OneWay}" />
                         <Button
                             MinHeight="40"
                             HorizontalAlignment="Right"
@@ -205,7 +214,7 @@
                             Command="{x:Bind OpenProCommand, Mode=OneWay}"
                             Content="{markup:Localize Key=ProMultiProgramLink}"
                             Visibility="{x:Bind controls:TodayHero.VisibleWhen(Hero.IsReadOnly), Mode=OneWay}" />
-                        <Grid x:Name="MainActions">
+                        <Grid x:Name="MainActions" HorizontalAlignment="Right">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />
                                 <ColumnDefinition Width="Auto" />
@@ -342,6 +351,8 @@
                         <Setter Target="CrossButton.Margin" Value="0" />
                         <Setter Target="Actions.HorizontalAlignment" Value="Stretch" />
                         <Setter Target="OptionalButton.HorizontalAlignment" Value="Stretch" />
+                        <Setter Target="SwitchButton.HorizontalAlignment" Value="Stretch" />
+                        <Setter Target="MainActions.HorizontalAlignment" Value="Stretch" />
                         <Setter Target="DrawActions.Margin" Value="16" />
                         <Setter Target="DrawActions.HorizontalAlignment" Value="Left" />
                     </VisualState.Setters>
