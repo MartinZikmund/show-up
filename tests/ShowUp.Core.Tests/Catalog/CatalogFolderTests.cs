@@ -104,8 +104,8 @@ public class CatalogFolderTests
     [TestMethod]
     public void BodiSessions_AllOfferAStream_ExceptTheKnownGaps()
     {
-        // BODi has no video for this one, and doesn't say which day's video the Doubles track repeats.
-        string[] noVideo = ["p90x3-fit-test"];
+        // BODi has no video for these, and doesn't say which day's video the Doubles track repeats.
+        string[] noVideo = ["p90x3-fit-test", "22-minute-hard-corps-pt-fit-test"];
         var catalog = LoadCatalog(FindCatalogDir());
 
         var missing =
@@ -129,6 +129,7 @@ public class CatalogFolderTests
         [
             "10-rounds-lift-lower-body", "10-rounds-lift-upper-body", "9-week-control-freak-total-body-tone", "80-day-obsession-aaa",
             "80-day-obsession-booty", "80-day-obsession-cardio-core", "80-day-obsession-cardio-flow", "80-day-obsession-legs",
+            "transform-20-balanced",
         ];
         var catalog = LoadCatalog(FindCatalogDir());
 
@@ -137,7 +138,7 @@ public class CatalogFolderTests
             where program.Publisher == "BODi"
             from session in program.Tracks.SelectMany(t => t.Days).SelectMany(d => d.Sessions)
             let workout = catalog.WorkoutsById[session.WorkoutId]
-            where workout.Kind != WorkoutKind.Rest && workout.DurationMinutes is null
+            where workout.Kind is not (WorkoutKind.Rest or WorkoutKind.FitTest) && workout.DurationMinutes is null
             select workout.Id;
 
         missing.Distinct().Should().BeEquivalentTo(varies);
@@ -157,7 +158,20 @@ public class CatalogFolderTests
     [DataRow("t25", "gamma", 28, 0)]
     [DataRow("t25", "gamma-hybrid", 28, 4)]
     [DataRow("core-de-force", "deluxe", 30, 0)]
-    public void ExtraTracks_HaveTheCalendarsDaysAndOptionalSessions(string programId, string trackId, int days, int optional)
+    [DataRow("piyo", "classic", 56, 0)]
+    [DataRow("piyo", "strength", 56, 0)]
+    [DataRow("piyo", "p90x3-hybrid", 56, 0)]
+    [DataRow("piyo", "t25-hybrid", 56, 0)]
+    [DataRow("shift-shop", "main", 28, 0)]
+    [DataRow("shift-shop", "hybrid", 21, 0)]
+    [DataRow("22-minute-hard-corps", "main", 56, 24)]
+    [DataRow("22-minute-hard-corps", "hell-week", 7, 0)]
+    [DataRow("4-weeks-for-every-body", "main", 28, 0)]
+    [DataRow("transform-20", "main", 42, 0)]
+    [DataRow("morning-meltdown-100", "100-day", 100, 0)]
+    [DataRow("morning-meltdown-100", "100-day-doubles", 100, 0)]
+    [DataRow("morning-meltdown-100", "60-day-doubles", 60, 0)]
+    public void Tracks_HaveTheCalendarsDaysAndOptionalSessions(string programId, string trackId, int days, int optional)
     {
         var program = LoadCatalog(FindCatalogDir()).Programs.Single(p => p.Id == programId);
 
@@ -165,6 +179,17 @@ public class CatalogFolderTests
 
         track.Days.Should().HaveCount(days);
         track.Days.SelectMany(d => d.Sessions).Count(s => s.Optional).Should().Be(optional);
+    }
+
+    [TestMethod]
+    [DataRow("transform-20-burn", 3)]
+    [DataRow("transform-20-balanced", 3)]
+    [DataRow("transform-20-cut-shaun-a-thon", 9)]
+    public void Transform20Workouts_TrackTheTransformersOfTheOfficialTracker(string workoutId, int transformers)
+    {
+        var workout = LoadCatalog(FindCatalogDir()).WorkoutsById[workoutId];
+
+        workout.Metrics.Should().HaveCount(transformers).And.OnlyContain(m => m.Unit == MetricUnit.Reps);
     }
 
     [TestMethod]

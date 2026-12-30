@@ -1,0 +1,2544 @@
+{
+  "id": "morning-meltdown-100",
+  "revision": 1,
+  "name": "Morning Meltdown 100",
+  "family": "Morning Meltdown 100",
+  "publisher": "BODi",
+  "links": {
+    "official": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100"
+  },
+  "description": "Jericho McMatthews' one hundred different workouts of 20 to 30 minutes: cardio, strength, core, fight and flow. Take one a day, or double up and earn rest days.",
+  "heroImage": "Assets/heroes/morning-meltdown-100.jpg",
+  "accentColor": "#E39A5B",
+  "verification": "official",
+  "sources": [
+    {
+      "url": "https://cdn.sanity.io/files/eonsdgcj/production/30a4d33c730d6fccd66b3c5c57d49e6be761ba7b.pdf",
+      "confirms": "Official wall calendar from the program materials on BODi: 100 days, one numbered workout a day. The names come from the numbered videos on the program page"
+    },
+    {
+      "url": "https://cdn.sanity.io/files/eonsdgcj/production/a5a560ede645cf8e96392d293b269cab457968a3.pdf",
+      "confirms": "Official calendar \"100 days with doubles and rest days\""
+    },
+    {
+      "url": "https://cdn.sanity.io/files/eonsdgcj/production/5250f37c8452ba64d752acf63b90aab06d538927.pdf",
+      "confirms": "Official calendar \"60 days with doubles and rest days\""
+    }
+  ],
+  "verifiedOn": "2026-12-29",
+  "tracks": [
+    {
+      "id": "100-day",
+      "name": "100 Days",
+      "phases": [
+        {
+          "name": "100 Days",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-1-cardio-meltdown-mlt10001"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-2-upbeat-strength-mlt10002"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-3-core-inferno-mlt10003"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-4-total-body-badass-mlt10004"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-5-freestyle-flow-mlt10005"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-6-lit-cardio-mlt10006"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-7-downbeat-strength-mlt10007"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-8-fight-club-mlt10008"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-9-meltcon-mlt10009"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-10-re-vibe-mlt10010"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-11-cardio-meltdown-mlt10011"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-12-upbeat-strength-mlt10012"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-13-core-inferno-mlt10013"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-14-total-body-badass-mlt10014"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-15-freestyle-flow-mlt10015"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-16-lit-cardio-mlt10016"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-17-downbeat-strength-mlt10017"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-18-fight-club-mlt10018"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-19-meltcon-mlt10019"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-20-re-vibe-mlt10020"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-21-cardio-meltdown-mlt10021"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-22-upbeat-strength-mlt10022"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-23-core-inferno-mlt10023"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-24-total-body-badass-mlt10024"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-25-freestyle-flow-mlt10025"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-26-lit-cardio-mlt10026"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-27-downbeat-strength-mlt10027"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-28-fight-club-mlt10028"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-29-meltcon-mlt10029"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-30-re-vibe-mlt10030"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-31-cardio-meltdown-mlt10031"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-32-upbeat-strength-mlt10032"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-33-core-inferno-mlt10033"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-34-total-body-badass-mlt10034"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-35-freestyle-flow-mlt10035"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-36-lit-cardio-mlt10036"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-37-downbeat-strength-mlt10037"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-38-fight-club-mlt10038"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-39-meltcon-mlt10039"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-40-re-vibe-mlt10040"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-41-cardio-meltdown-mlt10041"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-42-upbeat-strength-mlt10042"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-43-core-inferno-mlt10043"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-44-total-body-badass-mlt10044"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-45-freestyle-flow-mlt10045"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-46-lit-cardio-mlt10046"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-47-downbeat-strength-mlt10047"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-48-fight-club-mlt10048"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-49-meltcon-mlt10049"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-50-re-vibe-mlt10050"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-51-cardio-meltdown-mlt10051"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-52-upbeat-strength-mlt10052"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-53-core-inferno-mlt10053"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-54-total-body-badass-mlt10054"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-55-freestyle-flow-mlt10055"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-56-lit-cardio-mlt10056"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-57-downbeat-strength-mlt10057"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-58-fight-club-mlt10058"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-59-meltcon-mlt10059"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-60-re-vibe-mlt10060"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-61-cardio-meltdown-mlt10061"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-62-upbeat-strength-mlt10062"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-63-core-inferno-mlt10063"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-64-total-body-badass-mlt10064"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-65-freestyle-flow-mlt10065"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-66-lit-cardio-mlt10066"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-67-downbeat-strength-mlt10067"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-68-fight-club-mlt10068"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-69-meltcon-mlt10069"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-70-re-vibe-mlt10070"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-71-cardio-meltdown-mlt10071"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-72-upbeat-strength-mlt10072"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-73-core-inferno-mlt10073"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-74-total-body-badass-mlt10074"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-75-freestyle-flow-mlt10075"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-76-lit-cardio-mlt10076"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-77-downbeat-strength-mlt10077"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-78-fight-club-mlt10078"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-79-meltcon-mlt10079"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-80-re-vibe-mlt10080"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-81-cardio-meltdown-mlt10081"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-82-upbeat-strength-mlt10082"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-83-core-inferno-mlt10083"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-84-total-body-badass-mlt10084"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-85-freestyle-flow-mlt10085"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-86-lit-cardio_fr-mlt10086"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-87-downbeat-strength-mlt10087"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-88-fight-club-mlt10088"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-89-meltcon-mlt10089"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-90-re-vibe-mlt10090"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-91-cardio-meltdown-mlt10091"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-92-upbeat-strength-mlt10092"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-93-core-inferno-mlt10093"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-94-total-body-badass-mlt10094"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-95-freestyle-flow-mlt10095"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-96-lit-cardio-mlt10096"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-97-downbeat-strength-mlt10097"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-98-fight-club-mlt10098"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-99-meltcon-mlt10099"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-melt-mix-100",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-100-melt-mix-100-mlt10100"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "100-day-doubles",
+      "name": "100 Days: Doubles and Rest Days",
+      "phases": [
+        {
+          "name": "100 Days: Doubles and Rest Days",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-1-cardio-meltdown-mlt10001"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-2-upbeat-strength-mlt10002"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-3-core-inferno-mlt10003"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-4-total-body-badass-mlt10004"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-5-freestyle-flow-mlt10005"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-6-lit-cardio-mlt10006"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-7-downbeat-strength-mlt10007"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-8-fight-club-mlt10008"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-9-meltcon-mlt10009"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-10-re-vibe-mlt10010"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-11-cardio-meltdown-mlt10011"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-12-upbeat-strength-mlt10012"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-13-core-inferno-mlt10013"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-14-total-body-badass-mlt10014"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-15-freestyle-flow-mlt10015"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-16-lit-cardio-mlt10016"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-17-downbeat-strength-mlt10017"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-18-fight-club-mlt10018"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-19-meltcon-mlt10019"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-20-re-vibe-mlt10020"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-21-cardio-meltdown-mlt10021"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-22-upbeat-strength-mlt10022"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-23-core-inferno-mlt10023"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-24-total-body-badass-mlt10024"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-25-freestyle-flow-mlt10025"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-26-lit-cardio-mlt10026"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-27-downbeat-strength-mlt10027"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-28-fight-club-mlt10028"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-29-meltcon-mlt10029"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-30-re-vibe-mlt10030"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-31-cardio-meltdown-mlt10031"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-32-upbeat-strength-mlt10032"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-33-core-inferno-mlt10033"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-34-total-body-badass-mlt10034"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-35-freestyle-flow-mlt10035"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-36-lit-cardio-mlt10036"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-37-downbeat-strength-mlt10037"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-38-fight-club-mlt10038"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-39-meltcon-mlt10039"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-40-re-vibe-mlt10040"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-41-cardio-meltdown-mlt10041"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-42-upbeat-strength-mlt10042"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-43-core-inferno-mlt10043"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-44-total-body-badass-mlt10044"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-45-freestyle-flow-mlt10045"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-46-lit-cardio-mlt10046"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-47-downbeat-strength-mlt10047"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-48-fight-club-mlt10048"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-49-meltcon-mlt10049"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-50-re-vibe-mlt10050"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-51-cardio-meltdown-mlt10051"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-52-upbeat-strength-mlt10052"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-53-core-inferno-mlt10053"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-54-total-body-badass-mlt10054"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-55-freestyle-flow-mlt10055"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-56-lit-cardio-mlt10056"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-57-downbeat-strength-mlt10057"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-58-fight-club-mlt10058"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-59-meltcon-mlt10059"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-60-re-vibe-mlt10060"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-61-cardio-meltdown-mlt10061"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-62-upbeat-strength-mlt10062"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-63-core-inferno-mlt10063"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-64-total-body-badass-mlt10064"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-65-freestyle-flow-mlt10065"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-66-lit-cardio-mlt10066"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-67-downbeat-strength-mlt10067"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-68-fight-club-mlt10068"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-69-meltcon-mlt10069"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-70-re-vibe-mlt10070"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-71-cardio-meltdown-mlt10071"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-72-upbeat-strength-mlt10072"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-73-core-inferno-mlt10073"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-74-total-body-badass-mlt10074"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-75-freestyle-flow-mlt10075"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-76-lit-cardio-mlt10076"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-77-downbeat-strength-mlt10077"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-78-fight-club-mlt10078"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-79-meltcon-mlt10079"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-80-re-vibe-mlt10080"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-81-cardio-meltdown-mlt10081"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-82-upbeat-strength-mlt10082"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-83-core-inferno-mlt10083"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-84-total-body-badass-mlt10084"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-85-freestyle-flow-mlt10085"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-86-lit-cardio_fr-mlt10086"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-87-downbeat-strength-mlt10087"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-88-fight-club-mlt10088"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-89-meltcon-mlt10089"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-90-re-vibe-mlt10090"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-91-cardio-meltdown-mlt10091"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-92-upbeat-strength-mlt10092"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-93-core-inferno-mlt10093"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-94-total-body-badass-mlt10094"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-95-freestyle-flow-mlt10095"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-96-lit-cardio-mlt10096"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-97-downbeat-strength-mlt10097"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-98-fight-club-mlt10098"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-99-meltcon-mlt10099"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-melt-mix-100",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-100-melt-mix-100-mlt10100"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "60-day-doubles",
+      "name": "60 Days: Doubles and Rest Days",
+      "phases": [
+        {
+          "name": "60 Days: Doubles and Rest Days",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-1-cardio-meltdown-mlt10001"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-2-upbeat-strength-mlt10002"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-3-core-inferno-mlt10003"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-4-total-body-badass-mlt10004"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-6-lit-cardio-mlt10006"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-5-freestyle-flow-mlt10005"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-7-downbeat-strength-mlt10007"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-8-fight-club-mlt10008"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-9-meltcon-mlt10009"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-10-re-vibe-mlt10010"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-11-cardio-meltdown-mlt10011"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-12-upbeat-strength-mlt10012"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-13-core-inferno-mlt10013"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-14-total-body-badass-mlt10014"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-16-lit-cardio-mlt10016"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-15-freestyle-flow-mlt10015"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-17-downbeat-strength-mlt10017"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-18-fight-club-mlt10018"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-19-meltcon-mlt10019"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-20-re-vibe-mlt10020"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-21-cardio-meltdown-mlt10021"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-22-upbeat-strength-mlt10022"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-23-core-inferno-mlt10023"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-24-total-body-badass-mlt10024"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-26-lit-cardio-mlt10026"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-25-freestyle-flow-mlt10025"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-27-downbeat-strength-mlt10027"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-28-fight-club-mlt10028"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-29-meltcon-mlt10029"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-30-re-vibe-mlt10030"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-31-cardio-meltdown-mlt10031"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-32-upbeat-strength-mlt10032"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-33-core-inferno-mlt10033"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-34-total-body-badass-mlt10034"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-36-lit-cardio-mlt10036"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-35-freestyle-flow-mlt10035"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-37-downbeat-strength-mlt10037"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-38-fight-club-mlt10038"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-39-meltcon-mlt10039"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-40-re-vibe-mlt10040"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-41-cardio-meltdown-mlt10041"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-42-upbeat-strength-mlt10042"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-43-core-inferno-mlt10043"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-44-total-body-badass-mlt10044"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-46-lit-cardio-mlt10046"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-45-freestyle-flow-mlt10045"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-47-downbeat-strength-mlt10047"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-48-fight-club-mlt10048"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-49-meltcon-mlt10049"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-50-re-vibe-mlt10050"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-51-cardio-meltdown-mlt10051"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-52-upbeat-strength-mlt10052"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-53-core-inferno-mlt10053"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-54-total-body-badass-mlt10054"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-56-lit-cardio-mlt10056"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-55-freestyle-flow-mlt10055"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-57-downbeat-strength-mlt10057"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-58-fight-club-mlt10058"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-59-meltcon-mlt10059"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-60-re-vibe-mlt10060"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-61-cardio-meltdown-mlt10061"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-62-upbeat-strength-mlt10062"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-63-core-inferno-mlt10063"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-64-total-body-badass-mlt10064"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-66-lit-cardio-mlt10066"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-65-freestyle-flow-mlt10065"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-67-downbeat-strength-mlt10067"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-68-fight-club-mlt10068"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-69-meltcon-mlt10069"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-70-re-vibe-mlt10070"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-71-cardio-meltdown-mlt10071"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-72-upbeat-strength-mlt10072"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-73-core-inferno-mlt10073"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-74-total-body-badass-mlt10074"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-76-lit-cardio-mlt10076"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-75-freestyle-flow-mlt10075"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-77-downbeat-strength-mlt10077"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-78-fight-club-mlt10078"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-79-meltcon-mlt10079"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-80-re-vibe-mlt10080"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-81-cardio-meltdown-mlt10081"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-82-upbeat-strength-mlt10082"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-83-core-inferno-mlt10083"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-84-total-body-badass-mlt10084"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-86-lit-cardio_fr-mlt10086"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-85-freestyle-flow-mlt10085"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-87-downbeat-strength-mlt10087"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-88-fight-club-mlt10088"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-89-meltcon-mlt10089"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-re-vibe",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-90-re-vibe-mlt10090"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-cardio-meltdown",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-91-cardio-meltdown-mlt10091"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-upbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-92-upbeat-strength-mlt10092"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-core-inferno",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-93-core-inferno-mlt10093"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-total-body-badass",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-94-total-body-badass-mlt10094"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-lit-cardio",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-96-lit-cardio-mlt10096"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-freestyle-flow",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-95-freestyle-flow-mlt10095"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-downbeat-strength",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-97-downbeat-strength-mlt10097"
+                    },
+                    {
+                      "workoutId": "morning-meltdown-100-fight-club",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-98-fight-club-mlt10098"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-meltcon",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-99-meltcon-mlt10099"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "morning-meltdown-100-melt-mix-100",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100?slug=workout-100-melt-mix-100-mlt10100"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

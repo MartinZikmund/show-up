@@ -20,6 +20,8 @@ These are ours, not the source's:
 - **80 Day Obsession** has ten Sundays the calendar leaves unnumbered (after Day 20), so its 80 numbered days run over 90 calendar days. Most workout lengths change by more than five minutes from week to week, so those workouts carry none.
 - **21 Day Fix Real Time** encodes the calendar's "Bonus" 10-minute ab workouts as optional sessions.
 - **Ab Maximizer** and **Hybrid** are extra tracks on Insanity MAX:30 and Core De Force. Where the calendar says to do Ab Attack:10 if you lack a workout, that is an alternate.
+- **22 Minute Hard Corps** offers the Deluxe kit's Special Ops workouts as alternates. Hell Week is a track of its own, to do after the eight weeks.
+- **Transform :20** starts on Day 1; the calendar's Day 0 is only for photos. Its bonus workouts with weights "can be added to any day", so they are not in the schedule.
 - **Hal Higdon** plans use the miles tables. His "rest or run/walk", "run or cross" and "rest or easy run" days are the first option with the other as an alternate. Cross-training days are a generic "Cross-training" workout.
 - **Caroline Girvan EPIC** plans have one workout per scheduled day (named as printed in her guide). "Rest day / active rest day" is rest with an active rest alternate.
 
@@ -42,7 +44,7 @@ Show Up is independent of the companies behind the programs, and points people t
 - `publisher` (required on every catalog program): who makes it, e.g. `BODi`, `Hal Higdon`, `Caroline Girvan`, `NHS`. Custom programs have none. Where nobody owns the program (the 30-day squat challenge) the value says so, which is a placeholder to replace if an owner turns up.
 - `links` (optional): `official` (the program's own page), `stream` (where to watch it) and `buy` (where to buy it). Each key is optional and leaving one out beats guessing. For BODi programs the program page is both official and streaming, so only `official` is set.
 - Workouts can carry `streamUrl`: that exact workout on the publisher's own channel. The Today cards and the day sheet show a "Watch" link when it is set.
-- Sessions can carry `streamUrl` too, and it wins over the workout's. Use it when a program films the same workout anew each week (LIIFT4, 80 Day Obsession, 9 Week Control Freak, the 10 Rounds lifts, 21 Day Fix Real Time), and leave the workout's own empty so nobody lands on the wrong week.
+- Sessions can carry `streamUrl` too, and it wins over the workout's. Use it when a program films the same workout anew each week (LIIFT4, 80 Day Obsession, 9 Week Control Freak, the 10 Rounds lifts, 21 Day Fix Real Time, 4 Weeks for Every Body, Transform :20, Morning Meltdown 100), and leave the workout's own empty so nobody lands on the wrong week.
 - BODi workout links are what its Share button gives: the program page plus `?slug=<workout>`. They need a BODi membership to play; an unknown slug opens the plain program page.
 - **Rules**, all in `LinkRules` and enforced by `CatalogValidator`: absolute `https` only; no affiliate or tracking query keys (`ref`, `tag`, `aff*`, `utm_*`); the publisher's own or an authorized store or streaming service, never an affiliate.
 - **Every URL is checked and logged.** It must answer HTTP 200 after redirects, and the check date and notes go in the Links section of [`catalog/VERIFICATION.md`](../catalog/VERIFICATION.md) (`CatalogFolderTests` fails if a program link is missing there). Some sites (BODi) answer 200 for any path, so also check the page title names the program.
@@ -54,7 +56,7 @@ Open an issue with the [bug report template](https://github.com/MartinZikmund/sh
 
 ## Programs
 
-Official: Insanity, Insanity MAX:30 (Max Out, Ab Maximizer), Insanity Asylum Vol. 1 and 2, Insanity Unhinged (100 and 50 day), P90X2, P90X3 (Classic, Lean, Mass, Doubles, Elite), 21 Day Fix (Standard, Doubles), 21 Day Fix Extreme, 21 Day Fix Real Time (Standard, Doubles), 80 Day Obsession, Body Beast (Huge, Lean), Focus T25 (Alpha + Beta, Gamma, Gamma: Pure Strength Hybrid), LIIFT4, 9 Week Control Freak, Hip Hop Abs, Core De Force (Original, Hybrid, Deluxe), 10 Rounds, Couch to 5K, Hal Higdon (Novice 5K, Intermediate 5K, Novice 10K, Intermediate 10K, Novice 1 Half Marathon, Novice 1 Marathon), Caroline Girvan (EPIC Heat, EPIC I, EPIC III, EPIC Endgame).
+Official: Insanity, Insanity MAX:30 (Max Out, Ab Maximizer), Insanity Asylum Vol. 1 and 2, Insanity Unhinged (100 and 50 day), P90X2, P90X3 (Classic, Lean, Mass, Doubles, Elite), 21 Day Fix (Standard, Doubles), 21 Day Fix Extreme, 21 Day Fix Real Time (Standard, Doubles), 80 Day Obsession, Body Beast (Huge, Lean), Focus T25 (Alpha + Beta, Gamma, Gamma: Pure Strength Hybrid), LIIFT4, 9 Week Control Freak, Hip Hop Abs, Core De Force (Original, Hybrid, Deluxe), 10 Rounds, PiYo (Classic, Strength, P90X3 Hybrid, T25 Hybrid), Shift Shop (Proving Grounds, Hybrid), 22 Minute Hard Corps (8 Weeks, Hell Week), 4 Weeks for Every Body, Transform :20, Morning Meltdown 100 (100 Days, with doubles, 60 Days), Couch to 5K, Hal Higdon (Novice 5K, Intermediate 5K, Novice 10K, Intermediate 10K, Novice 1 Half Marathon, Novice 1 Marathon), Caroline Girvan (EPIC Heat, EPIC I, EPIC III, EPIC Endgame).
 
 Community: Shaun Week, P90X (Classic), 30-Day Squat Challenge, 7-Minute Workout (30 days).
 
@@ -68,4 +70,3 @@ Tracked as issues labelled `catalog`:
 - 30-day plank and push-up challenges: sources disagree.
 - Hip Hop Abs 30-day calendar.
 - EPIC II (Caroline Girvan): Week 10 Friday is printed "to be confirmed" ([#109](https://github.com/MartinZikmund/show-up/issues/109)).
-- PiYo, Shift Shop, 22 Minute Hard Corps, 4 Weeks for Every Body, Transform :20, Morning Meltdown 100: no accessible official calendar ([#110](https://github.com/MartinZikmund/show-up/issues/110)).
