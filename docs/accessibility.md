@@ -26,14 +26,14 @@ What the app does for keyboard, screen-reader, reduced-motion and high-contrast 
 
 ## Contrast and high contrast
 
-Measured for the muted text colour, the lowest-contrast text in the app (WCAG AA needs 4.5:1 for normal text):
+Calculated for the muted text colour (`TextFillColorSecondaryBrush`), the lowest-contrast text in the app (WCAG AA needs 4.5:1 for normal text):
 
 | Theme | On the page | On a calendar cell |
 |---|---|---|
-| Light (`#6E6656`) | 5.04:1 | 5.58:1 |
-| Dark (`#A9A49A`) | 6.14:1 | 5.37:1 |
+| Light | 5.99:1 | 6.13:1 |
+| Dark | 10.17:1 | 9.07:1 |
 
-In high contrast the app's own colours map to system colours (`Colors.xaml`, `HighContrast` dictionary) and the program cover has no gradient.
+In high contrast the app's own colours map to system colours (`Colors.xaml`, `HighContrast` dictionary) and program covers show no photo.
 
 ## Touch targets
 
