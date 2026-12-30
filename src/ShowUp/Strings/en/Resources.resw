@@ -667,6 +667,15 @@
   <data name="TodayDayFormat" xml:space="preserve">
     <value>Day {0} of {1}</value>
   </data>
+  <data name="TodayStreakUnit" xml:space="preserve">
+    <value>in a row</value>
+  </data>
+  <data name="TodayDrawPrompt" xml:space="preserve">
+    <value>Draw your X anywhere on the picture</value>
+  </data>
+  <data name="TodayDrawPen" xml:space="preserve">
+    <value>Pen</value>
+  </data>
   <data name="TodayProgressFormat" xml:space="preserve">
     <value>{0} of {1}</value>
   </data>

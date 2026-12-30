@@ -108,6 +108,23 @@
         <Setter Property="LineHeight" Value="68" />
     </Style>
 
+    <!--  Once it's done, the cross gets the room  -->
+    <Style
+        x:Key="HeroTitleDoneTextBlockStyle"
+        BasedOn="{StaticResource HeroTitleTextBlockStyle}"
+        TargetType="TextBlock">
+        <Setter Property="FontSize" Value="56" />
+        <Setter Property="LineHeight" Value="52" />
+    </Style>
+
+    <Style
+        x:Key="HeroTitleDoneNarrowTextBlockStyle"
+        BasedOn="{StaticResource HeroTitleTextBlockStyle}"
+        TargetType="TextBlock">
+        <Setter Property="FontSize" Value="40" />
+        <Setter Property="LineHeight" Value="40" />
+    </Style>
+
     <Style
         x:Key="HeroStreakTextBlockStyle"
         BasedOn="{StaticResource HeroTitleTextBlockStyle}"
@@ -284,7 +301,7 @@
     </Style>
 
     <!--  Hand-drawn marker X; geometry and animation live in code (MarkerCrossControl.cs)  -->
-    <Style TargetType="controls:MarkerCrossControl">
+    <Style x:Key="MarkerCrossStyle" TargetType="controls:MarkerCrossControl">
         <Setter Property="MarkerBrush" Value="{ThemeResource MarkerBrush}" />
         <Setter Property="IsTabStop" Value="False" />
         <Setter Property="IsHitTestVisible" Value="False" />
@@ -312,6 +329,22 @@
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
+    </Style>
+
+    <Style BasedOn="{StaticResource MarkerCrossStyle}" TargetType="controls:MarkerCrossControl" />
+
+    <!--
+        Today's photo: as styles, so clearing a picked marker colour brings the theme's ink back. They have to live here:
+        after ClearValue, Uno looks for a setter's theme resource in the app's resources only, not in the control's.
+    -->
+    <Style
+        x:Key="HeroCrossStyle"
+        BasedOn="{StaticResource MarkerCrossStyle}"
+        TargetType="controls:MarkerCrossControl">
+        <Setter Property="MarkerBrush" Value="{ThemeResource HeroInkBrush}" />
+    </Style>
+    <Style x:Key="HeroPadStyle" TargetType="controls:InkPad">
+        <Setter Property="MarkerBrush" Value="{ThemeResource HeroInkBrush}" />
     </Style>
 
     <!--  Calendar phase header ("Month 1"), between program weeks  -->

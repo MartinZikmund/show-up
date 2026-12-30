@@ -166,6 +166,8 @@ public sealed class CrossingCoordinator(
             seed,
             after.CompletedSessions.Count(i => !after.OptionalSessions.Contains(i)),
             after.RequiredCount,
-            StreakCalculator.Current(statusesAfter, target.Rules));
+            StreakCalculator.Current(statusesAfter, target.Rules),
+            EnrollmentId: target.EnrollmentId,
+            IsToday: target.IsToday);
     }
 }

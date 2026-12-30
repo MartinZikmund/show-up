@@ -667,6 +667,15 @@
   <data name="TodayDayFormat" xml:space="preserve">
     <value>Den {0} z {1}</value>
   </data>
+  <data name="TodayStreakUnit" xml:space="preserve">
+    <value>v řadě</value>
+  </data>
+  <data name="TodayDrawPrompt" xml:space="preserve">
+    <value>Nakreslete křížek kamkoli do obrázku</value>
+  </data>
+  <data name="TodayDrawPen" xml:space="preserve">
+    <value>Pero</value>
+  </data>
   <data name="TodayProgressFormat" xml:space="preserve">
     <value>{0} z {1}</value>
   </data>

@@ -1,0 +1,352 @@
+﻿<UserControl
+    x:Class="ShowUp.Controls.TodayHero"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:ShowUp.Controls"
+    xmlns:markup="using:ShowUp.Markup"
+    AutomationProperties.AutomationId="TodayHero"
+    IsTabStop="False"
+    KeyDown="Hero_KeyDown">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <!--  The photo is dark in both themes, so are its buttons. High contrast keeps the system's buttons.  -->
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="HeroTextBrush" Color="White" />
+                    <SolidColorBrush x:Key="ButtonBackground" Color="#A6000000" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#CC000000" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#E6000000" />
+                    <SolidColorBrush x:Key="ButtonForeground" Color="White" />
+                    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+                    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#C8FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#59FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#80FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#59FFFFFF" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="White" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#E6E6E6" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#CCCCCC" />
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="#1B1B1B" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#1B1B1B" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#1B1B1B" />
+                    <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="White" />
+                    <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#E6E6E6" />
+                    <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#CCCCCC" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="HeroTextBrush" Color="White" />
+                    <SolidColorBrush x:Key="ButtonBackground" Color="#A6000000" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPointerOver" Color="#CC000000" />
+                    <SolidColorBrush x:Key="ButtonBackgroundPressed" Color="#E6000000" />
+                    <SolidColorBrush x:Key="ButtonForeground" Color="White" />
+                    <SolidColorBrush x:Key="ButtonForegroundPointerOver" Color="White" />
+                    <SolidColorBrush x:Key="ButtonForegroundPressed" Color="#C8FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBorderBrush" Color="#59FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPointerOver" Color="#80FFFFFF" />
+                    <SolidColorBrush x:Key="ButtonBorderBrushPressed" Color="#59FFFFFF" />
+                    <SolidColorBrush x:Key="AccentButtonBackground" Color="White" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#E6E6E6" />
+                    <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#CCCCCC" />
+                    <SolidColorBrush x:Key="AccentButtonForeground" Color="#1B1B1B" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#1B1B1B" />
+                    <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#1B1B1B" />
+                    <SolidColorBrush x:Key="AccentButtonBorderBrush" Color="White" />
+                    <SolidColorBrush x:Key="AccentButtonBorderBrushPointerOver" Color="#E6E6E6" />
+                    <SolidColorBrush x:Key="AccentButtonBorderBrushPressed" Color="#CCCCCC" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="HighContrast">
+                    <StaticResource x:Key="HeroTextBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid
+        x:Name="Root"
+        MinHeight="400"
+        SizeChanged="Root_SizeChanged">
+        <controls:TintedPhoto
+            x:Name="Photo"
+            AccentColor="{x:Bind Hero.AccentColor, Mode=OneWay}"
+            CornerRadius="{ThemeResource OverlayCornerRadius}"
+            PhotoKey="{x:Bind Hero.PhotoKey, Mode=OneWay}"
+            ShadeStyle="Hero" />
+
+        <controls:MarkerCrossControl
+            x:Name="Cross"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Top"
+            AutomationProperties.AccessibilityView="Raw"
+            Style="{StaticResource HeroCrossStyle}" />
+
+        <Grid
+            x:Name="TextLayer"
+            Padding="24"
+            RowSpacing="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+
+            <TextBlock
+                x:Name="DayLine"
+                AutomationProperties.AutomationId="TodayHeroDay"
+                Foreground="{ThemeResource HeroTextBrush}"
+                Style="{StaticResource BodyStrongTextBlockStyle}"
+                TextWrapping="Wrap" />
+
+            <StackPanel
+                x:Name="StreakPanel"
+                Grid.Column="1"
+                AutomationProperties.AutomationId="TodayStreak"
+                AutomationProperties.Name="{x:Bind Hero.Program.StreakText, Mode=OneWay}">
+                <Grid
+                    x:Name="StreakRoll"
+                    HorizontalAlignment="Right"
+                    SizeChanged="StreakRoll_SizeChanged">
+                    <TextBlock
+                        x:Name="StreakBefore"
+                        HorizontalAlignment="Right"
+                        AutomationProperties.AccessibilityView="Raw"
+                        Foreground="{ThemeResource HeroTextBrush}"
+                        Opacity="0"
+                        Style="{StaticResource HeroStreakTextBlockStyle}">
+                        <TextBlock.RenderTransform>
+                            <TranslateTransform x:Name="StreakBeforeMove" />
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
+                    <TextBlock
+                        x:Name="StreakNow"
+                        HorizontalAlignment="Right"
+                        AutomationProperties.AccessibilityView="Raw"
+                        Foreground="{ThemeResource HeroTextBrush}"
+                        Style="{StaticResource HeroStreakTextBlockStyle}">
+                        <TextBlock.RenderTransform>
+                            <TranslateTransform x:Name="StreakNowMove" />
+                        </TextBlock.RenderTransform>
+                    </TextBlock>
+                </Grid>
+                <TextBlock
+                    HorizontalAlignment="Right"
+                    AutomationProperties.AccessibilityView="Raw"
+                    Foreground="{ThemeResource HeroTextBrush}"
+                    Text="{markup:Localize Key=TodayStreakUnit}" />
+            </StackPanel>
+
+            <Grid
+                Grid.Row="1"
+                Grid.ColumnSpan="2"
+                VerticalAlignment="Bottom"
+                ColumnSpacing="24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <StackPanel x:Name="Facts" Spacing="8">
+                    <TextBlock
+                        x:Name="TitleText"
+                        HorizontalAlignment="Left"
+                        AutomationProperties.AutomationId="TodayHeroTitle"
+                        AutomationProperties.HeadingLevel="Level2"
+                        AutomationProperties.Name="{x:Bind Hero.Title, Mode=OneWay}"
+                        Foreground="{ThemeResource HeroTextBrush}"
+                        MaxLines="3"
+                        Style="{StaticResource HeroTitleTextBlockStyle}"
+                        Text="{x:Bind controls:ProgramHero.Upper(Hero.Title), Mode=OneWay}"
+                        TextTrimming="CharacterEllipsis" />
+                    <TextBlock
+                        MaxWidth="560"
+                        HorizontalAlignment="Left"
+                        AutomationProperties.AutomationId="TodayHeroMessage"
+                        Foreground="{ThemeResource HeroTextBrush}"
+                        Text="{x:Bind Hero.MessageText, Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind controls:TodayHero.VisibleWithText(Hero.MessageText), Mode=OneWay}" />
+                    <TextBlock
+                        x:Name="FactsText"
+                        AutomationProperties.AutomationId="TodayHeroFacts"
+                        Foreground="{ThemeResource HeroTextBrush}"
+                        Text="{x:Bind controls:TodayHero.FactLine(Hero.ProgressText, Hero.DurationText, Hero.LastTimeText, Hero.ResultText, Hero.ToGoText), Mode=OneWay}"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind controls:TodayHero.VisibleWithText(FactsText.Text), Mode=OneWay}" />
+                </StackPanel>
+
+                <!--  Keeps its size while the drawing buttons, which sit above the pad, stand in for these  -->
+                <Grid
+                    x:Name="ActionsHost"
+                    Grid.Column="1"
+                    MinHeight="40"
+                    VerticalAlignment="Bottom">
+                    <StackPanel
+                        x:Name="Actions"
+                        HorizontalAlignment="Right"
+                        Spacing="8">
+                        <Button
+                            x:Name="OptionalButton"
+                            MinHeight="40"
+                            HorizontalAlignment="Right"
+                            AutomationProperties.AutomationId="CrossOptionalButton"
+                            Command="{x:Bind Hero.CrossCommand, Mode=OneWay}"
+                            Content="{x:Bind Hero.OptionalText, Mode=OneWay}"
+                            Visibility="{x:Bind controls:TodayHero.VisibleWithText(Hero.OptionalText), Mode=OneWay}" />
+                        <Button
+                            MinHeight="40"
+                            HorizontalAlignment="Right"
+                            AutomationProperties.AutomationId="TodayHeroProButton"
+                            Command="{x:Bind OpenProCommand, Mode=OneWay}"
+                            Content="{markup:Localize Key=ProMultiProgramLink}"
+                            Visibility="{x:Bind controls:TodayHero.VisibleWhen(Hero.IsReadOnly), Mode=OneWay}" />
+                        <Grid x:Name="MainActions">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <Button
+                                x:Name="UndoButton"
+                                MinHeight="40"
+                                Margin="8,0,0,0"
+                                AutomationProperties.AutomationId="TodayUndoButton"
+                                Command="{x:Bind Hero.UndoCommand, Mode=OneWay}"
+                                Content="{markup:Localize Key=DayDetailUndo}"
+                                Visibility="{x:Bind controls:TodayHero.VisibleWhen(Hero.CanUndo), Mode=OneWay}" />
+                            <Button
+                                x:Name="LogButton"
+                                Grid.Column="1"
+                                MinHeight="40"
+                                Margin="8,0,0,0"
+                                AutomationProperties.AutomationId="TodayLogResultsButton"
+                                Command="{x:Bind Hero.LogResultsCommand, Mode=OneWay}"
+                                Content="{markup:Localize Key=CrossMomentLogResults}"
+                                Visibility="{x:Bind controls:TodayHero.VisibleWhen(Hero.CanLogResults), Mode=OneWay}" />
+                            <Button
+                                x:Name="WatchButton"
+                                Grid.Column="2"
+                                MinHeight="40"
+                                Margin="8,0,0,0"
+                                AutomationProperties.AutomationId="TodayWatchButton"
+                                Command="{x:Bind Hero.WatchCommand, Mode=OneWay}"
+                                Content="{markup:Localize Key=WorkoutWatch}"
+                                Visibility="{x:Bind controls:TodayHero.VisibleWhen(Hero.CanWatch), Mode=OneWay}" />
+                            <Button
+                                x:Name="CrossButton"
+                                Grid.Column="3"
+                                MinHeight="40"
+                                Margin="8,0,0,0"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.AutomationId="CrossItOffButton"
+                                Command="{x:Bind Hero.CrossCommand, Mode=OneWay}"
+                                Content="{markup:Localize Key=TodayCrossItOff}"
+                                IsEnabledChanged="CrossButton_IsEnabledChanged"
+                                Style="{StaticResource AccentButtonStyle}"
+                                Visibility="{x:Bind controls:TodayHero.VisibleToCross(Hero.State), Mode=OneWay}" />
+                        </Grid>
+                    </StackPanel>
+                </Grid>
+            </Grid>
+        </Grid>
+
+        <!--  A finger draws here instead of scrolling the page  -->
+        <controls:InkPad
+            x:Name="Pad"
+            AutomationProperties.AutomationId="TodayDrawPad"
+            AutomationProperties.Name="{markup:Localize Key=DrawPadName}"
+            IsUniform="True"
+            ManipulationMode="None"
+            RenderTransformOrigin="0,0"
+            Style="{StaticResource HeroPadStyle}"
+            Visibility="Collapsed">
+            <controls:InkPad.RenderTransform>
+                <CompositeTransform x:Name="PadMove" />
+            </controls:InkPad.RenderTransform>
+        </controls:InkPad>
+
+        <Border
+            x:Name="Outline"
+            Margin="8"
+            BorderBrush="{ThemeResource HeroTextBrush}"
+            BorderThickness="2"
+            CornerRadius="{ThemeResource ControlCornerRadius}"
+            IsHitTestVisible="False"
+            Visibility="Collapsed" />
+
+        <StackPanel
+            x:Name="DrawActions"
+            Margin="24"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Bottom"
+            AutomationProperties.LiveSetting="Polite"
+            Orientation="Horizontal"
+            Spacing="8"
+            Visibility="Collapsed">
+            <Button
+                MinHeight="40"
+                AutomationProperties.AutomationId="TodayDrawPen"
+                Content="{markup:Localize Key=TodayDrawPen}">
+                <Button.Flyout>
+                    <Flyout x:Name="PenFlyout" Opening="PenFlyout_Opening">
+                        <controls:PenPicker x:Name="Pen" />
+                    </Flyout>
+                </Button.Flyout>
+            </Button>
+            <Button
+                MinHeight="40"
+                AutomationProperties.AutomationId="TodayDrawCancel"
+                Click="CancelButton_Click"
+                Content="{markup:Localize Key=DrawCancel}" />
+            <Button
+                x:Name="DoItForMeButton"
+                MinHeight="40"
+                AutomationProperties.AutomationId="TodayDrawDoItForMe"
+                Click="DoItForMeButton_Click"
+                Content="{markup:Localize Key=DrawDoItForMe}" />
+        </StackPanel>
+
+        <!--  Speaks the caption sentence; nothing to see  -->
+        <TextBlock
+            x:Name="Announcer"
+            Width="1"
+            Height="1"
+            HorizontalAlignment="Left"
+            VerticalAlignment="Bottom"
+            AutomationProperties.AccessibilityView="Raw"
+            AutomationProperties.LiveSetting="Polite"
+            IsHitTestVisible="False"
+            Opacity="0" />
+
+        <VisualStateManager.VisualStateGroups>
+            <VisualStateGroup x:Name="WidthStates">
+                <VisualState x:Name="Wide" />
+                <VisualState x:Name="Narrow">
+                    <VisualState.Setters>
+                        <Setter Target="Root.MinHeight" Value="440" />
+                        <Setter Target="TextLayer.Padding" Value="16" />
+                        <Setter Target="ActionsHost.(Grid.Row)" Value="1" />
+                        <Setter Target="ActionsHost.(Grid.Column)" Value="0" />
+                        <Setter Target="ActionsHost.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="ActionsHost.Margin" Value="0,16,0,0" />
+                        <Setter Target="Facts.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="UndoButton.Margin" Value="0,0,8,0" />
+                        <Setter Target="LogButton.Margin" Value="0,0,8,0" />
+                        <Setter Target="WatchButton.Margin" Value="0,0,8,0" />
+                        <Setter Target="CrossButton.Margin" Value="0" />
+                        <Setter Target="Actions.HorizontalAlignment" Value="Stretch" />
+                        <Setter Target="OptionalButton.HorizontalAlignment" Value="Stretch" />
+                        <Setter Target="DrawActions.Margin" Value="16" />
+                        <Setter Target="DrawActions.HorizontalAlignment" Value="Left" />
+                    </VisualState.Setters>
+                </VisualState>
+            </VisualStateGroup>
+        </VisualStateManager.VisualStateGroups>
+    </Grid>
+</UserControl>

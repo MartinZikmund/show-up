@@ -38,6 +38,9 @@ public sealed partial class TodayHeroViewModel : ObservableObject
         WatchCommand = new AsyncRelayCommand(() => _next?.WatchCommand?.ExecuteAsync(null) ?? Task.CompletedTask, () => CanWatch);
     }
 
+    /// <summary>Raised after every refresh, when all of the photo's facts and its program's marks are current.</summary>
+    public event EventHandler? Updated;
+
     public TodayProgramViewModel Program { get; }
 
     public Guid EnrollmentId => Program.EnrollmentId;
@@ -167,6 +170,7 @@ public sealed partial class TodayHeroViewModel : ObservableObject
         UndoCommand.NotifyCanExecuteChanged();
         LogResultsCommand.NotifyCanExecuteChanged();
         WatchCommand.NotifyCanExecuteChanged();
+        Updated?.Invoke(this, EventArgs.Empty);
     }
 
     private static HeroState StateOf(DueProgram due) => due switch

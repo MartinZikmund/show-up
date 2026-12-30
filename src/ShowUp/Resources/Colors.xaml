@@ -25,6 +25,8 @@
             <StaticResource x:Key="CalendarCellBorderBrush" ResourceKey="CardStrokeColorDefaultBrush" />
             <StaticResource x:Key="CalendarCellTodayBorderBrush" ResourceKey="AccentFillColorDefaultBrush" />
             <SolidColorBrush x:Key="MarkerBrush" Color="#D9372B" />
+            <!--  The cross on today's photo, which is dark in both themes  -->
+            <SolidColorBrush x:Key="HeroInkBrush" Color="White" />
             <!--  Fixed accent: the marker color setting does not recolor the tab underline  -->
             <SolidColorBrush x:Key="TabIndicatorBrush" Color="#D9372B" />
             <SolidColorBrush x:Key="BonusStickerBackgroundBrush" Color="#F2C14E" />
@@ -58,6 +60,7 @@
             <StaticResource x:Key="CalendarCellBorderBrush" ResourceKey="CardStrokeColorDefaultBrush" />
             <StaticResource x:Key="CalendarCellTodayBorderBrush" ResourceKey="AccentFillColorDefaultBrush" />
             <SolidColorBrush x:Key="MarkerBrush" Color="#F3EFE4" />
+            <SolidColorBrush x:Key="HeroInkBrush" Color="White" />
             <SolidColorBrush x:Key="TabIndicatorBrush" Color="#F3EFE4" />
             <SolidColorBrush x:Key="BonusStickerBackgroundBrush" Color="#F2C14E" />
             <SolidColorBrush x:Key="BonusStickerForegroundBrush" Color="#2B2A27" />
@@ -79,6 +82,7 @@
             <StaticResource x:Key="CalendarCellBorderBrush" ResourceKey="SystemColorWindowTextColorBrush" />
             <StaticResource x:Key="CalendarCellTodayBorderBrush" ResourceKey="SystemColorHighlightColorBrush" />
             <StaticResource x:Key="MarkerBrush" ResourceKey="SystemColorHighlightColorBrush" />
+            <StaticResource x:Key="HeroInkBrush" ResourceKey="SystemColorHighlightColorBrush" />
             <StaticResource x:Key="TabIndicatorBrush" ResourceKey="SystemColorHighlightColorBrush" />
             <StaticResource x:Key="BonusStickerBackgroundBrush" ResourceKey="SystemColorHighlightColorBrush" />
             <StaticResource x:Key="BonusStickerForegroundBrush" ResourceKey="SystemColorHighlightTextColorBrush" />

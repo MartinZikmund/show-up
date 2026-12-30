@@ -3,7 +3,8 @@ namespace ShowUp.Core.Marking;
 /// <summary>Moves ink drawn anywhere on a wide photo into the unit square a calendar day shows.</summary>
 public static class InkFit
 {
-    private const float LongerSide = 0.84f;
+    /// <summary>How much of the square the longer side of the ink takes.</summary>
+    public const float LongerSide = 0.84f;
 
     /// <summary>Scales evenly, so a wide cross stays a wide cross, and centres it.</summary>
     public static IReadOnlyList<InkStroke> ToSquare(IReadOnlyList<InkStroke> strokes)

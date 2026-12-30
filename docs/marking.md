@@ -105,6 +105,18 @@ that has an auto "/" completes the X).
 - **Screen readers** hear "Draw to cross off, or press Do it for me" on open (a live region), and
   the square carries the same hint.
 
+### Drawing on today's photo
+
+`CrossMomentRouter` is the `ICrossMoment` everyone gets. It sends a drawing to an `ICrossSurface` that says it
+`CanShow` the cross, and everything else to the overlay. `TodayHero` is that surface while its photo is on screen: it
+registers with `ICrossSurfaceHost` and takes only today's crosses of the program it shows. If the photo goes away
+while drawing, the cross is cancelled.
+
+- The rules are the same (`InkScore`, 900 ms pause, sounds), but there is no meter, Undo or Done: the photo takes the
+  ink as soon as it counts and the pause is over. The pen picker is behind the **Pen** button.
+- A cross that finishes something (`CrossMomentInfo.IsCelebration`) also opens the overlay, with the ink just drawn
+  (`InkJson`) already on it, and no copy flies into the day.
+
 ### Stored ink
 
 `InkCodec.Encode` stores strokes as compact JSON, one array per stroke: `[[x,y,x,y,…],…]`. Each
