@@ -64,6 +64,9 @@ public interface IJournalService
     /// A table per workout with metrics in the enrollment, with bonus workouts from a week before its start to its end.
     /// </summary>
     Task<IReadOnlyList<ResultsTable>> GetResultsAsync(Guid enrollmentId);
+
+    /// <summary>The logged value of every scheduled session whose workout asks for exactly one number, for the whole enrollment.</summary>
+    Task<IReadOnlyList<HeadlineResult>> GetHeadlineResultsAsync(Guid enrollmentId);
 }
 
 public sealed class JournalService(
@@ -221,6 +224,14 @@ public sealed class JournalService(
             bonuses,
             await metrics.GetBonusEntriesAsync([.. bonuses.Select(b => b.Id)]));
     }
+
+    public async Task<IReadOnlyList<HeadlineResult>> GetHeadlineResultsAsync(Guid enrollmentId) =>
+        await enrollments.GetAsync(enrollmentId) is { } active
+            ? HeadlineResults.From(
+                await metrics.GetSessionEntriesAsync(active.Enrollment.Id),
+                catalog.GetTrackDays(active.Track),
+                (await catalog.GetCatalogAsync()).WorkoutsById)
+            : [];
 
     private async Task ValidateAsync(ActiveEnrollment? active, MetricTarget target, IReadOnlyDictionary<string, MetricValue> values)
     {

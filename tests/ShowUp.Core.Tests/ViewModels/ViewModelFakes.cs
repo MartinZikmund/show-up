@@ -185,6 +185,10 @@ internal sealed class StubJournalService : IJournalService
 
     public Task SaveResultsAsync(MetricTarget target, IReadOnlyDictionary<string, MetricValue> values) => Task.CompletedTask;
 
+    public IReadOnlyList<HeadlineResult> Headlines { get; set; } = [];
+
+    public Task<IReadOnlyList<HeadlineResult>> GetHeadlineResultsAsync(Guid enrollmentId) => Task.FromResult(Headlines);
+
     public IReadOnlyList<ResultsTable> Results { get; set; } = [];
 
     /// <summary>When set, loads wait for it; <see cref="MaxConcurrentLoads"/> shows whether they overlapped.</summary>

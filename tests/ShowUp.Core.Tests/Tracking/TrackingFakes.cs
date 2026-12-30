@@ -50,7 +50,7 @@ internal static class TestCatalog
 
 internal sealed class FakeCatalogService(params WorkoutProgram[] programs) : ICatalogService
 {
-    private readonly WorkoutCatalog _catalog = new(1, TestCatalog.Workouts, programs);
+    private readonly WorkoutCatalog _catalog = new(1, [.. TestCatalog.Workouts, .. programs.SelectMany(p => p.Workouts ?? [])], programs);
 
     public Task<WorkoutCatalog> GetCatalogAsync() => Task.FromResult(_catalog);
 
