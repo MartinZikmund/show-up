@@ -75,9 +75,9 @@ so it's unit-tested with `FakeTimeProvider`) and when the window is activated af
 
 ## The control
 
-`ProgramCalendarControl` (`src/ShowUp/Controls`) holds the header (program name, streak with the
-vector flame, Shift schedule), the grid and the empty state, and takes the view model as
-`ViewModel`. `ProgramCalendarView` hosts it together with the Today panel ([today.md](./today.md)): above the grid when narrow, beside it from 1120 px page width (intentional: below that the cells cramp).
+`ProgramCalendarControl` (`src/ShowUp/Controls`) is the whole page: the header with the commands, today's photo and the
+other programs ([today.md](./today.md)), the calendar and the empty state. It takes the view models as `ViewModel` and
+`Today`. Crossing today from the calendar scrolls the photo into view and draws there.
 
 - A `SelectorBar` switches the view. The Week view ends with a strip of all weeks, one dot per workout day.
 - `CalendarWeekCells` is a panel of seven equal columns. Days are 84 px high, 44 px on phones (below 500 px); with

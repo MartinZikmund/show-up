@@ -1,19 +1,40 @@
 using System.ComponentModel;
 using Microsoft.UI.Xaml.Input;
 using ShowUp.Core.Tracking;
+using ShowUp.Core.Marking;
 using ShowUp.Core.ViewModels;
 using VirtualKey = Windows.System.VirtualKey;
 
 namespace ShowUp.Controls;
 
-/// <summary>The program calendar with its header and empty state; the Calendar page hosts it next to the Today panel.</summary>
+/// <summary>The program calendar with its header, today's photo and the empty state.</summary>
 public sealed partial class ProgramCalendarControl : UserControl
 {
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
         nameof(ViewModel), typeof(ProgramCalendarViewModel), typeof(ProgramCalendarControl),
         new PropertyMetadata(null, (d, e) => ((ProgramCalendarControl)d).OnViewModelChanged(e.OldValue as ProgramCalendarViewModel, e.NewValue as ProgramCalendarViewModel)));
 
+    public static readonly DependencyProperty TodayProperty = DependencyProperty.Register(
+        nameof(Today), typeof(TodayViewModel), typeof(ProgramCalendarControl), new PropertyMetadata(null));
+
+    private const double NarrowWidth = 640;
+
+    private CalendarDayCell? _landingCell;
+
     public ProgramCalendarControl() => InitializeComponent();
+
+    /// <summary>Today's workouts: the photo, the other programs and the bonus workouts.</summary>
+    public TodayViewModel? Today
+    {
+        get => (TodayViewModel?)GetValue(TodayProperty);
+        set => SetValue(TodayProperty, value);
+    }
+
+    public ICrossSurfaceHost? SurfaceHost
+    {
+        get => Hero.SurfaceHost;
+        set => Hero.SurfaceHost = value;
+    }
 
     public ProgramCalendarViewModel? ViewModel
     {
@@ -62,6 +83,68 @@ public sealed partial class ProgramCalendarControl : UserControl
         {
             viewModel.ViewMode = item == CalendarItem ? CalendarViewMode.Calendar : CalendarViewMode.Week;
         }
+    }
+
+    // A phone has no room for commands next to the name: all of them go behind the three dots
+    private void RootGrid_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var (from, to) = e.NewSize.Width < NarrowWidth ? (Commands.PrimaryCommands, Commands.SecondaryCommands) : (Commands.SecondaryCommands, Commands.PrimaryCommands);
+        while (from.Count > 0)
+        {
+            var command = from[0];
+            from.RemoveAt(0);
+            to.Add(command);
+        }
+    }
+
+    // Today's day waits for its cross while that is still on the photo
+    private void Hero_Landing(TodayHero sender, object? args)
+    {
+        _landingCell = AnimationsEnabled && TodayCell() is { } cell && IsOnScreen(cell) ? cell : null;
+        if (_landingCell is not null)
+        {
+            _landingCell.HoldsMarks = true;
+        }
+    }
+
+    private async void Hero_Landed(TodayHero sender, object? args)
+    {
+        if (_landingCell is not { } cell)
+        {
+            return;
+        }
+
+        _landingCell = null;
+        if (cell.HasNewMarks && IsLoaded && IsOnScreen(cell))
+        {
+            await InkFlight.PlayAsync(sender.CrossOnPhoto, cell, cell.InkColor, FlightLayer);
+        }
+
+        cell.HoldsMarks = false;
+    }
+
+    private static bool AnimationsEnabled => App.Current.Services.GetService<IMotionPreference>()?.AnimationsEnabled ?? true;
+
+    private CalendarDayCell? TodayCell()
+    {
+        var rows = Rows;
+        for (var week = 0; week < rows.Count; week++)
+        {
+            var day = rows[week].Days.ToList().FindIndex(d => d.IsToday);
+            if (day >= 0)
+            {
+                var cells = ViewModel?.IsWeekView == true ? ShownWeekCells : WeeksRepeater.TryGetElement(week) is { } row ? CellsOf(row) : null;
+                return cells is not null && day < cells.Children.Count ? cells.Children[day] as CalendarDayCell : null;
+            }
+        }
+
+        return null;
+    }
+
+    private bool IsOnScreen(CalendarDayCell cell)
+    {
+        var top = cell.TransformToVisual(Scroller).TransformPoint(default).Y;
+        return top >= 0 && top + cell.ActualHeight <= Scroller.ViewportHeight;
     }
 
     private static CalendarWeekCells? CellsOf(UIElement element) =>

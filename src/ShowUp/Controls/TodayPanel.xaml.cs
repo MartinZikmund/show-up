@@ -1,10 +1,9 @@
 using System.ComponentModel;
-using ShowUp.Core.Storage;
 using ShowUp.Core.ViewModels;
 
 namespace ShowUp.Controls;
 
-/// <summary>Today's content: greeting, a card group per active program and bonus workouts. Self-contained so it can move into the calendar page later.</summary>
+/// <summary>A card group per other program due today, under the selected program's photo.</summary>
 public sealed partial class TodayPanel : UserControl
 {
     public static readonly DependencyProperty ViewModelProperty = DependencyProperty.Register(
@@ -23,8 +22,6 @@ public sealed partial class TodayPanel : UserControl
         get => (TodayViewModel?)GetValue(ViewModelProperty);
         set => SetValue(ViewModelProperty, value);
     }
-
-    public Visibility NoBonuses(bool hasBonuses) => hasBonuses ? Visibility.Collapsed : Visibility.Visible;
 
     public static string ProgramLine(string? program, string dayText) =>
         string.IsNullOrEmpty(dayText) ? program ?? "" : $"{program} · {dayText}";
@@ -111,12 +108,4 @@ public sealed partial class TodayPanel : UserControl
     }
 
     private void ProGate_Loaded(object sender, RoutedEventArgs e) => ((ProGateHint)sender).Command = ViewModel?.OpenProCommand;
-
-    private void RemoveBonus_Click(object sender, RoutedEventArgs e)
-    {
-        if (ViewModel is { } viewModel && ((FrameworkElement)sender).Tag is BonusWorkoutEntity bonus)
-        {
-            viewModel.RemoveBonusCommand.Execute(bonus);
-        }
-    }
 }

@@ -245,15 +245,6 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     [ObservableProperty]
     public partial int CurrentStreak { get; private set; }
 
-    [ObservableProperty]
-    public partial int LongestStreak { get; private set; }
-
-    [ObservableProperty]
-    public partial string StreakText { get; private set; } = "";
-
-    [ObservableProperty]
-    public partial string LongestStreakText { get; private set; } = "";
-
     private DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
     // The program's own week start and strikes state, so this device agrees with every other one.
@@ -402,11 +393,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             Mode = rules.Mode;
             ModeText = _localizer[Mode == TrackingMode.Strict ? "TrackingModeStrict" : "TrackingModeLenient"].Value;
             ModeButtonName = _localizer["CalendarTrackingModeFormat", ModeText].Value;
-            var streaks = StreakCalculator.Of(statuses, rules);
-            CurrentStreak = streaks.Current;
-            LongestStreak = streaks.Longest;
-            StreakText = _localizer["CrossMomentStreakFormat", CurrentStreak].Value;
-            LongestStreakText = _localizer["CalendarLongestStreakFormat", LongestStreak].Value;
+            CurrentStreak = StreakCalculator.Current(statuses, rules);
             HasStrikes = rules.HasStrikes;
             StrikeCount = _strikes.Shown;
             StrikePending = HasStrikes && _strikes.IsStruckOut;
@@ -681,9 +668,6 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         ModeText = "";
         ModeButtonName = "";
         CurrentStreak = 0;
-        LongestStreak = 0;
-        StreakText = "";
-        LongestStreakText = "";
         HasEnrollment = false;
         ShowEmptyState = true;
     }

@@ -3,6 +3,7 @@ using System.Globalization;
 using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
+using Windows.UI;
 using Windows.UI.ViewManagement;
 using ShowUp.Core.Catalog;
 using ShowUp.Core.Marking;
@@ -118,6 +119,28 @@ public sealed partial class CalendarDayCell : Button
         set => SetValue(DayProperty, value);
     }
 
+    /// <summary>Keeps the marks the day had, until its new cross has flown in from the photo.</summary>
+    internal bool HoldsMarks
+    {
+        get;
+        set
+        {
+            field = value;
+            if (!value)
+            {
+                ApplyAll();
+            }
+        }
+    }
+
+    /// <summary>The day has marks this cell doesn't show yet.</summary>
+    internal bool HasNewMarks => HoldsMarks && Day is { } day && _cross is not null
+        && (day.MarkStrokes != _cross.Strokes || day.Inks.Count != (_cross.Inks?.Count ?? 0));
+
+    /// <summary>What the day will be painted with: the program's colour, or the marker the user picked.</summary>
+    internal Color InkColor => IsHighContrast || Day is not { } day ? Microsoft.UI.Colors.White
+        : DayInk.For(MarkerInk.Current, day.AccentColor, ActualTheme == ElementTheme.Dark) is var ink && ink.Fill is { } fill ? fill : ink.Ink;
+
     /// <summary>A tall day, for the Week view.</summary>
     public bool IsLarge
     {
@@ -206,7 +229,7 @@ public sealed partial class CalendarDayCell : Button
 
     private void ApplyAll()
     {
-        if (_cross is not null && Day is { } day)
+        if (_cross is not null && !HoldsMarks && Day is { } day)
         {
             _cross.Seed = day.Seed;
             _cross.Inks = day.Inks;
@@ -218,7 +241,7 @@ public sealed partial class CalendarDayCell : Button
 
     private void ApplyStrokes(bool animate)
     {
-        if (_cross is null)
+        if (_cross is null || HoldsMarks)
         {
             return;
         }
@@ -238,7 +261,7 @@ public sealed partial class CalendarDayCell : Button
             return;
         }
 
-        if (_cross is not null)
+        if (_cross is not null && !HoldsMarks)
         {
             _cross.Seed = day.Seed;
             _cross.Inks = day.Inks;
@@ -275,7 +298,7 @@ public sealed partial class CalendarDayCell : Button
     private void ApplyColors(CalendarDayViewModel day)
     {
         var ink = DayInk.For(MarkerInk.Current, day.AccentColor, ActualTheme == ElementTheme.Dark);
-        if (day.IsComplete && !IsHighContrast && HasMarks(day) && ink is { Fill: { } fill, Text: { } text })
+        if (day.IsComplete && !HoldsMarks && !IsHighContrast && HasMarks(day) && ink is { Fill: { } fill, Text: { } text })
         {
             SolidColorBrush textBrush = new(text), fillBrush = new(fill);
             _fillHover!.Fill = textBrush;
@@ -329,7 +352,7 @@ public sealed partial class CalendarDayCell : Button
         }
 
         _isCompact = width < CompactWidth;
-        var hasMarks = HasMarks(day);
+        var hasMarks = HasMarks(day) && !HoldsMarks;
         var narrow = width < DateMinWidth;
         var isTall = height >= TallHeight;
 
@@ -451,6 +474,12 @@ public sealed partial class CalendarDayCell : Button
         };
         _shakeStoryboard.Begin();
     }
+
+    /// <summary>Where the cross goes, seen from another element.</summary>
+    internal Rect? MarkBounds(UIElement relativeTo) =>
+        _cross is { ActualWidth: > 0 } cross
+            ? cross.TransformToVisual(relativeTo).TransformBounds(new Rect(0, 0, cross.ActualWidth, cross.ActualHeight))
+            : default(Rect?);
 
     private void StopShake()
     {

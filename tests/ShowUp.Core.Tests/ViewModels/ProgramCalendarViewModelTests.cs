@@ -889,7 +889,6 @@ public sealed class ProgramCalendarViewModelTests
         await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 2));
 
         viewModel.CurrentStreak.Should().Be(2);
-        viewModel.LongestStreak.Should().Be(2);
     }
 
     [TestMethod]
