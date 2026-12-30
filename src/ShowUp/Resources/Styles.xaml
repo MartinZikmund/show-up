@@ -116,6 +116,24 @@
         <Setter Property="LineHeight" Value="64" />
     </Style>
 
+    <!--  Every dialog, set by DialogCoordinator (an implicit style would miss the ones with their own class)  -->
+    <Style
+        x:Key="AppContentDialogStyle"
+        BasedOn="{StaticResource DefaultContentDialogStyle}"
+        TargetType="ContentDialog">
+        <Setter Property="TitleTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <TextBlock
+                        FontSize="32"
+                        LineHeight="32"
+                        Style="{StaticResource SectionHeaderTextBlockStyle}"
+                        Text="{Binding}" />
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
     <!--  Settings section header style  -->
     <Style
         x:Key="SettingsSectionHeaderTextBlockStyle"

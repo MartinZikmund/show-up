@@ -41,6 +41,13 @@ public sealed partial class TrackingModePicker : UserControl
         set => SetValue(CanTurnOffStrikesProperty, value);
     }
 
+    /// <summary>For a dialog whose title already says it; screen readers keep the name.</summary>
+    public void HideHeader()
+    {
+        AutomationProperties.SetName(Options, (string)Options.Header);
+        Options.Header = null;
+    }
+
     private void Options_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (Options.SelectedIndex >= 0)

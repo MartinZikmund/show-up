@@ -40,3 +40,10 @@ The app sits on plain Windows surfaces, so it follows light, dark and high contr
 Names, headings and big numbers use Sofia Sans Extra Condensed at weight 800 (`DisplayFontFamily`), everything else is the
 Windows type ramp. Use the styles in `Styles.xaml` (`SectionHeaderTextBlockStyle`, `DisplayNumberTextBlockStyle`,
 `HeroTitleTextBlockStyle`, ...) and never the font by itself.
+
+## Dialogs
+
+Show every `ContentDialog` through `IDialogCoordinator`. It queues them, gives them the app's theme and sets
+`AppContentDialogStyle`: the standard dialog with the title in the app's lettering. `DefaultButton` gets the red accent, so set it
+on dialogs that go ahead (Save, Shift). In `ConfirmationDialogService` the safe answer is the default, so it gets the focus and
+Enter, and `QuietDefaultButton.xaml` keeps it from looking like the thing to press.
