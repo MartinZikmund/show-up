@@ -20,15 +20,7 @@ public sealed partial class InkPad : Grid
         nameof(MarkerBrush), typeof(Brush), typeof(InkPad),
         new PropertyMetadata(null, (d, e) => ((InkPad)d).ForEachView(v => v.MarkerBrush = (Brush?)e.NewValue)));
 
-    public static readonly DependencyProperty BleedBrushProperty = DependencyProperty.Register(
-        nameof(BleedBrush), typeof(Brush), typeof(InkPad),
-        new PropertyMetadata(null, (d, e) => ((InkPad)d).ForEachView(v => v.BleedBrush = (Brush?)e.NewValue)));
-
-    public static readonly DependencyProperty BleedOpacityProperty = DependencyProperty.Register(
-        nameof(BleedOpacity), typeof(double), typeof(InkPad),
-        new PropertyMetadata(0.35, (d, e) => ((InkPad)d).ForEachView(v => v.BleedOpacity = (double)e.NewValue)));
-
-    private readonly InkView _prior = new() { InkOpacity = 0.5 };
+    private readonly InkView _prior = new() { Opacity = 0.5 };
     private readonly InkView _ink = new();
     private readonly DispatcherQueueTimer _stillTimer;
     private InkSession? _session;
@@ -67,16 +59,11 @@ public sealed partial class InkPad : Grid
         set => SetValue(MarkerBrushProperty, value);
     }
 
-    public Brush? BleedBrush
+    /// <summary>Divides both axes by the shorter side, so a cross on a wide photo keeps its shape and scores the same.</summary>
+    public bool IsUniform
     {
-        get => (Brush?)GetValue(BleedBrushProperty);
-        set => SetValue(BleedBrushProperty, value);
-    }
-
-    public double BleedOpacity
-    {
-        get => (double)GetValue(BleedOpacityProperty);
-        set => SetValue(BleedOpacityProperty, value);
+        get => _ink.IsUniform;
+        set => _ink.IsUniform = value;
     }
 
     public InkSession? Session
@@ -212,7 +199,12 @@ public sealed partial class InkPad : Grid
         apply(_ink);
     }
 
-    private InkPoint Normalize(Point position) => new(
-        (float)Math.Clamp(position.X / Math.Max(1, ActualWidth), 0, 1),
-        (float)Math.Clamp(position.Y / Math.Max(1, ActualHeight), 0, 1));
+    private InkPoint Normalize(Point position)
+    {
+        var (width, height) = (Math.Max(1, ActualWidth), Math.Max(1, ActualHeight));
+        var side = Math.Min(width, height);
+        return new(
+            (float)(Math.Clamp(position.X, 0, width) / (IsUniform ? side : width)),
+            (float)(Math.Clamp(position.Y, 0, height) / (IsUniform ? side : height)));
+    }
 }

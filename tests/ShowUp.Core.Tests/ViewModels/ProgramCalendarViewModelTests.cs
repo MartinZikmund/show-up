@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using ShowUp.Core.Catalog;
 using ShowUp.Core.Marking;
+using ShowUp.Core.Messages;
 using ShowUp.Core.Navigation;
 using ShowUp.Core.Services;
 using ShowUp.Core.Storage;
@@ -27,6 +28,8 @@ public sealed class ProgramCalendarViewModelTests
     private readonly FakeTrackingRepository _repository;
     private readonly FakeAppPreferences _preferences = new() { CrossOffStyle = CrossOffStyle.AutoMarker, CrossMomentMode = CrossMomentMode.Never };
     private readonly RecordingJournalDialogs _journalDialogs = new();
+    private readonly StubJournalService _journal = new();
+    private readonly WeakReferenceMessenger _messenger = new();
     private readonly RecordingNavigationService _navigation = new();
     private readonly FakeCrossMoment _crossMoment = new();
     private readonly FakeConfirmationDialogService _confirmation = new();
@@ -58,6 +61,46 @@ public sealed class ProgramCalendarViewModelTests
 
         _repository.Crosses.Should().BeEmpty();
         future.ShakeRequested.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task Day_WithAHeadlineResult_ShowsIt()
+    {
+        _journal.Headlines = [new(0, 0, "run", MetricUnit.Duration, new(640))];
+
+        var viewModel = await LoadAsync(_today, "run", "run");
+
+        Day(viewModel, 0).ResultText.Should().Be("10:40");
+        Day(viewModel, 0).AutomationName.Should().Contain("10:40");
+        Day(viewModel, 1).ResultText.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task Day_ResultLoggedLater_ShowsIt()
+    {
+        var viewModel = await LoadAsync(_today, "run");
+        _journal.Headlines = [new(0, 0, "run", MetricUnit.Duration, new(640))];
+
+        _messenger.Send(new JournalChangedMessage());
+
+        Day(viewModel, 0).ResultText.Should().Be("10:40");
+    }
+
+    [TestMethod]
+    public async Task Day_Any_HasTheProgramsColour()
+    {
+        var viewModel = await LoadAsync(_today, "run");
+
+        Day(viewModel, 0).AccentColor.Should().Be(TestCatalog.Program("p", 1, "run").AccentColor);
+    }
+
+    [TestMethod]
+    public async Task Caption_MissedDay_SaysMissedInsteadOfTheWorkout()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-3), "run", "run", "run", "run");
+
+        Day(viewModel, 0).Caption.Should().Be("CalendarMissed");
+        Day(viewModel, 3).Caption.Should().Be(Day(viewModel, 3).Title);
     }
 
     [TestMethod]
@@ -1034,16 +1077,15 @@ public sealed class ProgramCalendarViewModelTests
 
     private ProgramCalendarViewModel CreateViewModel(FakeCatalogService catalog)
     {
-        WeakReferenceMessenger messenger = new();
-        _service = TestEnrollments.Create(_repository, catalog, messenger, _settings, _entitlements, _selection, freshness: _freshness);
+        _service = TestEnrollments.Create(_repository, catalog, _messenger, _settings, _entitlements, _selection, freshness: _freshness);
         _counting = new(_service);
         return new(
             new FakeStringLocalizer(),
             _counting,
             catalog,
             _time,
-            messenger,
-            new CrossingCoordinator(_preferences, _crossMoment, new FakeMarkingFeedback(), _counting, new StubJournalService(), _journalDialogs, new ShowUp.Core.Tests.Achievements.FakeAchievementService(), Microsoft.Extensions.Logging.Abstractions.NullLogger<CrossingCoordinator>.Instance),
+            _messenger,
+            new CrossingCoordinator(_preferences, _crossMoment, new FakeMarkingFeedback(), _counting, _journal, _journalDialogs, new ShowUp.Core.Tests.Achievements.FakeAchievementService(), Microsoft.Extensions.Logging.Abstractions.NullLogger<CrossingCoordinator>.Instance),
             _crossMoment,
             _confirmation,
             _dialogs,
@@ -1051,6 +1093,8 @@ public sealed class ProgramCalendarViewModelTests
             _bonusDialog,
             _navigator,
             _journalDialogs,
+            _journal,
+            _preferences,
             _navigation,
             NullLogger<ProgramCalendarViewModel>.Instance);
     }

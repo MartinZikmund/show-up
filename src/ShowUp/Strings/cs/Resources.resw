@@ -439,6 +439,9 @@
   <data name="CalendarDayNotDone" xml:space="preserve">
     <value>nehotovo</value>
   </data>
+  <data name="CalendarMissed" xml:space="preserve">
+    <value>Zmeškáno</value>
+  </data>
   <data name="CalendarDayMissed" xml:space="preserve">
     <value>zme&#353;k&#225;no</value>
   </data>
@@ -731,7 +734,7 @@
     <value>Čím odškrtáváš splněné dny</value>
   </data>
   <data name="MarkerColor_Auto" xml:space="preserve">
-    <value>Auto: červená na papíře, křída na tabuli</value>
+    <value>Auto: barva programu</value>
   </data>
   <data name="MarkerColor_Red" xml:space="preserve">
     <value>Červená</value>

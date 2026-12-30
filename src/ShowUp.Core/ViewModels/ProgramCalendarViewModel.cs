@@ -29,6 +29,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     private readonly IBonusWorkoutDialog _bonusDialog;
     private readonly ISectionNavigator _navigator;
     private readonly IJournalDialogs _journalDialogs;
+    private readonly IJournalService _journal;
+    private readonly IAppPreferences _preferences;
     private readonly INavigationService _navigation;
     private readonly ILogger<ProgramCalendarViewModel> _logger;
 
@@ -63,6 +65,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         IBonusWorkoutDialog bonusDialog,
         ISectionNavigator navigator,
         IJournalDialogs journalDialogs,
+        IJournalService journal,
+        IAppPreferences preferences,
         INavigationService navigation,
         ILogger<ProgramCalendarViewModel> logger)
     {
@@ -79,6 +83,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         _bonusDialog = bonusDialog;
         _navigator = navigator;
         _journalDialogs = journalDialogs;
+        _journal = journal;
+        _preferences = preferences;
         _navigation = navigation;
         _logger = logger;
         _live = new(time, logger, "Refreshing the program calendar failed.", RefreshAsync, now => TrackingRules.UntilNextBoundary(now, time.LocalTimeZone));
@@ -242,6 +248,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         if (_live.Activate())
         {
             _messenger.Register<ProgramCalendarViewModel, TrackingChangedMessage>(this, static (r, _) => r._live.OnTrackingChanged());
+            _messenger.Register<ProgramCalendarViewModel, JournalChangedMessage>(this, static (r, _) => r._live.OnTrackingChanged());
             _messenger.Register<ProgramCalendarViewModel, DataChangedMessage>(this, static (r, _) =>
             {
                 // A sync may have brought a program another device struck out.
@@ -315,6 +322,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             _workouts = (await _catalog.GetCatalogAsync()).WorkoutsById;
             var completions = await _enrollments.GetCompletionsAsync(active.Id);
             var bonuses = await _enrollments.GetBonusWorkoutsAsync(active.Id);
+            var results = (await _journal.GetHeadlineResultsAsync(active.Id)).ToLookup(r => r.DayIndex);
             var statuses = ProgressCalculator.Build(
                 active.Track,
                 _workouts,
@@ -342,7 +350,9 @@ public partial class ProgramCalendarViewModel : ViewModelBase
                     bonusesByDate.GetValueOrDefault(status.Date),
                     today,
                     rules.CanCross(status.Date),
-                    _strikes.NumberOf(status.DayIndex));
+                    _strikes.NumberOf(status.DayIndex),
+                    active.Program.AccentColor,
+                    ResultText(results[status.DayIndex]));
             }
 
             _active = active;
@@ -757,6 +767,10 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             previousPhase = phase;
         }
     }
+
+    // A day with two logged sessions has room for one number: the first
+    private string ResultText(IEnumerable<HeadlineResult> results) =>
+        results.OrderBy(r => r.SessionIndex).FirstOrDefault() is { } first ? MetricFormat.Value(first.Unit, first.Value, _preferences.UnitSystem) : "";
 
     private string SessionName(int dayIndex, int session) => WorkoutName(_trackDays[dayIndex].Sessions[session].WorkoutId);
 

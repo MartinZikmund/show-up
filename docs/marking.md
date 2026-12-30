@@ -18,15 +18,13 @@ phones and as a popup on wider windows. The feel reference is
 | --- | --- | --- |
 | `Strokes` | 0 | 0 = empty, 1 = "/" (top-left to bottom-right), 2 = full X |
 | `Seed` | 0 | Picks the wobble. Use `MarkerGeometry.SeedFrom(completionId)` so a cross looks the same forever |
-| `MarkerBrush` | `{ThemeResource MarkerBrush}` | Red in light, chalk in dark |
+| `MarkerBrush` | `{ThemeResource MarkerBrush}` | The ink; a filled day sets its own (`DayInk`) |
 | `StrokeThicknessScale` | 1 | Multiplies the computed width (on top of the global pen thickness) |
 | `AnimateChanges` | true | Animate increases; decreases always redraw instantly |
 | `Inks` | null | The user's drawn crosses (`InkCodec` JSON), one per session crossed by drawing |
-| `BleedBrush` | `{ThemeResource MarkerBleedBrush}` | Colour of the wider bleed under each stroke |
-| `BleedOpacity` | `{ThemeResource MarkerBleedOpacity}` | Opacity of that bleed |
 
-Ink is scaled to the whole control, so the control must fill the cell; `InkView` renders it with
-the same two layers.
+Ink is scaled to the control, which must be square to keep its shape; `InkView` renders it with the
+same brush.
 
 A mixed day (some sessions auto, some drawn) draws both. Set `Strokes` from
 `MarkerAppearance.StrokesFor(dayStatus, autoCrossedSessions)` and put each drawn session's
@@ -37,10 +35,11 @@ A mixed day (some sessions auto, some drawn) draws both. Set `Strokes` from
   sessions, one auto = "/");
 - drawn sessions only ever add ink, so a day crossed entirely by hand shows no generated strokes.
 
-Each stroke is three `Path`s: the main line at `9 × min(w, h) / 96` (never below 0.6×, times the pen thickness, then a
-seeded ±8% per stroke from `MarkerGeometry.WidthFactor`) at 90% opacity; a 1.2× wider bleed,
-drawn underneath both strokes, in `MarkerBleedBrush` at `MarkerBleedOpacity` (marker red at 35% in light and in high contrast; in dark a dust tone tinted toward the card, `#6B6F72` at 35%, because chalk white at 35% read as a grey rim; it stays translucent so a drawn stroke's bleed never cuts the X under it); and a thin (0.35×) streak at 50%, offset sideways by 0.2× the
-width, for ink texture. No filters, so it costs the same on every head. An increase animates
+Every stroke, drawn or generated, is paint: `BrushStroke.Bristles` (Core) splits it into lines side by side,
+with dry, uneven ends that depend only on the seed. `BrushInk` puts all bristles of a stroke into one `Path`.
+A day gets 6 bristles, anything from 200 px up gets 15 (`BrushStroke.CountFor`). The stroke is 13% of the
+shorter side wide (never less than on a 58 px square), times the pen thickness (`BrushStroke.ThicknessFor`).
+Points closer together than a quarter of that are skipped, or the bristles would jitter. An increase animates
 `StrokeDashOffset` over 180 ms with ease-out, the second stroke 90 ms after the first on a 0 → 2
 jump. With animations off in the OS (`UISettings.AnimationsEnabled`) the X lands instantly.
 
@@ -49,6 +48,12 @@ straight port of the prototype's `strokePath`, including its seeded generator, s
 same X on every head. The control calls `ForCell`, which scales wobble and overshoot like the width
 (`max(1, min(w, h) / 96)`), so a big X stays as loose as a small one; at 96 px it matches the
 prototype exactly. `SeedFrom(Guid)` is FNV-1a over the GUID bytes, never `GetHashCode`.
+
+## A crossed day's colours
+
+`DayInk.For(marker, accent, isDark)` decides. With the marker colour on Auto, a complete day is painted in the
+program's colour, with the X and the text in black or white, whichever reads better. A colour the user picked stays
+that colour, on the normal card. A partly done day stays a card in both cases, and high contrast never fills.
 
 ## Draw it yourself
 
@@ -80,9 +85,9 @@ that has an auto "/" completes the X).
 
 - **The square.** `InkPad` (`Controls/InkPad.cs`) covers the big cell. It captures one pointer
   (finger, pen, or the left mouse button), normalizes points to 0..1 and feeds an `InkSession`.
-  Moves under 0.004 are dropped. Strokes render live through `InkView`: midpoint quadratic smoothing
-  (`InkPath.Smooth`), width `9 × max(0.6, min(w, h) / 96)` times the pen thickness, main at 90% over a 1.2× bleed. Caps are flat and joins
-  bevelled, on drawn ink and the generated X alike, so the stroke reads as a sharp marker, not a felt-tip blob.
+  Moves under 0.004 are dropped. Strokes render live through `InkView`.
+  With `IsUniform` both axes are divided by the shorter side, for drawing on a wide photo; `InkFit.ToSquare`
+  then fits that ink into the square a day shows, before it is stored.
 - **Pen color and thickness.** The dialog has a swatch row and a Thin/Medium/Thick row (`PenPicker`). Both write the
   global settings (see [theme.md](./theme.md)), so what you pick is also what Settings shows and what the generated X uses.
   `InkScore` only sees normalized points, so a thin pen counts exactly like a thick one.

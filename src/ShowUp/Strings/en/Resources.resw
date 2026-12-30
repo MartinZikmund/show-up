@@ -439,6 +439,9 @@
   <data name="CalendarDayNotDone" xml:space="preserve">
     <value>not done</value>
   </data>
+  <data name="CalendarMissed" xml:space="preserve">
+    <value>Missed</value>
+  </data>
   <data name="CalendarDayMissed" xml:space="preserve">
     <value>missed</value>
   </data>
@@ -731,7 +734,7 @@
     <value>The ink you cross days off with</value>
   </data>
   <data name="MarkerColor_Auto" xml:space="preserve">
-    <value>Auto: red on paper, chalk on the board</value>
+    <value>Auto: the program's colour</value>
   </data>
   <data name="MarkerColor_Red" xml:space="preserve">
     <value>Red</value>

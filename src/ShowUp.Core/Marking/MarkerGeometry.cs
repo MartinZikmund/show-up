@@ -30,14 +30,6 @@ public static class MarkerGeometry
         return Create(seed, width, height, DefaultWobble * scale, DefaultOvershoot * scale);
     }
 
-    /// <summary>Per-stroke width variation (0.92-1.08), stable for a seed, so two strokes don't look stamped.</summary>
-    public static double WidthFactor(int seed, int strokeIndex)
-    {
-        var hash = (uint)seed * 2654435761u ^ (uint)(strokeIndex + 1) * 40503u;
-        hash ^= hash >> 15;
-        return 0.92 + hash % 1601 / 10000.0;
-    }
-
     /// <summary>FNV-1a over the GUID bytes: identical on every platform and runtime, unlike <see cref="Guid.GetHashCode"/>.</summary>
     public static int SeedFrom(Guid id)
     {
