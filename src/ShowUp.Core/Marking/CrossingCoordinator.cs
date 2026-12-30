@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 using ShowUp.Core.Achievements;
 using ShowUp.Core.Services;
-using ShowUp.Services.Settings;
 using ShowUp.Core.Tracking;
+using ShowUp.Services.Settings;
 
 namespace ShowUp.Core.Marking;
 
@@ -70,7 +70,7 @@ public sealed class CrossingCoordinator(
                     await written.Task;
                     await enrollments.FinishAsync(target.EnrollmentId);
                 }
-                : null,
+            : null,
         };
 
         async Task WriteAsync(Func<Task> write)

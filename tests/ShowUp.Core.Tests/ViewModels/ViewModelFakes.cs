@@ -4,8 +4,8 @@ using Microsoft.UI.Xaml.Controls;
 using ShowUp.Core.Marking;
 using ShowUp.Core.Navigation;
 using ShowUp.Core.Services;
-using ShowUp.Core.Tracking;
 using ShowUp.Core.Storage;
+using ShowUp.Core.Tracking;
 using ShowUp.Services.Dialogs;
 using ShowUp.Services.Settings;
 
