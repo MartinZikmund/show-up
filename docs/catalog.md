@@ -54,7 +54,7 @@ Open an issue with the [bug report template](https://github.com/MartinZikmund/sh
 
 ## Programs
 
-Official: Insanity, Insanity MAX:30 (Max Out, Ab Maximizer), Insanity Asylum Vol. 1 and 2, Insanity Unhinged (100 and 50 day), P90X2, P90X3 (Classic, Lean, Mass, Doubles, Elite), 21 Day Fix (Standard, Doubles), 21 Day Fix Extreme, 21 Day Fix Real Time (Standard, Doubles), 80 Day Obsession, Body Beast (Huge, Lean), Focus T25 (Alpha + Beta), LIIFT4, 9 Week Control Freak, Hip Hop Abs, Core De Force (Original, Hybrid), 10 Rounds, Couch to 5K, Hal Higdon (Novice 5K, Intermediate 5K, Novice 10K, Intermediate 10K, Novice 1 Half Marathon, Novice 1 Marathon), Caroline Girvan (EPIC Heat, EPIC I, EPIC III, EPIC Endgame).
+Official: Insanity, Insanity MAX:30 (Max Out, Ab Maximizer), Insanity Asylum Vol. 1 and 2, Insanity Unhinged (100 and 50 day), P90X2, P90X3 (Classic, Lean, Mass, Doubles, Elite), 21 Day Fix (Standard, Doubles), 21 Day Fix Extreme, 21 Day Fix Real Time (Standard, Doubles), 80 Day Obsession, Body Beast (Huge, Lean), Focus T25 (Alpha + Beta, Gamma, Gamma: Pure Strength Hybrid), LIIFT4, 9 Week Control Freak, Hip Hop Abs, Core De Force (Original, Hybrid, Deluxe), 10 Rounds, Couch to 5K, Hal Higdon (Novice 5K, Intermediate 5K, Novice 10K, Intermediate 10K, Novice 1 Half Marathon, Novice 1 Marathon), Caroline Girvan (EPIC Heat, EPIC I, EPIC III, EPIC Endgame).
 
 Community: Shaun Week, P90X (Classic), 30-Day Squat Challenge, 7-Minute Workout (30 days).
 
@@ -64,8 +64,6 @@ Tracked as issues labelled `catalog`:
 
 - P90X Lean: sources disagree on Day 5 of the recovery weeks and the official PDF is blank.
 - P90X Doubles and P90X3 Elite Doubles: no official week-by-week source.
-- Core De Force Deluxe: no official calendar reachable (BODi program materials need a login).
-- T25 Gamma: no official calendar found; the two community calendars disagree on a Friday double.
 - Insanity (original) Ab Maximizer and Deluxe swaps.
 - 30-day plank and push-up challenges: sources disagree.
 - Hip Hop Abs 30-day calendar.

@@ -154,6 +154,20 @@ public class CatalogFolderTests
     }
 
     [TestMethod]
+    [DataRow("t25", "gamma", 28, 0)]
+    [DataRow("t25", "gamma-hybrid", 28, 4)]
+    [DataRow("core-de-force", "deluxe", 30, 0)]
+    public void ExtraTracks_HaveTheCalendarsDaysAndOptionalSessions(string programId, string trackId, int days, int optional)
+    {
+        var program = LoadCatalog(FindCatalogDir()).Programs.Single(p => p.Id == programId);
+
+        var track = program.Tracks.Should().ContainSingle(t => t.Id == trackId).Subject;
+
+        track.Days.Should().HaveCount(days);
+        track.Days.SelectMany(d => d.Sessions).Count(s => s.Optional).Should().Be(optional);
+    }
+
+    [TestMethod]
     public void SessionStreamUrls_AreUniqueWithinATrackAndOnTheProgramsOwnPage()
     {
         foreach (var program in LoadCatalog(FindCatalogDir()).Programs)

@@ -1,11 +1,11 @@
 {
   "id": "t25",
-  "revision": 2,
+  "revision": 3,
   "name": "Focus T25",
   "family": "Focus T25",
   "publisher": "BODi",
   "links": { "official": "https://www.bodi.com/app/us/en/programs/focus-t25" },
-  "description": "Shaun T's 25-minute daily program: five weeks of Alpha for the foundation, then five weeks of Beta for the core. Friday is an optional double day and STATurday is for measurements.",
+  "description": "Shaun T's 25-minute daily program: five weeks of Alpha for the foundation, then five weeks of Beta for the core. Friday is an optional double day and STATurday is for measurements. Four weeks of Gamma, on its own or mixed with the strength workouts of Alpha and Beta, come after that.",
   "heroImage": "Assets/heroes/t25.jpg",
   "accentColor": "#FFD400",
   "verification": "official",
@@ -17,9 +17,13 @@
     {
       "url": "https://www.bodi.com/blog/workout-logs-and-schedules",
       "confirms": "Bodi blog page that links the calendar PDF"
+    },
+    {
+      "url": "https://cdn.sanity.io/files/eonsdgcj/production/0e6ac8928816e84b99b3c15344ca1f372c115c53.pdf",
+      "confirms": "Official Gamma calendar from the program materials on BODi, 2 pages: Pure Gamma and Pure Strength Hybrid (4 weeks each) day by day, bracketed second Friday workouts in the hybrid"
     }
   ],
-  "verifiedOn": "2026-11-21",
+  "verifiedOn": "2026-12-29",
   "tracks": [
     {
       "id": "alpha-beta",
@@ -583,6 +587,468 @@
                     },
                     {
                       "workoutId": "t25-speed-2-0",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-stretch"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gamma",
+      "name": "Gamma",
+      "phases": [
+        {
+          "name": "Gamma",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-speed-3-0"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-rip-t-up"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-extreme-circuit"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-the-pyramid"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-speed-3-0"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-stretch"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-rip-t-up"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-extreme-circuit"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-speed-3-0"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-the-pyramid"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-rip-t-up"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-stretch"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-the-pyramid"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-speed-3-0"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-rip-t-up"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-extreme-circuit"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-the-pyramid"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-stretch"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-extreme-circuit"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-rip-t-up"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-speed-3-0"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-the-pyramid"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-extreme-circuit"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-stretch"
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "gamma-hybrid",
+      "name": "Gamma: Pure Strength Hybrid",
+      "phases": [
+        {
+          "name": "Pure Strength Hybrid",
+          "weeks": [
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-speed-3-0"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-rip-t-up"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-extreme-circuit"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-the-pyramid"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-total-body-circuit"
+                    },
+                    {
+                      "workoutId": "t25-speed-3-0",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-stretch"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-the-pyramid"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-speed-3-0"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-upper-focus"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-rip-t-circuit"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-extreme-circuit"
+                    },
+                    {
+                      "workoutId": "t25-dynamic-core",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-stretch"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-extreme-circuit"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-the-pyramid"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-rip-t-up"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-speed-3-0"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-total-body-circuit"
+                    },
+                    {
+                      "workoutId": "t25-upper-focus",
+                      "optional": true
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "rest"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-stretch"
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "days": [
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-the-pyramid"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-speed-3-0"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-rip-t-up"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-dynamic-core"
+                    }
+                  ]
+                },
+                {
+                  "sessions": [
+                    {
+                      "workoutId": "t25-upper-focus"
+                    },
+                    {
+                      "workoutId": "t25-extreme-circuit",
                       "optional": true
                     }
                   ]

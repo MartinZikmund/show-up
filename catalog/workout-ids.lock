@@ -90,6 +90,8 @@ c25k-week-9-run
 core-de-force-5-min-core-on-the-floor
 core-de-force-8x8
 core-de-force-active-recovery
+core-de-force-agility-power
+core-de-force-agility-strength
 core-de-force-chisel-agility
 core-de-force-core-kinetics
 core-de-force-dynamic-strength
@@ -97,6 +99,7 @@ core-de-force-grab-bag-power
 core-de-force-half-and-half
 core-de-force-half-and-half-harder
 core-de-force-hammer-power
+core-de-force-mma-kick-butt
 core-de-force-mma-plyo
 core-de-force-mma-power
 core-de-force-mma-shred
@@ -548,10 +551,14 @@ t25-ab-intervals
 t25-cardio
 t25-core-cardio
 t25-dynamic-core
+t25-extreme-circuit
 t25-lower-focus
 t25-rip-t-circuit
+t25-rip-t-up
 t25-speed-1-0
 t25-speed-2-0
+t25-speed-3-0
 t25-stretch
+t25-the-pyramid
 t25-total-body-circuit
 t25-upper-focus
