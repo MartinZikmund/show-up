@@ -1,6 +1,6 @@
 {
   "id": "10-rounds",
-  "revision": 2,
+  "revision": 3,
   "name": "10 Rounds",
   "family": "10 Rounds",
   "publisher": "BODi",
@@ -40,7 +40,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "10-rounds-lift-lower-body"
+                      "workoutId": "10-rounds-lift-lower-body",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/10-rounds?slug=lift-lower-body-10rds0008"
                     }
                   ]
                 },
@@ -54,7 +55,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "10-rounds-lift-upper-body"
+                      "workoutId": "10-rounds-lift-upper-body",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/10-rounds?slug=lift-upper-body-10rds0010"
                     }
                   ]
                 },
@@ -93,7 +95,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "10-rounds-lift-upper-body"
+                      "workoutId": "10-rounds-lift-upper-body",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/10-rounds?slug=lift-upper-body-2-10rds0013"
                     }
                   ]
                 },
@@ -107,7 +110,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "10-rounds-lift-lower-body"
+                      "workoutId": "10-rounds-lift-lower-body",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/10-rounds?slug=lift-lower-body-2-10rds0015"
                     }
                   ]
                 },
@@ -146,7 +150,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "10-rounds-lift-lower-body"
+                      "workoutId": "10-rounds-lift-lower-body",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/10-rounds?slug=lift-lower-body-3-10rds0018"
                     }
                   ]
                 },
@@ -160,7 +165,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "10-rounds-lift-upper-body"
+                      "workoutId": "10-rounds-lift-upper-body",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/10-rounds?slug=lift-upper-body-3-10rds0020"
                     }
                   ]
                 },
@@ -199,7 +205,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "10-rounds-lift-upper-body"
+                      "workoutId": "10-rounds-lift-upper-body",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/10-rounds?slug=lift-upper-body-4-10rds0023"
                     }
                   ]
                 },
@@ -213,7 +220,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "10-rounds-lift-lower-body"
+                      "workoutId": "10-rounds-lift-lower-body",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/10-rounds?slug=lift-lower-body-4-10rds0025"
                     }
                   ]
                 },
@@ -252,7 +260,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "10-rounds-lift-lower-body"
+                      "workoutId": "10-rounds-lift-lower-body",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/10-rounds?slug=lift-lower-body-5-10rds0028"
                     }
                   ]
                 },
@@ -266,7 +275,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "10-rounds-lift-upper-body"
+                      "workoutId": "10-rounds-lift-upper-body",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/10-rounds?slug=lift-upper-body-5-10rds0030"
                     }
                   ]
                 },
@@ -305,7 +315,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "10-rounds-lift-upper-body"
+                      "workoutId": "10-rounds-lift-upper-body",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/10-rounds?slug=lift-upper-body-6-10rds0033"
                     }
                   ]
                 },
@@ -319,7 +330,8 @@
                 {
                   "sessions": [
                     {
-                      "workoutId": "10-rounds-lift-lower-body"
+                      "workoutId": "10-rounds-lift-lower-body",
+                      "streamUrl": "https://www.bodi.com/app/us/en/programs/10-rounds?slug=lift-lower-body-6-10rds0035"
                     }
                   ]
                 },

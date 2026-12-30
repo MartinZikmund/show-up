@@ -1,5 +1,7 @@
+using System.Text.Json;
 using AwesomeAssertions;
 using ShowUp.Core.Catalog;
+using ShowUp.Core.Tests.Tracking;
 
 namespace ShowUp.Core.Tests.Catalog;
 
@@ -52,6 +54,19 @@ public class CatalogParserTests
 
         workouts[0].StreamUrl.Should().Be("https://watch.example/a");
         workouts[1].StreamUrl.Should().BeNull();
+    }
+
+    [TestMethod]
+    public void ScheduledSession_StreamUrl_RoundTripsAndIsLeftOutWhenNull()
+    {
+        var linked = TestCatalog.Program("p", 1, "run").WithSessionStream(0, "https://watch.example/day-1");
+        var plain = TestCatalog.Program("p", 1, "run");
+
+        var json = JsonSerializer.Serialize(linked, CatalogJsonContext.Default.WorkoutProgram);
+        var read = JsonSerializer.Deserialize(json, CatalogJsonContext.Default.WorkoutProgram)!;
+
+        read.Tracks[0].Days[0].Sessions[0].StreamUrl.Should().Be("https://watch.example/day-1");
+        JsonSerializer.Serialize(plain, CatalogJsonContext.Default.WorkoutProgram).Should().NotContain("streamUrl");
     }
 
     [TestMethod]

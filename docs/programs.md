@@ -79,7 +79,7 @@ with, endorsed by or connected to {publisher}. {program} is a trademark of its o
 The general `AboutDisclaimer` (Settings, Programs, here, and the store listing) says the same for every publisher and
 that Show Up is meant to be used next to the original program, which you should own or stream from its publisher.
 
-Where a workout has a `streamUrl`, Today's session cards and the day sheet show a "Watch" link to it.
+Where a workout, or that day's session, has a `streamUrl`, Today's session cards and the day sheet show a "Watch" link to it.
 Link data and rules are in [catalog.md](./catalog.md#publisher-and-links).
 
 ## ProgramHero

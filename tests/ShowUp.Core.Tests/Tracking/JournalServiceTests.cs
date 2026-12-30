@@ -64,6 +64,19 @@ public sealed class JournalServiceTests : StorageTestBase
     }
 
     [TestMethod]
+    public async Task GetDay_SessionWithItsOwnStream_WinsOverTheWorkouts()
+    {
+        var program = TestCatalog.Program("own", 1, "fit", "fit").WithSessionStream(0, "https://watch.example/fit-day-1");
+        FakeCatalogService catalog = new(_program, program);
+        var enrollments = TestEnrollments.Create(_repository, catalog, _messenger, entitlements: _entitlements);
+        JournalService journal = new(enrollments, catalog, CreateNotesRepository(), CreateMetricsRepository(), _messenger);
+        var id = (await enrollments.EnrollAsync(program, program.Tracks[0], _start)).Id;
+
+        (await journal.GetDayAsync(id, 0))!.Sessions[0].StreamUrl.Should().Be("https://watch.example/fit-day-1");
+        (await journal.GetDayAsync(id, 1))!.Sessions[0].StreamUrl.Should().Be("https://watch.example/fit");
+    }
+
+    [TestMethod]
     public async Task SaveResults_BonusOfThisAccount_Saves()
     {
         var bonus = await _enrollments.LogBonusAsync("fit", "Fit Test", _start, null);

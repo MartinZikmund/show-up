@@ -72,6 +72,24 @@ public sealed class TodayViewModelTests
     }
 
     [TestMethod]
+    public async Task Load_NextDayHasTheSameWorkoutWithAnotherStream_WatchOpensTheNewDays()
+    {
+        var program = TestCatalog.Program("p", 1, "abs", "abs")
+            .WithSessionStream(0, "https://watch.example/day-1")
+            .WithSessionStream(1, "https://watch.example/day-2");
+        var viewModel = CreateViewModel(new FakeCatalogService(program));
+        await _repository.EnrollAsync("p", 1, "t", _today);
+        await viewModel.LoadAsync();
+        viewModel.Programs[0].Sessions[0].StreamUri.Should().Be(new Uri("https://watch.example/day-1"));
+
+        _time.Advance(TimeSpan.FromDays(1));
+        await viewModel.LoadAsync();
+        await viewModel.Programs[0].Sessions[0].WatchCommand!.ExecuteAsync(null);
+
+        _launcher.Launched.Should().Equal(new Uri("https://watch.example/day-2"));
+    }
+
+    [TestMethod]
     public async Task Load_ProgramNotStarted_IsOffSchedule()
     {
         var viewModel = await LoadAsync(_today.AddDays(3), "run");

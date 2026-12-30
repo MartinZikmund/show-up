@@ -88,7 +88,13 @@
                                 "properties": {
                                   "workoutId": { "type": "string" },
                                   "alternates": { "type": ["array", "null"], "items": { "type": "string" } },
-                                  "optional": { "type": "boolean", "default": false }
+                                  "optional": { "type": "boolean", "default": false },
+                                  "streamUrl": {
+                                    "type": ["string", "null"],
+                                    "format": "uri",
+                                    "description": "This day's own video, when the program films the same workout anew each week. Wins over the workout's streamUrl. Same rules.",
+                                    "pattern": "^https://"
+                                  }
                                 }
                               }
                             }

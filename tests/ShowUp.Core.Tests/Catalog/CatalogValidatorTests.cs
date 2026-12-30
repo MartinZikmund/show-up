@@ -262,6 +262,20 @@ public class CatalogValidatorTests
         Validate(c => c with { Workouts = [c.Workouts[0] with { StreamUrl = "https://www.youtube.com/watch?v=abc_DEF-123" }, .. c.Workouts.Skip(1)] }).Should().BeEmpty();
 
     [TestMethod]
+    [DataRow("http://watch.example/w", "https")]
+    [DataRow("https://watch.example/w?utm_source=app", "tracking")]
+    public void Validate_BadSessionStreamUrl_ReturnsError(string url, string reason)
+    {
+        var errors = Validate(c => WithProgram(c, p => p with { Tracks = [Track(new ScheduledSession("rest", StreamUrl: url))] }));
+
+        errors.Should().ContainSingle(e => e.Contains("day 1") && e.Contains("streamUrl") && e.Contains(reason));
+    }
+
+    [TestMethod]
+    public void Validate_CleanSessionStreamUrl_IsValid() =>
+        Validate(c => WithProgram(c, p => p with { Tracks = [Track(new ScheduledSession("rest", StreamUrl: "https://watch.example/w?slug=day-1"))] })).Should().BeEmpty();
+
+    [TestMethod]
     public void Validate_CustomProgramWithLinks_ReturnsError()
     {
         var errors = Validate(c => WithProgram(c, p => CustomWithOwnWorkout(p) with { Links = new ProgramLinks(Official: "https://example.com") }));

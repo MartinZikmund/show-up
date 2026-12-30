@@ -40,7 +40,7 @@ Adversarial pass on 2026-11-21 (Hal Higdon and Caroline Girvan programs added an
 
 ## Durations (workout lengths)
 
-Added 2026-12-11 for #88. Official source, or two independent sources that agree; everything else stays empty. 180 of 270 non-rest workouts had none; coverage is now 126 of 294 (the new programs add 25 workouts).
+Added 2026-12-11 for #88. Official source, or two independent sources that agree; everything else stays empty. 180 of 270 non-rest workouts had none; coverage was 126 of 294 after that pass. Since 2026-12-24 the EPIC lengths are in too, and since 2026-12-29 the BODi ones: 77 of 557 workouts have none, rest and the running and squat sessions among them.
 
 | Workouts | Minutes | Level | Sources |
 |---|---|---|---|
@@ -48,11 +48,16 @@ Added 2026-12-11 for #88. Official source, or two independent sources that agree
 | MAX:30 Pulse | 20 | official | [Max Out guide](https://cdn.sanity.io/files/eonsdgcj/production/540d8e66e9d573cf70867c4f1d5d86bbbaf95ba0.pdf) ("TRT 20 min.") |
 | P90X3 X3 Ab Ripper, Fit Test | 15, 40 | official | [P90X3 Fitness Guide](https://res.cloudinary.com/beachbody/image/upload/v1421088101/P90X3_FitnessGuide_P90X3FitnessGuide_ofpctw.pdf) ("15-minute trunk burner"; Fit Test "takes approximately 40 minutes") |
 | P90X2: all 12 workouts | 53-68 | community | [Sorey](https://soreyfitness.com/fitness/p90x2) and [TheTVDB](https://thetvdb.com/series/p90x2/seasons/dvd/2) agree on every one |
+| EPIC I, III and Endgame: all 150 (added 2026-12-24) | 32-68 | official | The length YouTube shows in Caroline Girvan's own playlists ([EPIC I](https://www.youtube.com/playlist?list=PLhu1QCKrfgPW3VAMHM-wefcO4ZyXf6cwt), [EPIC III](https://www.youtube.com/playlist?list=PLhu1QCKrfgPXAMz4TJv5Ub4IFvdXjuFXy), [Endgame](https://www.youtube.com/playlist?list=PLhu1QCKrfgPUj7yv484Qhtm-mLZvilnbL)), rounded to the nearest minute. Matched on the day number in the video title, and every title compared with our name for that day. EPIC Heat keeps the 30 minutes its guide states; its videos run about 38 with warm-up and cool-down |
 | Insanity Cardio Power & Resistance, Max Interval Plyo | 40, 55 | community | [Healthline](https://www.healthline.com/health/insanity-workout), [Sorey](https://soreyfitness.com/fitness/insanity-calendar-schedule), SquatWolf |
+| BODi: 137 workouts that had no length (added 2026-12-29) | 13-94 | official | The length of the video on the program's own BODi page (needs a membership), rounded to the nearest minute, read from the same video each workout links to. Where the video changes from week to week and the lengths are at most 5 minutes apart, the median |
+| Insanity Cardio Abs, Cardio Recovery, Fit Test, Plyometric Cardio Circuit (corrected 2026-12-29) | 18, 34, 27, 43 | official | The same BODi pages. They replace 20, 40, 30 and 40 from earlier reference data |
 
-Left empty on purpose: LIIFT4 and Body Beast (only Sorey lists lengths, and LIIFT4 lengths differ by week), Hip Hop Abs (the sources differ on Total Body Burn: 40 vs 45), P90X (Yoga X 90 vs 92, no per-workout official list), Asylum Vol. 2 Upper Elite (Sorey 25 vs TheTVDB 60) and Agility Tutorial (one source), Insanity Max Interval Circuit, Max Cardio Conditioning and Max Recovery (Healthline, Sorey and the older reference data disagree), 10 Rounds, 9 Week Control Freak, Unhinged, Shaun Week (no source found), squat challenge sets (not workouts with a length), Cold Start (no stated length). BODi's per-workout pages need a login.
+Left empty on purpose: eight workouts whose weekly videos are more than 5 minutes apart (10 Rounds Lift Lower and Upper Body, 9 Week Control Freak Total Body Tone, and 80 Day Obsession AAA, Booty, Cardio Core, Cardio Flow and Legs), the Unhinged Fit Test (no video), and squat challenge sets (not workouts with a length).
 
-Durations for the older Insanity workout ids (Pure Cardio, Plyometric Cardio Circuit, Cardio Recovery, Cardio Abs, Fit Test) come from earlier reference data and are not printed on the official calendar.
+Where a program states a length, that one stays even if the video runs a few minutes longer with its intro and cool-down: 25 for T25, 30 for P90X3, MAX:30 and 21 Day Fix.
+
+Pure Cardio is the last older Insanity id whose length comes from earlier reference data; the BODi video agrees with it.
 
 ## Tracked results (workout metrics)
 
@@ -127,4 +132,35 @@ A workout's optional `streamUrl` is that exact workout on the publisher's own ch
 
 Each of the 200 URLs is a `youtube.com/watch?v=` address with no playlist or tracking parameters. Every video answered YouTube's oEmbed endpoint with HTTP 200, author "Caroline Girvan" and a title equal to the playlist entry it was taken from. Warm-up videos in the playlists are not scheduled workouts and are not linked.
 
-Not linked, and why: BODi programs (the app is a single-page site; there are no public per-workout URLs, only the program pages above), Hal Higdon and the NHS plans (no video per day), the two community challenges. Left empty rather than guessed.
+BODi, added 2026-12-29. The links are the ones BODi's own Share button gives, `<program page>?slug=<workout>`, read from the program pages while signed in as a member. Each was matched by workout name, and in the second table by week and day as well. "No Music" and mirrored versions are not used.
+
+| Program | Workouts linked | Notes |
+|---|---|---|
+| Insanity | 11 of 11 | |
+| Insanity MAX:30 | 14 of 14 | |
+| Insanity: The Asylum Vol. 1, Vol. 2 | 8 of 8, 9 of 9 | Vol. 1 Fit Test is BODi's "Sports Performance Assessment" ("this is your fit test") |
+| Insanity Unhinged | 45 of 46 | No video of the Fit Test is listed |
+| Shaun Week | 7 of 7 | |
+| Focus T25 | 11 of 11 | |
+| P90X, P90X2 | 12 of 12, 12 of 12 | |
+| P90X3 | 20 of 21 | No video of the Fit Test is listed |
+| 21 Day Fix, 21 Day Fix Extreme | 10 of 10, 7 of 7 | |
+| Body Beast | 14 of 14 | |
+| Core De Force | 16 of 16 | The Hybrid track's borrowed workouts open on the Core De Force page too |
+| Hip Hop Abs | 4 of 4 | |
+| 10 Rounds (boxing) | 18 of 18 | |
+| 80 Day Obsession (Day 7 and Day 14 recovery) | 2 of 2 | |
+
+These programs film the same workout anew each week, so the link sits on the session (`streamUrl` in the program file):
+
+| Program | Sessions linked | Matched on |
+|---|---|---|
+| LIIFT4 | 32 of 32 | "Week N Day N" and the name |
+| 80 Day Obsession | 78 of 78 | "Day N" and the name |
+| 9 Week Control Freak | 45 of 45 | Phase, week, workout number and the name. The Control Track videos, not the "Off the Wall" ones |
+| 10 Rounds (lifting) | 12 of 12 | The order on BODi's week-by-week page |
+| 21 Day Fix Real Time | 51 of 56 | "Day N" and the name. The second workout on Doubles days 15 and 17-20 is not linked: BODi doesn't say which day's video to repeat |
+
+Links that were opened one by one landed on the right workout; the rest come from the same page data. Without a membership BODi shows its home page instead, as it does for the program links above.
+
+Not linked, and why: Hal Higdon and the NHS plans (no video per day), the two community challenges. Left empty rather than guessed.

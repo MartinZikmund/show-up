@@ -17,7 +17,7 @@ These are ours, not the source's:
 - **10 Rounds** has two rest days after each five-workout week; the official calendar only says "rest two days a week".
 - **Couch to 5K** is our weekday layout of the NHS plan: Run, Rest, Run, Rest, Run, Rest, Rest.
 - **P90X2** uses the official minimum phase lengths.
-- **80 Day Obsession** has ten Sundays the calendar leaves unnumbered (after Day 20), so its 80 numbered days run over 90 calendar days. Workout lengths change weekly, so only the recovery workouts carry one.
+- **80 Day Obsession** has ten Sundays the calendar leaves unnumbered (after Day 20), so its 80 numbered days run over 90 calendar days. Most workout lengths change by more than five minutes from week to week, so those workouts carry none.
 - **21 Day Fix Real Time** encodes the calendar's "Bonus" 10-minute ab workouts as optional sessions.
 - **Ab Maximizer** and **Hybrid** are extra tracks on Insanity MAX:30 and Core De Force. Where the calendar says to do Ab Attack:10 if you lack a workout, that is an alternate.
 - **Hal Higdon** plans use the miles tables. His "rest or run/walk", "run or cross" and "rest or easy run" days are the first option with the other as an alternate. Cross-training days are a generic "Cross-training" workout.
@@ -28,7 +28,7 @@ These are ours, not the source's:
 - `catalog/workouts.json`: every workout (`id`, `name`, `durationMinutes`, `kind`, `family`, optional `metrics`), described by [`catalog/schema/workouts.schema.json`](../catalog/schema/workouts.schema.json).
 - **Metrics** are the numbers a program asks you to write down: `{ "id": "power-jacks", "name": "Power Jacks", "unit": "reps" }`. Units: `reps`, `count`, `seconds`, `duration` (typed `mm:ss`, stored as seconds), `weight`, `distance`, `text`. `higherIsBetter` (default `true`) colours the deltas in the results table. Ids must be unique within a workout. Only add metrics an official worksheet asks for, with the source in `catalog/VERIFICATION.md`.
 - `catalog/programs/<id>.json`: one program, validated by [`catalog/schema/program.schema.json`](../catalog/schema/program.schema.json) and by `CatalogValidator` in `ShowUp.Core.Catalog`.
-- A program has tracks, tracks have phases, phases have weeks, weeks have days, days have sessions. A session is `{ "workoutId": "...", "alternates": [...], "optional": true }`; `alternates` and `optional` can be left out.
+- A program has tracks, tracks have phases, phases have weeks, weeks have days, days have sessions. A session is `{ "workoutId": "...", "alternates": [...], "optional": true, "streamUrl": "https://..." }`; everything but `workoutId` can be left out.
 - **Optional sessions** (for example T25's second Friday workout) can be crossed off but never count toward completing the day, streaks or missed days. A day with only optional sessions behaves like a rest day.
 
 - **Workout ids are append-only.** Custom programs and enrollments pin them. `catalog/workout-ids.lock` lists every id, sorted; `CatalogFolderTests` fails if one disappears from `workouts.json`, and also if a new one isn't appended to the lock. If a program is saved with an id that later vanishes anyway, it still loads and shows an "Unknown workout" placeholder (logged as a warning).
@@ -42,9 +42,11 @@ Show Up is independent of the companies behind the programs, and points people t
 - `publisher` (required on every catalog program): who makes it, e.g. `BODi`, `Hal Higdon`, `Caroline Girvan`, `NHS`. Custom programs have none. Where nobody owns the program (the 30-day squat challenge) the value says so, which is a placeholder to replace if an owner turns up.
 - `links` (optional): `official` (the program's own page), `stream` (where to watch it) and `buy` (where to buy it). Each key is optional and leaving one out beats guessing. For BODi programs the program page is both official and streaming, so only `official` is set.
 - Workouts can carry `streamUrl`: that exact workout on the publisher's own channel. The Today cards and the day sheet show a "Watch" link when it is set.
+- Sessions can carry `streamUrl` too, and it wins over the workout's. Use it when a program films the same workout anew each week (LIIFT4, 80 Day Obsession, 9 Week Control Freak, the 10 Rounds lifts, 21 Day Fix Real Time), and leave the workout's own empty so nobody lands on the wrong week.
+- BODi workout links are what its Share button gives: the program page plus `?slug=<workout>`. They need a BODi membership to play; an unknown slug opens the plain program page.
 - **Rules**, all in `LinkRules` and enforced by `CatalogValidator`: absolute `https` only; no affiliate or tracking query keys (`ref`, `tag`, `aff*`, `utm_*`); the publisher's own or an authorized store or streaming service, never an affiliate.
 - **Every URL is checked and logged.** It must answer HTTP 200 after redirects, and the check date and notes go in the Links section of [`catalog/VERIFICATION.md`](../catalog/VERIFICATION.md) (`CatalogFolderTests` fails if a program link is missing there). Some sites (BODi) answer 200 for any path, so also check the page title names the program.
-- Changing links is a program change: bump `revision` (see [catalog-delivery.md](./catalog-delivery.md)). A changed workout `streamUrl` rides along in the next publish.
+- Changing links (a session's `streamUrl` included) is a program change: bump `revision` (see [catalog-delivery.md](./catalog-delivery.md)). A changed workout `streamUrl` rides along in the next publish.
 
 ## Proposing a correction
 
