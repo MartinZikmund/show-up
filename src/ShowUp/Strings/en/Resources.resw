@@ -667,6 +667,21 @@
   <data name="TodayDayFormat" xml:space="preserve">
     <value>Day {0} of {1}</value>
   </data>
+  <data name="TodayProgressFormat" xml:space="preserve">
+    <value>{0} of {1}</value>
+  </data>
+  <data name="TodayLastTimeFormat" xml:space="preserve">
+    <value>Last time {0}</value>
+  </data>
+  <data name="TodayToGo_One" xml:space="preserve">
+    <value>{0} to go</value>
+  </data>
+  <data name="TodayToGo_Few" xml:space="preserve">
+    <value>{0} to go</value>
+  </data>
+  <data name="TodayToGo_Other" xml:space="preserve">
+    <value>{0} to go</value>
+  </data>
   <data name="TodayDurationFormat" xml:space="preserve">
     <value>{0} min</value>
   </data>

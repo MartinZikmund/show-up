@@ -10,6 +10,7 @@ using ShowUp.Core.Storage;
 using ShowUp.Core.Tracking;
 using ShowUp.Services;
 using ShowUp.Services.Dialogs;
+using ShowUp.Services.Settings;
 
 namespace ShowUp.Core.ViewModels;
 
@@ -29,6 +30,8 @@ public partial class TodayViewModel : ViewModelBase
     private readonly IBonusWorkoutDialog _bonusDialog;
     private readonly ISectionNavigator _navigator;
     private readonly IJournalDialogs _journalDialogs;
+    private readonly IJournalService _journal;
+    private readonly IAppPreferences _preferences;
     private readonly INavigationService _navigation;
     private readonly ILogger<TodayViewModel> _logger;
 
@@ -50,6 +53,8 @@ public partial class TodayViewModel : ViewModelBase
         IBonusWorkoutDialog bonusDialog,
         ISectionNavigator navigator,
         IJournalDialogs journalDialogs,
+        IJournalService journal,
+        IAppPreferences preferences,
         INavigationService navigation,
         ILauncherService launcher,
         ILogger<TodayViewModel> logger)
@@ -66,6 +71,8 @@ public partial class TodayViewModel : ViewModelBase
         _bonusDialog = bonusDialog;
         _navigator = navigator;
         _journalDialogs = journalDialogs;
+        _journal = journal;
+        _preferences = preferences;
         _navigation = navigation;
         _logger = logger;
         _live = new(time, logger, "Refreshing Today failed.", RefreshAsync, NextChangeIn);
@@ -76,10 +83,17 @@ public partial class TodayViewModel : ViewModelBase
 
     /// <summary>One card group per active program, the selected one first.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(HasSeveralPrograms))]
+    [NotifyPropertyChangedFor(nameof(HasSeveralPrograms), nameof(OtherPrograms))]
     public partial IReadOnlyList<TodayProgramViewModel> Programs { get; private set; } = [];
 
     public bool HasSeveralPrograms => Programs.Count > 1;
+
+    /// <summary>Today's photo: the selected program, the first of <see cref="Programs"/>.</summary>
+    [ObservableProperty]
+    public partial TodayHeroViewModel? Hero { get; private set; }
+
+    /// <summary>The programs under the photo, each with its own cards.</summary>
+    public IReadOnlyList<TodayProgramViewModel> OtherPrograms => [.. Programs.Skip(1)];
 
     /// <summary>The last week's bonus workouts, newest first.</summary>
     [ObservableProperty]
@@ -120,6 +134,7 @@ public partial class TodayViewModel : ViewModelBase
         {
             _messenger.Register<TodayViewModel, TrackingChangedMessage>(this, static (r, _) => r._live.OnTrackingChanged());
             _messenger.Register<TodayViewModel, DataChangedMessage>(this, static (r, _) => r._live.OnDataChanged());
+            _messenger.Register<TodayViewModel, JournalChangedMessage>(this, static (r, _) => r._live.OnTrackingChanged());
         }
 
         await RefreshAsync();
@@ -166,6 +181,7 @@ public partial class TodayViewModel : ViewModelBase
                 programs.Add(card);
             }
 
+            await ShowHeroAsync(programs[0], due[0], workouts);
             if (!Programs.SequenceEqual(programs))
             {
                 Programs = programs;
@@ -260,7 +276,7 @@ public partial class TodayViewModel : ViewModelBase
                     status,
                     program.Statuses,
                     dayCompletions,
-                    program.Enrollment is { } enrollment ? TrackingRules.For(enrollment, _time) : TrackingRules.For(program.Modes, _time)),
+                    RulesOf(program)),
                 new CrossHooks(_live.WriteAsync, RefreshAsync, animate => program.AnimateMarks = animate));
         }
         catch (InvalidOperationException)
@@ -274,6 +290,56 @@ public partial class TodayViewModel : ViewModelBase
             program.CrossGate.Release();
         }
     }
+
+    private async Task ShowHeroAsync(TodayProgramViewModel program, DueProgram due, IReadOnlyDictionary<string, Workout> workouts)
+    {
+        // The same program keeps its photo, so a refresh never cuts an animation short
+        var hero = Hero?.Program == program
+            ? Hero
+            : new TodayHeroViewModel(program, () => UndoAsync(program), session => _journalDialogs.LogResultsAsync(program.EnrollmentId, program.DayIndex, session));
+        hero.Update(due, workouts, await _journal.GetHeadlineResultsAsync(program.EnrollmentId), _preferences.UnitSystem, _localizer);
+        Hero = hero;
+    }
+
+    private async Task UndoAsync(TodayProgramViewModel program)
+    {
+        var dayIndex = program.DayIndex;
+        if (program.IsReadOnly || dayIndex < 0 || !await program.CrossGate.WaitAsync(0))
+        {
+            return;
+        }
+
+        try
+        {
+            var latest = program.Completions.Where(c => c.DayIndex == dayIndex).OrderByDescending(c => c.CompletedAt).ThenByDescending(c => c.SessionIndex).FirstOrDefault();
+            if (latest is null)
+            {
+                return;
+            }
+
+            var session = latest.SessionIndex;
+            var (message, strikes) = UncrossPrompt.For(program.Statuses, program.Completions, RulesOf(program), dayIndex, session);
+            var name = program.Sessions.FirstOrDefault(s => s.Index == session)?.Name ?? "";
+            if (await _confirmation.ShowAsync(_localizer["UncrossConfirmTitle"], _localizer[message, dayIndex + 1, name, strikes]) != ConfirmationResult.Confirmed)
+            {
+                return;
+            }
+
+            await _live.WriteAsync(() => _enrollments.UncrossAsync(program.EnrollmentId, dayIndex, session));
+            await RefreshAsync();
+        }
+        catch (InvalidOperationException)
+        {
+            await RefreshAsync();
+        }
+        finally
+        {
+            program.CrossGate.Release();
+        }
+    }
+
+    private TrackingRules RulesOf(TodayProgramViewModel program) =>
+        program.Enrollment is { } enrollment ? TrackingRules.For(enrollment, _time) : TrackingRules.For(program.Modes, _time);
 
     private void ShowProgram(TodayProgramViewModel card, DueProgram due, IReadOnlyDictionary<string, Workout> workouts, DateOnly today)
     {
@@ -332,6 +398,7 @@ public partial class TodayViewModel : ViewModelBase
                 s => CrossAsync(card, s))
             {
                 Program = card,
+                WorkoutId = scheduled[i].WorkoutId,
                 IsReadOnly = due.IsReadOnly,
                 StreamUri = streamUri,
                 WatchCommand = streamUri is not null ? new AsyncRelayCommand(() => _launcher.LaunchUriAsync(streamUri)) : null,
@@ -379,6 +446,7 @@ public partial class TodayViewModel : ViewModelBase
 
     private void ShowNoProgram()
     {
+        Hero = null;
         Programs = [];
         HasEnrollment = false;
         ShowNoEnrollment = true;

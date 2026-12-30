@@ -667,6 +667,21 @@
   <data name="TodayDayFormat" xml:space="preserve">
     <value>Den {0} z {1}</value>
   </data>
+  <data name="TodayProgressFormat" xml:space="preserve">
+    <value>{0} z {1}</value>
+  </data>
+  <data name="TodayLastTimeFormat" xml:space="preserve">
+    <value>Naposledy {0}</value>
+  </data>
+  <data name="TodayToGo_One" xml:space="preserve">
+    <value>Zbývá {0}</value>
+  </data>
+  <data name="TodayToGo_Few" xml:space="preserve">
+    <value>Zbývají {0}</value>
+  </data>
+  <data name="TodayToGo_Other" xml:space="preserve">
+    <value>Zbývá {0}</value>
+  </data>
   <data name="TodayDurationFormat" xml:space="preserve">
     <value>{0} min</value>
   </data>

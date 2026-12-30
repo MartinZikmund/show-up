@@ -432,6 +432,8 @@ public sealed class TodayViewModelTests
             _bonusDialog,
             new FakeSectionNavigator(),
             _journalDialogs,
+            new StubJournalService(),
+            _preferences,
             new RecordingNavigationService(),
             _launcher,
             NullLogger<TodayViewModel>.Instance);

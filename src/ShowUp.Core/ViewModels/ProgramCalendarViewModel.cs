@@ -485,16 +485,10 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         try
         {
             var session = _statuses[day.DayIndex].CompletedSessions.Max();
-            var rules = Rules;
-
-            // Say before it's gone: a new strike (the third ends the program), or a strict day past its cut-off that can't be crossed again.
-            var after = StrikeCalculator.AfterUncross(_statuses, _completions, rules, day.DayIndex, session);
-            var message = after.Count > _strikes.Count ? after.IsStruckOut ? "UncrossStrikeOutConfirmFormat" : "UncrossStrikeConfirmFormat"
-                : rules.CanCross(day.Date) ? "UncrossConfirmFormat"
-                : "UncrossFinalConfirmFormat";
+            var (message, strikes) = UncrossPrompt.For(_statuses, _completions, Rules, day.DayIndex, session);
             var confirmed = await _confirmation.ShowAsync(
                 _localizer["UncrossConfirmTitle"],
-                _localizer[message, day.DayNumber, SessionName(day.DayIndex, session), after.Count]);
+                _localizer[message, day.DayNumber, SessionName(day.DayIndex, session), strikes]);
             if (confirmed != ConfirmationResult.Confirmed)
             {
                 return;

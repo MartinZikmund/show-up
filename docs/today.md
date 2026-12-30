@@ -24,6 +24,24 @@ session shows the day's marks on a paper square. Other states:
 - **Nothing scheduled** (before the start, after the end, or a gap from a shift): a short note.
 - **No program**: an invitation to Programs. Bonus workouts still work.
 
+## Today's photo
+
+`TodayViewModel.Hero` (`TodayHeroViewModel`) is what the big photo says about the selected program; the other
+programs are in `OtherPrograms` and keep their cards. The same program keeps its hero across refreshes, so an
+animation is never cut short.
+
+| `State` | Shows |
+| --- | --- |
+| `Ready` | the next workout, its length and what it gave last time |
+| `PartlyDone` | the next workout and "1 of 2" |
+| `Done` | what was done and today's logged number; `OptionalText` offers a workout that is still open |
+| `Rest`, `OffSchedule`, `ReadOnly` | `MessageText` |
+
+`CrossCommand` takes required workouts first, then optional ones. `UndoCommand` takes the latest cross back and asks
+with the same words as the calendar (`UncrossPrompt`). `ToGoText` counts open workout days from today on, so a missed
+day isn't "to go". The logged numbers come from `IJournalService.GetHeadlineResultsAsync` ([results.md](./results.md))
+and refresh on `JournalChangedMessage`.
+
 ## One crossing flow
 
 `ICrossingCoordinator` (`CrossingCoordinator` in Core) runs the draw-or-auto choice, writes through

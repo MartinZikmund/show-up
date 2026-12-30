@@ -8,7 +8,8 @@ public sealed record DueProgram(
     IReadOnlyList<DayStatus> Statuses,
     IReadOnlyList<CompletedSession> Completions,
     int? DayIndex,
-    bool IsReadOnly)
+    bool IsReadOnly,
+    DateOnly Today)
 {
     public DayStatus? Day => DayIndex is { } i ? Statuses[i] : null;
 
@@ -57,7 +58,7 @@ public sealed class ScheduleQuery(IActiveEnrollmentService enrollments, ICatalog
             var readOnly = enrollments.IsReadOnly(active);
             foreach (var date in dates)
             {
-                due[date].Add(new DueProgram(active, statuses, completions, active.Calendar.DayIndexOn(date), readOnly));
+                due[date].Add(new DueProgram(active, statuses, completions, active.Calendar.DayIndexOn(date), readOnly, date));
             }
         }
 
