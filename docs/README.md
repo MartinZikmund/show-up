@@ -34,7 +34,7 @@ One page per topic. Keep it that way.
 - [supabase.md](./supabase.md) — the Supabase schema mirroring local storage, RLS and grants, pgTAP tests, the CI job, and the local↔server column mapping, and the thin client (config keys, where tokens live per head).
 - [sync-classification.md](./sync-classification.md) — which settings and rows follow the user across devices and which stay on this one.
 - [sync.md](./sync.md) — the sync engine: dirty marker, push and pull, cursors and overlap, last writer wins, triggers, states and the sign-out prompt.
-- [theme.md](./theme.md) — marker color picker, how it repaints live, and the grain paper background.
+- [theme.md](./theme.md) — marker color picker, how it repaints live, the Windows surfaces and the lettering.
 - [three-strikes.md](./three-strikes.md) — the optional three strikes rule: what counts as a strike, the counter, the Struck out moment and Start again, and how devices agree.
 - [today.md](./today.md) — the Today panel (pinned on the Calendar page), the shared crossing flow, and bonus workouts.
 - [tracking-modes.md](./tracking-modes.md) — strict and lenient tracking: what each allows, switching mid-program, the streak rules and the grace day.

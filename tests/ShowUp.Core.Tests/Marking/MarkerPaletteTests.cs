@@ -17,12 +17,19 @@ public sealed class MarkerPaletteTests
     {
         var (light, dark) = MarkerPalette.Resolve(color);
 
-        ColorContrast.Ratio(light, MarkerPalette.PaperCell).Should().BeGreaterThanOrEqualTo(MinContrast);
-        ColorContrast.Ratio(dark, MarkerPalette.BoardCell).Should().BeGreaterThanOrEqualTo(MinContrast);
+        ColorContrast.Ratio(light, MarkerPalette.LightCell).Should().BeGreaterThanOrEqualTo(MinContrast);
+        ColorContrast.Ratio(dark, MarkerPalette.DarkCell).Should().BeGreaterThanOrEqualTo(MinContrast);
     }
 
     [TestMethod]
-    public void Resolve_Auto_IsRedOnPaperChalkOnBoard()
+    public void Backdrops_AreTheWindowsCards()
+    {
+        MarkerPalette.LightCell.Should().Be(Color.FromArgb(255, 0xFB, 0xFB, 0xFB));
+        MarkerPalette.DarkCell.Should().Be(Color.FromArgb(255, 0x2B, 0x2B, 0x2B));
+    }
+
+    [TestMethod]
+    public void Resolve_Auto_IsRedOnLightAndChalkOnDark()
     {
         var (light, dark) = MarkerPalette.Resolve(MarkerColor.Auto);
 
@@ -56,7 +63,7 @@ public sealed class MarkerPaletteTests
         var (_, ink) = MarkerPalette.Resolve(color);
         var (_, bleed) = MarkerPalette.ResolveBleed(color);
 
-        ColorContrast.Ratio(bleed, MarkerPalette.BoardCell).Should().BeLessThan(ColorContrast.Ratio(ink, MarkerPalette.BoardCell));
+        ColorContrast.Ratio(bleed, MarkerPalette.DarkCell).Should().BeLessThan(ColorContrast.Ratio(ink, MarkerPalette.DarkCell));
     }
 
     [TestMethod]

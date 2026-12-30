@@ -26,7 +26,7 @@
         <!--  Narrow: fills the window. Wide: a centered card over the dimmed backdrop (see WidthStates).  -->
         <Grid
             x:Name="Card"
-            Background="{ThemeResource PaperBackgroundBrush}"
+            Background="{ThemeResource SolidBackgroundFillColorBaseBrush}"
             BorderBrush="{ThemeResource CalendarCellBorderBrush}"
             BorderThickness="0"
             Tapped="Card_Tapped"
@@ -34,8 +34,6 @@
             <Grid.Shadow>
                 <ThemeShadow />
             </Grid.Shadow>
-
-            <controls:PaperBackground x:Name="CardPaper" />
 
             <!--  Last resort for large text scale: the square is sized to leave room, this scrolls when even that is not enough  -->
             <ScrollViewer
@@ -346,7 +344,6 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="Backdrop.Visibility" Value="Visible" />
-                        <Setter Target="CardPaper.Visibility" Value="Collapsed" />
                         <Setter Target="Card.Width" Value="480" />
                         <Setter Target="Card.HorizontalAlignment" Value="Center" />
                         <Setter Target="Card.VerticalAlignment" Value="Center" />

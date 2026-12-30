@@ -34,6 +34,18 @@ public class ThirdPartyNoticesTests
         File.ReadAllText(Path.Combine(AnimationsFolder, "stills", "LICENSE")).Should().Contain("Apache License");
 
     [TestMethod]
+    public void Fonts_EachBundledFile_IsInTheNotices()
+    {
+        var fonts = Path.Combine(RepoPaths.Root, "src", "ShowUp", "Assets", "Fonts");
+        foreach (var font in Directory.GetFiles(fonts, "*.ttf"))
+        {
+            Notices.Should().Contain(Path.GetFileName(font));
+        }
+
+        File.ReadAllText(Path.Combine(fonts, "OFL.txt")).Should().Contain("Sofia Sans");
+    }
+
+    [TestMethod]
     public void Credits_LinkEverySourceTheNoticesName()
     {
         foreach (var credit in Credits.All)

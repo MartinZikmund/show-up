@@ -23,12 +23,12 @@ public static class Credits
             new("https://www.apache.org/licenses/LICENSE-2.0"),
             "Credit_NotoEmojiStill_Usage"),
         new(
-            "Barlow",
-            "The Barlow Project Authors",
+            "Sofia Sans",
+            "The Sofia Sans Project Authors",
             "SIL OFL 1.1",
-            new("https://github.com/jpt/barlow"),
+            new("https://github.com/lettersoup/Sofia-Sans"),
             new("https://openfontlicense.org/open-font-license-official-text/"),
-            "Credit_Barlow_Usage"),
+            "Credit_SofiaSans_Usage"),
         new(
             "Windows Community Toolkit",
             ".NET Foundation and Contributors",

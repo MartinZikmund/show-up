@@ -16,7 +16,7 @@ What the app does for keyboard, screen-reader, reduced-motion and high-contrast 
 - Statistics: every bar, every heatmap square and every program row has a name with the date and the count ("Week of November 15. Workouts: 6."), carried by a text element, because a `Grid` or `StackPanel` has no automation peer and a name set on one is never read. Time is named only where it is known. Colour is never the only signal.
 - Results: each cell reads its metric, column, value and change.
 - The drawing square has a name and a hint that points to *Do it for me*. Dialogs are named by their title.
-- Decorative elements (paper texture, hero decoration, confetti, the animated emoji, the marker X itself) are out of the automation tree.
+- Decorative elements (hero decoration, confetti, the animated emoji, the marker X itself) are out of the automation tree.
 
 ## Reduced motion, sound, haptics
 
@@ -33,7 +33,7 @@ Measured for the muted text colour, the lowest-contrast text in the app (WCAG AA
 | Light (`#6E6656`) | 5.04:1 | 5.58:1 |
 | Dark (`#A9A49A`) | 6.14:1 | 5.37:1 |
 
-In high contrast the app's own colours map to system colours (`Colors.xaml`, `HighContrast` dictionary), the paper grain is off, and the program cover has no gradient.
+In high contrast the app's own colours map to system colours (`Colors.xaml`, `HighContrast` dictionary) and the program cover has no gradient.
 
 ## Touch targets
 

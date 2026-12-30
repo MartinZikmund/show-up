@@ -253,7 +253,7 @@
   <data name="Credit_NotoEmojiStill_Usage" xml:space="preserve">
     <value>The still emoji, shown when an animation can't play</value>
   </data>
-  <data name="Credit_Barlow_Usage" xml:space="preserve">
+  <data name="Credit_SofiaSans_Usage" xml:space="preserve">
     <value>The font of headings and big numbers</value>
   </data>
   <data name="Credit_CommunityToolkit_Usage" xml:space="preserve">

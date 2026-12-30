@@ -229,6 +229,7 @@ public sealed partial class WindowShell : Page, IWindowShell
     private void CustomizeWindow()
     {
 #if !HAS_UNO
+        _associatedWindow.SystemBackdrop = new MicaBackdrop();
         if (AppWindowTitleBar.IsCustomizationSupported())
         {
             _associatedWindow.ExtendsContentIntoTitleBar = true;

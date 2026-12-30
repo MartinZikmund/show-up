@@ -84,7 +84,7 @@ Link data and rules are in [catalog.md](./catalog.md#publisher-and-links).
 
 ## The cover
 
-`ProgramHero` (`src/ShowUp/Controls`) is the top of a tile and of the detail page: the publisher, the name in Barlow
+`ProgramHero` (`src/ShowUp/Controls`) is the top of a tile and of the detail page: the publisher, the name in Sofia Sans Extra
 Condensed and the schedule, on a gradient from the program's `accentColor`. There are no cover images; everything is
 drawn from the catalog.
 
