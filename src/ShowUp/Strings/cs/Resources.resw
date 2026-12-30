@@ -439,6 +439,39 @@
   <data name="CalendarDayNotDone" xml:space="preserve">
     <value>nehotovo</value>
   </data>
+  <data name="CalendarTodayLabel" xml:space="preserve">
+    <value>Dnes</value>
+  </data>
+  <data name="CalendarDoneFormat" xml:space="preserve">
+    <value>{0} z {1} hotovo</value>
+  </data>
+  <data name="CalendarOpenWeekFormat" xml:space="preserve">
+    <value>Otevřít {0}. týden</value>
+  </data>
+  <data name="CalendarAllWeeks_One" xml:space="preserve">
+    <value>{0} týden</value>
+  </data>
+  <data name="CalendarAllWeeks_Few" xml:space="preserve">
+    <value>Všechny {0} týdny</value>
+  </data>
+  <data name="CalendarAllWeeks_Other" xml:space="preserve">
+    <value>Všech {0} týdnů</value>
+  </data>
+  <data name="CalendarViewWeek" xml:space="preserve">
+    <value>Týden</value>
+  </data>
+  <data name="CalendarViewCalendar" xml:space="preserve">
+    <value>Kalendář</value>
+  </data>
+  <data name="CalendarViewSelector" xml:space="preserve">
+    <value>Zobrazení kalendáře</value>
+  </data>
+  <data name="CalendarPreviousWeek" xml:space="preserve">
+    <value>Předchozí týden</value>
+  </data>
+  <data name="CalendarNextWeek" xml:space="preserve">
+    <value>Další týden</value>
+  </data>
   <data name="CalendarMissed" xml:space="preserve">
     <value>Zmeškáno</value>
   </data>

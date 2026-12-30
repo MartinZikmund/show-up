@@ -29,6 +29,10 @@ public sealed partial class CalendarDayViewModel : ObservableObject
     [ObservableProperty]
     public partial string DateLabel { get; private set; } = "";
 
+    /// <summary>"Wed", or "Today".</summary>
+    [ObservableProperty]
+    public partial string WeekdayLabel { get; private set; } = "";
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanCross))]
     public partial IReadOnlyList<SessionItem> Sessions { get; private set; } = [];
@@ -143,6 +147,7 @@ public sealed partial class CalendarDayViewModel : ObservableObject
 
         Title = string.Join(" + ", sessionNames);
         IsToday = status.Date == today;
+        WeekdayLabel = IsToday ? _localizer["CalendarTodayLabel"].Value : CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(status.Date.DayOfWeek);
         IsFuture = status.Date > today;
         IsMissed = status.IsMissed(today);
         StrikeNumber = strikeNumber;

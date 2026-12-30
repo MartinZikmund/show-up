@@ -1,8 +1,10 @@
 using System.ComponentModel;
 using System.Globalization;
+using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
 using Windows.UI.ViewManagement;
+using ShowUp.Core.Catalog;
 using ShowUp.Core.Marking;
 using ShowUp.Core.ViewModels;
 using ShowUp.Services.Localization;
@@ -42,6 +44,12 @@ public sealed partial class CalendarDayCell : Button
     /// <summary>Below this width a cell shows only the day number, session ticks and the rest label.</summary>
     private const double CompactWidth = 64;
 
+    /// <summary>From this height a compact cell shows its number and the X.</summary>
+    private const double TallHeight = 80;
+
+    /// <summary>What the date label takes at the right edge, padding included.</summary>
+    private const double DateWidth = 56;
+
     /// <summary>Below this width the date label goes (it stays in the accessible name and tooltip), and titles take one line.</summary>
     private const double DateMinWidth = 84;
 
@@ -72,6 +80,7 @@ public sealed partial class CalendarDayCell : Button
     private TextBlock? _resultText;
     private Storyboard? _shakeStoryboard;
     private bool _isCompact;
+    private bool _isLarge;
 
     public CalendarDayCell()
     {
@@ -108,6 +117,22 @@ public sealed partial class CalendarDayCell : Button
         get => (CalendarDayViewModel?)GetValue(DayProperty);
         set => SetValue(DayProperty, value);
     }
+
+    /// <summary>A tall day, for the Week view.</summary>
+    public bool IsLarge
+    {
+        get => _isLarge;
+        set
+        {
+            _isLarge = value;
+            ApplyText();
+        }
+    }
+
+    /// <summary>The program's colour as a brush, for marks that stand for a crossed day; the system highlight in high contrast.</summary>
+    public static Brush FillBrush(string accentColor) => IsHighContrast
+        ? (Brush)Application.Current.Resources["SystemColorHighlightColorBrush"]
+        : new SolidColorBrush(ProgramPalette.Parse(accentColor));
 
     protected override void OnApplyTemplate()
     {
@@ -223,12 +248,10 @@ public sealed partial class CalendarDayCell : Button
         AutomationProperties.SetAutomationId(this, $"CalendarDay{day.DayNumber}");
         _dayNumber.Text = day.DayNumber.ToString(CultureInfo.CurrentCulture);
         _date!.Text = day.DateLabel;
-        _title!.Text = day.Caption;
         _today!.Visibility = Visible(day.IsToday);
         _bonus!.Visibility = Visible(day.BonusCount > 0);
         _date.Margin = new Thickness(0, 4, day.BonusCount > 0 ? 24 : 0, 0);
         _missed!.Visibility = Visible(day.IsMissed);
-        _result!.Visibility = Visible(day.ResultText.Length > 0);
         _resultText!.Text = day.ResultText;
 
         // A strike is more than missed: the day number gets a ring, never just the empty outline.
@@ -240,7 +263,7 @@ public sealed partial class CalendarDayCell : Button
 
         // Locked and rest days read quieter; the X stays at full strength. High contrast keeps full-strength text.
         _content!.Opacity = day.IsFuture && !IsHighContrast ? 0.6 : 1;
-        _title.Opacity = day.IsRestDay && !IsHighContrast ? 0.7 : 1;
+        _title!.Opacity = day.IsRestDay && !IsHighContrast ? 0.7 : 1;
         ApplyColors(day);
         UpdateTicks();
         UpdateSize(ActualWidth, ActualHeight);
@@ -308,26 +331,51 @@ public sealed partial class CalendarDayCell : Button
         _isCompact = width < CompactWidth;
         var hasMarks = HasMarks(day);
         var narrow = width < DateMinWidth;
-        _cross!.Width = _cross.Height = Math.Min(width, height) * (_isCompact ? 0.86 : 0.74);
+        var isTall = height >= TallHeight;
 
-        // Compact cells have room for the number or the X, not both
-        _dayNumber.Visibility = Visible(!_isCompact || !hasMarks);
-        _dayNumber.FontSize = Math.Clamp(width * 0.26, 14, hasMarks ? 20 : 26);
+        // Tall days leave room for the number above the X and, when wide too, for the workout below it
+        var side = _isCompact ? Math.Min(width * 0.86, height * 0.86) : Math.Min(width * 0.74, height * (_isLarge ? 0.54 : 0.74));
+        _cross!.Width = _cross.Height = side;
+        _cross.Margin = new Thickness(0, _isCompact && isTall ? 24 : 0, 0, 0);
 
-        var showDate = width >= (day.BonusCount > 0 ? DateWithStickerMinWidth : DateMinWidth);
+        // Low compact cells have room for the number or the X, not both
+        _dayNumber.Visibility = Visible(!_isCompact || isTall || !hasMarks);
+        _dayNumber.FontSize = _isLarge && !_isCompact && !hasMarks ? 48 : Math.Clamp(width * 0.26, 16, hasMarks ? 20 : 26);
+
+        // In a low cell the X is level with the date and would run through it
+        var isDateFree = !hasMarks || _isLarge || (width - side) / 2 >= DateWidth;
+        var showDate = isDateFree && width >= (day.BonusCount > 0 ? DateWithStickerMinWidth : DateMinWidth);
         _date!.Visibility = Visible(showDate);
 
-        // Compact cells have no room for workout names, but a rest day still says so. A done day is its X.
-        var showTitle = !(day.IsComplete && hasMarks) && (!_isCompact || day.IsRestDay);
+        // A done day is its X; only a large one has room to name the workout too. Compact cells just say "Rest", low ones nothing.
+        var isDone = day.IsComplete && hasMarks;
+        var showTitle = _isCompact ? isTall && day.IsRestDay && !isDone : _isLarge || !isDone;
+        SetTitle(day, withResult: _isLarge && !_isCompact);
         _title!.Visibility = Visible(showTitle);
         _title.MaxLines = narrow ? 1 : 2;
         _title.TextWrapping = narrow ? TextWrapping.NoWrap : TextWrapping.Wrap;
-        _result!.Visibility = Visible(day.ResultText.Length > 0 && !_isCompact);
+        _result!.Visibility = Visible(day.ResultText.Length > 0 && !_isCompact && !_isLarge);
 
         string[] hidden = [.. showTitle && !day.IsMissed ? (string[])[] : [day.Title], .. showDate ? (string[])[] : [day.DateLabel]];
         ToolTipService.SetToolTip(this, hidden.Length > 0 ? string.Join(", ", hidden) : null);
 
+        // A phone has room for a dot, not for the sticker
+        _bonus!.Height = _bonus.MinWidth = _isCompact ? 12 : 20;
+        _bonus.CornerRadius = new CornerRadius(_isCompact ? 6 : 10);
+        _bonus.Padding = new Thickness(_isCompact ? 0 : 4, 0, _isCompact ? 0 : 4, 0);
+        _bonusText!.Visibility = Visible(!_isCompact);
+
         UpdateTicks();
+    }
+
+    private void SetTitle(CalendarDayViewModel day, bool withResult)
+    {
+        _title!.Inlines.Clear();
+        _title.Inlines.Add(new Run { Text = day.Caption });
+        if (withResult && day.ResultText.Length > 0)
+        {
+            _title.Inlines.Add(new Run { Text = $" {day.ResultText}", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        }
     }
 
     private void UpdateTicks()
@@ -338,7 +386,8 @@ public sealed partial class CalendarDayCell : Button
         }
 
         // Full cells show ticks only for 3+ session days; compact cells have no title, so any multi-session day gets them.
-        var show = day.ShowsTicks || (_isCompact && day.Sessions.Count > 1);
+        // A finished day is its X alone there.
+        var show = _isCompact ? day.Sessions.Count > 1 && !day.IsComplete : day.ShowsTicks;
         _ticks.Children.Clear();
         _ticks.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (!show)

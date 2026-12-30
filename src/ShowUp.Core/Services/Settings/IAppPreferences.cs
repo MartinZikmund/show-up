@@ -42,6 +42,9 @@ public interface IAppPreferences
     /// <summary>When the cached Pro state lapses; null for lifetime or unknown.</summary>
     DateTimeOffset? LastKnownProExpires { get; set; }
 
+    /// <summary>One week or the whole calendar (per device: a phone and a desktop often want different ones).</summary>
+    CalendarViewMode CalendarViewMode { get; set; }
+
     /// <summary>The program this device's Calendar and Results show (per device, not synced).</summary>
     Guid? SelectedEnrollmentId { get; set; }
 }

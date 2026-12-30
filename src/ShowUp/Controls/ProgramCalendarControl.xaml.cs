@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Microsoft.UI.Xaml.Input;
 using ShowUp.Core.Tracking;
 using ShowUp.Core.ViewModels;
@@ -12,13 +13,7 @@ public sealed partial class ProgramCalendarControl : UserControl
         nameof(ViewModel), typeof(ProgramCalendarViewModel), typeof(ProgramCalendarControl),
         new PropertyMetadata(null, (d, e) => ((ProgramCalendarControl)d).OnViewModelChanged(e.OldValue as ProgramCalendarViewModel, e.NewValue as ProgramCalendarViewModel)));
 
-    private bool _scrollQueued;
-
-    public ProgramCalendarControl()
-    {
-        InitializeComponent();
-        Loaded += (_, _) => QueueScrollToCurrentWeek();
-    }
+    public ProgramCalendarControl() => InitializeComponent();
 
     public ProgramCalendarViewModel? ViewModel
     {
@@ -26,55 +21,59 @@ public sealed partial class ProgramCalendarControl : UserControl
         set => SetValue(ViewModelProperty, value);
     }
 
+    public static string StripId(int week) => $"CalendarStripWeek{week}";
+
+    /// <summary>No more columns than weeks, so a short program fills the strip.</summary>
+    public static int StripColumns(int weeks) => Math.Max(1, weeks);
+
+    public static string OpenWeekId(int week) => $"CalendarOpenWeek{week}";
+
+    /// <summary>Still to do: neither done, missed nor today.</summary>
+    public static Visibility OpenDayVisibility(bool isComplete, bool isMissed, bool isToday) =>
+        isComplete || isMissed || isToday ? Visibility.Collapsed : Visibility.Visible;
+
     private void OnViewModelChanged(ProgramCalendarViewModel? oldValue, ProgramCalendarViewModel? newValue)
     {
         if (oldValue is not null)
         {
-            oldValue.Weeks.CollectionChanged -= Weeks_CollectionChanged;
+            oldValue.PropertyChanged -= ViewModel_PropertyChanged;
         }
 
         if (newValue is not null)
         {
-            newValue.Weeks.CollectionChanged += Weeks_CollectionChanged;
+            newValue.PropertyChanged += ViewModel_PropertyChanged;
+            SelectView();
         }
     }
 
-    // Weeks are only rebuilt when the program changes, so this doesn't fight the user's scrolling.
-    private void Weeks_CollectionChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e) =>
-        QueueScrollToCurrentWeek();
-
-    // Waits for the whole rebuild (and the days' today flags) before it picks a week.
-    private void QueueScrollToCurrentWeek()
+    private void ViewModel_PropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (_scrollQueued)
+        if (e.PropertyName == nameof(ProgramCalendarViewModel.ViewMode))
         {
-            return;
+            SelectView();
         }
+    }
 
-        _scrollQueued = true;
-        DispatcherQueue.TryEnqueue(Microsoft.UI.Dispatching.DispatcherQueuePriority.Low, () =>
+    private void SelectView() => ViewSelector.SelectedItem = ViewModel?.IsCalendarView == true ? CalendarItem : WeekItem;
+
+    private void ViewSelector_SelectionChanged(SelectorBar sender, SelectorBarSelectionChangedEventArgs args)
+    {
+        if (ViewModel is { } viewModel && sender.SelectedItem is { } item)
         {
-            _scrollQueued = false;
-            if (ViewModel is { Weeks.Count: > 0 } viewModel && viewModel.ShouldScrollToCurrentWeek && IsLoaded)
-            {
-                int week = viewModel.CurrentWeekIndex;
-                var element = WeeksRepeater.TryGetElement(week) ?? WeeksRepeater.GetOrCreateElement(week);
-                element.UpdateLayout();
-
-                // A little lead so the week isn't glued to the top edge.
-                const double lead = 24;
-                element.StartBringIntoView(new BringIntoViewOptions
-                {
-                    VerticalAlignmentRatio = 0,
-                    AnimationDesired = false,
-                    TargetRect = new Windows.Foundation.Rect(0, -lead, element.ActualSize.X, element.ActualSize.Y + lead),
-                });
-            }
-        });
+            viewModel.ViewMode = item == CalendarItem ? CalendarViewMode.Calendar : CalendarViewMode.Week;
+        }
     }
 
     private static CalendarWeekCells? CellsOf(UIElement element) =>
         (element as Panel)?.Children.OfType<CalendarWeekCells>().FirstOrDefault();
+
+    // The rows of days on screen: one in the Week view
+    private IReadOnlyList<CalendarWeekViewModel> Rows =>
+        ViewModel is not { } viewModel ? [] : viewModel.IsWeekView ? viewModel.ShownWeek is { } week ? [week] : [] : viewModel.Weeks;
+
+    // A week scrolled far away isn't realized yet: ask for it.
+    private CalendarWeekCells? RowAt(int index) =>
+        ViewModel?.IsWeekView == true ? ShownWeekCells : CellsOf(WeeksRepeater.TryGetElement(index) ?? WeeksRepeater.GetOrCreateElement(index));
 
     private void WeeksRepeater_ElementPrepared(ItemsRepeater sender, ItemsRepeaterElementPreparedEventArgs args)
     {
@@ -118,7 +117,7 @@ public sealed partial class ProgramCalendarControl : UserControl
     }
 
     // Arrow keys, Home and End walk the days; the whole grid is one tab stop.
-    private void WeeksRepeater_KeyDown(object sender, KeyRoutedEventArgs e)
+    private void Days_KeyDown(object sender, KeyRoutedEventArgs e)
     {
         CalendarFocusMove? move = e.Key switch
         {
@@ -130,12 +129,12 @@ public sealed partial class ProgramCalendarControl : UserControl
             VirtualKey.End => CalendarFocusMove.End,
             _ => null,
         };
-        if (move is null || ViewModel is not { } viewModel || CellOf(e.OriginalSource) is not { } cell || Locate(cell) is not { } from)
+        if (move is null || CellOf(e.OriginalSource) is not { } cell || Locate(cell) is not { } from)
         {
             return;
         }
 
-        int[] lengths = [.. viewModel.Weeks.Select(w => w.Days.Count)];
+        int[] lengths = [.. Rows.Select(w => w.Days.Count)];
         if (CalendarFocusMap.Move(from.Week, from.Day, move.Value, lengths) is { } target)
         {
             e.Handled = true;
@@ -144,26 +143,24 @@ public sealed partial class ProgramCalendarControl : UserControl
     }
 
     // Tab lands on today, not on day 1 of a 90-day program.
-    private void WeeksRepeater_GettingFocus(UIElement sender, GettingFocusEventArgs args)
+    private void Days_GettingFocus(UIElement sender, GettingFocusEventArgs args)
     {
         // Only Tab arriving from outside the grid: arrow moves, and focus restored after a dialog or the cross
         // moment closes, are left where they are.
         if (args.InputDevice != FocusInputDeviceKind.Keyboard
             || args.Direction is not (FocusNavigationDirection.Next or FocusNavigationDirection.Previous)
-            || CellOf(args.OldFocusedElement) is not null
-            || ViewModel is not { } viewModel)
+            || CellOf(args.OldFocusedElement) is not null)
         {
             return;
         }
 
-        for (int week = 0; week < viewModel.Weeks.Count; week++)
+        var rows = Rows;
+        for (int week = 0; week < rows.Count; week++)
         {
-            int day = viewModel.Weeks[week].Days.ToList().FindIndex(d => d.IsToday);
+            int day = rows[week].Days.ToList().FindIndex(d => d.IsToday);
             if (day >= 0)
             {
-                // Today's week may be scrolled far away and not realized.
-                if ((WeeksRepeater.TryGetElement(week) ?? WeeksRepeater.GetOrCreateElement(week)) is { } element && CellsOf(element) is { } cells
-                    && day < cells.Children.Count && !ReferenceEquals(cells.Children[day], args.NewFocusedElement))
+                if (RowAt(week) is { } cells && day < cells.Children.Count && !ReferenceEquals(cells.Children[day], args.NewFocusedElement))
                 {
                     args.TrySetNewFocusedElement(cells.Children[day]);
                 }
@@ -188,21 +185,19 @@ public sealed partial class ProgramCalendarControl : UserControl
 
     private (int Week, int Day)? Locate(CalendarDayCell cell)
     {
-        if (VisualTreeHelper.GetParent(cell) is not CalendarWeekCells cells || VisualTreeHelper.GetParent(cells) is not UIElement weekElement)
+        if (VisualTreeHelper.GetParent(cell) is not CalendarWeekCells cells)
         {
             return null;
         }
 
-        int week = WeeksRepeater.GetElementIndex(weekElement);
         int day = cells.Children.IndexOf(cell);
+        int week = cells == ShownWeekCells ? 0 : VisualTreeHelper.GetParent(cells) is UIElement row ? WeeksRepeater.GetElementIndex(row) : -1;
         return week < 0 || day < 0 ? null : (week, day);
     }
 
     private void FocusCell(int week, int day)
     {
-        // A week scrolled far away isn't realized yet: ask for it.
-        var element = WeeksRepeater.TryGetElement(week) ?? WeeksRepeater.GetOrCreateElement(week);
-        if (CellsOf(element) is { } cells && day < cells.Children.Count && cells.Children[day] is CalendarDayCell cell)
+        if (RowAt(week) is { } cells && day < cells.Children.Count && cells.Children[day] is CalendarDayCell cell)
         {
             cell.Focus(FocusState.Keyboard);
             cell.StartBringIntoView();

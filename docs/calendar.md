@@ -1,7 +1,7 @@
 # The program calendar
 
-The Calendar page is the program calendar: one row per program week, tap a day to cross off its
-next workout. This page covers how it's put together and where to hook in.
+The Calendar page is the program calendar: one week with tall days, or every week of the program at
+once. Tap a day to cross off its next workout. This page covers how it's put together and where to hook in.
 
 ## Crossing goes through one service
 
@@ -29,6 +29,19 @@ switcher and read-only programs after a lapse are in [multiple-programs.md](./mu
 `ProgramCalendarViewModel` builds `Weeks` (`CalendarWeekViewModel`: phase, week number, label,
 up to seven `CalendarDayViewModel`s) from `ProgramTrack.Locate`. Gap days from shifts are not
 drawn; each cell shows its day number big and its (shifted) date small.
+
+`ViewMode` (`CalendarViewMode`) picks what the page shows and is remembered per device in
+`IAppPreferences.CalendarViewMode`:
+
+- **Week** shows `ShownWeek`. `PreviousWeekCommand` and `NextWeekCommand` walk the weeks. It opens on today's week
+  (`CurrentWeekIndex`: the first week before the start, the last after the end) and moves along when a new week
+  starts, unless you're looking at another one.
+- **Calendar** shows all `Weeks`. `OpenWeekCommand` switches to the Week view of one of them, and that counts as
+  choosing Week.
+
+`DoneText` ("2 of 5 done") exists for the week, the phase (`PhaseDoneText`) and the program; rest days and days with
+only optional workouts don't count. `WeekdayHeaders` start on the program's first weekday and are empty once a shift
+has moved days to other weekdays; the Week view uses the week's own `WeekdayLabels`, which are always right.
 
 `CalendarDayViewModel` is updated in place on every refresh, so only cells whose state changed
 animate. `MarkStrokes` comes from `MarkerAppearance.StrokesFor` and drawn sessions are in `Inks`;
@@ -66,16 +79,17 @@ so it's unit-tested with `FakeTimeProvider`) and when the window is activated af
 vector flame, Shift schedule), the grid and the empty state, and takes the view model as
 `ViewModel`. `ProgramCalendarView` hosts it together with the Today panel ([today.md](./today.md)): above the grid when narrow, beside it from 1120 px page width (intentional: below that the cells cramp).
 
-- `CalendarWeekCells` is a panel of seven equal square columns, capped at 136 px per cell.
+- A `SelectorBar` switches the view. The Week view ends with a strip of all weeks, one dot per workout day.
+- `CalendarWeekCells` is a panel of seven equal columns. Days are 84 px high, 44 px on phones (below 500 px); with
+  `IsLarge` (the Week view) 152 and 84 px. `CalendarWeekdayRow` puts the weekday names in the same columns.
+- Arrow keys, Home and End walk the days on screen and Tab lands on today, in both views. The week-number buttons of
+  the Calendar view are no tab stops; by keyboard, weeks are opened from the strip (one tab stop, arrow keys).
 - `CalendarDayCell` is a `Button` filled from code (not x:Bind), so a recycled row lands its
   crosses instantly. It names itself for screen readers ("Day 5, Pure Cardio and Cardio Abs, 1 of
   2 done, today, Nov 21") and carries the `CalendarDay{N}` automation id. Right-click or
   long-press: Uncross, Log bonus workout here. A complete day is painted
   in the program's colour with the X in the middle ([marking.md](./marking.md)) and the day's one logged
-  number (`ResultText`) at the bottom right. A missed day is a dashed outline that says "Missed". Below 64 px a cell shows only the day number or the X, session ticks and "Rest".
-
-The grid opens scrolled to `ProgramCalendarViewModel.CurrentWeekIndex` (today's week; the first week before the
-start, the last after the end) whenever the weeks are built, which only happens when the program changes.
+  number (`ResultText`) at the bottom right. A missed day is a dashed outline that says "Missed". Below 64 px wide a cell shows only the day number, the X or both, ticks for the sessions still open and "Rest"; a crossed day hides its date where the X would run through it (the tooltip has it).
 
 The shift and bonus dialogs live behind `ICalendarPrompts`; the empty state's Browse programs
 goes through `ISectionNavigator` (the window's `WindowShellViewModel`).

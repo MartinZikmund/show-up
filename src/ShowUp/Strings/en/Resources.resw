@@ -439,6 +439,39 @@
   <data name="CalendarDayNotDone" xml:space="preserve">
     <value>not done</value>
   </data>
+  <data name="CalendarTodayLabel" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="CalendarDoneFormat" xml:space="preserve">
+    <value>{0} of {1} done</value>
+  </data>
+  <data name="CalendarOpenWeekFormat" xml:space="preserve">
+    <value>Open week {0}</value>
+  </data>
+  <data name="CalendarAllWeeks_One" xml:space="preserve">
+    <value>{0} week</value>
+  </data>
+  <data name="CalendarAllWeeks_Few" xml:space="preserve">
+    <value>All {0} weeks</value>
+  </data>
+  <data name="CalendarAllWeeks_Other" xml:space="preserve">
+    <value>All {0} weeks</value>
+  </data>
+  <data name="CalendarViewWeek" xml:space="preserve">
+    <value>Week</value>
+  </data>
+  <data name="CalendarViewCalendar" xml:space="preserve">
+    <value>Calendar</value>
+  </data>
+  <data name="CalendarViewSelector" xml:space="preserve">
+    <value>Calendar view</value>
+  </data>
+  <data name="CalendarPreviousWeek" xml:space="preserve">
+    <value>Previous week</value>
+  </data>
+  <data name="CalendarNextWeek" xml:space="preserve">
+    <value>Next week</value>
+  </data>
   <data name="CalendarMissed" xml:space="preserve">
     <value>Missed</value>
   </data>
