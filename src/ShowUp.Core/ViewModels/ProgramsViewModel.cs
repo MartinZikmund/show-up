@@ -201,7 +201,7 @@ public partial class ProgramsViewModel : ViewModelBase
             days.Count,
             program.Tracks.Count,
             program.AccentColor,
-            ProgramFacts.DayKinds(days, workouts),
+            ProgramPhotos.For(program, workouts),
             program.Verification,
             daysText,
             minutes is null ? _localizer["ProgramLengthVaries"].Value : _localizer["ProgramMinutesFormat", minutes].Value,

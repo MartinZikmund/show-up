@@ -55,10 +55,10 @@
                     AutomationProperties.AutomationId="ProgramDetailHero"
                     AutomationProperties.Name="{x:Bind ViewModel.Program.Name, Mode=OneWay}"
                     Caption="{x:Bind ViewModel.CoverCaption, Mode=OneWay}"
-                    Days="{x:Bind ViewModel.DayKinds, Mode=OneWay}"
+                    PhotoKey="{x:Bind ViewModel.PhotoKey, Mode=OneWay}"
                     ProgramName="{x:Bind ViewModel.Program.Name, Mode=OneWay, FallbackValue=''}"
-                    ScheduleHeight="110"
-                    TitleFontSize="40" />
+                    ShadeStyle="Hero"
+                    TitleFontSize="48" />
 
                 <StackPanel
                     x:Name="InfoPanel"

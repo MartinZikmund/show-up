@@ -247,6 +247,45 @@
   <data name="CreditLicenseLinkName" xml:space="preserve">
     <value>{0}: license</value>
   </data>
+  <data name="Credit_Photo_Usage" xml:space="preserve">
+    <value>Program photo, cropped, turned black and white, darkened and tinted</value>
+  </data>
+  <data name="Photo_ropes" xml:space="preserve">
+    <value>Battle ropes</value>
+  </data>
+  <data name="Photo_headphones" xml:space="preserve">
+    <value>Headphones on</value>
+  </data>
+  <data name="Photo_kick" xml:space="preserve">
+    <value>Kick at the heavy bag</value>
+  </data>
+  <data name="Photo_yoga" xml:space="preserve">
+    <value>Yoga on the beach</value>
+  </data>
+  <data name="Photo_run" xml:space="preserve">
+    <value>Run by the sea</value>
+  </data>
+  <data name="Photo_back" xml:space="preserve">
+    <value>Strong back</value>
+  </data>
+  <data name="Photo_barbell" xml:space="preserve">
+    <value>Barbell</value>
+  </data>
+  <data name="Photo_steps" xml:space="preserve">
+    <value>Running down the steps</value>
+  </data>
+  <data name="Photo_pushup" xml:space="preserve">
+    <value>Push-up</value>
+  </data>
+  <data name="Photo_jump" xml:space="preserve">
+    <value>Jump at sunset</value>
+  </data>
+  <data name="Photo_ring" xml:space="preserve">
+    <value>In the ring</value>
+  </data>
+  <data name="Photo_handstand" xml:space="preserve">
+    <value>Handstand</value>
+  </data>
   <data name="Credit_NotoEmoji_Usage" xml:space="preserve">
     <value>The animated emoji in celebrations, empty pages and the streak flame</value>
   </data>

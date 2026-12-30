@@ -8,75 +8,53 @@
     <UserControl.Resources>
         <ResourceDictionary>
             <ResourceDictionary.ThemeDictionaries>
+                <!--  The picture is dark in both themes  -->
                 <ResourceDictionary x:Key="Light">
-                    <SolidColorBrush x:Key="HeroFrameBrush" Color="Transparent" />
-                    <SolidColorBrush x:Key="HeroFrameBorderBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="HeroTextBrush" Color="White" />
                 </ResourceDictionary>
                 <ResourceDictionary x:Key="Dark">
-                    <SolidColorBrush x:Key="HeroFrameBrush" Color="Transparent" />
-                    <SolidColorBrush x:Key="HeroFrameBorderBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="HeroTextBrush" Color="White" />
                 </ResourceDictionary>
-                <!--  High contrast drops the gradient for plain system colours  -->
                 <ResourceDictionary x:Key="HighContrast">
-                    <StaticResource x:Key="HeroFrameBrush" ResourceKey="SystemColorWindowColorBrush" />
-                    <StaticResource x:Key="HeroFrameBorderBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+                    <StaticResource x:Key="HeroTextBrush" ResourceKey="SystemColorWindowTextColorBrush" />
                 </ResourceDictionary>
             </ResourceDictionary.ThemeDictionaries>
         </ResourceDictionary>
     </UserControl.Resources>
 
     <Grid MinHeight="120">
-        <Border
-            Background="{ThemeResource HeroFrameBrush}"
-            BorderBrush="{ThemeResource HeroFrameBorderBrush}"
-            BorderThickness="1"
-            CornerRadius="{x:Bind CornerRadius, Mode=OneWay}" />
-        <Border x:Name="Backdrop" CornerRadius="{x:Bind CornerRadius, Mode=OneWay}" />
+        <controls:TintedPhoto
+            AccentColor="{x:Bind AccentColor, Mode=OneWay}"
+            CornerRadius="{x:Bind CornerRadius, Mode=OneWay}"
+            PhotoKey="{x:Bind PhotoKey, Mode=OneWay}"
+            ShadeStyle="{x:Bind ShadeStyle, Mode=OneWay}" />
 
-        <Grid Padding="16,12,16,16" ColumnSpacing="8">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="*" />
-            </Grid.RowDefinitions>
+        <FontIcon
+            Margin="16"
+            HorizontalAlignment="Right"
+            VerticalAlignment="Top"
+            AutomationProperties.AccessibilityView="Raw"
+            FontSize="16"
+            Foreground="{ThemeResource HeroTextBrush}"
+            Glyph="&#xE716;"
+            ToolTipService.ToolTip="{x:Bind CommunityTooltip, Mode=OneWay}"
+            Visibility="{x:Bind IsCommunityVerified, Mode=OneWay}" />
+
+        <StackPanel Margin="16,12" VerticalAlignment="Bottom">
             <TextBlock
-                x:Name="CaptionText"
-                Style="{StaticResource BodyStrongTextBlockStyle}"
+                Foreground="{ThemeResource HeroTextBrush}"
                 Text="{x:Bind Caption, Mode=OneWay}"
-                TextTrimming="CharacterEllipsis"
-                TextWrapping="NoWrap" />
-            <FontIcon
-                x:Name="MarkIcon"
-                Grid.Column="1"
-                AutomationProperties.AccessibilityView="Raw"
-                FontSize="16"
-                Glyph="&#xE716;"
-                ToolTipService.ToolTip="{x:Bind CommunityTooltip, Mode=OneWay}"
-                Visibility="{x:Bind IsCommunityVerified, Mode=OneWay}" />
+                TextTrimming="CharacterEllipsis" />
             <TextBlock
-                x:Name="NameText"
-                Grid.Row="1"
-                Grid.ColumnSpan="2"
+                AutomationProperties.Name="{x:Bind ProgramName, Mode=OneWay}"
                 FontSize="{x:Bind TitleFontSize, Mode=OneWay}"
+                Foreground="{ThemeResource HeroTextBrush}"
+                LineHeight="{x:Bind TitleFontSize, Mode=OneWay}"
+                LineStackingStrategy="BlockLineHeight"
                 MaxLines="2"
                 Style="{StaticResource SectionHeaderTextBlockStyle}"
-                Text="{x:Bind ProgramName, Mode=OneWay}"
+                Text="{x:Bind controls:ProgramHero.Upper(ProgramName), Mode=OneWay}"
                 TextTrimming="CharacterEllipsis" />
-            <!--  Shrinks when a long program is wider than the tile  -->
-            <Viewbox
-                Grid.Row="2"
-                Grid.ColumnSpan="2"
-                Height="{x:Bind ScheduleHeight, Mode=OneWay}"
-                Margin="0,8,0,0"
-                HorizontalAlignment="Left"
-                VerticalAlignment="Bottom"
-                AutomationProperties.AccessibilityView="Raw">
-                <controls:ProgramScheduleView x:Name="Schedule" />
-            </Viewbox>
-        </Grid>
+        </StackPanel>
     </Grid>
 </UserControl>

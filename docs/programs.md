@@ -84,16 +84,9 @@ Link data and rules are in [catalog.md](./catalog.md#publisher-and-links).
 
 ## The cover
 
-`ProgramHero` (`src/ShowUp/Controls`) is the top of a tile and of the detail page: the publisher, the name in Sofia Sans Extra
-Condensed and the schedule, on a gradient from the program's `accentColor`. There are no cover images; everything is
-drawn from the catalog.
-
-- **Colours** come from `ProgramPalette` in Core: the accent, a glow for one corner, and black or white text, whichever
-  keeps 4.5:1 on the accent. The glow always moves away from the text colour, so it only ever adds contrast
-  (`ProgramPaletteTests` checks every catalog program). High contrast drops the gradient for the system colours.
-- **The schedule** (`ProgramScheduleView`) has weeks across and days down. Solid is a workout, half is a day of only
-  yoga, stretching or recovery, faint is rest. It is three `Path`s, one per kind of day, not an element per day: the
-  longest program has 126. It is out of the automation tree; the tile's name carries the facts.
+`ProgramHero` (`src/ShowUp/Controls`) is the top of a tile and of the detail page: the publisher and the name, in white capitals,
+on a `TintedPhoto`. The photos are our own, not the publishers'. See [photos.md](./photos.md) for which program gets which photo,
+how the picture is tinted, and how to add one.
 
 Under the cover a tile shows the facts of the program's longest track, from `ProgramFacts`:
 

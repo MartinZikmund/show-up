@@ -137,6 +137,8 @@ public void Deep_AnyAccent_KeepsWhiteTextReadable(string accent) // ratio >= 4.5
 ```
 
 - [ ] **Step 2:** Implement. Keys: `lift squat deadlift ropes bells rack run steps yoga pullup mat jumprope`. The remaining own photos: `epic-iii` bells, `core-de-force` ropes, `higdon-novice-1-marathon` steps, `seven-minute-workout-30` mat, `t25` jumprope, `21-day-fix-real-time` rack, `insanity-asylum-vol-1` squat, `shift-shop` deadlift. Rest and Recovery never count towards the main kind; a tie goes to the kind that comes first in the schedule.
+> Changed on 2026-12-30: generated photos looked generated. The app uses real CC0 photos from StockSnap instead; see `docs/photos.md`.
+
 - [ ] **Step 3: Checkpoint with Martin.** Generate three photos in Gemini (`lift`, `run`, `yoga`), run them through the mock-up, and wait for his OK before making the other nine. Rules for every photo: 16:9, subject right of centre, dark empty left side, a real-looking gym or road, no face, no logo, no text.
 - [ ] **Step 4:** `prepare-photos.py`: greyscale, 1400x788, brightest value capped at `#999999`, JPEG of at most 80 KB.
 - [ ] **Step 5:** `TintedPhoto`, bottom to top: `ProgramPalette` gradient; photo (`UniformToFill`, aligned right); `Deep` at 0.42 opacity (0.82 when flooded, fading over 300 ms); shade. `Hero` shade: black 0.8 at the bottom to 0 at 80%, black 0.55 at the left to 0 at 55%, black 0.45 at the top to 0 at 35%. `Tile` shade: only the bottom one. In high contrast only the window colour and a border show.

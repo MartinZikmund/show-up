@@ -123,10 +123,6 @@ public partial class ProgramDetailViewModel : ViewModelBase
     [ObservableProperty]
     public partial string TrackSummary { get; private set; } = "";
 
-    /// <summary>The selected track, day by day, for the cover's calendar.</summary>
-    [ObservableProperty]
-    public partial IReadOnlyList<ProgramDayKind> DayKinds { get; private set; } = [];
-
     [ObservableProperty]
     public partial string AverageText { get; private set; } = "";
 
@@ -147,6 +143,9 @@ public partial class ProgramDetailViewModel : ViewModelBase
 
     /// <summary>The publisher, shown above the name on the cover.</summary>
     public string CoverCaption => IsCustom ? _localizer["CustomProgramFamily"] : Program?.Publisher ?? "";
+
+    /// <summary>The cover photo, a <see cref="ProgramPhotos"/> key.</summary>
+    public string PhotoKey => Program is null ? "" : ProgramPhotos.For(Program, _workouts);
 
     public int IntensityLevel => (int)(Program?.Intensity ?? 0);
 
@@ -262,6 +261,7 @@ public partial class ProgramDetailViewModel : ViewModelBase
             OnPropertyChanged(nameof(IsCustom));
             OnPropertyChanged(nameof(ShowCustomLockedHint));
             OnPropertyChanged(nameof(CoverCaption));
+            OnPropertyChanged(nameof(PhotoKey));
             OnPropertyChanged(nameof(IntensityLevel));
             OnPropertyChanged(nameof(IntensityText));
             OnPropertyChanged(nameof(VerificationGlyph));
@@ -482,7 +482,6 @@ public partial class ProgramDetailViewModel : ViewModelBase
         OnPropertyChanged(nameof(MinStartDate));
         WeekPreviews = value is null ? [] : BuildWeeks(value);
         var days = value is null ? [] : _catalog.GetTrackDays(value);
-        DayKinds = ProgramFacts.DayKinds(days, _workouts);
         AverageText = value is null ? ""
             : ProgramFacts.AverageMinutes(days, _workouts) is { } minutes ? _localizer["ProgramAverageFormat", minutes].Value
             : _localizer["ProgramLengthVaries"].Value;

@@ -22,24 +22,34 @@ public sealed class ProgramPaletteTests
         ProgramPalette.For("nope").Base.Should().Be(Color.FromArgb(255, 0x44, 0x4B, 0x52));
 
     [TestMethod]
-    public void For_Grey_StaysGrey()
+    public void Deep_Grey_StaysGrey()
     {
-        var glow = ProgramPalette.For("#808080").Glow;
+        var deep = ProgramPalette.For("#A0A0A0").Deep;
 
-        glow.R.Should().Be(glow.G).And.Be(glow.B);
+        deep.R.Should().Be(deep.G).And.Be(deep.B);
     }
 
-    // The gradient moves away from the text colour, so the text is never harder to read than on the flat accent.
     [TestMethod]
-    public void EveryCatalogProgram_HasReadableTextAcrossTheGradient()
+    [DataRow("#FFD400")]
+    [DataRow("#C8102E")]
+    [DataRow("#000000")]
+    [DataRow("")]
+    public void Deep_AnyAccent_KeepsWhiteTextReadable(string accent) =>
+        ColorContrast.Ratio(Colors.White, ProgramPalette.For(accent).Deep).Should().BeGreaterThanOrEqualTo(4.5);
+
+    [TestMethod]
+    public void Deep_AccentThatAlreadyWorks_StaysAsItIs() =>
+        ProgramPalette.For("#C8102E").Deep.Should().Be(ProgramPalette.Parse("#C8102E"));
+
+    [TestMethod]
+    public void EveryCatalogProgram_HasReadableTextOnItsDaysAndCovers()
     {
         foreach (var program in CatalogFolderTests.LoadCatalog(CatalogFolderTests.FindCatalogDir()).Programs)
         {
             var palette = ProgramPalette.For(program.AccentColor);
-            double flat = ColorContrast.Ratio(palette.Text, palette.Base);
 
-            flat.Should().BeGreaterThanOrEqualTo(4.5, program.Id);
-            ColorContrast.Ratio(palette.Text, palette.Glow).Should().BeGreaterThan(flat, program.Id);
+            ColorContrast.Ratio(palette.Text, palette.Base).Should().BeGreaterThanOrEqualTo(4.5, program.Id);
+            ColorContrast.Ratio(Colors.White, palette.Deep).Should().BeGreaterThanOrEqualTo(4.5, program.Id);
         }
     }
 }

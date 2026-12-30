@@ -41,6 +41,14 @@ public sealed class ProgramsViewModelTests
     }
 
     [TestMethod]
+    public async Task Programs_Card_HasThePhotoOfItsProgram()
+    {
+        var viewModel = await LoadAsync(Program("insanity-max-30", "Insanity Max:30", "Insanity"));
+
+        viewModel.Programs.Single().PhotoKey.Should().Be("ropes");
+    }
+
+    [TestMethod]
     public async Task Card_Facts_ComeFromTheLongestTrack()
     {
         var program = TestCatalog.Program("p", 1, "run+abs", "rest", "run+abs") with { Publisher = "BODi", Intensity = ProgramIntensity.Hard };
@@ -48,7 +56,6 @@ public sealed class ProgramsViewModelTests
         var card = (await LoadAsync(program)).Programs.Single();
 
         card.Publisher.Should().Be("BODi");
-        card.DayKinds.Should().Equal(ProgramDayKind.Workout, ProgramDayKind.Rest, ProgramDayKind.Workout);
         card.DaysText.Should().Be("ProgramDays_Other(3)");
         card.AverageText.Should().Be("ProgramMinutesFormat(45)");
         card.IntensityText.Should().Be("IntensityHard");

@@ -38,6 +38,17 @@ public sealed class ScheduleBuilderViewModelTests
     }
 
     [TestMethod]
+    public async Task PhotoKey_FollowsWhatTheScheduleTrains()
+    {
+        var viewModel = await NewAsync();
+        viewModel.PhotoKey.Should().Be("ropes");
+
+        await AddAsync(viewModel.Weeks[0].Days[0], "run");
+
+        viewModel.PhotoKey.Should().Be("jump");
+    }
+
+    [TestMethod]
     public async Task Save_ZeroWeeks_Blocked()
     {
         var viewModel = await NewAsync();

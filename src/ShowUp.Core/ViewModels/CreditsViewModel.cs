@@ -7,7 +7,13 @@ namespace ShowUp.Core.ViewModels;
 public sealed class CreditsViewModel(IStringLocalizer localizer, ILauncherService launcher)
 {
     public IReadOnlyList<CreditItemViewModel> Items { get; } =
-        (CreditItemViewModel[])[.. Credits.All.Select(c => new CreditItemViewModel(c, localizer, launcher))];
+        (CreditItemViewModel[])
+        [
+            .. Credits.All.Concat(Credits.Photos.Select(p => ToCredit(p, localizer))).Select(c => new CreditItemViewModel(c, localizer, launcher)),
+        ];
+
+    private static Credit ToCredit(PhotoCredit photo, IStringLocalizer localizer) =>
+        new(localizer[$"Photo_{photo.PhotoKey}"].Value, photo.Author, "CC0 1.0", photo.Source, Credits.PhotoLicense, "Credit_Photo_Usage");
 }
 
 public sealed partial class CreditItemViewModel(Credit credit, IStringLocalizer localizer, ILauncherService launcher)
