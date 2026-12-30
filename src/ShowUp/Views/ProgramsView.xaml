@@ -23,42 +23,39 @@
                     BorderBrush="{ThemeResource CalendarCellBorderBrush}"
                     BorderThickness="1"
                     CornerRadius="{ThemeResource OverlayCornerRadius}">
-                    <StackPanel Padding="8" Spacing="8">
+                    <StackPanel>
                         <controls:ProgramHero
-                            Height="160"
+                            Height="200"
                             AccentColor="{x:Bind AccentColor}"
-                            Family="{x:Bind Family}"
-                            HeroImage="{x:Bind HeroImage}"
+                            Caption="{x:Bind Publisher}"
+                            CommunityTooltip="{x:Bind VerificationTooltip}"
+                            CornerRadius="7,7,0,0"
+                            Days="{x:Bind DayKinds}"
+                            IsCommunityVerified="{x:Bind IsCommunityVerified}"
                             ProgramName="{x:Bind Name}"
-                            TitleFontSize="30" />
-                        <Grid Padding="4,0,4,4" ColumnSpacing="8">
+                            TitleFontSize="28" />
+                        <Grid Padding="16,12" ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
                             </Grid.ColumnDefinitions>
+                            <TextBlock Text="{x:Bind DaysText}" />
                             <TextBlock
-                                VerticalAlignment="Center"
-                                Foreground="{ThemeResource MutedTextBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{x:Bind SummaryText}"
-                                TextTrimming="CharacterEllipsis" />
-                            <Border
                                 Grid.Column="1"
-                                Padding="8,4"
-                                Background="{ThemeResource ControlFillColorSecondaryBrush}"
-                                CornerRadius="{ThemeResource ControlCornerRadius}"
-                                ToolTipService.ToolTip="{x:Bind VerificationTooltip}">
-                                <StackPanel Orientation="Horizontal" Spacing="4">
-                                    <FontIcon
-                                        FontSize="12"
-                                        Foreground="{ThemeResource MutedTextBrush}"
-                                        Glyph="{x:Bind VerificationGlyph}" />
-                                    <TextBlock
-                                        Foreground="{ThemeResource MutedTextBrush}"
-                                        Style="{StaticResource CaptionTextBlockStyle}"
-                                        Text="{x:Bind VerificationText}" />
-                                </StackPanel>
-                            </Border>
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind AverageText}" />
+                            <controls:IntensityBars
+                                Grid.Column="2"
+                                VerticalAlignment="Center"
+                                BarBrush="{ThemeResource TextFillColorPrimaryBrush}"
+                                Level="{x:Bind IntensityLevel}" />
+                            <TextBlock
+                                Grid.Column="3"
+                                Margin="-4,0,0,0"
+                                Text="{x:Bind IntensityText}"
+                                TextTrimming="CharacterEllipsis" />
                         </Grid>
                     </StackPanel>
                 </Border>

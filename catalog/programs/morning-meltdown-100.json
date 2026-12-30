@@ -1,6 +1,6 @@
 {
   "id": "morning-meltdown-100",
-  "revision": 1,
+  "revision": 2,
   "name": "Morning Meltdown 100",
   "family": "Morning Meltdown 100",
   "publisher": "BODi",
@@ -8,8 +8,9 @@
     "official": "https://www.bodi.com/app/us/en/programs/morning-meltdown-100"
   },
   "description": "Jericho McMatthews' one hundred different workouts of 20 to 30 minutes: cardio, strength, core, fight and flow. Take one a day, or double up and earn rest days.",
-  "heroImage": "Assets/heroes/morning-meltdown-100.jpg",
+  "heroImage": null,
   "accentColor": "#E39A5B",
+  "intensity": "moderate",
   "verification": "official",
   "sources": [
     {

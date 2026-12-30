@@ -238,7 +238,7 @@
                         Height="120"
                         AccentColor="{x:Bind ViewModel.SelectedAccent.Hex, Mode=OneWay, FallbackValue='#D9372B'}"
                         AutomationProperties.AccessibilityView="Raw"
-                        Family="{markup:Localize Key=CustomProgramFamily}"
+                        Caption="{markup:Localize Key=CustomProgramFamily}"
                         ProgramName="{x:Bind ViewModel.PreviewName, Mode=OneWay}"
                         TitleFontSize="28" />
 

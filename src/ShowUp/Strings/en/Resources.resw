@@ -490,6 +490,30 @@
   <data name="ProgramCardSummaryFormat" xml:space="preserve">
     <value>{0} &#183; {1}</value>
   </data>
+  <data name="ProgramMinutesFormat" xml:space="preserve">
+    <value>{0} min</value>
+  </data>
+  <data name="ProgramAverageFormat" xml:space="preserve">
+    <value>{0} min per training day on average</value>
+  </data>
+  <data name="ProgramLengthVaries" xml:space="preserve">
+    <value>Length varies</value>
+  </data>
+  <data name="IntensityFormat" xml:space="preserve">
+    <value>Intensity: {0}</value>
+  </data>
+  <data name="IntensityEasy" xml:space="preserve">
+    <value>Easy</value>
+  </data>
+  <data name="IntensityModerate" xml:space="preserve">
+    <value>Moderate</value>
+  </data>
+  <data name="IntensityHard" xml:space="preserve">
+    <value>Hard</value>
+  </data>
+  <data name="IntensityVeryHard" xml:space="preserve">
+    <value>Very hard</value>
+  </data>
   <data name="VerificationOfficial" xml:space="preserve">
     <value>Official calendar</value>
   </data>

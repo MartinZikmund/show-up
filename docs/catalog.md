@@ -41,7 +41,7 @@ These are ours, not the source's:
 
 Show Up is independent of the companies behind the programs, and points people to them.
 
-- `publisher` (required on every catalog program): who makes it, e.g. `BODi`, `Hal Higdon`, `Caroline Girvan`, `NHS`. Custom programs have none. Where nobody owns the program (the 30-day squat challenge) the value says so, which is a placeholder to replace if an owner turns up.
+- `publisher` (required on every catalog program): who makes it, e.g. `BODi`, `Hal Higdon`, `Caroline Girvan`, `NHS`. Custom programs have none. Where nobody owns the program (the 30-day squat challenge) it is `Public challenge`. The tile shows it right above the name, so the name must not repeat it (`EPIC III`, not `EPIC III (Caroline Girvan)`).
 - `links` (optional): `official` (the program's own page), `stream` (where to watch it) and `buy` (where to buy it). Each key is optional and leaving one out beats guessing. For BODi programs the program page is both official and streaming, so only `official` is set.
 - Workouts can carry `streamUrl`: that exact workout on the publisher's own channel. The Today cards and the day sheet show a "Watch" link when it is set.
 - Sessions can carry `streamUrl` too, and it wins over the workout's. Use it when a program films the same workout anew each week (LIIFT4, 80 Day Obsession, 9 Week Control Freak, the 10 Rounds lifts, 21 Day Fix Real Time, 4 Weeks for Every Body, Transform :20, Morning Meltdown 100), and leave the workout's own empty so nobody lands on the wrong week.
@@ -49,6 +49,19 @@ Show Up is independent of the companies behind the programs, and points people t
 - **Rules**, all in `LinkRules` and enforced by `CatalogValidator`: absolute `https` only; no affiliate or tracking query keys (`ref`, `tag`, `aff*`, `utm_*`); the publisher's own or an authorized store or streaming service, never an affiliate.
 - **Every URL is checked and logged.** It must answer HTTP 200 after redirects, and the check date and notes go in the Links section of [`catalog/VERIFICATION.md`](../catalog/VERIFICATION.md) (`CatalogFolderTests` fails if a program link is missing there). Some sites (BODi) answer 200 for any path, so also check the page title names the program.
 - Changing links (a session's `streamUrl` included) is a program change: bump `revision` (see [catalog-delivery.md](./catalog-delivery.md)). A changed workout `streamUrl` rides along in the next publish.
+
+## Intensity
+
+`intensity` (required on every catalog program) is `easy`, `moderate`, `hard` or `veryHard`. Where the publisher states a
+level, it decides: "Beginner" is at most `moderate`, "Intermediate" is `hard`. Hal Higdon is the only one who does. The
+rest are **our own rating**, for someone who exercises now and then:
+
+- `easy`: starts from walking or a first run, with a rest day after nearly every workout.
+- `moderate`: short or low-impact sessions, or ones where you set the pace and the weight.
+- `hard`: regular lifting or interval training that assumes you already train.
+- `veryHard`: all-out intervals, or an hour or more nearly every day. Sold as an extreme program.
+
+Changing a rating is a program change: bump `revision`.
 
 ## Proposing a correction
 

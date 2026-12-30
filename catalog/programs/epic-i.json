@@ -1,14 +1,15 @@
 {
-  "revision": 2,
-  "heroImage": "Assets/heroes/epic-i.jpg",
+  "revision": 3,
+  "heroImage": null,
   "verifiedOn": "2026-12-11",
   "id": "epic-i",
-  "name": "EPIC I (Caroline Girvan)",
+  "name": "EPIC I",
   "family": "Caroline Girvan",
   "publisher": "Caroline Girvan",
   "links": { "official": "https://carolinegirvan.com/programs/epic", "stream": "https://www.youtube.com/playlist?list=PLhu1QCKrfgPW3VAMHM-wefcO4ZyXf6cwt" },
   "description": "Ten weeks of dumbbell and bodyweight training: three strength days, a full-body day and a HIIT day, with two rest days.",
-  "accentColor": "#AD1457",
+  "accentColor": "#8E86C9",
+  "intensity": "hard",
   "verification": "official",
   "sources": [
     {

@@ -1,4 +1,4 @@
-using ShowUp.Controls;
+using ShowUp.Core.Catalog;
 using ShowUp.Core.Navigation;
 using ShowUp.Core.ViewModels;
 
@@ -11,7 +11,7 @@ public sealed partial class HistoryView : HistoryViewBase
 {
     public HistoryView() => InitializeComponent();
 
-    public static Brush AccentBrush(string accentColor) => new SolidColorBrush(ProgramHero.ParseColor(accentColor));
+    public static Brush AccentBrush(string accentColor) => new SolidColorBrush(ProgramPalette.Parse(accentColor));
 
     private void Calendar_Click(object sender, RoutedEventArgs e) =>
         ViewModel.OpenCalendarCommand.Execute(((FrameworkElement)sender).Tag as HistoryProgramViewModel);

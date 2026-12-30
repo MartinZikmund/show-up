@@ -29,6 +29,43 @@ public sealed class ProgramsViewModelTests
     }
 
     [TestMethod]
+    public async Task Filter_MatchesThePublisherToo()
+    {
+        var viewModel = await LoadAsync(
+            Program("insanity", "Insanity", "Insanity") with { Publisher = "BODi" },
+            Program("novice-5k", "Novice 5K", "Hal Higdon") with { Publisher = "Hal Higdon" });
+
+        viewModel.Filter = "higdon";
+
+        viewModel.Programs.Should().ContainSingle().Which.Id.Should().Be("novice-5k");
+    }
+
+    [TestMethod]
+    public async Task Card_Facts_ComeFromTheLongestTrack()
+    {
+        var program = TestCatalog.Program("p", 1, "run+abs", "rest", "run+abs") with { Publisher = "BODi", Intensity = ProgramIntensity.Hard };
+
+        var card = (await LoadAsync(program)).Programs.Single();
+
+        card.Publisher.Should().Be("BODi");
+        card.DayKinds.Should().Equal(ProgramDayKind.Workout, ProgramDayKind.Rest, ProgramDayKind.Workout);
+        card.DaysText.Should().Be("ProgramDays_Other(3)");
+        card.AverageText.Should().Be("ProgramMinutesFormat(45)");
+        card.IntensityText.Should().Be("IntensityHard");
+        card.IntensityLevel.Should().Be(3);
+        card.AutomationName.Should().Contain("BODi").And.Contain("ProgramAverageFormat(45)").And.Contain("IntensityFormat(IntensityHard)");
+    }
+
+    [TestMethod]
+    public async Task Card_UnknownLengthAndIntensity_SaysSoAndHidesIt()
+    {
+        var card = (await LoadAsync(TestCatalog.Program("p", 1, "rest"))).Programs.Single();
+
+        card.AverageText.Should().Be("ProgramLengthVaries");
+        card.HasIntensity.Should().BeFalse();
+    }
+
+    [TestMethod]
     public async Task Filter_NoMatch_FlagsEmptyResult()
     {
         var viewModel = await LoadAsync(Program("insanity", "Insanity", "Insanity"));
@@ -122,7 +159,7 @@ public sealed class ProgramsViewModelTests
         var card = viewModel.Programs.Single();
 
         card.AutomationId.Should().Be("ProgramCard_insanity");
-        card.AutomationName.Should().StartWith("Insanity, ").And.EndWith(", VerificationOfficial");
+        card.AutomationName.Should().StartWith("Insanity").And.EndWith(", VerificationOfficial");
     }
 
     [TestMethod]
@@ -142,7 +179,7 @@ public sealed class ProgramsViewModelTests
         var card = viewModel.CustomPrograms.Should().ContainSingle().Subject;
         card.IsCustom.Should().BeTrue();
         card.VerificationText.Should().Be("CustomProgramBadgeFormat(3)");
-        card.Family.Should().Be("CustomProgramFamily");
+        card.Publisher.Should().Be("CustomProgramFamily");
         viewModel.HasCustomPrograms.Should().BeTrue();
     }
 

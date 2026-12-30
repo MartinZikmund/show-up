@@ -1,6 +1,6 @@
 {
   "id": "transform-20",
-  "revision": 1,
+  "revision": 2,
   "name": "Transform :20",
   "family": "Transform :20",
   "publisher": "BODi",
@@ -8,8 +8,9 @@
     "official": "https://www.bodi.com/app/us/en/programs/transform-20"
   },
   "description": "Shaun T's six weeks of 20-minute workouts with a step, six days a week. Each has three one-minute Transformers: count your reps and watch the numbers climb.",
-  "heroImage": "Assets/heroes/transform-20.jpg",
+  "heroImage": null,
   "accentColor": "#C4D600",
+  "intensity": "hard",
   "verification": "official",
   "sources": [
     {

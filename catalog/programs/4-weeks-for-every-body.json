@@ -1,6 +1,6 @@
 {
   "id": "4-weeks-for-every-body",
-  "revision": 1,
+  "revision": 2,
   "name": "4 Weeks for Every Body",
   "family": "4 Weeks for Every Body",
   "publisher": "BODi",
@@ -8,8 +8,9 @@
     "official": "https://www.bodi.com/app/us/en/programs/4-weeks-for-every-body"
   },
   "description": "Autumn Calabrese's month without any impact on the joints: four workouts of about 30 minutes a week, three with weights and one cardio, with new videos every week.",
-  "heroImage": "Assets/heroes/4-weeks-for-every-body.jpg",
+  "heroImage": null,
   "accentColor": "#7F9471",
+  "intensity": "moderate",
   "verification": "official",
   "sources": [
     {

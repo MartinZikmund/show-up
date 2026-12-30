@@ -1,6 +1,6 @@
 {
   "id": "22-minute-hard-corps",
-  "revision": 1,
+  "revision": 2,
   "name": "22 Minute Hard Corps",
   "family": "22 Minute Hard Corps",
   "publisher": "BODi",
@@ -8,8 +8,9 @@
     "official": "https://www.bodi.com/app/us/en/programs/22-minute-hard-corps"
   },
   "description": "Tony Horton's eight-week boot camp: 22-minute cardio and resistance workouts, six days a week, with an optional core finisher. The Hell Week challenge doubles up for seven days.",
-  "heroImage": "Assets/heroes/22-minute-hard-corps.jpg",
+  "heroImage": null,
   "accentColor": "#A51C20",
+  "intensity": "hard",
   "verification": "official",
   "sources": [
     {

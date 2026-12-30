@@ -1,6 +1,6 @@
 {
   "id": "shift-shop",
-  "revision": 1,
+  "revision": 2,
   "name": "Shift Shop",
   "family": "Shift Shop",
   "publisher": "BODi",
@@ -8,8 +8,9 @@
     "official": "https://www.bodi.com/app/us/en/programs/shift-shop"
   },
   "description": "Chris Downing's three-week ramp-up of speed and strength workouts that grow from 25 to 45 minutes, after a prep week. The hybrid schedule continues with longer workouts and guests from other programs.",
-  "heroImage": "Assets/heroes/shift-shop.jpg",
+  "heroImage": null,
   "accentColor": "#E31B23",
+  "intensity": "hard",
   "verification": "official",
   "sources": [
     {

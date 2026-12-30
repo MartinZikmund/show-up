@@ -114,11 +114,12 @@ public partial class ProgramsViewModel : ViewModelBase
         }
 
         var catalog = await _catalog.GetCatalogAsync();
-        _all = [.. catalog.Programs.Where(p => !p.IsCustom).Select(p => ToCard(p, 0))];
+        var workouts = catalog.WorkoutsById;
+        _all = [.. catalog.Programs.Where(p => !p.IsCustom).Select(p => ToCard(p, 0, workouts))];
         List<ProgramCardViewModel> custom = [];
         foreach (var program in catalog.Programs.Where(p => p.IsCustom))
         {
-            custom.Add(ToCard(program, await _customPrograms.GetVersionNumberAsync(program.Id, program.Revision)));
+            custom.Add(ToCard(program, await _customPrograms.GetVersionNumberAsync(program.Id, program.Revision), workouts));
         }
 
         CustomPrograms = custom;
@@ -162,31 +163,54 @@ public partial class ProgramsViewModel : ViewModelBase
         Programs =
         [
             .. _all.Where(p => (family is null || p.Family == family)
-                && (text.Length == 0 || p.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase))),
+                && (text.Length == 0 || p.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase)
+                    || p.Publisher.Contains(text, StringComparison.CurrentCultureIgnoreCase))),
         ];
         HasNoMatches = _all.Count > 0 && Programs.Count == 0;
     }
 
-    private ProgramCardViewModel ToCard(WorkoutProgram program, int versionNumber)
+    private ProgramCardViewModel ToCard(WorkoutProgram program, int versionNumber, IReadOnlyDictionary<string, Workout> workouts)
     {
         bool official = program.Verification == VerificationLevel.Official;
-        int totalDays = program.Tracks.Count == 0 ? 0 : program.Tracks.Max(t => _catalog.GetTrackDays(t).Count);
+        var days = program.Tracks.Select(_catalog.GetTrackDays).OrderByDescending(d => d.Count).FirstOrDefault() ?? [];
+        int? minutes = ProgramFacts.AverageMinutes(days, workouts);
         string second = program.IsCustom
             ? _localizer.Format("ProgramWeeks", program.Tracks.FirstOrDefault()?.Phases.Sum(p => p.Weeks.Count) ?? 0)
             : _localizer.Format("ProgramTracks", program.Tracks.Count);
 
+        string daysText = _localizer.Format("ProgramDays", days.Count);
+        string publisher = program.IsCustom ? _localizer["CustomProgramFamily"].Value : program.Publisher ?? "";
+        string summary = _localizer["ProgramCardSummaryFormat", daysText, second].Value;
+        string intensity = program.Intensity is { } level ? _localizer[$"Intensity{level}"].Value : "";
+        string verification = program.IsCustom ? _localizer["CustomProgramBadgeFormat", versionNumber].Value : _localizer[official ? "VerificationOfficial" : "VerificationCommunity"].Value;
+        string[] spoken =
+        [
+            program.Name,
+            publisher,
+            summary,
+            minutes is null ? _localizer["ProgramLengthVaries"].Value : _localizer["ProgramAverageFormat", minutes].Value,
+            intensity.Length == 0 ? "" : _localizer["IntensityFormat", intensity].Value,
+            verification,
+        ];
+
         return new ProgramCardViewModel(
             program.Id,
             program.Name,
-            program.IsCustom ? _localizer["CustomProgramFamily"] : program.Family,
-            totalDays,
+            program.IsCustom ? publisher : program.Family,
+            publisher,
+            days.Count,
             program.Tracks.Count,
             program.AccentColor,
-            program.HeroImage,
+            ProgramFacts.DayKinds(days, workouts),
             program.Verification,
-            _localizer["ProgramCardSummaryFormat", _localizer.Format("ProgramDays", totalDays), second].Value,
-            program.IsCustom ? _localizer["CustomProgramBadgeFormat", versionNumber] : _localizer[official ? "VerificationOfficial" : "VerificationCommunity"],
-            program.IsCustom ? _localizer["CustomProgramBadgeTooltip"] : _localizer[official ? "VerificationOfficialTooltip" : "VerificationCommunityTooltip"]);
+            daysText,
+            minutes is null ? _localizer["ProgramLengthVaries"].Value : _localizer["ProgramMinutesFormat", minutes].Value,
+            (int)(program.Intensity ?? 0),
+            intensity,
+            summary,
+            verification,
+            program.IsCustom ? _localizer["CustomProgramBadgeTooltip"] : _localizer[official ? "VerificationOfficialTooltip" : "VerificationCommunityTooltip"],
+            string.Join(", ", spoken.Where(s => s.Length > 0)));
     }
 
     private void OnEntitlementsChanged(object? sender, EventArgs e)

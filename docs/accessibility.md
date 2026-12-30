@@ -33,7 +33,7 @@ Measured for the muted text colour, the lowest-contrast text in the app (WCAG AA
 | Light (`#6E6656`) | 5.04:1 | 5.58:1 |
 | Dark (`#A9A49A`) | 6.14:1 | 5.37:1 |
 
-In high contrast the app's own colours map to system colours (`Colors.xaml`, `HighContrast` dictionary), the paper grain is off, and the hero decoration is hidden.
+In high contrast the app's own colours map to system colours (`Colors.xaml`, `HighContrast` dictionary), the paper grain is off, and the program cover has no gradient.
 
 ## Touch targets
 

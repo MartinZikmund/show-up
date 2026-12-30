@@ -67,9 +67,8 @@ program is gone entirely; nothing throws.
 
 ## Hero images
 
-A program's `heroImage` may be an `https` URL on the Supabase host (see Validation); `ProgramHero` checks the same
-rule again (`HeroImagePolicy`, host set at startup). It shows the accent gradient first, swaps the image in on
-`BitmapImage.ImageOpened`, and goes back to the gradient on `ImageFailed`. Images are not downloaded ahead of time.
+**Not used at the moment:** every program has `heroImage: null` and its cover is drawn from the schedule (see
+[programs.md](./programs.md#the-cover)). The field and its checks are still here, but nothing in the app draws the image.
 
 ## Publishing
 
@@ -103,7 +102,7 @@ never printed. Exit codes: 0 published or nothing to do, 1 refused or invalid, 2
 
 **Heroes.** The first publish that carries a hero is the first real test of the Storage upload (unit tests use a fake
 server), so check the URL opens. The host of the app's `Supabase:Url` must equal the host of `SUPABASE_URL`, or the
-app drops the image. `catalog/heroes/` holds the images (generated, see [`tools/hero-art`](../tools/hero-art/README.md)), at most 2 MiB each, webp, png or jpeg; the bundled set is JPEG and kept under 150 KB each. A program whose
+app drops the image. `catalog/heroes/` would hold the images, at most 2 MiB each, webp, png or jpeg. A program whose
 `heroImage` is a bundled path such as `Assets/heroes/t25.jpg` with a file of that name in `catalog/heroes/` is published
 with `heroImage` rewritten to the public Storage URL
 `https://<ref>.supabase.co/storage/v1/object/public/catalog-heroes/t25-<hash>.jpg` (the hash is of the file content, so
