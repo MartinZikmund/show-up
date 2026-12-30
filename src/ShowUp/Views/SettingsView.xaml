@@ -44,7 +44,7 @@
                 <TextBlock Style="{StaticResource SettingsSectionHeaderTextBlockStyle}" Text="{markup:Localize Key=AccountHeader}" />
 
                 <toolkit:SettingsCard
-                    HorizontalContentAlignment="Left"
+                    HorizontalContentAlignment="Stretch"
                     AutomationProperties.AutomationId="AccountSignedOutCard"
                     ContentAlignment="Vertical"
                     Description="{markup:Localize Key=AccountSignedOutDescription}"
