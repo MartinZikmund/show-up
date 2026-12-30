@@ -31,17 +31,13 @@ public sealed class ProgramDetailViewModelTests
     public ProgramDetailViewModelTests() => _time.SetLocalTimeZone(TimeZoneInfo.Utc);
 
     [TestMethod]
-    public async Task Cover_FollowsTheSelectedTrack()
+    public async Task Cover_ShowsPublisherIntensityAndPhoto()
     {
-        var viewModel = await LoadAsync(TwoTracks() with { Publisher = "BODi", Intensity = ProgramIntensity.VeryHard });
+        var viewModel = await LoadAsync(TwoTracks() with { Id = "piyo", Publisher = "BODi", Intensity = ProgramIntensity.VeryHard });
 
         viewModel.CoverCaption.Should().Be("BODi");
         viewModel.IntensityText.Should().Be("IntensityVeryHard");
-        viewModel.DayKinds.Should().HaveCount(viewModel.SelectedTrack!.Days.Count);
-
-        viewModel.SelectedTrack = viewModel.Tracks[1];
-
-        viewModel.DayKinds.Should().HaveCount(viewModel.Tracks[1].Days.Count);
+        viewModel.PhotoKey.Should().Be("yoga");
     }
 
     [TestMethod]

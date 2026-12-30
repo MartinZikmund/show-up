@@ -6,28 +6,21 @@ using Windows.UI;
 namespace ShowUp.Core.Catalog;
 
 /// <summary>
-/// A program cover's colours from its accent: the accent, a glow for one corner, and black or white text.
-/// The glow moves away from the text colour, so text is never harder to read than on the plain accent.
+/// A program's colours from its accent: the accent with black or white text on it, and a deeper one for white text.
 /// </summary>
-public sealed record ProgramPalette(Color Base, Color Glow, Color Text)
+public sealed record ProgramPalette(Color Base, Color Text)
 {
     private const double MinTextContrast = 4.5;
-    private const double YellowHue = 60;
-    private const double BlueHue = 240;
 
     private static readonly Color _fallback = Color.FromArgb(255, 0x44, 0x4B, 0x52);
 
-    public bool HasWhiteText => Text == Colors.White;
+    /// <summary>The accent, darkened only as far as white text needs. Tints photos and fills crossed days.</summary>
+    public Color Deep { get; } = Deepen(Base);
 
     public static ProgramPalette For(string? accent)
     {
         var color = Parse(accent);
-        var (hue, saturation, lightness) = ToHsl(color);
-
-        // Light leans towards yellow and shadow towards blue, which keeps the glow from looking muddy.
-        return ColorContrast.Ratio(Colors.White, color) >= MinTextContrast
-            ? new(color, FromHsl(Towards(hue, BlueHue, 14), saturation, lightness * 0.62), Colors.White)
-            : new(color, FromHsl(Towards(hue, YellowHue, 18), saturation, lightness + ((1 - lightness) * 0.45)), Colors.Black);
+        return new(color, ColorContrast.Ratio(Colors.White, color) >= MinTextContrast ? Colors.White : Colors.Black);
     }
 
     /// <summary>"#RRGGBB"; anything else is slate.</summary>
@@ -36,10 +29,16 @@ public sealed record ProgramPalette(Color Base, Color Glow, Color Text)
             ? Color.FromArgb(255, (byte)(rgb >> 16), (byte)(rgb >> 8), (byte)rgb)
             : _fallback;
 
-    private static double Towards(double hue, double target, double maxStep)
+    private static Color Deepen(Color color)
     {
-        double distance = ((target - hue + 540) % 360) - 180;
-        return (hue + Math.Clamp(distance, -maxStep, maxStep) + 360) % 360;
+        var (hue, saturation, lightness) = ToHsl(color);
+        while (ColorContrast.Ratio(Colors.White, color) < MinTextContrast)
+        {
+            lightness -= 0.01;
+            color = FromHsl(hue, saturation, lightness);
+        }
+
+        return color;
     }
 
     private static (double Hue, double Saturation, double Lightness) ToHsl(Color color)

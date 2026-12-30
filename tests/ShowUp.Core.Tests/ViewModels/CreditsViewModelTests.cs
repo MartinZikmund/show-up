@@ -13,7 +13,8 @@ public class CreditsViewModelTests
     {
         CreditsViewModel viewModel = new(new FakeStringLocalizer(), new RecordingLauncher());
 
-        viewModel.Items.Select(i => i.Name).Should().Equal(Credits.All.Select(c => c.Name));
+        viewModel.Items.Select(i => i.Name).Should().Equal(
+            [.. Credits.All.Select(c => c.Name), .. Credits.Photos.Select(p => $"Photo_{p.PhotoKey}")]);
     }
 
     [TestMethod]
@@ -24,6 +25,19 @@ public class CreditsViewModelTests
         var noto = viewModel.Items.Single(i => i.Name == "Animated Noto Emoji");
 
         noto.Attribution.Should().Contain("Google").And.Contain("CC BY 4.0");
+    }
+
+    [TestMethod]
+    public async Task Items_Photo_NamesThePhotographerAndOpensTheOriginal()
+    {
+        RecordingLauncher launcher = new();
+        CreditsViewModel viewModel = new(new FakeStringLocalizer(), launcher);
+        var ropes = viewModel.Items.Single(i => i.Name == "Photo_ropes");
+
+        await ropes.OpenSourceCommand.ExecuteAsync(null);
+
+        ropes.Attribution.Should().Be("Scott Webb · CC0 1.0");
+        launcher.Launched.Should().Equal(new Uri("https://stocksnap.io/photo/girl-woman-MRTPJW5I7U"));
     }
 
     [TestMethod]

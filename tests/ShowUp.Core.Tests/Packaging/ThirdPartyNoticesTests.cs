@@ -1,4 +1,6 @@
+using System.Security.Cryptography;
 using AwesomeAssertions;
+using ShowUp.Core.Catalog;
 using ShowUp.Core.Playful;
 
 namespace ShowUp.Core.Tests.Packaging;
@@ -32,6 +34,35 @@ public class ThirdPartyNoticesTests
     [TestMethod]
     public void StillsFolder_CarriesTheApacheLicense() =>
         File.ReadAllText(Path.Combine(AnimationsFolder, "stills", "LICENSE")).Should().Contain("Apache License");
+
+    [TestMethod]
+    public void Fonts_EachBundledFile_IsInTheNotices()
+    {
+        var fonts = Path.Combine(RepoPaths.Root, "src", "ShowUp", "Assets", "Fonts");
+        foreach (var font in Directory.GetFiles(fonts, "*.ttf"))
+        {
+            Notices.Should().Contain(Path.GetFileName(font));
+        }
+
+        File.ReadAllText(Path.Combine(fonts, "OFL.txt")).Should().Contain("Sofia Sans");
+    }
+
+    [TestMethod]
+    public void Photos_EachOne_IsCreditedWithItsPhotographerSourceAndChecksum()
+    {
+        Credits.Photos.Select(p => p.PhotoKey).Should().BeEquivalentTo(ProgramPhotos.Keys);
+
+        foreach (var photo in Credits.Photos)
+        {
+            var bytes = File.ReadAllBytes(Path.Combine(RepoPaths.Root, "src", "ShowUp", ProgramPhotos.PathOf(photo.PhotoKey)));
+            var row = Notices.Split('\n').SingleOrDefault(l => l.StartsWith($"| `src/ShowUp/{ProgramPhotos.PathOf(photo.PhotoKey)}` |", StringComparison.Ordinal));
+
+            row.Should().NotBeNull(photo.PhotoKey).And.Contain($"[{photo.Author}](").And.Contain(photo.Source.ToString())
+                .And.Contain(Convert.ToHexStringLower(SHA256.HashData(bytes)), "the credit belongs to exactly this file");
+        }
+
+        Notices.Should().Contain(Credits.PhotoLicense.ToString());
+    }
 
     [TestMethod]
     public void Credits_LinkEverySourceTheNoticesName()

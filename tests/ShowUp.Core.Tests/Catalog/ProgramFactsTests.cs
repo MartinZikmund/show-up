@@ -14,21 +14,6 @@ public sealed class ProgramFactsTests
     }.ToDictionary(w => w.Id);
 
     [TestMethod]
-    public void DayKinds_TellsWorkoutRecoveryAndRestApart()
-    {
-        ProgramFacts.DayKinds(Days("run", "yoga", "rest", "yoga+run"), _workouts)
-            .Should().Equal(ProgramDayKind.Workout, ProgramDayKind.Recovery, ProgramDayKind.Rest, ProgramDayKind.Workout);
-    }
-
-    [TestMethod]
-    public void DayKinds_OnlyOptionalSessions_IsRest() =>
-        ProgramFacts.DayKinds(Days("run?"), _workouts).Should().Equal(ProgramDayKind.Rest);
-
-    [TestMethod]
-    public void DayKinds_UnknownWorkout_CountsAsWorkout() =>
-        ProgramFacts.DayKinds(Days("gone"), _workouts).Should().Equal(ProgramDayKind.Workout);
-
-    [TestMethod]
     public void AverageMinutes_IsPerTrainingDay_WithoutRestAndOptionalSessions() =>
         ProgramFacts.AverageMinutes(Days("run+abs", "rest", "run", "run+yoga?"), _workouts).Should().Be(35);
 

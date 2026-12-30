@@ -13,10 +13,11 @@
     IsPrimaryButtonEnabled="{x:Bind ViewModel.CanSave, Mode=OneWay}"
     PrimaryButtonText="{markup:Localize Key=Save}">
 
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
+    <!--  The scroll bar sits in the dialog's own padding, so the content lines up with the buttons  -->
+    <ScrollViewer Margin="0,0,-16,0" VerticalScrollBarVisibility="Auto">
         <StackPanel
             x:Name="ContentPanel"
-            Padding="0,0,12,0"
+            Padding="0,0,16,0"
             Spacing="16">
             <TextBlock
                 AutomationProperties.AutomationId="DayDetailDate"
@@ -86,6 +87,7 @@
                                         TextWrapping="Wrap"
                                         Visibility="{x:Bind ShowsStrikeWarning, Mode=OneWay}" />
                                     <HyperlinkButton
+                                        Margin="0,4,0,0"
                                         Padding="0,4"
                                         AutomationProperties.AutomationId="DayDetailSessionWatch"
                                         Command="{x:Bind WatchCommand}"

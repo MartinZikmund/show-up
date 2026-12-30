@@ -2,16 +2,16 @@ using Windows.UI;
 
 namespace ShowUp.Core.Marking;
 
-/// <summary>Maps a <see cref="MarkerColor"/> to its ink on the paper (light) and on the chalkboard (dark).</summary>
+/// <summary>Maps a <see cref="MarkerColor"/> to its ink in the light and the dark theme.</summary>
 public static class MarkerPalette
 {
-    /// <summary>Paper cell, the light theme's marker backdrop.</summary>
-    public static readonly Color PaperCell = Color.FromArgb(255, 0xFF, 0xFD, 0xF7);
+    /// <summary>A Windows card over the page, the light theme's marker backdrop.</summary>
+    public static readonly Color LightCell = Color.FromArgb(255, 0xFB, 0xFB, 0xFB);
 
-    /// <summary>Chalkboard cell, the dark theme's marker backdrop.</summary>
-    public static readonly Color BoardCell = Color.FromArgb(255, 0x2B, 0x30, 0x35);
+    /// <summary>A Windows card over the page, the dark theme's marker backdrop.</summary>
+    public static readonly Color DarkCell = Color.FromArgb(255, 0x2B, 0x2B, 0x2B);
 
-    // The house dust: chalk tinted toward the board, so the halo never reads as a grey rim.
+    // The house dust: chalk tinted toward the card, so the halo never reads as a grey rim.
     private static readonly Color AutoDarkBleed = Color.FromArgb(255, 0x6B, 0x6F, 0x72);
     private const double DarkBleedMix = 0.28;
 
@@ -26,11 +26,11 @@ public static class MarkerPalette
         _ => (Rgb(0xD9372B), Rgb(0xF3EFE4)),
     };
 
-    /// <summary>The wider under-stroke: the ink itself on paper, a board-tinted dust on the chalkboard.</summary>
+    /// <summary>The wider under-stroke: the ink itself in light, a card-tinted dust in dark.</summary>
     public static (Color Light, Color Dark) ResolveBleed(MarkerColor color)
     {
         var (light, dark) = Resolve(color);
-        return (light, color == MarkerColor.Auto ? AutoDarkBleed : Mix(BoardCell, dark, DarkBleedMix));
+        return (light, color == MarkerColor.Auto ? AutoDarkBleed : Mix(DarkCell, dark, DarkBleedMix));
     }
 
     private static Color Mix(Color from, Color to, double amount) => Color.FromArgb(

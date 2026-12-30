@@ -14,7 +14,7 @@ public sealed partial record ProgramCardViewModel(
     int TotalDays,
     int TrackCount,
     string AccentColor,
-    IReadOnlyList<ProgramDayKind> DayKinds,
+    string PhotoKey,
     VerificationLevel Verification,
     string DaysText,
     string AverageText,

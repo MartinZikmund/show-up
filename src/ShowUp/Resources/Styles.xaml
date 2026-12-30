@@ -5,8 +5,8 @@
 
     <Thickness x:Key="PagePadding">24,16,24,24</Thickness>
 
-    <!--  Barlow Condensed (OFL, bundled in Assets/Fonts) for day numbers and headers  -->
-    <FontFamily x:Key="DisplayFontFamily">ms-appx:///Assets/Fonts/BarlowCondensed-SemiBold.ttf#Barlow Condensed SemiBold</FontFamily>
+    <!--  Sofia Sans Extra Condensed (OFL, bundled in Assets/Fonts) for day numbers and headers  -->
+    <FontFamily x:Key="DisplayFontFamily">ms-appx:///Assets/Fonts/SofiaSansExtraCondensed-ExtraBold.ttf#Sofia Sans Extra Condensed ExtraBold</FontFamily>
 
     <!--  Red fill for the button that deletes something; the system critical colors, not the marker accent. High contrast stays on system colors.  -->
     <Style x:Key="DestructiveButtonStyle" TargetType="Button">
@@ -63,31 +63,75 @@
 
     <Style x:Key="DisplayNumberTextBlockStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="24" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontSize" Value="28" />
     </Style>
 
     <Style
         x:Key="DisplayNumberLargeTextBlockStyle"
         BasedOn="{StaticResource DisplayNumberTextBlockStyle}"
         TargetType="TextBlock">
-        <Setter Property="FontSize" Value="44" />
+        <Setter Property="FontSize" Value="48" />
     </Style>
 
     <!--  Cross moment caption: "Day 10 of 60 · (flame) 9-day streak"  -->
     <Style x:Key="CrossMomentCaptionTextBlockStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="28" />
-        <Setter Property="CharacterSpacing" Value="30" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontSize" Value="32" />
+        <Setter Property="CharacterSpacing" Value="20" />
     </Style>
 
     <Style x:Key="SectionHeaderTextBlockStyle" TargetType="TextBlock">
         <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
-        <Setter Property="FontWeight" Value="SemiBold" />
-        <Setter Property="FontSize" Value="36" />
-        <Setter Property="CharacterSpacing" Value="20" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontSize" Value="44" />
+        <Setter Property="LineHeight" Value="44" />
         <Setter Property="TextWrapping" Value="WrapWholeWords" />
+    </Style>
+
+    <!--  The workout name on today's photo; callers upper-case it (long names and phones step down)  -->
+    <Style x:Key="HeroTitleTextBlockStyle" TargetType="TextBlock">
+        <Setter Property="FontFamily" Value="{StaticResource DisplayFontFamily}" />
+        <Setter Property="FontWeight" Value="ExtraBold" />
+        <Setter Property="FontSize" Value="104" />
+        <Setter Property="LineHeight" Value="96" />
+        <Setter Property="LineStackingStrategy" Value="BlockLineHeight" />
+        <Setter Property="TextWrapping" Value="WrapWholeWords" />
+    </Style>
+
+    <Style
+        x:Key="HeroTitleNarrowTextBlockStyle"
+        BasedOn="{StaticResource HeroTitleTextBlockStyle}"
+        TargetType="TextBlock">
+        <Setter Property="FontSize" Value="72" />
+        <Setter Property="LineHeight" Value="68" />
+    </Style>
+
+    <Style
+        x:Key="HeroStreakTextBlockStyle"
+        BasedOn="{StaticResource HeroTitleTextBlockStyle}"
+        TargetType="TextBlock">
+        <Setter Property="FontSize" Value="72" />
+        <Setter Property="LineHeight" Value="64" />
+    </Style>
+
+    <!--  Every dialog, set by DialogCoordinator (an implicit style would miss the ones with their own class)  -->
+    <Style
+        x:Key="AppContentDialogStyle"
+        BasedOn="{StaticResource DefaultContentDialogStyle}"
+        TargetType="ContentDialog">
+        <Setter Property="TitleTemplate">
+            <Setter.Value>
+                <DataTemplate>
+                    <TextBlock
+                        FontSize="32"
+                        LineHeight="32"
+                        Style="{StaticResource SectionHeaderTextBlockStyle}"
+                        Text="{Binding}" />
+                </DataTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <!--  Settings section header style  -->

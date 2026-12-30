@@ -25,15 +25,14 @@
                     CornerRadius="{ThemeResource OverlayCornerRadius}">
                     <StackPanel>
                         <controls:ProgramHero
-                            Height="200"
+                            Height="168"
                             AccentColor="{x:Bind AccentColor}"
                             Caption="{x:Bind Publisher}"
                             CommunityTooltip="{x:Bind VerificationTooltip}"
                             CornerRadius="7,7,0,0"
-                            Days="{x:Bind DayKinds}"
                             IsCommunityVerified="{x:Bind IsCommunityVerified}"
-                            ProgramName="{x:Bind Name}"
-                            TitleFontSize="28" />
+                            PhotoKey="{x:Bind PhotoKey}"
+                            ProgramName="{x:Bind Name}" />
                         <Grid Padding="16,12" ColumnSpacing="12">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto" />

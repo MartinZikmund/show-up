@@ -68,6 +68,7 @@ public sealed class CalendarPrompts(IDialogCoordinator dialogCoordinator, IXamlR
     public async Task<TrackingChoice?> AskTrackingAsync(TrackingChoice current, bool canTurnOffStrikes)
     {
         TrackingModePicker picker = new() { Mode = current.Mode, Strikes = current.Strikes, CanTurnOffStrikes = canTurnOffStrikes };
+        picker.HideHeader();
         ContentDialog dialog = new()
         {
             Title = Localizer.Instance["TrackingModeDialogTitle"],

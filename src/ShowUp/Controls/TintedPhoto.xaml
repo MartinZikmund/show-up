@@ -1,0 +1,75 @@
+﻿<UserControl
+    x:Class="ShowUp.Controls.TintedPhoto"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    AutomationProperties.AccessibilityView="Raw"
+    IsTabStop="False">
+
+    <UserControl.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <Visibility x:Key="TintedPhotoVisibility">Visible</Visibility>
+                    <SolidColorBrush x:Key="TintedPhotoFrameBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="TintedPhotoFrameBorderBrush" Color="Transparent" />
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <Visibility x:Key="TintedPhotoVisibility">Visible</Visibility>
+                    <SolidColorBrush x:Key="TintedPhotoFrameBrush" Color="Transparent" />
+                    <SolidColorBrush x:Key="TintedPhotoFrameBorderBrush" Color="Transparent" />
+                </ResourceDictionary>
+                <!--  High contrast: a plain framed box, no picture  -->
+                <ResourceDictionary x:Key="HighContrast">
+                    <Visibility x:Key="TintedPhotoVisibility">Collapsed</Visibility>
+                    <StaticResource x:Key="TintedPhotoFrameBrush" ResourceKey="SystemColorWindowColorBrush" />
+                    <StaticResource x:Key="TintedPhotoFrameBorderBrush" ResourceKey="SystemColorWindowTextColorBrush" />
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </UserControl.Resources>
+
+    <Grid>
+        <Border
+            Background="{ThemeResource TintedPhotoFrameBrush}"
+            BorderBrush="{ThemeResource TintedPhotoFrameBorderBrush}"
+            BorderThickness="1"
+            CornerRadius="{x:Bind CornerRadius, Mode=OneWay}" />
+
+        <Grid Visibility="{ThemeResource TintedPhotoVisibility}">
+            <!--  Shows until the photo is there, or instead of a missing one  -->
+            <Border x:Name="Backdrop" CornerRadius="{x:Bind CornerRadius, Mode=OneWay}" />
+            <Border x:Name="Photo" CornerRadius="{x:Bind CornerRadius, Mode=OneWay}" />
+            <Border
+                x:Name="Tint"
+                CornerRadius="{x:Bind CornerRadius, Mode=OneWay}"
+                Opacity="0.42" />
+
+            <Border CornerRadius="{x:Bind CornerRadius, Mode=OneWay}">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,1" EndPoint="0,0">
+                        <GradientStop Offset="0" Color="#D9000000" />
+                        <GradientStop Offset="0.8" Color="#00000000" />
+                    </LinearGradientBrush>
+                </Border.Background>
+            </Border>
+            <Grid x:Name="HeroShades" Visibility="Collapsed">
+                <Border CornerRadius="{x:Bind CornerRadius, Mode=OneWay}">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Offset="0" Color="#8C000000" />
+                            <GradientStop Offset="0.55" Color="#00000000" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+                <Border CornerRadius="{x:Bind CornerRadius, Mode=OneWay}">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Offset="0" Color="#73000000" />
+                            <GradientStop Offset="0.35" Color="#00000000" />
+                        </LinearGradientBrush>
+                    </Border.Background>
+                </Border>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

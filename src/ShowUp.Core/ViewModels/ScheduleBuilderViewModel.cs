@@ -81,6 +81,10 @@ public partial class ScheduleBuilderViewModel : ViewModelBase
     /// <summary>The hero preview's title; a placeholder until the schedule is named.</summary>
     public string PreviewName => Name.Trim() is { Length: > 0 } name ? name : _localizer["BuilderNamePlaceholder"];
 
+    /// <summary>The preview's photo, a <see cref="ProgramPhotos"/> key; the saved schedule gets the same one.</summary>
+    [ObservableProperty]
+    public partial string PhotoKey { get; private set; } = ProgramPhotos.ForKinds([]);
+
     public IReadOnlyList<AccentSwatch> AccentSwatches { get; }
 
     [ObservableProperty]
@@ -280,11 +284,14 @@ public partial class ScheduleBuilderViewModel : ViewModelBase
 
     internal BuilderSessionViewModel CreateSession(BuilderDayViewModel day, CustomSession session)
     {
-        var workout = _ownWorkouts.FirstOrDefault(w => w.Id == session.WorkoutId) ?? _catalogWorkouts.GetValueOrDefault(session.WorkoutId);
+        var workout = FindWorkout(session.WorkoutId);
         bool isRest = workout?.Kind == WorkoutKind.Rest;
         string title = isRest ? _localizer["BuilderRest"] : workout?.Name ?? session.WorkoutId;
         return new(day, session.WorkoutId, title, isRest || workout is null ? "" : Detail(workout), isRest, session.Optional && !isRest);
     }
+
+    private Workout? FindWorkout(string id) =>
+        _ownWorkouts.FirstOrDefault(w => w.Id == id) ?? _catalogWorkouts.GetValueOrDefault(id);
 
     internal async Task CopyToAllAsync(BuilderWeekViewModel source)
     {
@@ -319,7 +326,8 @@ public partial class ScheduleBuilderViewModel : ViewModelBase
         }
 
         // Weeks past the maximum aren't shown, so the count itself is checked too.
-        List<CustomProgramError> errors = [.. CustomProgramFactory.Validate(ToDraft())];
+        var draft = ToDraft();
+        List<CustomProgramError> errors = [.. CustomProgramFactory.Validate(draft)];
         if (WeekCount > CustomProgramFactory.MaxWeeks)
         {
             errors.Add(new(CustomProgramProblem.TooManyWeeks));
@@ -353,6 +361,7 @@ public partial class ScheduleBuilderViewModel : ViewModelBase
         }
 
         ValidationMessages = messages;
+        PhotoKey = ProgramPhotos.ForKinds(draft.Weeks.SelectMany(w => w).SelectMany(d => d).Where(s => !s.Optional).Select(s => FindWorkout(s.WorkoutId)?.Kind));
         OnPropertyChanged(nameof(HasValidationMessages));
         OnPropertyChanged(nameof(CanSave));
         SaveCommand.NotifyCanExecuteChanged();

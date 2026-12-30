@@ -235,12 +235,12 @@
                 IsTabStop="False">
                 <StackPanel Spacing="16">
                     <controls:ProgramHero
-                        Height="120"
+                        Height="168"
                         AccentColor="{x:Bind ViewModel.SelectedAccent.Hex, Mode=OneWay, FallbackValue='#D9372B'}"
                         AutomationProperties.AccessibilityView="Raw"
                         Caption="{markup:Localize Key=CustomProgramFamily}"
-                        ProgramName="{x:Bind ViewModel.PreviewName, Mode=OneWay}"
-                        TitleFontSize="28" />
+                        PhotoKey="{x:Bind ViewModel.PhotoKey, Mode=OneWay}"
+                        ProgramName="{x:Bind ViewModel.PreviewName, Mode=OneWay}" />
 
                     <StackPanel Spacing="4">
                         <TextBox

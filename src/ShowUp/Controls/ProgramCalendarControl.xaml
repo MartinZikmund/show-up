@@ -46,8 +46,8 @@
                             AutomationProperties.Name="{markup:Localize Key=ProgramSwitcherLabel}"
                             DropDownOpened="ProgramSwitcher_DropDownOpened"
                             FontFamily="{StaticResource DisplayFontFamily}"
-                            FontSize="28"
-                            FontWeight="SemiBold"
+                            FontSize="32"
+                            FontWeight="ExtraBold"
                             ItemsSource="{x:Bind ViewModel.Programs, Mode=OneWay}"
                             SelectedItem="{x:Bind ViewModel.SelectedProgram, Mode=TwoWay}"
                             Visibility="{x:Bind ViewModel.ShowProgramSwitcher, Mode=OneWay}">
@@ -289,7 +289,7 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="ContentPanel.Padding" Value="16,12,16,24" />
-                        <Setter Target="ProgramTitle.FontSize" Value="22" />
+                        <Setter Target="ProgramTitle.FontSize" Value="32" />
                         <Setter Target="ShiftButtonText.Visibility" Value="Collapsed" />
                         <Setter Target="ResultsButtonText.Visibility" Value="Collapsed" />
                         <Setter Target="NotesButtonText.Visibility" Value="Collapsed" />
@@ -302,7 +302,7 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="ContentPanel.Padding" Value="16,12,16,24" />
-                        <Setter Target="ProgramTitle.FontSize" Value="22" />
+                        <Setter Target="ProgramTitle.FontSize" Value="32" />
                         <Setter Target="ShiftButtonText.Visibility" Value="Collapsed" />
                         <Setter Target="ResultsButtonText.Visibility" Value="Collapsed" />
                         <Setter Target="NotesButtonText.Visibility" Value="Collapsed" />

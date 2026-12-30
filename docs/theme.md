@@ -1,9 +1,9 @@
-# Theme: paper, chalkboard and marker color
+# Theme: surfaces, lettering and marker color
 
 ## Marker color
 
 Settings > Crossing off > Marker color picks the ink: Auto plus six colors (`MarkerColor`,
-`ShowUp.Core/Marking`). `MarkerPalette.Resolve` gives the light (paper) and dark (chalkboard) value;
+`ShowUp.Core/Marking`). `MarkerPalette.Resolve` gives the light and the dark value;
 every pair keeps 3:1 contrast against its cell (checked by `MarkerPaletteTests` with `ColorContrast`).
 
 Changing it sends `MarkerColorChangedMessage`; `MarkerBrushUpdater` (head) recolors the `MarkerBrush` and
@@ -26,15 +26,24 @@ setting, open to everyone (it is not a Pro gate). It is applied at render time, 
 old crosses follow the current setting. `MarkerBrushUpdater` pushes the value into `PenThicknessScale`
 (head); `InkView` and `MarkerCrossControl` multiply their width by it and redraw on `Changed`.
 
-## Paper background
+## Surfaces
 
-Plain paper (or chalkboard) plus a faint grain, no grid lines. `PaperBackground` lays out 512 px tiles of
-`Assets/Paper/paper_grain_{light,dark}.png` (WinUI has no tiling brush), at most 8x8, and only resizes the
-tile set when the window size or the theme's texture changes. The `PaperGrainSource` theme resource picks the texture; High
-Contrast sets it to `none` and gets the flat window color.
+The app sits on plain Windows surfaces, so it follows light, dark and high contrast by itself:
 
-The PNGs are generated, deterministic and committed: 4-bit palette images with 8 alpha steps, about 80 KB each. To tweak strength or tint, edit `VARIANTS` and rerun:
+- **Window:** Mica on Windows (`WindowShell.CustomizeWindow`), `SolidBackgroundFillColorBaseBrush` on the other heads.
+- **Cards and day cells:** `CardBackgroundFillColorDefaultBrush` with `CardStrokeColorDefaultBrush`. The app's own keys
+  (`CalendarCellBackgroundBrush`, `MutedTextBrush`, ...) in `Colors.xaml` only point at the Windows brushes.
+- `MarkerPalette.LightCell` and `DarkCell` hold the solid colour such a card ends up with. Marker contrast is tested against them.
 
-```
-python tools/generate-paper-grain.py
-```
+## Lettering
+
+Names, headings and big numbers use Sofia Sans Extra Condensed at weight 800 (`DisplayFontFamily`), everything else is the
+Windows type ramp. Use the styles in `Styles.xaml` (`SectionHeaderTextBlockStyle`, `DisplayNumberTextBlockStyle`,
+`HeroTitleTextBlockStyle`, ...) and never the font by itself.
+
+## Dialogs
+
+Show every `ContentDialog` through `IDialogCoordinator`. It queues them, gives them the app's theme and sets
+`AppContentDialogStyle`: the standard dialog with the title in the app's lettering. `DefaultButton` gets the red accent, so set it
+on dialogs that go ahead (Save, Shift). In `ConfirmationDialogService` the safe answer is the default, so it gets the focus and
+Enter, and `QuietDefaultButton.xaml` keeps it from looking like the thing to press.

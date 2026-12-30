@@ -247,13 +247,52 @@
   <data name="CreditLicenseLinkName" xml:space="preserve">
     <value>{0}: licence</value>
   </data>
+  <data name="Credit_Photo_Usage" xml:space="preserve">
+    <value>Fotka programu, oříznutá, převedená do černobílé, ztmavená a obarvená</value>
+  </data>
+  <data name="Photo_ropes" xml:space="preserve">
+    <value>Posilovací lana</value>
+  </data>
+  <data name="Photo_headphones" xml:space="preserve">
+    <value>Se sluchátky</value>
+  </data>
+  <data name="Photo_kick" xml:space="preserve">
+    <value>Kop do boxovacího pytle</value>
+  </data>
+  <data name="Photo_yoga" xml:space="preserve">
+    <value>Jóga na pláži</value>
+  </data>
+  <data name="Photo_run" xml:space="preserve">
+    <value>Běh u moře</value>
+  </data>
+  <data name="Photo_back" xml:space="preserve">
+    <value>Silná záda</value>
+  </data>
+  <data name="Photo_barbell" xml:space="preserve">
+    <value>Činka</value>
+  </data>
+  <data name="Photo_steps" xml:space="preserve">
+    <value>Běh ze schodů</value>
+  </data>
+  <data name="Photo_pushup" xml:space="preserve">
+    <value>Klik</value>
+  </data>
+  <data name="Photo_jump" xml:space="preserve">
+    <value>Skok při západu slunce</value>
+  </data>
+  <data name="Photo_ring" xml:space="preserve">
+    <value>V ringu</value>
+  </data>
+  <data name="Photo_handstand" xml:space="preserve">
+    <value>Stojka</value>
+  </data>
   <data name="Credit_NotoEmoji_Usage" xml:space="preserve">
     <value>Animované emoji v oslavách, na prázdných stránkách a v plamínku dnů v řadě</value>
   </data>
   <data name="Credit_NotoEmojiStill_Usage" xml:space="preserve">
     <value>Nehybné emoji, když se animace nemůže přehrát</value>
   </data>
-  <data name="Credit_Barlow_Usage" xml:space="preserve">
+  <data name="Credit_SofiaSans_Usage" xml:space="preserve">
     <value>Písmo nadpisů a velkých čísel</value>
   </data>
   <data name="Credit_CommunityToolkit_Usage" xml:space="preserve">

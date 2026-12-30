@@ -26,6 +26,7 @@ public sealed class DialogCoordinator : IDialogCoordinator
             var queued = _dialogQueue.Dequeue();
             try
             {
+                queued.Dialog.Style = (Style)Application.Current.Resources["AppContentDialogStyle"];
                 ApplyAppTheme(queued.Dialog);
                 var result = await queued.Dialog.ShowAsync();
                 queued.CompletionSource.SetResult(result);

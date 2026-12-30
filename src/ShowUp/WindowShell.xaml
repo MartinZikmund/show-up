@@ -10,10 +10,8 @@
     xmlns:win="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     mc:Ignorable="not_win">
 
-    <Grid>
-        <!--  Paper (or chalkboard) fills the whole window, safe-area insets included  -->
-        <controls:PaperBackground />
-
+    <!--  Mica comes from the window on Windows; the other heads get its solid stand-in  -->
+    <Grid not_win:Background="{ThemeResource SolidBackgroundFillColorBaseBrush}">
         <Grid x:Name="ShellContent" toolkit:VisibleBoundsPadding.PaddingMask="Top,Left,Right">
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
@@ -57,12 +55,6 @@
                 OpenPaneLength="280"
                 PaneDisplayMode="Left"
                 SelectionChanged="NavView_SelectionChanged">
-                <NavigationView.Resources>
-                    <!--  Let the paper show through instead of the Fluent content layer  -->
-                    <StaticResource x:Key="NavigationViewContentBackground" ResourceKey="SubtleFillColorTransparentBrush" />
-                    <StaticResource x:Key="NavigationViewContentGridBorderBrush" ResourceKey="SubtleFillColorTransparentBrush" />
-                </NavigationView.Resources>
-
                 <NavigationView.MenuItems>
                     <NavigationViewItem
                         x:Name="CalendarNavItem"
