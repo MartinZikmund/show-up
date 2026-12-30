@@ -439,6 +439,42 @@
   <data name="CalendarDayNotDone" xml:space="preserve">
     <value>nehotovo</value>
   </data>
+  <data name="CalendarTodayLabel" xml:space="preserve">
+    <value>Dnes</value>
+  </data>
+  <data name="CalendarDoneFormat" xml:space="preserve">
+    <value>{0} z {1} hotovo</value>
+  </data>
+  <data name="CalendarOpenWeekFormat" xml:space="preserve">
+    <value>Otevřít {0}. týden</value>
+  </data>
+  <data name="CalendarAllWeeks_One" xml:space="preserve">
+    <value>{0} týden</value>
+  </data>
+  <data name="CalendarAllWeeks_Few" xml:space="preserve">
+    <value>Všechny {0} týdny</value>
+  </data>
+  <data name="CalendarAllWeeks_Other" xml:space="preserve">
+    <value>Všech {0} týdnů</value>
+  </data>
+  <data name="CalendarViewWeek" xml:space="preserve">
+    <value>Týden</value>
+  </data>
+  <data name="CalendarViewCalendar" xml:space="preserve">
+    <value>Kalendář</value>
+  </data>
+  <data name="CalendarViewSelector" xml:space="preserve">
+    <value>Zobrazení kalendáře</value>
+  </data>
+  <data name="CalendarPreviousWeek" xml:space="preserve">
+    <value>Předchozí týden</value>
+  </data>
+  <data name="CalendarNextWeek" xml:space="preserve">
+    <value>Další týden</value>
+  </data>
+  <data name="CalendarMissed" xml:space="preserve">
+    <value>Zmeškáno</value>
+  </data>
   <data name="CalendarDayMissed" xml:space="preserve">
     <value>zme&#353;k&#225;no</value>
   </data>
@@ -631,6 +667,33 @@
   <data name="TodayDayFormat" xml:space="preserve">
     <value>Den {0} z {1}</value>
   </data>
+  <data name="TodayStreakUnit" xml:space="preserve">
+    <value>v řadě</value>
+  </data>
+  <data name="TodayDrawPrompt" xml:space="preserve">
+    <value>Nakreslete křížek kamkoli do obrázku</value>
+  </data>
+  <data name="TodaySwitchFormat" xml:space="preserve">
+    <value>Nejd&#345;&#237;v {0}</value>
+  </data>
+  <data name="TodayDrawPen" xml:space="preserve">
+    <value>Pero</value>
+  </data>
+  <data name="TodayProgressFormat" xml:space="preserve">
+    <value>{0} z {1}</value>
+  </data>
+  <data name="TodayLastTimeFormat" xml:space="preserve">
+    <value>Naposledy {0}</value>
+  </data>
+  <data name="TodayToGo_One" xml:space="preserve">
+    <value>Zbývá {0}</value>
+  </data>
+  <data name="TodayToGo_Few" xml:space="preserve">
+    <value>Zbývají {0}</value>
+  </data>
+  <data name="TodayToGo_Other" xml:space="preserve">
+    <value>Zbývá {0}</value>
+  </data>
   <data name="TodayDurationFormat" xml:space="preserve">
     <value>{0} min</value>
   </data>
@@ -682,15 +745,6 @@
   <data name="TodayOffScheduleMessage" xml:space="preserve">
     <value>V&#225;&#353; program na dne&#353;ek nic nem&#225;. Bonusov&#253; tr&#233;nink je ale v&#382;dycky v&#237;tan&#253;.</value>
   </data>
-  <data name="TodayNoProgramTitle" xml:space="preserve">
-    <value>Zat&#237;m &#382;&#225;dn&#253; program</value>
-  </data>
-  <data name="TodayNoProgramMessage" xml:space="preserve">
-    <value>Vyberte si program a dostanete denn&#237; pl&#225;n, nebo si jen zapi&#353;te, co jste odcvi&#269;ili.</value>
-  </data>
-  <data name="TodayBrowsePrograms" xml:space="preserve">
-    <value>Proch&#225;zet programy</value>
-  </data>
   <data name="TodayBonusHeader" xml:space="preserve">
     <value>Bonusov&#233; tr&#233;ninky</value>
   </data>
@@ -731,7 +785,7 @@
     <value>Čím odškrtáváš splněné dny</value>
   </data>
   <data name="MarkerColor_Auto" xml:space="preserve">
-    <value>Auto: červená na papíře, křída na tabuli</value>
+    <value>Auto: barva programu</value>
   </data>
   <data name="MarkerColor_Red" xml:space="preserve">
     <value>Červená</value>
@@ -1834,9 +1888,6 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   </data>
   <data name="TrackingModeDialogConfirm" xml:space="preserve">
     <value>Zm&#283;nit</value>
-  </data>
-  <data name="CalendarTrackingMode" xml:space="preserve">
-    <value>Re&#382;im sledov&#225;n&#237;</value>
   </data>
   <data name="CalendarTrackingModeFormat" xml:space="preserve">
     <value>Re&#382;im sledov&#225;n&#237;: {0}</value>

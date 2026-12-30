@@ -4,8 +4,8 @@ using Microsoft.UI.Xaml.Controls;
 using ShowUp.Core.Marking;
 using ShowUp.Core.Navigation;
 using ShowUp.Core.Services;
-using ShowUp.Core.Tracking;
 using ShowUp.Core.Storage;
+using ShowUp.Core.Tracking;
 using ShowUp.Services.Dialogs;
 using ShowUp.Services.Settings;
 
@@ -109,6 +109,8 @@ internal sealed class FakeAppPreferences : IAppPreferences
 {
     public int DataVersion { get; set; }
 
+    public ShowUp.Core.Tracking.CalendarViewMode CalendarViewMode { get; set; }
+
     public bool FirstStart { get; set; }
 
     public int LaunchCount { get; set; }
@@ -184,6 +186,10 @@ internal sealed class StubJournalService : IJournalService
     public Task<ResultsSheet?> GetBonusResultsSheetAsync(BonusWorkoutEntity bonus) => Task.FromResult<ResultsSheet?>(null);
 
     public Task SaveResultsAsync(MetricTarget target, IReadOnlyDictionary<string, MetricValue> values) => Task.CompletedTask;
+
+    public IReadOnlyList<HeadlineResult> Headlines { get; set; } = [];
+
+    public Task<IReadOnlyList<HeadlineResult>> GetHeadlineResultsAsync(Guid enrollmentId) => Task.FromResult(Headlines);
 
     public IReadOnlyList<ResultsTable> Results { get; set; } = [];
 

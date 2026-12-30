@@ -1,7 +1,9 @@
 using System.Collections.ObjectModel;
+using System.Globalization;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
 using ShowUp.Core.Catalog;
+using ShowUp.Core.Localization;
 using ShowUp.Core.Marking;
 using ShowUp.Core.Messages;
 using ShowUp.Core.Navigation;
@@ -29,6 +31,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     private readonly IBonusWorkoutDialog _bonusDialog;
     private readonly ISectionNavigator _navigator;
     private readonly IJournalDialogs _journalDialogs;
+    private readonly IJournalService _journal;
+    private readonly IAppPreferences _preferences;
     private readonly INavigationService _navigation;
     private readonly ILogger<ProgramCalendarViewModel> _logger;
 
@@ -63,6 +67,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         IBonusWorkoutDialog bonusDialog,
         ISectionNavigator navigator,
         IJournalDialogs journalDialogs,
+        IJournalService journal,
+        IAppPreferences preferences,
         INavigationService navigation,
         ILogger<ProgramCalendarViewModel> logger)
     {
@@ -79,14 +85,43 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         _bonusDialog = bonusDialog;
         _navigator = navigator;
         _journalDialogs = journalDialogs;
+        _journal = journal;
+        _preferences = preferences;
         _navigation = navigation;
         _logger = logger;
         _live = new(time, logger, "Refreshing the program calendar failed.", RefreshAsync, now => TrackingRules.UntilNextBoundary(now, time.LocalTimeZone));
         PageTitle = localizer["Calendar"];
+        ViewMode = preferences.CalendarViewMode;
     }
 
-    /// <summary>Opening on the current week scrolls the header away, so not while a banner (read-only, finish) has something to say.</summary>
-    public bool ShouldScrollToCurrentWeek => CurrentWeekIndex > 0 && !CanFinish && !IsReadOnly && !ShowStrikeWarning && !StrikePending;
+    /// <summary>One week or the whole calendar; this device remembers it.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(IsWeekView), nameof(IsCalendarView))]
+    public partial CalendarViewMode ViewMode { get; set; }
+
+    public bool IsWeekView => ViewMode == CalendarViewMode.Week;
+
+    public bool IsCalendarView => !IsWeekView;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(PreviousWeekCommand), nameof(NextWeekCommand))]
+    public partial int ShownWeekIndex { get; private set; }
+
+    /// <summary>The week the Week view shows.</summary>
+    [ObservableProperty]
+    public partial CalendarWeekViewModel? ShownWeek { get; private set; }
+
+    /// <summary>"Mon" to "Sun" above the whole calendar, from the program's first weekday. Empty once a shift moved days between weekdays.</summary>
+    [ObservableProperty]
+    public partial IReadOnlyList<string> WeekdayHeaders { get; private set; } = [];
+
+    /// <summary>"26 of 40 done", for the whole program.</summary>
+    [ObservableProperty]
+    public partial string DoneText { get; private set; } = "";
+
+    /// <summary>"All 8 weeks".</summary>
+    [ObservableProperty]
+    public partial string AllWeeksText { get; private set; } = "";
 
     public ObservableCollection<CalendarWeekViewModel> Weeks { get; } = [];
 
@@ -210,14 +245,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     [ObservableProperty]
     public partial int CurrentStreak { get; private set; }
 
-    [ObservableProperty]
-    public partial int LongestStreak { get; private set; }
-
-    [ObservableProperty]
-    public partial string StreakText { get; private set; } = "";
-
-    [ObservableProperty]
-    public partial string LongestStreakText { get; private set; } = "";
+    /// <summary>The program on screen.</summary>
+    public Guid? EnrollmentId => _active?.Id;
 
     private DateOnly Today => DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
 
@@ -242,6 +271,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         if (_live.Activate())
         {
             _messenger.Register<ProgramCalendarViewModel, TrackingChangedMessage>(this, static (r, _) => r._live.OnTrackingChanged());
+            _messenger.Register<ProgramCalendarViewModel, JournalChangedMessage>(this, static (r, _) => r._live.OnTrackingChanged());
             _messenger.Register<ProgramCalendarViewModel, DataChangedMessage>(this, static (r, _) =>
             {
                 // A sync may have brought a program another device struck out.
@@ -315,13 +345,16 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             _workouts = (await _catalog.GetCatalogAsync()).WorkoutsById;
             var completions = await _enrollments.GetCompletionsAsync(active.Id);
             var bonuses = await _enrollments.GetBonusWorkoutsAsync(active.Id);
+            var results = (await _journal.GetHeadlineResultsAsync(active.Id)).ToLookup(r => r.DayIndex);
             var statuses = ProgressCalculator.Build(
                 active.Track,
                 _workouts,
                 active.Calendar,
                 completions.Select(c => (c.DayIndex, c.SessionIndex)).ToHashSet());
 
-            if (_active?.Enrollment.Id != active.Enrollment.Id || _days.Count != statuses.Count)
+            var isRebuild = _active?.Enrollment.Id != active.Enrollment.Id || _days.Count != statuses.Count;
+            var followsToday = isRebuild || ShownWeekIndex == CurrentWeekIndex;
+            if (isRebuild)
             {
                 _trackDays = _catalog.GetTrackDays(active.Track);
                 RebuildWeeks(active.Track, statuses.Count);
@@ -342,7 +375,15 @@ public partial class ProgramCalendarViewModel : ViewModelBase
                     bonusesByDate.GetValueOrDefault(status.Date),
                     today,
                     rules.CanCross(status.Date),
-                    _strikes.NumberOf(status.DayIndex));
+                    _strikes.NumberOf(status.DayIndex),
+                    active.Program.AccentColor,
+                    ResultText(results[status.DayIndex]));
+            }
+
+            UpdateWeeks();
+            if (followsToday)
+            {
+                ShowWeek(CurrentWeekIndex);
             }
 
             _active = active;
@@ -355,11 +396,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             Mode = rules.Mode;
             ModeText = _localizer[Mode == TrackingMode.Strict ? "TrackingModeStrict" : "TrackingModeLenient"].Value;
             ModeButtonName = _localizer["CalendarTrackingModeFormat", ModeText].Value;
-            var streaks = StreakCalculator.Of(statuses, rules);
-            CurrentStreak = streaks.Current;
-            LongestStreak = streaks.Longest;
-            StreakText = _localizer["CrossMomentStreakFormat", CurrentStreak].Value;
-            LongestStreakText = _localizer["CalendarLongestStreakFormat", LongestStreak].Value;
+            CurrentStreak = StreakCalculator.Current(statuses, rules);
             HasStrikes = rules.HasStrikes;
             StrikeCount = _strikes.Shown;
             StrikePending = HasStrikes && _strikes.IsStruckOut;
@@ -438,16 +475,10 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         try
         {
             var session = _statuses[day.DayIndex].CompletedSessions.Max();
-            var rules = Rules;
-
-            // Say before it's gone: a new strike (the third ends the program), or a strict day past its cut-off that can't be crossed again.
-            var after = StrikeCalculator.AfterUncross(_statuses, _completions, rules, day.DayIndex, session);
-            var message = after.Count > _strikes.Count ? after.IsStruckOut ? "UncrossStrikeOutConfirmFormat" : "UncrossStrikeConfirmFormat"
-                : rules.CanCross(day.Date) ? "UncrossConfirmFormat"
-                : "UncrossFinalConfirmFormat";
+            var (message, strikes) = UncrossPrompt.For(_statuses, _completions, Rules, day.DayIndex, session);
             var confirmed = await _confirmation.ShowAsync(
                 _localizer["UncrossConfirmTitle"],
-                _localizer[message, day.DayNumber, SessionName(day.DayIndex, session), after.Count]);
+                _localizer[message, day.DayNumber, SessionName(day.DayIndex, session), strikes]);
             if (confirmed != ConfirmationResult.Confirmed)
             {
                 return;
@@ -640,9 +671,6 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         ModeText = "";
         ModeButtonName = "";
         CurrentStreak = 0;
-        LongestStreak = 0;
-        StreakText = "";
-        LongestStreakText = "";
         HasEnrollment = false;
         ShowEmptyState = true;
     }
@@ -721,6 +749,98 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         await RefreshAsync();
     }
 
+    partial void OnViewModeChanged(CalendarViewMode value) => _preferences.CalendarViewMode = value;
+
+    private bool CanShowPreviousWeek() => ShownWeekIndex > 0;
+
+    private bool CanShowNextWeek() => ShownWeekIndex < Weeks.Count - 1;
+
+    [RelayCommand(CanExecute = nameof(CanShowPreviousWeek))]
+    private void PreviousWeek() => ShowWeek(ShownWeekIndex - 1);
+
+    [RelayCommand(CanExecute = nameof(CanShowNextWeek))]
+    private void NextWeek() => ShowWeek(ShownWeekIndex + 1);
+
+    [RelayCommand]
+    private void OpenWeek(CalendarWeekViewModel? week)
+    {
+        if (week is not null && Weeks.IndexOf(week) is >= 0 and var index)
+        {
+            ShowWeek(index);
+            ViewMode = CalendarViewMode.Week;
+        }
+    }
+
+    private void ShowWeek(int index)
+    {
+        ShownWeekIndex = index;
+        ShownWeek = Weeks.ElementAtOrDefault(index);
+        foreach (var week in Weeks)
+        {
+            week.IsShown = week == ShownWeek;
+        }
+
+        // The number of weeks can change without the index
+        PreviousWeekCommand.NotifyCanExecuteChanged();
+        NextWeekCommand.NotifyCanExecuteChanged();
+    }
+
+    private void UpdateWeeks()
+    {
+        CalendarWeekViewModel? phaseStart = null;
+        string? phaseName = null;
+        List<CalendarDayViewModel> phaseDays = [];
+        foreach (var week in Weeks)
+        {
+            // A phase named like its week has no header to count in
+            if (week.IsPhaseStart || week.PhaseName != phaseName)
+            {
+                (phaseStart, phaseName, phaseDays) = (week.IsPhaseStart ? week : null, week.PhaseName, []);
+            }
+
+            IReadOnlyList<CalendarDayViewModel> training = [.. week.Days.Where(d => !d.IsRestDay)];
+            if (!week.TrainingDays.SequenceEqual(training))
+            {
+                week.TrainingDays = training;
+            }
+
+            week.DoneText = DoneOf(training);
+            week.IsCurrent = week.Days.Any(d => d.IsToday);
+            IReadOnlyList<string> weekdays = [.. week.Days.Select(d => d.WeekdayLabel)];
+            if (!week.WeekdayLabels.SequenceEqual(weekdays))
+            {
+                week.WeekdayLabels = weekdays;
+            }
+
+            phaseDays.AddRange(training);
+            phaseStart?.PhaseDoneText = DoneOf(phaseDays);
+        }
+
+        DoneText = DoneOf([.. _days.Where(d => !d.IsRestDay)]);
+        AllWeeksText = _localizer.Format("CalendarAllWeeks", Weeks.Count);
+        IReadOnlyList<string> headers = HeadersOf(Weeks);
+        if (!WeekdayHeaders.SequenceEqual(headers))
+        {
+            WeekdayHeaders = headers;
+        }
+    }
+
+    private string DoneOf(IReadOnlyList<CalendarDayViewModel> training) =>
+        training.Count == 0 ? "" : _localizer["CalendarDoneFormat", training.Count(d => d.IsComplete), training.Count].Value;
+
+    private static IReadOnlyList<string> HeadersOf(IReadOnlyList<CalendarWeekViewModel> weeks)
+    {
+        if (weeks.Count == 0 || weeks[0].Days.Count == 0)
+        {
+            return [];
+        }
+
+        var first = (int)weeks[0].Days[0].Date.DayOfWeek;
+        return weeks.All(w => w.Days.Index().All(d => (int)d.Item.Date.DayOfWeek == (first + d.Index) % 7))
+            ? [.. Enumerable.Range(0, 7).Select(i => CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((first + i) % 7)))]
+            : [];
+    }
+
     private void SyncPrograms(IReadOnlyList<ActiveEnrollment> all, ActiveEnrollment selected)
     {
         _syncingSelection = true;
@@ -753,10 +873,14 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
             bool namedLikeItsWeek = PhaseNaming.RepeatsWeekLabel(phase, label, number);
             bool showsPhase = phase != previousPhase && !namedLikeItsWeek;
-            Weeks.Add(new CalendarWeekViewModel(phase, number, showsPhase, label, [.. week]));
+            Weeks.Add(new CalendarWeekViewModel(phase, number, showsPhase, label, _localizer["CalendarOpenWeekFormat", number].Value, OpenWeekCommand, [.. week]));
             previousPhase = phase;
         }
     }
+
+    // A day with two logged sessions has room for one number: the first
+    private string ResultText(IEnumerable<HeadlineResult> results) =>
+        results.OrderBy(r => r.SessionIndex).FirstOrDefault() is { } first ? MetricFormat.Value(first.Unit, first.Value, _preferences.UnitSystem) : "";
 
     private string SessionName(int dayIndex, int session) => WorkoutName(_trackDays[dayIndex].Sessions[session].WorkoutId);
 

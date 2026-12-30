@@ -3,11 +3,11 @@
 ## Marker color
 
 Settings > Crossing off > Marker color picks the ink: Auto plus six colors (`MarkerColor`,
-`ShowUp.Core/Marking`). `MarkerPalette.Resolve` gives the light and the dark value;
+`ShowUp.Core/Marking`). Auto paints crossed days in the program's colour ([marking.md](./marking.md)). `MarkerPalette.Resolve` gives the light and the dark value;
 every pair keeps 3:1 contrast against its cell (checked by `MarkerPaletteTests` with `ColorContrast`).
 
-Changing it sends `MarkerColorChangedMessage`; `MarkerBrushUpdater` (head) recolors the `MarkerBrush` and
-`MarkerBleedBrush` instances in the Light and Dark theme dictionaries. Every `{ThemeResource MarkerBrush}`
+Changing it sends `MarkerColorChangedMessage`; `MarkerBrushUpdater` (head) recolors the `MarkerBrush`
+instances in the Light and Dark theme dictionaries and tells calendar days through `MarkerInk`. Every `{ThemeResource MarkerBrush}`
 consumer holds those same brushes, so calendar cells, Today cards, the cross moment, drawn ink and the
 flame repaint at once. High Contrast ignores the setting. The bottom tab underline uses its own
 `TabIndicatorBrush`, so it stays accent.

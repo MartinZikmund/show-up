@@ -4,150 +4,121 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:ShowUp.Controls"
     xmlns:markup="using:ShowUp.Markup"
-    xmlns:playful="using:ShowUp.Core.Playful"
     xmlns:vm="using:ShowUp.Core.ViewModels">
 
-    <Grid x:Name="RootGrid">
+    <Grid x:Name="RootGrid" SizeChanged="RootGrid_SizeChanged">
         <ScrollViewer x:Name="Scroller" Visibility="{x:Bind ViewModel.HasEnrollment, Mode=OneWay}">
-            <StackPanel
-                x:Name="ContentPanel"
-                MaxWidth="1040"
-                Padding="{StaticResource PagePadding}"
-                HorizontalAlignment="Left"
-                Spacing="8">
+            <Grid>
+                <StackPanel
+                    x:Name="ContentPanel"
+                    MaxWidth="1200"
+                    Padding="{StaticResource PagePadding}"
+                    HorizontalAlignment="Left"
+                    Spacing="16">
 
-                <!--  Header: program, streak, shift schedule  -->
-                <Grid ColumnSpacing="12" RowSpacing="4">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="Auto" />
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Spacing="4">
-                        <TextBlock
-                            x:Name="ProgramTitle"
-                            AutomationProperties.AutomationId="CalendarProgramName"
-                            AutomationProperties.HeadingLevel="Level1"
-                            AutomationProperties.Name="{x:Bind ViewModel.ProgramName, Mode=OneWay}"
-                            MaxLines="2"
-                            Style="{StaticResource SectionHeaderTextBlockStyle}"
-                            Text="{x:Bind ViewModel.ProgramName, Mode=OneWay}"
-                            TextTrimming="CharacterEllipsis"
-                            ToolTipService.ToolTip="{x:Bind ViewModel.ProgramName, Mode=OneWay}"
-                            Visibility="{x:Bind ViewModel.ShowProgramTitle, Mode=OneWay}" />
-                        <!--  Several programs: the switcher is the title  -->
-                        <ComboBox
-                            MinWidth="240"
-                            AutomationProperties.AutomationId="CalendarProgramSwitcher"
-                            AutomationProperties.Name="{markup:Localize Key=ProgramSwitcherLabel}"
-                            DropDownOpened="ProgramSwitcher_DropDownOpened"
-                            FontFamily="{StaticResource DisplayFontFamily}"
-                            FontSize="32"
-                            FontWeight="ExtraBold"
-                            ItemsSource="{x:Bind ViewModel.Programs, Mode=OneWay}"
-                            SelectedItem="{x:Bind ViewModel.SelectedProgram, Mode=TwoWay}"
-                            Visibility="{x:Bind ViewModel.ShowProgramSwitcher, Mode=OneWay}">
-                            <ComboBox.ItemTemplate>
-                                <DataTemplate x:DataType="vm:ProgramOption">
-                                    <TextBlock Text="{x:Bind Name}" />
-                                </DataTemplate>
-                            </ComboBox.ItemTemplate>
-                        </ComboBox>
-                    </StackPanel>
-                    <StackPanel
-                        Grid.Column="1"
-                        Margin="0,8,0,0"
-                        VerticalAlignment="Top"
-                        Orientation="Horizontal"
-                        Spacing="8">
-                        <Button
-                            AutomationProperties.AutomationId="CalendarResultsButton"
-                            AutomationProperties.Name="{markup:Localize Key=CalendarResults}"
-                            Command="{x:Bind ViewModel.OpenResultsCommand, Mode=OneWay}"
-                            ToolTipService.ToolTip="{markup:Localize Key=CalendarResults}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon FontSize="16" Glyph="&#xE9D2;" />
-                                <TextBlock x:Name="ResultsButtonText" Text="{markup:Localize Key=CalendarResults}" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            AutomationProperties.AutomationId="CalendarProgramNotesButton"
-                            AutomationProperties.Name="{markup:Localize Key=CalendarProgramNotes}"
-                            Command="{x:Bind ViewModel.EditProgramNoteCommand, Mode=OneWay}"
-                            ToolTipService.ToolTip="{markup:Localize Key=CalendarProgramNotes}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon FontSize="16" Glyph="&#xE70B;" />
-                                <TextBlock x:Name="NotesButtonText" Text="{markup:Localize Key=CalendarProgramNotes}" />
-                            </StackPanel>
-                        </Button>
-                        <!--  Strict or lenient from today on  -->
-                        <Button
-                            AutomationProperties.AutomationId="CalendarTrackingModeButton"
-                            AutomationProperties.Name="{x:Bind ViewModel.ModeButtonName, Mode=OneWay}"
-                            Command="{x:Bind ViewModel.ChangeModeCommand, Mode=OneWay}"
-                            IsEnabled="{x:Bind ViewModel.IsEditable, Mode=OneWay}"
-                            ToolTipService.ToolTip="{markup:Localize Key=CalendarTrackingMode}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon FontSize="16" Glyph="{x:Bind controls:ProgramCalendarControl.ModeGlyph(ViewModel.IsStrict), Mode=OneWay}" />
-                                <TextBlock x:Name="ModeButtonText" Text="{x:Bind ViewModel.ModeText, Mode=OneWay}" />
-                            </StackPanel>
-                        </Button>
-                        <Button
-                            x:Name="ShiftButton"
-                            AutomationProperties.AutomationId="ShiftScheduleButton"
-                            AutomationProperties.Name="{markup:Localize Key=CalendarShiftSchedule}"
-                            Command="{x:Bind ViewModel.ShiftScheduleCommand, Mode=OneWay}"
-                            IsEnabled="{x:Bind ViewModel.IsEditable, Mode=OneWay}"
-                            ToolTipService.ToolTip="{markup:Localize Key=CalendarShiftSchedule}">
-                            <StackPanel Orientation="Horizontal" Spacing="8">
-                                <FontIcon FontSize="16" Glyph="&#xE823;" />
-                                <TextBlock x:Name="ShiftButtonText" Text="{markup:Localize Key=CalendarShiftSchedule}" />
-                            </StackPanel>
-                        </Button>
-                    </StackPanel>
-                    <StackPanel
-                        Grid.Row="1"
-                        Grid.ColumnSpan="2"
-                        AutomationProperties.AutomationId="CalendarStreak"
-                        Orientation="Horizontal"
-                        Spacing="8">
-                        <!--  Flickers while the streak is alive, rests at zero; the vector flame in high contrast  -->
-                        <controls:PlayfulAnimation
-                            Width="20"
-                            Height="20"
+                    <!--  Header: program and what can be done with it  -->
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition x:Name="TitleColumn" Width="Auto" />
+                            <ColumnDefinition x:Name="CommandColumn" Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                            <TextBlock
+                                AutomationProperties.AutomationId="TodayGreeting"
+                                Foreground="{ThemeResource MutedTextBrush}"
+                                Text="{x:Bind Today.Greeting, Mode=OneWay}" />
+                            <TextBlock
+                                x:Name="ProgramTitle"
+                                MaxWidth="480"
+                                AutomationProperties.AutomationId="CalendarProgramName"
+                                AutomationProperties.HeadingLevel="Level1"
+                                MaxLines="2"
+                                Style="{StaticResource SectionHeaderTextBlockStyle}"
+                                Text="{x:Bind ViewModel.ProgramName, Mode=OneWay}"
+                                TextTrimming="CharacterEllipsis"
+                                ToolTipService.ToolTip="{x:Bind ViewModel.ProgramName, Mode=OneWay}"
+                                Visibility="{x:Bind ViewModel.ShowProgramTitle, Mode=OneWay}" />
+                            <!--  Several programs: the switcher is the title  -->
+                            <ComboBox
+                                MinWidth="240"
+                                Margin="0,4,0,0"
+                                AutomationProperties.AutomationId="CalendarProgramSwitcher"
+                                AutomationProperties.Name="{markup:Localize Key=ProgramSwitcherLabel}"
+                                DropDownOpened="ProgramSwitcher_DropDownOpened"
+                                FontFamily="{StaticResource DisplayFontFamily}"
+                                FontSize="32"
+                                FontWeight="ExtraBold"
+                                ItemsSource="{x:Bind ViewModel.Programs, Mode=OneWay}"
+                                SelectedItem="{x:Bind ViewModel.SelectedProgram, Mode=TwoWay}"
+                                Visibility="{x:Bind ViewModel.ShowProgramSwitcher, Mode=OneWay}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ProgramOption">
+                                        <TextBlock Text="{x:Bind Name}" />
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                        </StackPanel>
+                        <CommandBar
+                            x:Name="Commands"
+                            Grid.Column="1"
+                            HorizontalAlignment="Right"
                             VerticalAlignment="Center"
-                            Asset="Fire"
-                            IsActive="{x:Bind playful:PlayfulMotion.IsStreakAlive(ViewModel.CurrentStreak), Mode=OneWay}"
-                            Playback="Loop">
-                            <controls:PlayfulAnimation.Fallback>
-                                <Path
-                                    Height="18"
-                                    Data="M8,0 C9,3.2 13,5.4 13,10 C13,13.6 10.8,16 8,16 C5.2,16 3,13.8 3,10.8 C3,8.4 4.2,6.8 5.6,5.6 C5.6,7.6 6.4,8.8 7.4,9.2 C6.8,6 7.6,2.8 8,0 Z M8,16 C6.6,16 5.6,14.9 5.6,13.5 C5.6,12.2 6.4,11.3 7.2,10.6 C7.3,11.6 7.9,12.2 8.6,12.4 C8.5,11.4 8.9,10.5 9.6,9.8 C10.1,10.9 10.4,12.1 10.4,13.3 C10.4,14.8 9.4,16 8,16 Z"
-                                    Fill="{ThemeResource MarkerBrush}"
-                                    Stretch="Uniform" />
-                            </controls:PlayfulAnimation.Fallback>
-                        </controls:PlayfulAnimation>
-                        <TextBlock
-                            VerticalAlignment="Center"
-                            AutomationProperties.AutomationId="CalendarCurrentStreak"
-                            Style="{StaticResource BodyStrongTextBlockStyle}"
-                            Text="{x:Bind ViewModel.StreakText, Mode=OneWay}" />
-                        <TextBlock
-                            x:Name="LongestStreakText"
-                            VerticalAlignment="Center"
-                            AutomationProperties.AutomationId="CalendarLongestStreak"
-                            Foreground="{ThemeResource MutedTextBrush}"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{x:Bind ViewModel.LongestStreakText, Mode=OneWay}" />
-                    </StackPanel>
+                            AutomationProperties.AutomationId="CalendarCommands"
+                            Background="Transparent"
+                            DefaultLabelPosition="Right">
+                            <AppBarButton
+                                x:Name="BonusCommand"
+                                AutomationProperties.AutomationId="LogBonusButton"
+                                Command="{x:Bind Today.LogBonusCommand, Mode=OneWay}"
+                                Label="{markup:Localize Key=TodayBonusAdd}">
+                                <AppBarButton.Icon>
+                                    <FontIcon Glyph="&#xE710;" />
+                                </AppBarButton.Icon>
+                            </AppBarButton>
+                            <AppBarButton
+                                x:Name="ResultsCommand"
+                                AutomationProperties.AutomationId="CalendarResultsButton"
+                                Command="{x:Bind ViewModel.OpenResultsCommand, Mode=OneWay}"
+                                Label="{markup:Localize Key=CalendarResults}">
+                                <AppBarButton.Icon>
+                                    <FontIcon Glyph="&#xE9D2;" />
+                                </AppBarButton.Icon>
+                            </AppBarButton>
+                            <AppBarButton
+                                x:Name="NotesCommand"
+                                AutomationProperties.AutomationId="CalendarProgramNotesButton"
+                                Command="{x:Bind ViewModel.EditProgramNoteCommand, Mode=OneWay}"
+                                Label="{markup:Localize Key=CalendarProgramNotes}">
+                                <AppBarButton.Icon>
+                                    <FontIcon Glyph="&#xE70B;" />
+                                </AppBarButton.Icon>
+                            </AppBarButton>
+                            <AppBarButton
+                                x:Name="ModeCommand"
+                                AutomationProperties.AutomationId="CalendarTrackingModeButton"
+                                AutomationProperties.Name="{x:Bind ViewModel.ModeButtonName, Mode=OneWay}"
+                                Command="{x:Bind ViewModel.ChangeModeCommand, Mode=OneWay}"
+                                IsEnabled="{x:Bind ViewModel.IsEditable, Mode=OneWay}"
+                                Label="{x:Bind ViewModel.ModeText, Mode=OneWay}">
+                                <AppBarButton.Icon>
+                                    <FontIcon Glyph="{x:Bind controls:ProgramCalendarControl.ModeGlyph(ViewModel.IsStrict), Mode=OneWay}" />
+                                </AppBarButton.Icon>
+                            </AppBarButton>
+                            <AppBarButton
+                                x:Name="ShiftCommand"
+                                AutomationProperties.AutomationId="ShiftScheduleButton"
+                                Command="{x:Bind ViewModel.ShiftScheduleCommand, Mode=OneWay}"
+                                IsEnabled="{x:Bind ViewModel.IsEditable, Mode=OneWay}"
+                                Label="{markup:Localize Key=CalendarShiftSchedule}">
+                                <AppBarButton.Icon>
+                                    <FontIcon Glyph="&#xE823;" />
+                                </AppBarButton.Icon>
+                            </AppBarButton>
+                        </CommandBar>
+                    </Grid>
+
                     <!--  Three strikes: ●●○ and "2 of 3 strikes"  -->
                     <StackPanel
-                        Grid.Row="2"
-                        Grid.ColumnSpan="2"
                         AutomationProperties.AutomationId="CalendarStrikes"
                         Orientation="Horizontal"
                         Spacing="8"
@@ -161,90 +132,301 @@
                             Style="{StaticResource BodyTextBlockStyle}"
                             Text="{x:Bind ViewModel.StrikesText, Mode=OneWay}" />
                     </StackPanel>
-                </Grid>
 
-                <!--  Lapsed Pro: shown, not crossed  -->
-                <Border
-                    Padding="12"
-                    BorderBrush="{ThemeResource CalendarCellBorderBrush}"
-                    BorderThickness="1"
-                    CornerRadius="{ThemeResource ControlCornerRadius}"
-                    Visibility="{x:Bind ViewModel.IsReadOnly, Mode=OneWay}">
-                    <StackPanel Spacing="4">
-                        <TextBlock
-                            AutomationProperties.AutomationId="CalendarReadOnly"
-                            Foreground="{ThemeResource MutedTextBrush}"
-                            Style="{StaticResource BodyTextBlockStyle}"
-                            Text="{markup:Localize Key=ProgramReadOnlyMessage}"
-                            TextWrapping="Wrap" />
-                        <controls:ProGateHint Command="{x:Bind ViewModel.OpenProCommand, Mode=OneWay}" Text="{markup:Localize Key=ProMultiProgramLink}" />
-                    </StackPanel>
-                </Border>
+                    <!--  Every required session is crossed; finishing is offered, never automatic  -->
+                    <InfoBar
+                        Title="{markup:Localize Key=CalendarFinishTitle}"
+                        AutomationProperties.AutomationId="CalendarFinishBanner"
+                        IsClosable="False"
+                        IsOpen="{x:Bind ViewModel.CanFinish, Mode=OneWay}"
+                        Message="{markup:Localize Key=CalendarFinishMessage}"
+                        Severity="Success"
+                        Visibility="{x:Bind ViewModel.CanFinish, Mode=OneWay}">
+                        <InfoBar.ActionButton>
+                            <Button
+                                AutomationProperties.AutomationId="CalendarFinishButton"
+                                Command="{x:Bind ViewModel.FinishCommand, Mode=OneWay}"
+                                Content="{markup:Localize Key=FinishProgram}" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
 
-                <!--  Every required session is crossed; finishing is offered, never automatic  -->
-                <InfoBar
-                    Title="{markup:Localize Key=CalendarFinishTitle}"
-                    AutomationProperties.AutomationId="CalendarFinishBanner"
-                    IsClosable="False"
-                    IsOpen="{x:Bind ViewModel.CanFinish, Mode=OneWay}"
-                    Message="{markup:Localize Key=CalendarFinishMessage}"
-                    Severity="Success">
-                    <InfoBar.ActionButton>
-                        <Button
-                            AutomationProperties.AutomationId="CalendarFinishButton"
-                            Command="{x:Bind ViewModel.FinishCommand, Mode=OneWay}"
-                            Content="{markup:Localize Key=FinishProgram}" />
-                    </InfoBar.ActionButton>
-                </InfoBar>
+                    <!--  A third strike held back until a sync confirms it  -->
+                    <InfoBar
+                        Title="{markup:Localize Key=StrikesPendingTitle}"
+                        AutomationProperties.AutomationId="CalendarStrikePending"
+                        IsClosable="False"
+                        IsOpen="{x:Bind ViewModel.StrikePending, Mode=OneWay}"
+                        Message="{markup:Localize Key=StrikesPendingMessage}"
+                        Severity="Warning"
+                        Visibility="{x:Bind ViewModel.StrikePending, Mode=OneWay}" />
 
-                <!--  A third strike held back until a sync confirms it  -->
-                <InfoBar
-                    Title="{markup:Localize Key=StrikesPendingTitle}"
-                    AutomationProperties.AutomationId="CalendarStrikePending"
-                    IsClosable="False"
-                    IsOpen="{x:Bind ViewModel.StrikePending, Mode=OneWay}"
-                    Message="{markup:Localize Key=StrikesPendingMessage}"
-                    Severity="Warning" />
+                    <!--  Two strikes: one more miss ends the program  -->
+                    <InfoBar
+                        Title="{markup:Localize Key=StrikesWarningTitle}"
+                        AutomationProperties.AutomationId="CalendarStrikeWarning"
+                        IsClosable="False"
+                        IsOpen="{x:Bind ViewModel.ShowStrikeWarning, Mode=OneWay}"
+                        Message="{x:Bind ViewModel.StrikeWarningMessage, Mode=OneWay}"
+                        Severity="Warning"
+                        Visibility="{x:Bind ViewModel.ShowStrikeWarning, Mode=OneWay}" />
 
-                <!--  Two strikes: one more miss ends the program  -->
-                <InfoBar
-                    Title="{markup:Localize Key=StrikesWarningTitle}"
-                    AutomationProperties.AutomationId="CalendarStrikeWarning"
-                    IsClosable="False"
-                    IsOpen="{x:Bind ViewModel.ShowStrikeWarning, Mode=OneWay}"
-                    Message="{x:Bind ViewModel.StrikeWarningMessage, Mode=OneWay}"
-                    Severity="Warning" />
+                    <controls:TodayHero
+                        x:Name="Hero"
+                        Hero="{x:Bind Today.Hero, Mode=OneWay}"
+                        Landed="Hero_Landed"
+                        Landing="Hero_Landing"
+                        OpenProCommand="{x:Bind Today.OpenProCommand, Mode=OneWay}" />
 
-                <ItemsRepeater
-                    x:Name="WeeksRepeater"
-                    ElementClearing="WeeksRepeater_ElementClearing"
-                    ElementPrepared="WeeksRepeater_ElementPrepared"
-                    GettingFocus="WeeksRepeater_GettingFocus"
-                    ItemsSource="{x:Bind ViewModel.Weeks, Mode=OneWay}"
-                    KeyDown="WeeksRepeater_KeyDown"
-                    TabFocusNavigation="Once">
-                    <ItemsRepeater.Layout>
-                        <StackLayout Spacing="8" />
-                    </ItemsRepeater.Layout>
-                    <ItemsRepeater.ItemTemplate>
-                        <DataTemplate x:DataType="vm:CalendarWeekViewModel">
-                            <StackPanel Spacing="4">
+                    <!--  Other programs due today  -->
+                    <controls:TodayPanel ViewModel="{x:Bind Today, Mode=OneWay}" Visibility="{x:Bind Today.HasSeveralPrograms, Mode=OneWay}" />
+
+                    <!--  One week, or all of them  -->
+                    <Grid Margin="0,8,0,0" ColumnSpacing="8">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Visibility="{x:Bind ViewModel.IsWeekView, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="4">
                                 <TextBlock
-                                    Margin="0,16,0,4"
+                                    MinWidth="96"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.AutomationId="CalendarShownWeek"
+                                    AutomationProperties.HeadingLevel="Level2"
+                                    AutomationProperties.LiveSetting="Polite"
+                                    Style="{StaticResource CalendarPhaseHeaderTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.ShownWeek.WeekLabel, Mode=OneWay}" />
+                                <Button
+                                    Width="40"
+                                    Height="40"
+                                    Padding="0"
+                                    AutomationProperties.AutomationId="CalendarPreviousWeek"
+                                    AutomationProperties.Name="{markup:Localize Key=CalendarPreviousWeek}"
+                                    Command="{x:Bind ViewModel.PreviousWeekCommand, Mode=OneWay}"
+                                    Style="{StaticResource SubtleButtonStyle}"
+                                    ToolTipService.ToolTip="{markup:Localize Key=CalendarPreviousWeek}">
+                                    <FontIcon FontSize="16" Glyph="&#xE76B;" />
+                                </Button>
+                                <Button
+                                    Width="40"
+                                    Height="40"
+                                    Padding="0"
+                                    AutomationProperties.AutomationId="CalendarNextWeek"
+                                    AutomationProperties.Name="{markup:Localize Key=CalendarNextWeek}"
+                                    Command="{x:Bind ViewModel.NextWeekCommand, Mode=OneWay}"
+                                    Style="{StaticResource SubtleButtonStyle}"
+                                    ToolTipService.ToolTip="{markup:Localize Key=CalendarNextWeek}">
+                                    <FontIcon FontSize="16" Glyph="&#xE76C;" />
+                                </Button>
+                            </StackPanel>
+                            <TextBlock
+                                AutomationProperties.AutomationId="CalendarShownWeekDone"
+                                Foreground="{ThemeResource MutedTextBrush}"
+                                Text="{x:Bind ViewModel.ShownWeek.DoneText, Mode=OneWay}" />
+                        </StackPanel>
+                        <StackPanel Visibility="{x:Bind ViewModel.IsCalendarView, Mode=OneWay}">
+                            <Grid MinHeight="40">
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.AutomationId="CalendarAllWeeks"
                                     AutomationProperties.HeadingLevel="Level2"
                                     Style="{StaticResource CalendarPhaseHeaderTextBlockStyle}"
-                                    Text="{x:Bind PhaseName, Mode=OneTime}"
-                                    Visibility="{x:Bind IsPhaseStart, Mode=OneTime}" />
-                                <TextBlock
-                                    Foreground="{ThemeResource MutedTextBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind WeekLabel, Mode=OneTime}" />
-                                <controls:CalendarWeekCells Days="{x:Bind Days, Mode=OneTime}" />
-                            </StackPanel>
-                        </DataTemplate>
-                    </ItemsRepeater.ItemTemplate>
-                </ItemsRepeater>
-            </StackPanel>
+                                    Text="{x:Bind ViewModel.AllWeeksText, Mode=OneWay}" />
+                            </Grid>
+                            <TextBlock
+                                AutomationProperties.AutomationId="CalendarAllDone"
+                                Foreground="{ThemeResource MutedTextBrush}"
+                                Text="{x:Bind ViewModel.DoneText, Mode=OneWay}" />
+                        </StackPanel>
+                        <SelectorBar
+                            x:Name="ViewSelector"
+                            Grid.Column="1"
+                            VerticalAlignment="Top"
+                            AutomationProperties.AutomationId="CalendarViewSelector"
+                            AutomationProperties.Name="{markup:Localize Key=CalendarViewSelector}"
+                            SelectionChanged="ViewSelector_SelectionChanged">
+                            <SelectorBarItem
+                                x:Name="WeekItem"
+                                AutomationProperties.AutomationId="CalendarViewWeek"
+                                Text="{markup:Localize Key=CalendarViewWeek}" />
+                            <SelectorBarItem
+                                x:Name="CalendarItem"
+                                AutomationProperties.AutomationId="CalendarViewCalendar"
+                                Text="{markup:Localize Key=CalendarViewCalendar}" />
+                        </SelectorBar>
+                    </Grid>
+
+                    <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.IsWeekView, Mode=OneWay}">
+                        <controls:CalendarWeekdayRow Labels="{x:Bind ViewModel.ShownWeek.WeekdayLabels, Mode=OneWay}" />
+                        <controls:CalendarWeekCells
+                            x:Name="ShownWeekCells"
+                            ActionRequested="Cells_ActionRequested"
+                            Days="{x:Bind ViewModel.ShownWeek.Days, Mode=OneWay}"
+                            GettingFocus="Days_GettingFocus"
+                            IsLarge="True"
+                            KeyDown="Days_KeyDown"
+                            TabFocusNavigation="Once" />
+                        <!--  Every week, one dot per workout  -->
+                        <Border
+                            Padding="4"
+                            Background="{ThemeResource CalendarCellBackgroundBrush}"
+                            BorderBrush="{ThemeResource CalendarCellBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="{ThemeResource OverlayCornerRadius}">
+                            <ItemsRepeater
+                                ItemsSource="{x:Bind ViewModel.Weeks, Mode=OneWay}"
+                                TabFocusNavigation="Once"
+                                XYFocusKeyboardNavigation="Enabled">
+                                <ItemsRepeater.Layout>
+                                    <UniformGridLayout
+                                        ItemsStretch="Fill"
+                                        MaximumRowsOrColumns="{x:Bind controls:ProgramCalendarControl.StripColumns(ViewModel.Weeks.Count), Mode=OneWay}"
+                                        MinColumnSpacing="4"
+                                        MinItemHeight="64"
+                                        MinItemWidth="76"
+                                        MinRowSpacing="4" />
+                                </ItemsRepeater.Layout>
+                                <ItemsRepeater.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:CalendarWeekViewModel">
+                                        <Button
+                                            Height="64"
+                                            Padding="0"
+                                            HorizontalAlignment="Stretch"
+                                            HorizontalContentAlignment="Stretch"
+                                            VerticalContentAlignment="Stretch"
+                                            AutomationProperties.AutomationId="{x:Bind controls:ProgramCalendarControl.StripId(WeekNumber)}"
+                                            AutomationProperties.Name="{x:Bind AutomationName, Mode=OneWay}"
+                                            Command="{x:Bind OpenCommand}"
+                                            CommandParameter="{x:Bind}"
+                                            Style="{StaticResource SubtleButtonStyle}">
+                                            <Grid>
+                                                <Border
+                                                    Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                                                    BorderBrush="{ThemeResource AccentFillColorDefaultBrush}"
+                                                    BorderThickness="0,0,0,2"
+                                                    CornerRadius="{ThemeResource ControlCornerRadius}"
+                                                    Visibility="{x:Bind IsShown, Mode=OneWay}" />
+                                                <StackPanel
+                                                    HorizontalAlignment="Center"
+                                                    VerticalAlignment="Center"
+                                                    Spacing="4">
+                                                    <TextBlock
+                                                        HorizontalAlignment="Center"
+                                                        Style="{StaticResource DisplayNumberTextBlockStyle}"
+                                                        Text="{x:Bind WeekNumber}" />
+                                                    <ItemsRepeater HorizontalAlignment="Center" ItemsSource="{x:Bind TrainingDays, Mode=OneWay}">
+                                                        <ItemsRepeater.Layout>
+                                                            <StackLayout Orientation="Horizontal" Spacing="4" />
+                                                        </ItemsRepeater.Layout>
+                                                        <ItemsRepeater.ItemTemplate>
+                                                            <DataTemplate x:DataType="vm:CalendarDayViewModel">
+                                                                <Grid Width="8" Height="8">
+                                                                    <Rectangle
+                                                                        Fill="{ThemeResource ControlStrongStrokeColorDisabledBrush}"
+                                                                        RadiusX="2"
+                                                                        RadiusY="2"
+                                                                        Visibility="{x:Bind controls:ProgramCalendarControl.OpenDayVisibility(IsComplete, IsMissed, IsToday), Mode=OneWay}" />
+                                                                    <Rectangle
+                                                                        RadiusX="2"
+                                                                        RadiusY="2"
+                                                                        Stroke="{ThemeResource MutedTextBrush}"
+                                                                        StrokeThickness="1"
+                                                                        Visibility="{x:Bind IsMissed, Mode=OneWay}" />
+                                                                    <Rectangle
+                                                                        RadiusX="2"
+                                                                        RadiusY="2"
+                                                                        Stroke="{ThemeResource AccentFillColorDefaultBrush}"
+                                                                        StrokeThickness="2"
+                                                                        Visibility="{x:Bind IsToday, Mode=OneWay}" />
+                                                                    <Rectangle
+                                                                        Fill="{x:Bind controls:CalendarDayCell.FillBrush(AccentColor), Mode=OneWay}"
+                                                                        RadiusX="2"
+                                                                        RadiusY="2"
+                                                                        Visibility="{x:Bind IsComplete, Mode=OneWay}" />
+                                                                </Grid>
+                                                            </DataTemplate>
+                                                        </ItemsRepeater.ItemTemplate>
+                                                    </ItemsRepeater>
+                                                </StackPanel>
+                                            </Grid>
+                                        </Button>
+                                    </DataTemplate>
+                                </ItemsRepeater.ItemTemplate>
+                            </ItemsRepeater>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Spacing="4" Visibility="{x:Bind ViewModel.IsCalendarView, Mode=OneWay}">
+                        <controls:CalendarWeekdayRow Margin="44,0,0,0" Labels="{x:Bind ViewModel.WeekdayHeaders, Mode=OneWay}" />
+                        <ItemsRepeater
+                            x:Name="WeeksRepeater"
+                            ElementClearing="WeeksRepeater_ElementClearing"
+                            ElementPrepared="WeeksRepeater_ElementPrepared"
+                            GettingFocus="Days_GettingFocus"
+                            ItemsSource="{x:Bind ViewModel.Weeks, Mode=OneWay}"
+                            KeyDown="Days_KeyDown"
+                            TabFocusNavigation="Once">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="4" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="vm:CalendarWeekViewModel">
+                                    <Grid ColumnSpacing="4">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="40" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel
+                                            Grid.Column="1"
+                                            Margin="0,16,0,8"
+                                            Orientation="Horizontal"
+                                            Spacing="12"
+                                            Visibility="{x:Bind IsPhaseStart, Mode=OneTime}">
+                                            <TextBlock
+                                                AutomationProperties.HeadingLevel="Level3"
+                                                Style="{StaticResource CalendarPhaseHeaderTextBlockStyle}"
+                                                Text="{x:Bind PhaseName, Mode=OneTime}" />
+                                            <TextBlock
+                                                Margin="0,0,0,4"
+                                                VerticalAlignment="Bottom"
+                                                Foreground="{ThemeResource MutedTextBrush}"
+                                                Text="{x:Bind PhaseDoneText, Mode=OneWay}" />
+                                        </StackPanel>
+                                        <!--  Not a tab stop: Tab must land on a day, where the arrow keys work  -->
+                                        <Button
+                                            Grid.Row="1"
+                                            Width="40"
+                                            MinHeight="40"
+                                            Padding="0"
+                                            VerticalAlignment="Stretch"
+                                            AutomationProperties.AutomationId="{x:Bind controls:ProgramCalendarControl.OpenWeekId(WeekNumber)}"
+                                            AutomationProperties.Name="{x:Bind OpenLabel}"
+                                            Command="{x:Bind OpenCommand}"
+                                            CommandParameter="{x:Bind}"
+                                            IsTabStop="False"
+                                            Style="{StaticResource SubtleButtonStyle}"
+                                            ToolTipService.ToolTip="{x:Bind OpenLabel}">
+                                            <TextBlock Style="{StaticResource DisplayNumberTextBlockStyle}" Text="{x:Bind WeekNumber}" />
+                                        </Button>
+                                        <controls:CalendarWeekCells
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            Days="{x:Bind Days, Mode=OneTime}" />
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+
+                    <controls:BonusList ViewModel="{x:Bind Today, Mode=OneWay}" />
+                </StackPanel>
+                <!--  Today's cross on its way from the photo to its day  -->
+                <Canvas x:Name="FlightLayer" IsHitTestVisible="False" />
+            </Grid>
         </ScrollViewer>
 
         <!--  No enrollment yet  -->
@@ -290,10 +472,8 @@
                     <VisualState.Setters>
                         <Setter Target="ContentPanel.Padding" Value="16,12,16,24" />
                         <Setter Target="ProgramTitle.FontSize" Value="32" />
-                        <Setter Target="ShiftButtonText.Visibility" Value="Collapsed" />
-                        <Setter Target="ResultsButtonText.Visibility" Value="Collapsed" />
-                        <Setter Target="NotesButtonText.Visibility" Value="Collapsed" />
-                        <Setter Target="ModeButtonText.Visibility" Value="Collapsed" />
+                        <Setter Target="TitleColumn.Width" Value="*" />
+                        <Setter Target="CommandColumn.Width" Value="Auto" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="Narrow">
@@ -303,10 +483,8 @@
                     <VisualState.Setters>
                         <Setter Target="ContentPanel.Padding" Value="16,12,16,24" />
                         <Setter Target="ProgramTitle.FontSize" Value="32" />
-                        <Setter Target="ShiftButtonText.Visibility" Value="Collapsed" />
-                        <Setter Target="ResultsButtonText.Visibility" Value="Collapsed" />
-                        <Setter Target="NotesButtonText.Visibility" Value="Collapsed" />
-                        <Setter Target="ModeButtonText.Visibility" Value="Collapsed" />
+                        <Setter Target="TitleColumn.Width" Value="*" />
+                        <Setter Target="CommandColumn.Width" Value="Auto" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="Wide">

@@ -320,6 +320,8 @@ public sealed class SettingsViewModelTests
 
         public int DataVersion { get; set; }
 
+        public ShowUp.Core.Tracking.CalendarViewMode CalendarViewMode { get; set; }
+
         public bool FirstStart { get; set; }
 
         public int LaunchCount { get; set; }

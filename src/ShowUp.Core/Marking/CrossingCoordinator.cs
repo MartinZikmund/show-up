@@ -1,8 +1,8 @@
 using Microsoft.Extensions.Logging;
 using ShowUp.Core.Achievements;
 using ShowUp.Core.Services;
-using ShowUp.Services.Settings;
 using ShowUp.Core.Tracking;
+using ShowUp.Services.Settings;
 
 namespace ShowUp.Core.Marking;
 
@@ -70,7 +70,7 @@ public sealed class CrossingCoordinator(
                     await written.Task;
                     await enrollments.FinishAsync(target.EnrollmentId);
                 }
-                : null,
+            : null,
         };
 
         async Task WriteAsync(Func<Task> write)
@@ -166,6 +166,9 @@ public sealed class CrossingCoordinator(
             seed,
             after.CompletedSessions.Count(i => !after.OptionalSessions.Contains(i)),
             after.RequiredCount,
-            StreakCalculator.Current(statusesAfter, target.Rules));
+            StreakCalculator.Current(statusesAfter, target.Rules),
+            EnrollmentId: target.EnrollmentId,
+            IsToday: target.IsToday,
+            SessionIndex: target.Session);
     }
 }

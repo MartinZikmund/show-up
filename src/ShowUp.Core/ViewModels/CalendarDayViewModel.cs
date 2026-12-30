@@ -29,6 +29,10 @@ public sealed partial class CalendarDayViewModel : ObservableObject
     [ObservableProperty]
     public partial string DateLabel { get; private set; } = "";
 
+    /// <summary>"Wed", or "Today".</summary>
+    [ObservableProperty]
+    public partial string WeekdayLabel { get; private set; } = "";
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(CanCross))]
     public partial IReadOnlyList<SessionItem> Sessions { get; private set; } = [];
@@ -38,7 +42,19 @@ public sealed partial class CalendarDayViewModel : ObservableObject
 
     /// <summary>Session names joined for display ("Pure Cardio + Cardio Abs").</summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Caption))]
     public partial string Title { get; private set; } = "";
+
+    /// <summary>What the cell says at the bottom: the workout, or that it was missed.</summary>
+    public string Caption => IsMissed ? _localizer["CalendarMissed"].Value : Title;
+
+    /// <summary>The day's one logged number ("10:40"), or empty.</summary>
+    [ObservableProperty]
+    public partial string ResultText { get; private set; } = "";
+
+    /// <summary>The program's colour, which fills a crossed day.</summary>
+    [ObservableProperty]
+    public partial string AccentColor { get; private set; } = "";
 
     /// <summary>Generated marker strokes (<see cref="MarkerAppearance.StrokesFor"/>); drawn sessions are in <see cref="Inks"/>.</summary>
     [ObservableProperty]
@@ -57,6 +73,7 @@ public sealed partial class CalendarDayViewModel : ObservableObject
     public partial bool IsFuture { get; private set; }
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Caption))]
     public partial bool IsMissed { get; private set; }
 
     /// <summary>Which strike this missed day is (1-3, docs/three-strikes.md); 0 when it isn't one.</summary>
@@ -111,7 +128,9 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         int bonusCount,
         DateOnly today,
         bool canCross = true,
-        int strikeNumber = 0)
+        int strikeNumber = 0,
+        string accentColor = "",
+        string resultText = "")
     {
         var autos = completions.Where(c => c.InkJson is null).Select(c => c.SessionIndex).ToHashSet();
         IReadOnlyList<SessionItem> sessions =
@@ -128,6 +147,7 @@ public sealed partial class CalendarDayViewModel : ObservableObject
 
         Title = string.Join(" + ", sessionNames);
         IsToday = status.Date == today;
+        WeekdayLabel = IsToday ? _localizer["CalendarTodayLabel"].Value : CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(status.Date.DayOfWeek);
         IsFuture = status.Date > today;
         IsMissed = status.IsMissed(today);
         StrikeNumber = strikeNumber;
@@ -135,6 +155,8 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         IsRestDay = status.CountsAsRest;
         IsComplete = status.Progress == DayProgress.Complete || status.CompletedSessions.Count >= status.SessionCount;
         BonusCount = bonusCount;
+        AccentColor = accentColor;
+        ResultText = resultText;
         IsLate = completions.Any(c => c.CompletedOn > status.Date);
         ShowsTicks = status.ShowsSessionTicks || (status.RequiredCount == 0 && !status.IsRestDay);
 
@@ -179,6 +201,11 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         else if (!IsRestDay && !IsFuture)
         {
             parts.Add(_localizer[IsMissed ? "CalendarDayMissed" : "CalendarDayNotDone"].Value);
+        }
+
+        if (ResultText.Length > 0)
+        {
+            parts.Add(ResultText);
         }
 
         if (IsStruck)

@@ -2,27 +2,49 @@
 
 What is on today, how to cross it off, and how to log a workout that is not in your program.
 
-## The panel
+## The page
 
 There is no Today tab: the bottom bar and the nav pane have Calendar, Programs, History and Settings, and Calendar
 is the landing page (cold start, reminder taps and notification clicks all open it). `ProgramCalendarView` hosts
-`TodayPanel` (`src/ShowUp/Controls/TodayPanel.xaml`), a self-contained control bound to `TodayViewModel`, next to
-`ProgramCalendarControl`. The page resolves `TodayViewModel` itself and forwards its load, unload and
-date-change refresh, since `ViewBase` only drives the calendar's view model. See [calendar.md](./calendar.md).
+`ProgramCalendarControl`, one scrolling page, at most 1200 px wide, at every width:
 
-- **Narrow:** the panel sits above the grid and takes at most 60% of the page height before it scrolls on its
-  own; the grid fills the rest and opens on the current week.
-- **Wide** (the page itself 1120 px or more, not the window: the nav pane takes some, and it keeps calendar
-  cells at 84 px or more): the panel (400 px) sits beside the grid.
-- **No program:** the panel is hidden and the calendar's empty state shows alone.
+1. a greeting by time of day, the program's name and the commands (all in the "…" menu below 640 px),
+2. today's photo (`TodayHero`),
+3. today's cards of the other running programs (`TodayPanel`),
+4. the week or the whole calendar ([calendar.md](./calendar.md)),
+5. the bonus workouts of the last seven days (`BonusList`).
 
-The panel shows a greeting by time of day, the program and day ("Day 12 of 60"), the streak, and one card
-per session today: name, kind chip, duration, an "Optional" badge, and a **Cross it off** button. A crossed
-session shows the day's marks on a paper square. Other states:
+The page resolves `TodayViewModel` itself and forwards its load, unload and date-change refresh, since `ViewBase`
+only drives the calendar's view model. Without a program only the empty state shows, which invites to Programs.
 
-- **Rest day** (`DayStatus.CountsAsRest`): a calm card; rest sessions can still be crossed.
-- **Nothing scheduled** (before the start, after the end, or a gap from a shift): a short note.
-- **No program**: an invitation to Programs. Bonus workouts still work.
+## Today's photo
+
+`TodayViewModel.Hero` (`TodayHeroViewModel`) is what the big photo says about the selected program; the other
+programs are in `OtherPrograms` and keep their cards. The same program keeps its hero across refreshes, so an
+animation is never cut short.
+
+| `State` | Shows |
+| --- | --- |
+| `Ready` | the next workout, its length and what it gave last time |
+| `PartlyDone` | the next workout and "1 of 2" |
+| `Done` | what was done and today's logged number; `OptionalText` offers a workout that is still open |
+| `Rest`, `OffSchedule`, `ReadOnly` | `MessageText` |
+
+`CrossCommand` takes required workouts first, then optional ones; with more than one open, `SwitchCommand` ("Abs first")
+offers another one instead. `UndoCommand` takes the latest cross back and asks
+with the same words as the calendar (`UncrossPrompt`). `ToGoText` counts open workout days from today on, so a missed
+day isn't "to go". The logged numbers come from `IJournalService.GetHeadlineResultsAsync` ([results.md](./results.md))
+and refresh on `JournalChangedMessage`.
+
+`TodayHero` lays itself out by its own width: from 600 px the buttons sit beside the text, below that under it. The
+streak is hidden at 0.
+
+**Cross it off** turns the photo into the drawing area: the workout's name dims and one X, or any scribble that counts,
+takes the day. Then the X moves to its place, the photo floods with the program's colour, the streak rolls up and a copy
+of the X flies into the day below (`InkFlight`). With animations off in the system everything is simply in its place.
+Esc, **Cancel**, leaving the page, switching the program and resizing across 600 px cancel the drawing. So does a refresh
+after which the photo no longer offers that workout (`TodayHeroViewModel.Offers`): midnight, or a cross from another device. How the photo
+stands in for the big drawing dialog is in [marking.md](./marking.md#drawing-on-todays-photo).
 
 ## One crossing flow
 
@@ -47,7 +69,7 @@ Today lists the last seven days of bonuses with a remove button (confirmation fi
 
 ## Streak
 
-Each program group on Today shows its own streak from `StreakCalculator.Current` over that
-enrollment's days (same as the calendar header). With several programs running, Today lists one group
+The photo and each card of another program show that program's own streak from `StreakCalculator.Current` over that
+enrollment's days. With several programs running, Today lists one group
 per program from `IScheduleQuery.GetDueAsync(today)`, the selected one first; see
 [multiple-programs.md](./multiple-programs.md). Bonus workouts never count toward it.

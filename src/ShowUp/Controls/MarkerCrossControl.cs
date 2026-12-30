@@ -14,32 +14,19 @@ namespace ShowUp.Controls;
 /// the control must fill the whole cell, or the ink lands shrunk and offset.
 /// </summary>
 [TemplatePart(Name = FirstPartName, Type = typeof(Path))]
-[TemplatePart(Name = FirstUnderPartName, Type = typeof(Path))]
 [TemplatePart(Name = SecondPartName, Type = typeof(Path))]
-[TemplatePart(Name = SecondUnderPartName, Type = typeof(Path))]
-[TemplatePart(Name = FirstTexturePartName, Type = typeof(Path))]
-[TemplatePart(Name = SecondTexturePartName, Type = typeof(Path))]
 [TemplatePart(Name = InkPartName, Type = typeof(InkView))]
 public sealed partial class MarkerCrossControl : Control
 {
     private static readonly TimeSpan StrokeDuration = TimeSpan.FromMilliseconds(180);
     private static readonly TimeSpan StrokeGap = TimeSpan.FromMilliseconds(90);
 
-    private const string FirstPartName = "PART_First";
-    private const string FirstUnderPartName = "PART_FirstUnder";
-    private const string SecondPartName = "PART_Second";
-    private const string SecondUnderPartName = "PART_SecondUnder";
-    private const string FirstTexturePartName = "PART_FirstTexture";
-    private const string SecondTexturePartName = "PART_SecondTexture";
-    private const string InkPartName = "PART_Ink";
-    private const int PartsPerStroke = 3;
-    private const double BaseThickness = 9;
-    private const double UnderStrokeWidthRatio = 1.2;
+    // The outer bristles of a bowed stroke are a little longer than its middle
+    private const double BristleSlack = 1.05;
 
-    // Ink texture: a thin, faint streak riding off-centre inside the main stroke.
-    private const double TextureWidthRatio = 0.35;
-    private const double TextureOffsetRatio = 0.2;
-    private const double ReferenceCellSize = 96;
+    private const string FirstPartName = "PART_First";
+    private const string SecondPartName = "PART_Second";
+    private const string InkPartName = "PART_Ink";
 
     public static readonly DependencyProperty StrokesProperty = DependencyProperty.Register(
         nameof(Strokes), typeof(int), typeof(MarkerCrossControl),
@@ -60,19 +47,12 @@ public sealed partial class MarkerCrossControl : Control
         nameof(Inks), typeof(IReadOnlyList<string>), typeof(MarkerCrossControl),
         new PropertyMetadata(null, (d, _) => ((MarkerCrossControl)d).UpdateInk()));
 
-    public static readonly DependencyProperty BleedBrushProperty = DependencyProperty.Register(
-        nameof(BleedBrush), typeof(Brush), typeof(MarkerCrossControl), new PropertyMetadata(null));
-
-    public static readonly DependencyProperty BleedOpacityProperty = DependencyProperty.Register(
-        nameof(BleedOpacity), typeof(double), typeof(MarkerCrossControl), new PropertyMetadata(0.35));
-
     public static readonly DependencyProperty AnimateChangesProperty = DependencyProperty.Register(
         nameof(AnimateChanges), typeof(bool), typeof(MarkerCrossControl), new PropertyMetadata(true));
 
     private readonly List<Storyboard> _running = [];
     private readonly List<DispatcherQueueTimer> _pendingFeedback = [];
-    // Per stroke: main, under, texture.
-    private Path?[] _parts = new Path?[2 * PartsPerStroke];
+    private Path?[] _parts = new Path?[2];
     private InkView? _ink;
     private int? _pendingAnimationFrom;
     private IMarkingFeedback? _feedback;
@@ -136,20 +116,6 @@ public sealed partial class MarkerCrossControl : Control
         set => SetValue(InksProperty, value);
     }
 
-    /// <summary>The wider stroke under the ink; <c>MarkerBleedBrush</c>, tinted toward the board on the dark theme.</summary>
-    public Brush? BleedBrush
-    {
-        get => (Brush?)GetValue(BleedBrushProperty);
-        set => SetValue(BleedBrushProperty, value);
-    }
-
-    /// <summary>The bleed's opacity; the style sets it from <c>MarkerBleedOpacity</c>.</summary>
-    public double BleedOpacity
-    {
-        get => (double)GetValue(BleedOpacityProperty);
-        set => SetValue(BleedOpacityProperty, value);
-    }
-
     public bool AnimateChanges
     {
         get => (bool)GetValue(AnimateChangesProperty);
@@ -163,16 +129,7 @@ public sealed partial class MarkerCrossControl : Control
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
-        _parts =
-        [
-            GetTemplateChild(FirstPartName) as Path,
-            GetTemplateChild(FirstUnderPartName) as Path,
-            GetTemplateChild(FirstTexturePartName) as Path,
-            GetTemplateChild(SecondPartName) as Path,
-            GetTemplateChild(SecondUnderPartName) as Path,
-            GetTemplateChild(SecondTexturePartName) as Path,
-        ];
-
+        _parts = [GetTemplateChild(FirstPartName) as Path, GetTemplateChild(SecondPartName) as Path];
         _ink = GetTemplateChild(InkPartName) as InkView;
         UpdateInk();
 
@@ -302,11 +259,11 @@ public sealed partial class MarkerCrossControl : Control
     private Storyboard AnimateStroke(int index, double length, TimeSpan delay)
     {
         Storyboard storyboard = new();
-        foreach (var path in StrokeParts(index))
+        if (_parts[index] is { } path)
         {
             // Dash lengths are in multiples of StrokeThickness. Hidden = the dash (and its round cap) sits
-            // just before the start; the gap is longer than the path so nothing else peeks through.
-            var unit = length / path.StrokeThickness;
+            // just before the start; the gap is longer than any bristle so nothing else peeks through.
+            var unit = length * BristleSlack / path.StrokeThickness;
             var hidden = unit + 1;
             path.StrokeDashArray = [unit, unit + 2];
             path.StrokeDashOffset = hidden;
@@ -398,56 +355,25 @@ public sealed partial class MarkerCrossControl : Control
         var (first, second) = MarkerGeometry.ForCell(Seed, width, height);
         strokes = [first, second];
         _drawnScale = PenThicknessScale.Current;
-        var thickness = BaseThickness * Math.Max(0.6, Math.Min(width, height) / ReferenceCellSize) * StrokeThicknessScale * _drawnScale;
-
-        for (var i = 0; i < 2; i++)
-        {
-            var strokeThickness = thickness * MarkerGeometry.WidthFactor(Seed, i);
-            SetThickness(Part(i, 0), strokeThickness);
-            SetThickness(Part(i, 1), strokeThickness * UnderStrokeWidthRatio);
-            SetThickness(Part(i, 2), strokeThickness * TextureWidthRatio);
-        }
-
         return true;
     }
 
-    private static void SetThickness(Path? path, double thickness)
-    {
-        if (path is not null)
-        {
-            path.StrokeThickness = thickness;
-        }
-    }
-
-    private Path? Part(int stroke, int kind) => _parts[stroke * PartsPerStroke + kind];
-
     private void SetStroke(int index, MarkerStroke stroke, bool visible)
     {
-        foreach (var path in StrokeParts(index))
+        if (_parts[index] is not { } path)
         {
-            var shape = path == Part(index, 2) ? stroke.Offset((Part(index, 0)?.StrokeThickness ?? 0) * TextureOffsetRatio) : stroke;
-            path.Data = ToGeometry(shape);
-            path.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+            return;
         }
-    }
 
-    private IEnumerable<Path> StrokeParts(int index)
-    {
-        for (var kind = 0; kind < PartsPerStroke; kind++)
+        path.Visibility = visible ? Visibility.Visible : Visibility.Collapsed;
+        if (!visible)
         {
-            if (Part(index, kind) is { } path)
-            {
-                yield return path;
-            }
+            path.Data = null;
+            return;
         }
-    }
 
-    private static PathGeometry ToGeometry(MarkerStroke stroke)
-    {
-        PathFigure figure = new() { StartPoint = stroke.Start, IsClosed = false, IsFilled = false };
-        figure.Segments.Add(new QuadraticBezierSegment { Point1 = stroke.Control, Point2 = stroke.End });
-        PathGeometry geometry = new();
-        geometry.Figures.Add(figure);
-        return geometry;
+        var thickness = BrushStroke.ThicknessFor(ActualWidth, ActualHeight, _drawnScale * StrokeThicknessScale);
+        var count = BrushStroke.CountFor(ActualWidth, ActualHeight);
+        BrushInk.Draw(path, BrushStroke.Bristles(stroke, thickness, count, Seed + index), thickness, count);
     }
 }

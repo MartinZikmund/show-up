@@ -1,3 +1,4 @@
+using System.Globalization;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Localization;
@@ -7,6 +8,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using ShowUp.Core.Catalog;
 using ShowUp.Core.Marking;
+using ShowUp.Core.Messages;
 using ShowUp.Core.Navigation;
 using ShowUp.Core.Services;
 using ShowUp.Core.Storage;
@@ -27,6 +29,8 @@ public sealed class ProgramCalendarViewModelTests
     private readonly FakeTrackingRepository _repository;
     private readonly FakeAppPreferences _preferences = new() { CrossOffStyle = CrossOffStyle.AutoMarker, CrossMomentMode = CrossMomentMode.Never };
     private readonly RecordingJournalDialogs _journalDialogs = new();
+    private readonly StubJournalService _journal = new();
+    private readonly WeakReferenceMessenger _messenger = new();
     private readonly RecordingNavigationService _navigation = new();
     private readonly FakeCrossMoment _crossMoment = new();
     private readonly FakeConfirmationDialogService _confirmation = new();
@@ -58,6 +62,46 @@ public sealed class ProgramCalendarViewModelTests
 
         _repository.Crosses.Should().BeEmpty();
         future.ShakeRequested.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task Day_WithAHeadlineResult_ShowsIt()
+    {
+        _journal.Headlines = [new(0, 0, "run", MetricUnit.Duration, new(640))];
+
+        var viewModel = await LoadAsync(_today, "run", "run");
+
+        Day(viewModel, 0).ResultText.Should().Be("10:40");
+        Day(viewModel, 0).AutomationName.Should().Contain("10:40");
+        Day(viewModel, 1).ResultText.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task Day_ResultLoggedLater_ShowsIt()
+    {
+        var viewModel = await LoadAsync(_today, "run");
+        _journal.Headlines = [new(0, 0, "run", MetricUnit.Duration, new(640))];
+
+        _messenger.Send(new JournalChangedMessage());
+
+        Day(viewModel, 0).ResultText.Should().Be("10:40");
+    }
+
+    [TestMethod]
+    public async Task Day_Any_HasTheProgramsColour()
+    {
+        var viewModel = await LoadAsync(_today, "run");
+
+        Day(viewModel, 0).AccentColor.Should().Be(TestCatalog.Program("p", 1, "run").AccentColor);
+    }
+
+    [TestMethod]
+    public async Task Caption_MissedDay_SaysMissedInsteadOfTheWorkout()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-3), "run", "run", "run", "run");
+
+        Day(viewModel, 0).Caption.Should().Be("CalendarMissed");
+        Day(viewModel, 3).Caption.Should().Be(Day(viewModel, 3).Title);
     }
 
     [TestMethod]
@@ -152,34 +196,152 @@ public sealed class ProgramCalendarViewModelTests
     }
 
     [TestMethod]
-    public async Task ShouldScrollToCurrentWeek_MidProgram_IsTrue()
+    public async Task Load_FirstTime_ShowsTheCurrentWeek()
     {
-        var viewModel = await LoadAsync(_today.AddDays(-9), [.. Enumerable.Repeat("run", 20)]);
+        var viewModel = await LoadAsync(_today.AddDays(-8), [.. Enumerable.Repeat("run", 21)]);
 
-        viewModel.ShouldScrollToCurrentWeek.Should().BeTrue();
+        viewModel.ViewMode.Should().Be(CalendarViewMode.Week);
+        viewModel.ShownWeekIndex.Should().Be(1);
+        viewModel.ShownWeek.Should().BeSameAs(viewModel.Weeks[1]);
+        viewModel.Weeks.Select(w => w.IsShown).Should().Equal(false, true, false);
     }
 
     [TestMethod]
-    public async Task ShouldScrollToCurrentWeek_FirstWeek_IsFalse()
+    public async Task ViewMode_Changed_IsRemembered()
     {
-        var viewModel = await LoadAsync(_today, [.. Enumerable.Repeat("run", 20)]);
+        var viewModel = await LoadAsync(_today, "run");
 
-        viewModel.ShouldScrollToCurrentWeek.Should().BeFalse();
+        viewModel.ViewMode = CalendarViewMode.Calendar;
+
+        _preferences.CalendarViewMode.Should().Be(CalendarViewMode.Calendar);
+        CreateViewModel(new FakeCatalogService()).ViewMode.Should().Be(CalendarViewMode.Calendar);
     }
 
     [TestMethod]
-    public async Task ShouldScrollToCurrentWeek_FinishBannerShowing_IsFalse()
+    public async Task OpenWeek_FromTheCalendar_SwitchesToThatWeek()
     {
-        var viewModel = await LoadAsync(_today.AddDays(-9), [.. Enumerable.Repeat("run", 10)]);
-        for (int i = 0; i < 10; i++)
-        {
-            await _service!.CrossAsync(_enrollmentId, i, 0, null);
-        }
+        _preferences.CalendarViewMode = CalendarViewMode.Calendar;
+        var viewModel = await LoadAsync(_today, [.. Enumerable.Repeat("run", 21)]);
+
+        viewModel.OpenWeekCommand.Execute(viewModel.Weeks[2]);
+
+        viewModel.ViewMode.Should().Be(CalendarViewMode.Week);
+        viewModel.ShownWeekIndex.Should().Be(2);
+        _preferences.CalendarViewMode.Should().Be(CalendarViewMode.Week);
+    }
+
+    [TestMethod]
+    public async Task PreviousWeek_OnTheFirstWeek_IsDisabled()
+    {
+        var viewModel = await LoadAsync(_today, [.. Enumerable.Repeat("run", 14)]);
+        viewModel.PreviousWeekCommand.CanExecute(null).Should().BeFalse();
+
+        viewModel.NextWeekCommand.Execute(null);
+
+        viewModel.ShownWeekIndex.Should().Be(1);
+        viewModel.PreviousWeekCommand.CanExecute(null).Should().BeTrue();
+        viewModel.NextWeekCommand.CanExecute(null).Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task Refresh_WhileLookingAtAnotherWeek_StaysThere()
+    {
+        var viewModel = await LoadAsync(_today, [.. Enumerable.Repeat("run", 21)]);
+        viewModel.OpenWeekCommand.Execute(viewModel.Weeks[2]);
 
         await viewModel.RefreshAsync();
 
-        viewModel.CanFinish.Should().BeTrue();
-        viewModel.ShouldScrollToCurrentWeek.Should().BeFalse();
+        viewModel.ShownWeekIndex.Should().Be(2);
+    }
+
+    [TestMethod]
+    public async Task Refresh_ANewWeekStarted_MovesAlongWithIt()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-6), [.. Enumerable.Repeat("run", 21)]);
+        viewModel.ShownWeekIndex.Should().Be(0);
+
+        _time.Advance(TimeSpan.FromDays(1));
+        await viewModel.RefreshAsync();
+
+        viewModel.ShownWeekIndex.Should().Be(1);
+    }
+
+    [TestMethod]
+    public async Task SwitchProgram_ShowsThatProgramsCurrentWeek()
+    {
+        var (viewModel, p, _) = await LoadTwoAsync(pDays: 21, pStartedDaysAgo: 8);
+        viewModel.ShownWeekIndex.Should().Be(0);
+
+        await viewModel.SelectProgramAsync(viewModel.Programs.Single(o => o.Id == p));
+
+        viewModel.ShownWeekIndex.Should().Be(1);
+        viewModel.ShownWeek.Should().BeSameAs(viewModel.Weeks[1]);
+    }
+
+    [TestMethod]
+    public async Task WeekdayHeaders_NoShift_StartOnTheProgramsFirstWeekday()
+    {
+        var viewModel = await LoadAsync(_today, [.. Enumerable.Repeat("run", 9)]);
+
+        viewModel.WeekdayHeaders.Should().HaveCount(7);
+        viewModel.WeekdayHeaders[0].Should().Be(CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames[(int)_today.DayOfWeek]);
+    }
+
+    [TestMethod]
+    public async Task WeekdayHeaders_ShiftedProgram_AreEmpty()
+    {
+        _prompts.ShiftDays = 3;
+        var viewModel = await LoadAsync(_today.AddDays(-1), [.. Enumerable.Repeat("run", 9)]);
+
+        await viewModel.ShiftScheduleCommand.ExecuteAsync(null);
+
+        viewModel.WeekdayHeaders.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task DoneText_IgnoresRestAndOptional()
+    {
+        var viewModel = await LoadAsync(_today, "run", "rest", "abs?", "run");
+
+        await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 0));
+
+        viewModel.Weeks[0].DoneText.Should().Be("CalendarDoneFormat(1,2)");
+        viewModel.Weeks[0].PhaseDoneText.Should().Be("CalendarDoneFormat(1,2)");
+        viewModel.DoneText.Should().Be("CalendarDoneFormat(1,2)");
+        viewModel.Weeks[0].TrainingDays.Select(d => d.DayIndex).Should().Equal(0, 3);
+    }
+
+    [TestMethod]
+    public async Task PhaseDoneText_NextPhaseHasNoHeader_CountsOnlyItsOwnDays()
+    {
+        static ProgramPhase Phase(string name) => new(name, [new ScheduleWeek([new ScheduleDay([new ScheduledSession("run")])])]);
+        var program = TestCatalog.Program("p", 1, "run") with
+        {
+            Tracks = [new ProgramTrack("t", "Track", [Phase("Base"), Phase("CalendarWeekFormat(2)")])],
+        };
+        var viewModel = CreateViewModel(new FakeCatalogService(program));
+        await _repository.EnrollAsync("p", 1, "t", _today);
+
+        await viewModel.LoadAsync();
+
+        viewModel.Weeks.Select(w => w.PhaseDoneText).Should().Equal("CalendarDoneFormat(0,1)", "");
+    }
+
+    [TestMethod]
+    public async Task DoneText_WeekOfRest_IsEmpty()
+    {
+        var viewModel = await LoadAsync(_today, "rest", "rest");
+
+        viewModel.Weeks[0].DoneText.Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task WeekdayLabel_Today_SaysToday()
+    {
+        var viewModel = await LoadAsync(_today, "run", "run");
+
+        Day(viewModel, 0).WeekdayLabel.Should().Be("CalendarTodayLabel");
+        Day(viewModel, 1).WeekdayLabel.Should().Be(CultureInfo.CurrentCulture.DateTimeFormat.AbbreviatedDayNames[(int)_today.AddDays(1).DayOfWeek]);
     }
 
     [TestMethod]
@@ -544,10 +706,10 @@ public sealed class ProgramCalendarViewModelTests
         _repository.Crosses.Should().BeEmpty();
     }
 
-    private async Task<(ProgramCalendarViewModel ViewModel, Guid P, Guid Q)> LoadTwoAsync()
+    private async Task<(ProgramCalendarViewModel ViewModel, Guid P, Guid Q)> LoadTwoAsync(int pDays = 3, int pStartedDaysAgo = 0)
     {
-        var viewModel = CreateViewModel(new FakeCatalogService(TestCatalog.Program("p", 1, "run", "run", "run"), TestCatalog.Program("q", 1, "abs")));
-        var p = (await _repository.EnrollAsync("p", 1, "t", _today)).Id;
+        var viewModel = CreateViewModel(new FakeCatalogService(TestCatalog.Program("p", 1, [.. Enumerable.Repeat("run", pDays)]), TestCatalog.Program("q", 1, "abs")));
+        var p = (await _repository.EnrollAsync("p", 1, "t", _today.AddDays(-pStartedDaysAgo))).Id;
         _time.Advance(TimeSpan.FromSeconds(1));
         var q = (await _repository.EnrollAsync("q", 1, "t", _today)).Id;
         await viewModel.LoadAsync();
@@ -727,7 +889,6 @@ public sealed class ProgramCalendarViewModelTests
         await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 2));
 
         viewModel.CurrentStreak.Should().Be(2);
-        viewModel.LongestStreak.Should().Be(2);
     }
 
     [TestMethod]
@@ -1034,16 +1195,15 @@ public sealed class ProgramCalendarViewModelTests
 
     private ProgramCalendarViewModel CreateViewModel(FakeCatalogService catalog)
     {
-        WeakReferenceMessenger messenger = new();
-        _service = TestEnrollments.Create(_repository, catalog, messenger, _settings, _entitlements, _selection, freshness: _freshness);
+        _service = TestEnrollments.Create(_repository, catalog, _messenger, _settings, _entitlements, _selection, freshness: _freshness);
         _counting = new(_service);
         return new(
             new FakeStringLocalizer(),
             _counting,
             catalog,
             _time,
-            messenger,
-            new CrossingCoordinator(_preferences, _crossMoment, new FakeMarkingFeedback(), _counting, new StubJournalService(), _journalDialogs, new ShowUp.Core.Tests.Achievements.FakeAchievementService(), Microsoft.Extensions.Logging.Abstractions.NullLogger<CrossingCoordinator>.Instance),
+            _messenger,
+            new CrossingCoordinator(_preferences, _crossMoment, new FakeMarkingFeedback(), _counting, _journal, _journalDialogs, new ShowUp.Core.Tests.Achievements.FakeAchievementService(), Microsoft.Extensions.Logging.Abstractions.NullLogger<CrossingCoordinator>.Instance),
             _crossMoment,
             _confirmation,
             _dialogs,
@@ -1051,6 +1211,8 @@ public sealed class ProgramCalendarViewModelTests
             _bonusDialog,
             _navigator,
             _journalDialogs,
+            _journal,
+            _preferences,
             _navigation,
             NullLogger<ProgramCalendarViewModel>.Instance);
     }

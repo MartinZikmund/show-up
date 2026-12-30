@@ -48,25 +48,6 @@ public sealed class MarkerPaletteTests
     }
 
     [TestMethod]
-    public void ResolveBleed_Auto_KeepsTheChalkDust()
-    {
-        var (light, dark) = MarkerPalette.ResolveBleed(MarkerColor.Auto);
-
-        light.Should().Be(Color.FromArgb(255, 0xD9, 0x37, 0x2B));
-        dark.Should().Be(Color.FromArgb(255, 0x6B, 0x6F, 0x72));
-    }
-
-    [TestMethod]
-    [DynamicData(nameof(AllColors))]
-    public void ResolveBleed_OnTheBoard_IsDarkerThanTheInk(MarkerColor color)
-    {
-        var (_, ink) = MarkerPalette.Resolve(color);
-        var (_, bleed) = MarkerPalette.ResolveBleed(color);
-
-        ColorContrast.Ratio(bleed, MarkerPalette.DarkCell).Should().BeLessThan(ColorContrast.Ratio(ink, MarkerPalette.DarkCell));
-    }
-
-    [TestMethod]
     public void Ratio_BlackOnWhite_Is21()
     {
         ColorContrast.Ratio(Color.FromArgb(255, 0, 0, 0), Color.FromArgb(255, 255, 255, 255)).Should().BeApproximately(21, 0.01);

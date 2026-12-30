@@ -80,6 +80,15 @@ public sealed class AppPreferences : IAppPreferences
         set => _preferences.Set(CrossMomentModeKey, (int)value);
     }
 
+    private const string CalendarViewModeKey = "CalendarViewMode";
+    public CalendarViewMode CalendarViewMode
+    {
+        get => _preferences.Get(CalendarViewModeKey, (int)CalendarViewMode.Week) is var raw && Enum.IsDefined((CalendarViewMode)raw)
+            ? (CalendarViewMode)raw
+            : CalendarViewMode.Week;
+        set => _preferences.Set(CalendarViewModeKey, (int)value);
+    }
+
     // Synced settings: stored through SyncedPersonalization, not in these per-device preferences.
     public CrossOffStyle CrossOffStyle
     {

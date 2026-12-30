@@ -1,11 +1,15 @@
 using System.ComponentModel;
 using System.Globalization;
+using Microsoft.UI.Xaml.Documents;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
+using Windows.UI;
 using Windows.UI.ViewManagement;
-using Path = Microsoft.UI.Xaml.Shapes.Path;
+using ShowUp.Core.Catalog;
+using ShowUp.Core.Marking;
 using ShowUp.Core.ViewModels;
 using ShowUp.Services.Localization;
+using ShowUp.Services.Marking;
 
 namespace ShowUp.Controls;
 
@@ -18,26 +22,34 @@ public enum CalendarCellAction
 }
 
 /// <summary>
-/// One day of the paper calendar. Code-driven rather than x:Bind so a recycled cell lands its marks instantly,
+/// One day of the calendar: a card until it is crossed, then painted in the program's colour. Code-driven rather than x:Bind so a recycled cell lands its marks instantly,
 /// and only a change to the same day animates.
 /// </summary>
 [TemplatePart(Name = "PART_Content", Type = typeof(Grid))]
 [TemplatePart(Name = "PART_Shake", Type = typeof(TranslateTransform))]
 [TemplatePart(Name = "PART_DayNumber", Type = typeof(TextBlock))]
-[TemplatePart(Name = "PART_DayNumberPlate", Type = typeof(Border))]
+[TemplatePart(Name = "PART_StrikeRing", Type = typeof(Border))]
 [TemplatePart(Name = "PART_Date", Type = typeof(TextBlock))]
-[TemplatePart(Name = "PART_DatePlate", Type = typeof(Border))]
 [TemplatePart(Name = "PART_Title", Type = typeof(TextBlock))]
 [TemplatePart(Name = "PART_Ticks", Type = typeof(StackPanel))]
 [TemplatePart(Name = "PART_Bonus", Type = typeof(Border))]
 [TemplatePart(Name = "PART_BonusText", Type = typeof(TextBlock))]
 [TemplatePart(Name = "PART_Cross", Type = typeof(MarkerCrossControl))]
 [TemplatePart(Name = "PART_Today", Type = typeof(Border))]
-[TemplatePart(Name = "PART_Missed", Type = typeof(Path))]
+[TemplatePart(Name = "PART_Missed", Type = typeof(Rectangle))]
+[TemplatePart(Name = "PART_FillHover", Type = typeof(Rectangle))]
+[TemplatePart(Name = "PART_Result", Type = typeof(Border))]
+[TemplatePart(Name = "PART_ResultText", Type = typeof(TextBlock))]
 public sealed partial class CalendarDayCell : Button
 {
     /// <summary>Below this width a cell shows only the day number, session ticks and the rest label.</summary>
     private const double CompactWidth = 64;
+
+    /// <summary>From this height a compact cell shows its number and the X.</summary>
+    private const double TallHeight = 80;
+
+    /// <summary>What the date label takes at the right edge, padding included.</summary>
+    private const double DateWidth = 56;
 
     /// <summary>Below this width the date label goes (it stays in the accessible name and tooltip), and titles take one line.</summary>
     private const double DateMinWidth = 84;
@@ -55,18 +67,21 @@ public sealed partial class CalendarDayCell : Button
     private Grid? _content;
     private TranslateTransform? _shake;
     private TextBlock? _dayNumber;
-    private Border? _dayNumberPlate;
+    private Border? _strikeRing;
     private TextBlock? _date;
-    private Border? _datePlate;
     private TextBlock? _title;
     private StackPanel? _ticks;
     private Border? _bonus;
     private TextBlock? _bonusText;
     private MarkerCrossControl? _cross;
     private Border? _today;
-    private Path? _missed;
+    private Rectangle? _missed;
+    private Rectangle? _fillHover;
+    private Border? _result;
+    private TextBlock? _resultText;
     private Storyboard? _shakeStoryboard;
     private bool _isCompact;
+    private bool _isLarge;
 
     public CalendarDayCell()
     {
@@ -86,8 +101,14 @@ public sealed partial class CalendarDayCell : Button
         {
             ActionRequested?.Invoke(this, Day is { CanCross: false } ? CalendarCellAction.Details : CalendarCellAction.Cross);
         };
-        SizeChanged += (_, e) => UpdateCompact(e.NewSize.Width);
+        SizeChanged += (_, e) => UpdateSize(e.NewSize.Width, e.NewSize.Height);
         ActualThemeChanged += (_, _) => ApplyText();
+        Loaded += (_, _) =>
+        {
+            MarkerInk.Changed += OnMarkerInkChanged;
+            ApplyText();
+        };
+        Unloaded += (_, _) => MarkerInk.Changed -= OnMarkerInkChanged;
     }
 
     public event TypedEventHandler<CalendarDayCell, CalendarCellAction>? ActionRequested;
@@ -98,24 +119,66 @@ public sealed partial class CalendarDayCell : Button
         set => SetValue(DayProperty, value);
     }
 
+    /// <summary>Keeps the marks the day had, until its new cross has flown in from the photo.</summary>
+    internal bool HoldsMarks
+    {
+        get;
+        set
+        {
+            field = value;
+            if (!value)
+            {
+                ApplyAll();
+            }
+        }
+    }
+
+    /// <summary>The day has marks this cell doesn't show yet.</summary>
+    internal bool HasNewMarks => HoldsMarks && Day is { } day && _cross is not null
+        && (day.MarkStrokes != _cross.Strokes || day.Inks.Count != (_cross.Inks?.Count ?? 0));
+
+    /// <summary>What the day will be painted with: the program's colour, or the marker the user picked.</summary>
+    internal Color InkColor => IsHighContrast || Day is not { } day ? Microsoft.UI.Colors.White
+        : DayInk.For(MarkerInk.Current, day.AccentColor, ActualTheme == ElementTheme.Dark) is var ink && ink.Fill is { } fill ? fill : ink.Ink;
+
+    /// <summary>A tall day, for the Week view.</summary>
+    public bool IsLarge
+    {
+        get => _isLarge;
+        set
+        {
+            _isLarge = value;
+            ApplyText();
+        }
+    }
+
+    /// <summary>A small mark for a crossed day: the program's colour, deep enough to see on a light page; the system highlight in high contrast.</summary>
+    public static Brush FillBrush(string accentColor) => IsHighContrast
+        ? (Brush)Application.Current.Resources["SystemColorHighlightColorBrush"]
+        : new SolidColorBrush(ProgramPalette.For(accentColor).Deep);
+
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
         _content = GetTemplateChild("PART_Content") as Grid;
         _shake = GetTemplateChild("PART_Shake") as TranslateTransform;
         _dayNumber = GetTemplateChild("PART_DayNumber") as TextBlock;
-        _dayNumberPlate = GetTemplateChild("PART_DayNumberPlate") as Border;
+        _strikeRing = GetTemplateChild("PART_StrikeRing") as Border;
         _date = GetTemplateChild("PART_Date") as TextBlock;
-        _datePlate = GetTemplateChild("PART_DatePlate") as Border;
         _title = GetTemplateChild("PART_Title") as TextBlock;
         _ticks = GetTemplateChild("PART_Ticks") as StackPanel;
         _bonus = GetTemplateChild("PART_Bonus") as Border;
         _bonusText = GetTemplateChild("PART_BonusText") as TextBlock;
         _cross = GetTemplateChild("PART_Cross") as MarkerCrossControl;
         _today = GetTemplateChild("PART_Today") as Border;
-        _missed = GetTemplateChild("PART_Missed") as Path;
+        _missed = GetTemplateChild("PART_Missed") as Rectangle;
+        _fillHover = GetTemplateChild("PART_FillHover") as Rectangle;
+        _result = GetTemplateChild("PART_Result") as Border;
+        _resultText = GetTemplateChild("PART_ResultText") as TextBlock;
         ApplyAll();
     }
+
+    private void OnMarkerInkChanged(object? sender, EventArgs e) => ApplyText();
 
     private MenuFlyoutItem MenuItem(string textKey, string automationId, string glyph, CalendarCellAction action)
     {
@@ -166,7 +229,7 @@ public sealed partial class CalendarDayCell : Button
 
     private void ApplyAll()
     {
-        if (_cross is not null && Day is { } day)
+        if (_cross is not null && !HoldsMarks && Day is { } day)
         {
             _cross.Seed = day.Seed;
             _cross.Inks = day.Inks;
@@ -178,7 +241,7 @@ public sealed partial class CalendarDayCell : Button
 
     private void ApplyStrokes(bool animate)
     {
-        if (_cross is null)
+        if (_cross is null || HoldsMarks)
         {
             return;
         }
@@ -198,7 +261,7 @@ public sealed partial class CalendarDayCell : Button
             return;
         }
 
-        if (_cross is not null)
+        if (_cross is not null && !HoldsMarks)
         {
             _cross.Seed = day.Seed;
             _cross.Inks = day.Inks;
@@ -208,50 +271,134 @@ public sealed partial class CalendarDayCell : Button
         AutomationProperties.SetAutomationId(this, $"CalendarDay{day.DayNumber}");
         _dayNumber.Text = day.DayNumber.ToString(CultureInfo.CurrentCulture);
         _date!.Text = day.DateLabel;
-        _title!.Text = day.Title;
-        _today!.Visibility = day.IsToday ? Visibility.Visible : Visibility.Collapsed;
-        _bonus!.Visibility = day.BonusCount > 0 ? Visibility.Visible : Visibility.Collapsed;
-        _datePlate!.Margin = new Thickness(0, 4, day.BonusCount > 0 ? 24 : -2, 0);
-        _missed!.Visibility = day.IsMissed ? Visibility.Visible : Visibility.Collapsed;
-        if (_dayNumberPlate is not null)
-        {
-            // A strike is more than missed: the day number gets a ring, never just the empty hatch.
-            _dayNumberPlate.BorderThickness = new Thickness(day.IsStruck ? 2 : 0);
-            _dayNumberPlate.CornerRadius = new CornerRadius(day.IsStruck ? 12 : 4);
-            _dayNumberPlate.Padding = new Thickness(day.IsStruck ? 6 : 2, 0, day.IsStruck ? 6 : 2, 0);
-        }
+        _today!.Visibility = Visible(day.IsToday);
+        _bonus!.Visibility = Visible(day.BonusCount > 0);
+        _date.Margin = new Thickness(0, 4, day.BonusCount > 0 ? 24 : 0, 0);
+        _missed!.Visibility = Visible(day.IsMissed);
+        _resultText!.Text = day.ResultText;
+
+        // A strike is more than missed: the day number gets a ring, never just the empty outline.
+        _strikeRing!.BorderThickness = new Thickness(day.IsStruck ? 2 : 0);
+        _strikeRing.CornerRadius = new CornerRadius(day.IsStruck ? 12 : 0);
+        _strikeRing.Padding = new Thickness(day.IsStruck ? 6 : 0, 0, day.IsStruck ? 6 : 0, 0);
 
         _bonusText!.Text = day.BonusCount > 1 ? $"+{day.BonusCount}" : "+";
 
         // Locked and rest days read quieter; the X stays at full strength. High contrast keeps full-strength text.
         _content!.Opacity = day.IsFuture && !IsHighContrast ? 0.6 : 1;
-        _title.Opacity = day.IsRestDay ? 0.7 : 1;
+        _title!.Opacity = day.IsRestDay && !IsHighContrast ? 0.7 : 1;
+        ApplyColors(day);
         UpdateTicks();
-        UpdateCompact(ActualWidth);
+        UpdateSize(ActualWidth, ActualHeight);
     }
 
-    private void UpdateCompact(double width)
+    private static Visibility Visible(bool value) => value ? Visibility.Visible : Visibility.Collapsed;
+
+    // High contrast never fills: the card, the system colours and the X say it.
+    private void ApplyColors(CalendarDayViewModel day)
     {
-        if (_dayNumber is null || width <= 0)
+        var ink = DayInk.For(MarkerInk.Current, day.AccentColor, ActualTheme == ElementTheme.Dark);
+        if (day.IsComplete && !HoldsMarks && !IsHighContrast && HasMarks(day) && ink is { Fill: { } fill, Text: { } text })
+        {
+            SolidColorBrush textBrush = new(text), fillBrush = new(fill);
+            _fillHover!.Fill = textBrush;
+            _fillHover.Visibility = Visibility.Visible;
+            _result!.Background = fillBrush;
+            Background = fillBrush;
+            BorderBrush = fillBrush;
+            _cross!.MarkerBrush = new SolidColorBrush(ink.Ink);
+            _today!.BorderBrush = textBrush;
+            _strikeRing!.BorderBrush = textBrush;
+            foreach (var block in TextBlocks)
+            {
+                block.Foreground = textBrush;
+            }
+
+            return;
+        }
+
+        // Their styles hold the normal colours, so clearing brings those back and keeps them following the theme
+        _fillHover!.Visibility = Visibility.Collapsed;
+        ClearValue(BackgroundProperty);
+        _result!.ClearValue(Border.BackgroundProperty);
+        if (day.IsMissed)
+        {
+            // Its own dashed outline replaces the card's
+            BorderBrush = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+        }
+        else
+        {
+            ClearValue(BorderBrushProperty);
+        }
+
+        _cross!.ClearValue(MarkerCrossControl.MarkerBrushProperty);
+        _today!.ClearValue(Border.BorderBrushProperty);
+        _strikeRing!.ClearValue(Border.BorderBrushProperty);
+        foreach (var block in TextBlocks)
+        {
+            block.ClearValue(TextBlock.ForegroundProperty);
+        }
+    }
+
+    private IEnumerable<TextBlock> TextBlocks => [_dayNumber!, _date!, _title!, _resultText!];
+
+    private static bool HasMarks(CalendarDayViewModel day) => day.MarkStrokes > 0 || day.Inks.Count > 0;
+
+    private void UpdateSize(double width, double height)
+    {
+        if (_dayNumber is null || Day is not { } day || width <= 0)
         {
             return;
         }
 
         _isCompact = width < CompactWidth;
-        _dayNumber.FontSize = Math.Clamp(width * 0.26, 14, 26);
-        var hasSticker = Day is { BonusCount: > 0 };
-        var showDate = width >= (hasSticker ? DateWithStickerMinWidth : DateMinWidth);
+        var hasMarks = HasMarks(day) && !HoldsMarks;
         var narrow = width < DateMinWidth;
-        _datePlate!.Visibility = showDate ? Visibility.Visible : Visibility.Collapsed;
-        ToolTipService.SetToolTip(this, showDate || Day is null ? null : Day.DateLabel);
+        var isTall = height >= TallHeight;
 
-        // Compact cells have no room for workout names, but a rest day still says so.
-        var showTitle = !_isCompact || Day is { IsRestDay: true };
-        _title!.Visibility = showTitle ? Visibility.Visible : Visibility.Collapsed;
+        // Tall days leave room for the number above the X and, when wide too, for the workout below it
+        var side = _isCompact ? Math.Min(width * 0.86, height * 0.86) : Math.Min(width * 0.74, height * (_isLarge ? 0.54 : 0.74));
+        _cross!.Width = _cross.Height = side;
+        _cross.Margin = new Thickness(0, _isCompact && isTall ? 24 : 0, 0, 0);
+
+        // Low compact cells have room for the number or the X, not both
+        _dayNumber.Visibility = Visible(!_isCompact || isTall || !hasMarks);
+        _dayNumber.FontSize = _isLarge && !_isCompact && !hasMarks ? 48 : Math.Clamp(width * 0.26, 16, hasMarks ? 20 : 26);
+
+        // In a low cell the X is level with the date and would run through it
+        var isDateFree = !hasMarks || _isLarge || (width - side) / 2 >= DateWidth;
+        var showDate = isDateFree && width >= (day.BonusCount > 0 ? DateWithStickerMinWidth : DateMinWidth);
+        _date!.Visibility = Visible(showDate);
+
+        // A done day is its X; only a large one has room to name the workout too. Compact cells just say "Rest", low ones nothing.
+        var isDone = day.IsComplete && hasMarks;
+        var showTitle = _isCompact ? isTall && day.IsRestDay && !isDone : _isLarge || !isDone;
+        SetTitle(day, withResult: _isLarge && !_isCompact);
+        _title!.Visibility = Visible(showTitle);
         _title.MaxLines = narrow ? 1 : 2;
         _title.TextWrapping = narrow ? TextWrapping.NoWrap : TextWrapping.Wrap;
+        _result!.Visibility = Visible(day.ResultText.Length > 0 && !_isCompact && !_isLarge);
+
+        string[] hidden = [.. showTitle && !day.IsMissed ? (string[])[] : [day.Title], .. showDate ? (string[])[] : [day.DateLabel]];
+        ToolTipService.SetToolTip(this, hidden.Length > 0 ? string.Join(", ", hidden) : null);
+
+        // A phone has room for a dot, not for the sticker
+        _bonus!.Height = _bonus.MinWidth = _isCompact ? 12 : 20;
+        _bonus.CornerRadius = new CornerRadius(_isCompact ? 6 : 10);
+        _bonus.Padding = new Thickness(_isCompact ? 0 : 4, 0, _isCompact ? 0 : 4, 0);
+        _bonusText!.Visibility = Visible(!_isCompact);
 
         UpdateTicks();
+    }
+
+    private void SetTitle(CalendarDayViewModel day, bool withResult)
+    {
+        _title!.Inlines.Clear();
+        _title.Inlines.Add(new Run { Text = day.Caption });
+        if (withResult && day.ResultText.Length > 0)
+        {
+            _title.Inlines.Add(new Run { Text = $" {day.ResultText}", FontWeight = Microsoft.UI.Text.FontWeights.SemiBold });
+        }
     }
 
     private void UpdateTicks()
@@ -262,7 +409,8 @@ public sealed partial class CalendarDayCell : Button
         }
 
         // Full cells show ticks only for 3+ session days; compact cells have no title, so any multi-session day gets them.
-        var show = day.ShowsTicks || (_isCompact && day.Sessions.Count > 1);
+        // A finished day is its X alone there.
+        var show = _isCompact ? day.Sessions.Count > 1 && !day.IsComplete : day.ShowsTicks;
         _ticks.Children.Clear();
         _ticks.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
         if (!show)
@@ -326,6 +474,12 @@ public sealed partial class CalendarDayCell : Button
         };
         _shakeStoryboard.Begin();
     }
+
+    /// <summary>Where the cross goes, seen from another element.</summary>
+    internal Rect? MarkBounds(UIElement relativeTo) =>
+        _cross is { ActualWidth: > 0 } cross
+            ? cross.TransformToVisual(relativeTo).TransformBounds(new Rect(0, 0, cross.ActualWidth, cross.ActualHeight))
+            : default(Rect?);
 
     private void StopShake()
     {

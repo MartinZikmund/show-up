@@ -220,7 +220,10 @@ public partial class App : Application, IApplication
         services.AddScoped<IConfirmationDialogService, ConfirmationDialogService>();
         services.AddScoped<ILauncherService, LauncherService>();
         services.AddScoped<IShareService, ShareService>();
-        services.AddScoped<ICrossMoment, CrossMomentService>();
+        services.AddScoped<CrossMomentService>();
+        services.AddScoped(sp => new CrossMomentRouter(sp.GetRequiredService<CrossMomentService>()));
+        services.AddScoped<ICrossMoment>(sp => sp.GetRequiredService<CrossMomentRouter>());
+        services.AddScoped<ICrossSurfaceHost>(sp => sp.GetRequiredService<CrossMomentRouter>());
         services.AddScoped<ICalendarPrompts, CalendarPrompts>();
         services.AddScoped<IBonusWorkoutDialog, BonusWorkoutDialogService>();
         services.AddScoped<ICatchUpPrompt, CatchUpPrompt>();

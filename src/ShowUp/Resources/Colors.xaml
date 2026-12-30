@@ -17,7 +17,7 @@
             <Color x:Key="SystemAccentColorDark3">#741913</Color>
 
             <StaticResource x:Key="CalendarCellBackgroundBrush" ResourceKey="CardBackgroundFillColorDefaultBrush" />
-            <!--  Backplate keeping the day number and date readable over the X  -->
+            <!--  Backplate keeping a logged result readable over the X  -->
             <SolidColorBrush
                 x:Key="CalendarCellPlateBrush"
                 Opacity="0.8"
@@ -25,10 +25,10 @@
             <StaticResource x:Key="CalendarCellBorderBrush" ResourceKey="CardStrokeColorDefaultBrush" />
             <StaticResource x:Key="CalendarCellTodayBorderBrush" ResourceKey="AccentFillColorDefaultBrush" />
             <SolidColorBrush x:Key="MarkerBrush" Color="#D9372B" />
+            <!--  The cross on today's photo, which is dark in both themes  -->
+            <SolidColorBrush x:Key="HeroInkBrush" Color="White" />
             <!--  Fixed accent: the marker color setting does not recolor the tab underline  -->
             <SolidColorBrush x:Key="TabIndicatorBrush" Color="#D9372B" />
-            <SolidColorBrush x:Key="MarkerBleedBrush" Color="#D9372B" />
-            <x:Double x:Key="MarkerBleedOpacity">0.35</x:Double>
             <SolidColorBrush x:Key="BonusStickerBackgroundBrush" Color="#F2C14E" />
             <SolidColorBrush x:Key="BonusStickerForegroundBrush" Color="#2B2A27" />
             <StaticResource x:Key="MutedTextBrush" ResourceKey="TextFillColorSecondaryBrush" />
@@ -60,10 +60,8 @@
             <StaticResource x:Key="CalendarCellBorderBrush" ResourceKey="CardStrokeColorDefaultBrush" />
             <StaticResource x:Key="CalendarCellTodayBorderBrush" ResourceKey="AccentFillColorDefaultBrush" />
             <SolidColorBrush x:Key="MarkerBrush" Color="#F3EFE4" />
+            <SolidColorBrush x:Key="HeroInkBrush" Color="White" />
             <SolidColorBrush x:Key="TabIndicatorBrush" Color="#F3EFE4" />
-            <!--  Chalk dust tinted toward the board: a soft halo, not a grey rim; translucent so it never cuts other strokes  -->
-            <SolidColorBrush x:Key="MarkerBleedBrush" Color="#6B6F72" />
-            <x:Double x:Key="MarkerBleedOpacity">0.35</x:Double>
             <SolidColorBrush x:Key="BonusStickerBackgroundBrush" Color="#F2C14E" />
             <SolidColorBrush x:Key="BonusStickerForegroundBrush" Color="#2B2A27" />
             <StaticResource x:Key="MutedTextBrush" ResourceKey="TextFillColorSecondaryBrush" />
@@ -84,9 +82,8 @@
             <StaticResource x:Key="CalendarCellBorderBrush" ResourceKey="SystemColorWindowTextColorBrush" />
             <StaticResource x:Key="CalendarCellTodayBorderBrush" ResourceKey="SystemColorHighlightColorBrush" />
             <StaticResource x:Key="MarkerBrush" ResourceKey="SystemColorHighlightColorBrush" />
+            <StaticResource x:Key="HeroInkBrush" ResourceKey="SystemColorHighlightColorBrush" />
             <StaticResource x:Key="TabIndicatorBrush" ResourceKey="SystemColorHighlightColorBrush" />
-            <StaticResource x:Key="MarkerBleedBrush" ResourceKey="SystemColorHighlightColorBrush" />
-            <x:Double x:Key="MarkerBleedOpacity">0.35</x:Double>
             <StaticResource x:Key="BonusStickerBackgroundBrush" ResourceKey="SystemColorHighlightColorBrush" />
             <StaticResource x:Key="BonusStickerForegroundBrush" ResourceKey="SystemColorHighlightTextColorBrush" />
             <StaticResource x:Key="MutedTextBrush" ResourceKey="SystemColorWindowTextColorBrush" />

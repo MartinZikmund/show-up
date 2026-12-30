@@ -29,6 +29,7 @@ Everything is saved only on an explicit Save; Cancel discards the edits.
 - **Sync: no plain unique constraint** (same rule for every keyed table, see [storage.md](./storage.md#server-merge-for-keyed-rows)). Two devices can create a row for the same key while offline, so the server must not reject the second one. It either merges on the key, last writer wins (`UpdatedAt`, then `Id`), or keeps a non-unique index on it. The local reads already do this: when two live rows share a key, only the newest is read, and the next save tombstones the rest.
 - `MetricUnits`: kg/km to lb/mi and back; `MetricFormat` shows values and changes in the user's units.
 - `ResultsTable.Build`: the pure table builder.
+- `IJournalService.GetHeadlineResultsAsync` (`HeadlineResults`): one number per session, for the calendar and "last time". Only workouts that log exactly one number have it; a Fit Test with eight moves doesn't.
 - `DayDetailViewModel`, `LogResultsViewModel`, `ProgramResultsViewModel`: the view models; `IJournalDialogs` opens the dialogs.
 
 Free: notes, logging results, the table. Workout counts and the heatmap are on the [Statistics](./statistics.md) page; charts of the logged results themselves are not built.

@@ -33,6 +33,8 @@ public sealed partial class TodaySessionViewModel : ObservableObject
 
     public string Name { get; }
 
+    public string WorkoutId { get; init; } = "";
+
     public int? DurationMinutes { get; }
 
     public WorkoutKind Kind { get; }
