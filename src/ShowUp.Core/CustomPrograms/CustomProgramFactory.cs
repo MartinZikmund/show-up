@@ -160,7 +160,7 @@ public static class CustomProgramFactory
     public static WorkoutProgram? Parse(CustomProgramEntity entity)
     {
         ArgumentNullException.ThrowIfNull(entity);
-        return entity.ProgramId is { } id && CatalogParser.TryParseProgram(entity.ProgramJson, out var program, out _)
+        return entity.ProgramId is { } id && CatalogParser.TryParseProgram(entity.ProgramJson, out var program, out _, mayBeNewer: true)
             ? program with { Id = id, Revision = entity.Revision, Verification = VerificationLevel.Custom }
             : null;
     }

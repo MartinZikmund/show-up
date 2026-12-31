@@ -112,6 +112,17 @@ public class CatalogParserTests
     }
 
     [TestMethod]
+    [DataRow("""[{ "id": "a", "name": "A", "durationMinutes": 1, "kind": "cardio", "family": null, "surprise": 1 }]""")]
+    [DataRow("""[{ "id": "a", "name": "A", "durationMinutes": 1, "kind": "pilates", "family": null }]""")]
+    public void ParseWorkouts_UnknownFieldOrKind_Throws(string json)
+    {
+        // Our own files: here it's a typo, and the publisher must stop.
+        Action act = () => CatalogParser.ParseWorkouts(json);
+
+        act.Should().Throw<JsonException>();
+    }
+
+    [TestMethod]
     public void TryParseProgram_NullTracks_ReturnsError()
     {
         string json = """{"id":"p","revision":1,"name":"n","family":"f","description":"d","heroImage":null,"accentColor":"#FFFFFF","verification":"official","sources":[],"verifiedOn":"2026-01-01","tracks":null}""";
