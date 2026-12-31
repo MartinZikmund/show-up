@@ -1451,7 +1451,7 @@
     <value>Your session ended. Sign in again to keep syncing.</value>
   </data>
   <data name="AccountSignedOutDescription" xml:space="preserve">
-    <value>Optional. Sign in with your email to get ready for sync across your devices.</value>
+    <value>Optional. Sign in with your email to sync your progress across your devices.</value>
   </data>
   <data name="AccountEmailLabel" xml:space="preserve">
     <value>Email</value>
