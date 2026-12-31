@@ -10,7 +10,8 @@
         <x:Double x:Key="ResultsNameColumnWidth">136</x:Double>
         <x:Double x:Key="ResultsCellWidth">88</x:Double>
         <x:Double x:Key="ResultsHeaderHeight">48</x:Double>
-        <x:Double x:Key="ResultsRowHeight">52</x:Double>
+        <!--  Fits a name on two lines plus its unit  -->
+        <x:Double x:Key="ResultsRowHeight">64</x:Double>
     </local:ProgramResultsViewBase.Resources>
 
     <ScrollViewer>
@@ -128,25 +129,25 @@
                                     <ItemsRepeater ItemsSource="{x:Bind Rows}">
                                         <ItemsRepeater.ItemTemplate>
                                             <DataTemplate x:DataType="vm:ResultsRowViewModel">
-                                                <StackPanel
+                                                <Border
                                                     Height="{StaticResource ResultsRowHeight}"
                                                     Padding="12,0"
-                                                    VerticalAlignment="Center"
                                                     BorderBrush="{ThemeResource CalendarCellBorderBrush}"
                                                     BorderThickness="0,1,0,0">
-                                                    <TextBlock
-                                                        Margin="0,6,0,0"
-                                                        MaxLines="2"
-                                                        Style="{StaticResource BodyTextBlockStyle}"
-                                                        Text="{x:Bind MetricName}"
-                                                        TextTrimming="CharacterEllipsis"
-                                                        TextWrapping="Wrap"
-                                                        ToolTipService.ToolTip="{x:Bind MetricName}" />
-                                                    <TextBlock
-                                                        Foreground="{ThemeResource MutedTextBrush}"
-                                                        Style="{StaticResource CaptionTextBlockStyle}"
-                                                        Text="{x:Bind UnitHint}" />
-                                                </StackPanel>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <TextBlock
+                                                            MaxLines="2"
+                                                            Style="{StaticResource BodyTextBlockStyle}"
+                                                            Text="{x:Bind MetricName}"
+                                                            TextTrimming="CharacterEllipsis"
+                                                            TextWrapping="Wrap"
+                                                            ToolTipService.ToolTip="{x:Bind MetricName}" />
+                                                        <TextBlock
+                                                            Foreground="{ThemeResource MutedTextBrush}"
+                                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                                            Text="{x:Bind UnitHint}" />
+                                                    </StackPanel>
+                                                </Border>
                                             </DataTemplate>
                                         </ItemsRepeater.ItemTemplate>
                                     </ItemsRepeater>
@@ -187,64 +188,66 @@
                                                         </ItemsRepeater.Layout>
                                                         <ItemsRepeater.ItemTemplate>
                                                             <DataTemplate x:DataType="vm:ResultsCellViewModel">
-                                                                <StackPanel
+                                                                <Border
                                                                     Width="{StaticResource ResultsCellWidth}"
                                                                     Height="{StaticResource ResultsRowHeight}"
-                                                                    Padding="8,6"
+                                                                    Padding="8,0"
                                                                     BorderBrush="{ThemeResource CalendarCellBorderBrush}"
                                                                     BorderThickness="0,1,0,0">
-                                                                    <!--  The value carries the whole cell for screen readers: metric, column, value and change  -->
-                                                                    <TextBlock
-                                                                        AutomationProperties.AccessibilityView="Content"
-                                                                        AutomationProperties.Name="{x:Bind AutomationName}"
-                                                                        Style="{StaticResource BodyStrongTextBlockStyle}"
-                                                                        Text="{x:Bind local:ProgramResultsView.ValueOrDash(ValueText)}" />
-                                                                    <StackPanel
-                                                                        Orientation="Horizontal"
-                                                                        Spacing="2"
-                                                                        Visibility="{x:Bind IsBetter}">
-                                                                        <FontIcon
-                                                                            AutomationProperties.AccessibilityView="Raw"
-                                                                            FontSize="10"
-                                                                            Foreground="{ThemeResource SystemFillColorSuccessBrush}"
-                                                                            Glyph="{x:Bind ArrowGlyph}" />
+                                                                    <StackPanel VerticalAlignment="Center">
+                                                                        <!--  The value carries the whole cell for screen readers: metric, column, value and change  -->
                                                                         <TextBlock
-                                                                            AutomationProperties.AccessibilityView="Raw"
-                                                                            Foreground="{ThemeResource SystemFillColorSuccessBrush}"
-                                                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                                                            Text="{x:Bind DeltaText}" />
+                                                                            AutomationProperties.AccessibilityView="Content"
+                                                                            AutomationProperties.Name="{x:Bind AutomationName}"
+                                                                            Style="{StaticResource BodyStrongTextBlockStyle}"
+                                                                            Text="{x:Bind local:ProgramResultsView.ValueOrDash(ValueText)}" />
+                                                                        <StackPanel
+                                                                            Orientation="Horizontal"
+                                                                            Spacing="2"
+                                                                            Visibility="{x:Bind IsBetter}">
+                                                                            <FontIcon
+                                                                                AutomationProperties.AccessibilityView="Raw"
+                                                                                FontSize="10"
+                                                                                Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                                                                Glyph="{x:Bind ArrowGlyph}" />
+                                                                            <TextBlock
+                                                                                AutomationProperties.AccessibilityView="Raw"
+                                                                                Foreground="{ThemeResource SystemFillColorSuccessBrush}"
+                                                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                                                Text="{x:Bind DeltaText}" />
+                                                                        </StackPanel>
+                                                                        <StackPanel
+                                                                            Orientation="Horizontal"
+                                                                            Spacing="2"
+                                                                            Visibility="{x:Bind IsWorse}">
+                                                                            <FontIcon
+                                                                                AutomationProperties.AccessibilityView="Raw"
+                                                                                FontSize="10"
+                                                                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                                                                Glyph="{x:Bind ArrowGlyph}" />
+                                                                            <TextBlock
+                                                                                AutomationProperties.AccessibilityView="Raw"
+                                                                                Foreground="{ThemeResource SystemFillColorCriticalBrush}"
+                                                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                                                Text="{x:Bind DeltaText}" />
+                                                                        </StackPanel>
+                                                                        <StackPanel
+                                                                            Orientation="Horizontal"
+                                                                            Spacing="2"
+                                                                            Visibility="{x:Bind IsSame}">
+                                                                            <FontIcon
+                                                                                AutomationProperties.AccessibilityView="Raw"
+                                                                                FontSize="10"
+                                                                                Foreground="{ThemeResource MutedTextBrush}"
+                                                                                Glyph="{x:Bind ArrowGlyph}" />
+                                                                            <TextBlock
+                                                                                AutomationProperties.AccessibilityView="Raw"
+                                                                                Foreground="{ThemeResource MutedTextBrush}"
+                                                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                                                Text="{x:Bind DeltaText}" />
+                                                                        </StackPanel>
                                                                     </StackPanel>
-                                                                    <StackPanel
-                                                                        Orientation="Horizontal"
-                                                                        Spacing="2"
-                                                                        Visibility="{x:Bind IsWorse}">
-                                                                        <FontIcon
-                                                                            AutomationProperties.AccessibilityView="Raw"
-                                                                            FontSize="10"
-                                                                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                                                                            Glyph="{x:Bind ArrowGlyph}" />
-                                                                        <TextBlock
-                                                                            AutomationProperties.AccessibilityView="Raw"
-                                                                            Foreground="{ThemeResource SystemFillColorCriticalBrush}"
-                                                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                                                            Text="{x:Bind DeltaText}" />
-                                                                    </StackPanel>
-                                                                    <StackPanel
-                                                                        Orientation="Horizontal"
-                                                                        Spacing="2"
-                                                                        Visibility="{x:Bind IsSame}">
-                                                                        <FontIcon
-                                                                            AutomationProperties.AccessibilityView="Raw"
-                                                                            FontSize="10"
-                                                                            Foreground="{ThemeResource MutedTextBrush}"
-                                                                            Glyph="{x:Bind ArrowGlyph}" />
-                                                                        <TextBlock
-                                                                            AutomationProperties.AccessibilityView="Raw"
-                                                                            Foreground="{ThemeResource MutedTextBrush}"
-                                                                            Style="{StaticResource CaptionTextBlockStyle}"
-                                                                            Text="{x:Bind DeltaText}" />
-                                                                    </StackPanel>
-                                                                </StackPanel>
+                                                                </Border>
                                                             </DataTemplate>
                                                         </ItemsRepeater.ItemTemplate>
                                                     </ItemsRepeater>
