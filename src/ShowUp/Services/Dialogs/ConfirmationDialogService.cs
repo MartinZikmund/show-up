@@ -14,15 +14,15 @@ public sealed class ConfirmationDialogService : IConfirmationDialogService
         _xamlRootProvider = xamlRootProvider ?? throw new ArgumentNullException(nameof(xamlRootProvider));
     }
 
-    public async Task<ConfirmationResult> ShowAsync(string title, string text)
+    public async Task<ConfirmationResult> ShowAsync(string title, string text, string confirm, string decline)
     {
         var dialog = new ContentDialog
         {
             Title = title,
             Content = text,
-            PrimaryButtonText = Localizer.Instance.GetString("Yes"),
-            SecondaryButtonText = Localizer.Instance.GetString("No"),
-            DefaultButton = ContentDialogButton.Secondary,
+            PrimaryButtonText = confirm,
+            CloseButtonText = decline,
+            DefaultButton = ContentDialogButton.Close,
             Resources = QuietDefaultButton(),
             XamlRoot = _xamlRootProvider.XamlRoot,
         };

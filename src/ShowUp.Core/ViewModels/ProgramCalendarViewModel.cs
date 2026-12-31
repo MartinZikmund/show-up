@@ -517,9 +517,11 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         {
             var session = _statuses[day.DayIndex].CompletedSessions.Max();
             var (message, strikes) = UncrossPrompt.For(_statuses, _completions, Rules, day.DayIndex, session);
-            var confirmed = await _confirmation.ShowAsync(
+            var confirmed = await _confirmation.ConfirmDestructiveAsync(
                 _localizer["UncrossConfirmTitle"],
-                _localizer[message, day.DayNumber, SessionName(day.DayIndex, session), strikes]);
+                _localizer[message, day.DayNumber, SessionName(day.DayIndex, session), strikes],
+                _localizer["CalendarUncross"],
+                _localizer["UncrossKeep"]);
             if (confirmed != ConfirmationResult.Confirmed)
             {
                 return;

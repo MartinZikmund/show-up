@@ -151,12 +151,6 @@
   <data name="Ok" xml:space="preserve">
     <value>OK</value>
   </data>
-  <data name="Yes" xml:space="preserve">
-    <value>Yes</value>
-  </data>
-  <data name="No" xml:space="preserve">
-    <value>No</value>
-  </data>
   <data name="ElementTheme_Default" xml:space="preserve">
     <value>System default</value>
   </data>
@@ -1613,7 +1607,7 @@
     <value>Something went wrong. Try again.</value>
   </data>
   <data name="AccountClaimMessage" xml:space="preserve">
-    <value>Programs, crosses, notes and reminders on this device were made while signed out. Yes adds them to this account. No keeps them on this device only: they stay hidden while you're signed in, come back when you sign out, and you'll be asked again at your next sign-in.</value>
+    <value>Programs, crosses, notes and reminders on this device were made while signed out. You can add them to this account, or keep them on this device only: then they stay hidden while you're signed in, come back when you sign out, and you'll be asked again at your next sign-in.</value>
   </data>
   <data name="AccountSignOutUnsyncedTitle" xml:space="preserve">
     <value>Sign out with changes that haven't synced?</value>
@@ -2198,5 +2192,32 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   </data>
   <data name="StrikesPendingMessage" xml:space="preserve">
     <value>It confirms after the next sync, in case another device crossed the day off in time.</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Remove</value>
+  </data>
+  <data name="Replace" xml:space="preserve">
+    <value>Replace</value>
+  </data>
+  <data name="UncrossKeep" xml:space="preserve">
+    <value>Keep</value>
+  </data>
+  <data name="ProgramReplaceConfirm" xml:space="preserve">
+    <value>Switch</value>
+  </data>
+  <data name="AccountClaimConfirm" xml:space="preserve">
+    <value>Add to account</value>
+  </data>
+  <data name="AccountClaimKeep" xml:space="preserve">
+    <value>Keep on device</value>
+  </data>
+  <data name="RateAppConfirm" xml:space="preserve">
+    <value>Rate the app</value>
+  </data>
+  <data name="RateAppDecline" xml:space="preserve">
+    <value>No, thanks</value>
   </data>
 </root>

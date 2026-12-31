@@ -9,7 +9,8 @@ public enum DialogChoice
 
 public interface IConfirmationDialogService
 {
-    Task<ConfirmationResult> ShowAsync(string title, string text);
+    /// <summary>A choice that destroys nothing. Name both answers, not Yes and No; <paramref name="decline"/> is the default button.</summary>
+    Task<ConfirmationResult> ShowAsync(string title, string text, string confirm, string decline);
 
     /// <summary>Two actions and Cancel (the default button).</summary>
     Task<DialogChoice> ChooseAsync(string title, string text, string primary, string secondary);
