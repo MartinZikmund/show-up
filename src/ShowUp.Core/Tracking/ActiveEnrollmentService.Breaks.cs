@@ -42,7 +42,7 @@ public sealed partial class ActiveEnrollmentService
 
         var first = starts.Min();
         var earlier = all.SelectMany(a => a.Calendar.Breaks).GroupBy(b => b.From).Select(g => g.Max(b => b.DaysOn(today))).ToList();
-        return new(today, first, first > today ? first : today, [.. missed], earlier.Count, earlier.Sum(), lenient);
+        return new(today, first, first > today ? first : today, missed.ToArray(), earlier.Count, earlier.Sum(), lenient);
     }
 
     public async Task<BreakUndo> TakeBreakAsync(DateOnly from, DateOnly? until)
@@ -202,7 +202,7 @@ public sealed partial class ActiveEnrollmentService
             enrollment.StartDate,
             dayCount,
             shifts,
-            [.. merged.Where(b => b.From <= ended).Select(b => b.Until is { } until && until <= ended ? b : b with { Until = ended })],
+            merged.Where(b => b.From <= ended).Select(b => b.Until is { } until && until <= ended ? b : b with { Until = ended }).ToArray(),
             ended);
     }
 

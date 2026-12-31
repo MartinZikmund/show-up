@@ -2421,4 +2421,13 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   <data name="BreakUndoFailedMessage" xml:space="preserve">
     <value>Something has changed since it started.</value>
   </data>
+  <data name="BreakToday" xml:space="preserve">
+    <value>Today</value>
+  </data>
+  <data name="BreakYesterday" xml:space="preserve">
+    <value>Yesterday</value>
+  </data>
+  <data name="BreakTomorrow" xml:space="preserve">
+    <value>Tomorrow</value>
+  </data>
 </root>

@@ -116,5 +116,18 @@ public sealed class BreakDialogViewModelTests
     }
 
     [TestMethod]
+    public void FromDays_NewestFirst_PickTheStart()
+    {
+        var viewModel = Create(earliest: -2);
+        viewModel.FromDays.Should().HaveCount(3).And.StartWith(["BreakToday", "BreakYesterday"]);
+
+        viewModel.FromIndex = 2;
+        viewModel.From.Should().Be(_today.AddDays(-2));
+
+        viewModel.FromIndex = -1;
+        viewModel.From.Should().Be(_today.AddDays(-2), "a list without a selection picks nothing");
+    }
+
+    [TestMethod]
     public void TodayAlreadyCrossed_StartsTomorrow() => Create(earliest: 1).From.Should().Be(_today.AddDays(1));
 }

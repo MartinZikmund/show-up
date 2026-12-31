@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Media;
 using ShowUp.Core.ViewModels;
 
 namespace ShowUp.Views;
@@ -12,8 +14,7 @@ public sealed partial class BreakDialog : ContentDialog
         ViewModel = viewModel;
         InitializeComponent();
 
-        FromPicker.MinDate = ToPicker(viewModel.Earliest);
-        FromPicker.MaxDate = ToPicker(viewModel.Latest);
+        FromPicker.ItemsSource = viewModel.FromDays;
         GraceText.Visibility = VisibleWhen(viewModel.ForgivesOneAWeek);
         EarlierText.Text = viewModel.EarlierText;
         EarlierText.Visibility = VisibleWhen(viewModel.EarlierText.Length > 0);
@@ -40,7 +41,7 @@ public sealed partial class BreakDialog : ContentDialog
             IsPrimaryButtonEnabled = ViewModel.CanConfirm;
             Plan.Visibility = VisibleWhen(ViewModel.ShowsPlan);
             PepTalk.Visibility = VisibleWhen(ViewModel.ShowsPepTalk);
-            FromPicker.Date = ToPicker(ViewModel.From);
+            FromPicker.SelectedIndex = ViewModel.FromIndex;
             KnowsReturn.IsChecked = ViewModel.KnowsReturn;
             ReturnPicker.Visibility = VisibleWhen(ViewModel.KnowsReturn);
             ReturnPicker.MinDate = ToPicker(ViewModel.EarliestReturn);
@@ -66,31 +67,45 @@ public sealed partial class BreakDialog : ContentDialog
             _ => BreakReason.None,
         };
 
-    private void FromPicker_DateChanged(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs args) =>
-        Pick(args.NewDate, date => ViewModel.From = date);
+    private void FromPicker_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (!_syncing)
+        {
+            ViewModel.FromIndex = FromPicker.SelectedIndex;
+        }
+    }
 
-    private void ReturnPicker_DateChanged(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs args) =>
-        Pick(args.NewDate, date => ViewModel.FirstDayBack = date);
-
-    private void KnowsReturn_Click(object sender, RoutedEventArgs e) => ViewModel.KnowsReturn = KnowsReturn.IsChecked == true;
-
-    private void GivesWord_Click(object sender, RoutedEventArgs e) => ViewModel.GivesWord = GivesWord.IsChecked == true;
+    // Uno popups can't leave the window like WinUI's: kept inside, the calendar opens upwards instead of being cut off
+    private void ReturnPicker_Loaded(object sender, RoutedEventArgs e)
+    {
+#if !WINDOWS
+        if (VisualTreeHelper.GetChildrenCount(ReturnPicker) > 0
+            && FlyoutBase.GetAttachedFlyout((FrameworkElement)VisualTreeHelper.GetChild(ReturnPicker, 0)) is { } flyout)
+        {
+            flyout.ShouldConstrainToRootBounds = true;
+        }
+#endif
+    }
 
     // Picking the selected day again clears the picker; the view model's date goes back in.
-    private void Pick(DateTimeOffset? picked, Action<DateOnly> set)
+    private void ReturnPicker_DateChanged(CalendarDatePicker sender, CalendarDatePickerDateChangedEventArgs args)
     {
         if (_syncing)
         {
             return;
         }
 
-        if (picked is { } date)
+        if (args.NewDate is { } date)
         {
-            set(DateOnly.FromDateTime(date.DateTime));
+            ViewModel.FirstDayBack = DateOnly.FromDateTime(date.DateTime);
         }
 
         Apply();
     }
+
+    private void KnowsReturn_Click(object sender, RoutedEventArgs e) => ViewModel.KnowsReturn = KnowsReturn.IsChecked == true;
+
+    private void GivesWord_Click(object sender, RoutedEventArgs e) => ViewModel.GivesWord = GivesWord.IsChecked == true;
 
     // Noon, so no daylight saving change moves it to another day
     private static DateTimeOffset ToPicker(DateOnly date) => new(date.ToDateTime(new TimeOnly(12, 0)));

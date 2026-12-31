@@ -2319,7 +2319,7 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
     <value>Takový den má občas každý a křížek má právě tehdy největší cenu. Začněte dnešní trénink a dejte mu pět minut. Když budete chtít přestat i potom, přestaňte.</value>
   </data>
   <data name="BreakPepTalkGrace" xml:space="preserve">
-    <value>Jeden vynechaný den v týdnu vám ve volném režimu sérii nepřeruší.</value>
+    <value>Jeden vynechaný den v týdnu vám v mírném režimu sérii nepřeruší.</value>
   </data>
   <data name="BreakFrom" xml:space="preserve">
     <value>První den pauzy</value>
@@ -2413,5 +2413,14 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   </data>
   <data name="BreakUndoFailedMessage" xml:space="preserve">
     <value>Od jejího začátku se něco změnilo.</value>
+  </data>
+  <data name="BreakToday" xml:space="preserve">
+    <value>Dnes</value>
+  </data>
+  <data name="BreakYesterday" xml:space="preserve">
+    <value>Včera</value>
+  </data>
+  <data name="BreakTomorrow" xml:space="preserve">
+    <value>Zítra</value>
   </data>
 </root>

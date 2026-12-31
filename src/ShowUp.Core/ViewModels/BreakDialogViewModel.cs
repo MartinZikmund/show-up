@@ -29,13 +29,28 @@ public sealed partial class BreakDialogViewModel : ObservableObject
         ArgumentNullException.ThrowIfNull(offer);
         _offer = offer;
         _localizer = localizer;
+        FromDays = Enumerable.Range(0, offer.Latest.DayNumber - offer.Earliest.DayNumber + 1)
+            .Select(back => NameOf(offer.Latest.AddDays(-back)))
+            .ToArray();
         From = offer.Latest;
         FirstDayBack = EarliestReturn;
     }
 
-    public DateOnly Earliest => _offer.Earliest;
+    /// <summary>The days it can start, newest first: "Today", "Yesterday", "Tue Dec 29".</summary>
+    public IReadOnlyList<string> FromDays { get; }
 
-    public DateOnly Latest => _offer.Latest;
+    public int FromIndex
+    {
+        get => _offer.Latest.DayNumber - From.DayNumber;
+        set
+        {
+            // -1 is a list that lost its selection, not a choice
+            if (value >= 0 && value < FromDays.Count)
+            {
+                From = _offer.Latest.AddDays(-value);
+            }
+        }
+    }
 
     public DateOnly EarliestReturn => From.AddDays(1);
 
@@ -46,7 +61,7 @@ public sealed partial class BreakDialogViewModel : ObservableObject
     public partial BreakReason Reason { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(NeedsWord), nameof(MissedText), nameof(CanConfirm), nameof(EarliestReturn), nameof(LatestReturn))]
+    [NotifyPropertyChangedFor(nameof(FromIndex), nameof(NeedsWord), nameof(MissedText), nameof(CanConfirm), nameof(EarliestReturn), nameof(LatestReturn))]
     public partial DateOnly From { get; set; }
 
     /// <summary>Off: the break stays open until the user says they're back.</summary>
@@ -114,6 +129,14 @@ public sealed partial class BreakDialogViewModel : ObservableObject
             FirstDayBack = EarliestReturn;
         }
     }
+
+    private string NameOf(DateOnly date) => (date.DayNumber - _offer.Today.DayNumber) switch
+    {
+        1 => _localizer["BreakTomorrow"].Value,
+        0 => _localizer["BreakToday"].Value,
+        -1 => _localizer["BreakYesterday"].Value,
+        _ => DayName(date),
+    };
 
     private static string DayName(DateOnly date) => $"{date.ToString("ddd", CultureInfo.CurrentCulture)} {date.ToShortDayMonth()}";
 }
