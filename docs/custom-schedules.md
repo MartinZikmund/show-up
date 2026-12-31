@@ -19,7 +19,8 @@ count toward finishing a day). A day holding only optional sessions is allowed a
 rest day: nothing has to be crossed for it to count, and the optional workouts are still there to
 do and cross. A week can be copied to the next week or to all weeks (that one asks first, since it overwrites
 every other week). Lowering the
-week count hides the extra weeks without losing them, until the page is left.
+week count hides the extra weeks without losing them, until the page is left. The box never goes below one
+week; cleared, it goes back to the count it had.
 
 Save stays disabled until the schedule is valid: a name, 1–26 weeks, and no empty day. Problems
 show inline (name, weeks, a hint on each empty day) and as a summary above Save.

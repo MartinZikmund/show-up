@@ -97,11 +97,18 @@ public partial class ScheduleBuilderViewModel : ViewModelBase, ILeaveGuard
     [NotifyPropertyChangedFor(nameof(WeekCountValue))]
     public partial int WeekCount { get; set; }
 
-    /// <summary>The NumberBox's double; a cleared box reads as zero weeks.</summary>
+    /// <summary>The NumberBox's double; a cleared box goes back to the count it had.</summary>
     public double WeekCountValue
     {
         get => WeekCount;
-        set => WeekCount = double.IsNaN(value) ? 0 : (int)Math.Clamp(Math.Round(value), 0, 1000);
+        set
+        {
+            WeekCount = double.IsNaN(value) ? WeekCount : (int)Math.Clamp(Math.Round(value), 1, 1000);
+            if (WeekCount != value)
+            {
+                OnPropertyChanged();
+            }
+        }
     }
 
     public ObservableCollection<BuilderWeekViewModel> Weeks { get; } = [];
