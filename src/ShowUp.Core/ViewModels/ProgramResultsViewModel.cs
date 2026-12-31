@@ -35,7 +35,11 @@ public sealed record ResultsCellViewModel(string ValueText, string DeltaText, Re
 public sealed record ResultsRowViewModel(string MetricName, string UnitHint, IReadOnlyList<ResultsCellViewModel> Cells);
 
 /// <summary>A workout with nothing logged yet, shown as one line instead of an empty table.</summary>
-public sealed record PendingResultsViewModel(string Title, string Detail, string AutomationId);
+/// <param name="LogCommand">Opens the results dialog of the latest crossed day; null while there is none to log.</param>
+public sealed record PendingResultsViewModel(string Title, string Detail, string AutomationId, string LogName = "", IAsyncRelayCommand? LogCommand = null)
+{
+    public bool CanLog => LogCommand is not null;
+}
 
 public sealed record ResultsTableViewModel(string Title, string AutomationId, IReadOnlyList<ResultsColumnHeader> Columns, IReadOnlyList<ResultsRowViewModel> Rows);
 
@@ -174,8 +178,16 @@ public partial class ProgramResultsViewModel : ViewModelBase
         SyncPrograms(all, active);
         var today = DateOnly.FromDateTime(_time.GetLocalNow().DateTime);
         IReadOnlyList<ResultsTable> tables = active is null ? [] : await _journal.GetResultsAsync(active.Id);
+        List<PendingResultsViewModel> pending = [];
+        if (active is not null && tables.Any(t => !t.HasValues))
+        {
+            var rules = _enrollments.IsReadOnly(active) ? null : TrackingRules.For(active, _time);
+            var crossed = (await _enrollments.GetCompletionsAsync(active.Id)).Select(c => (c.DayIndex, c.SessionIndex)).ToHashSet();
+            pending = [.. tables.Where(t => !t.HasValues).Select(t => ToPending(t, active.Id, rules, crossed, today))];
+        }
+
         Tables = [.. tables.Where(t => t.HasValues).Select(t => ToViewModel(t.UpToNext(today)))];
-        Pending = [.. tables.Where(t => !t.HasValues).Select(t => ToPending(t, today))];
+        Pending = pending;
         ShowEmptyState = tables.Count == 0;
     }
 
@@ -238,12 +250,30 @@ public partial class ProgramResultsViewModel : ViewModelBase
         }
     }
 
-    private PendingResultsViewModel ToPending(ResultsTable table, DateOnly today) => new(
-        table.Workout.Name,
-        table.NextScheduled(today) is { DayIndex: { } day }
-            ? _localizer["ResultsNotLoggedNextFormat", day + 1].Value
-            : _localizer["ResultsNotLogged"].Value,
-        $"ResultsPending_{table.Workout.Id}");
+    /// <param name="rules">Null for a read-only program: nothing can be crossed or logged there.</param>
+    private PendingResultsViewModel ToPending(ResultsTable table, Guid enrollmentId, TrackingRules? rules, HashSet<(int Day, int Session)> crossed, DateOnly today)
+    {
+        var name = table.Workout.Name;
+        var id = $"ResultsPending_{table.Workout.Id}";
+        var latest = table.Columns.LastOrDefault(c => c is { DayIndex: { } d, SessionIndex: { } s } && crossed.Contains((d, s)));
+        if (rules is not null && latest is { DayIndex: { } day, SessionIndex: { } session })
+        {
+            return new(
+                name,
+                _localizer["ResultsPendingDoneFormat", day + 1],
+                id,
+                _localizer["ResultsPendingLogNameFormat", name],
+                new AsyncRelayCommand(() => _dialogs.LogResultsAsync(enrollmentId, day, session)));
+        }
+
+        var next = rules is null
+            ? table.NextScheduled(today)
+            : table.Columns.FirstOrDefault(c => !c.IsBonus && (c.Date > today || rules.CanCross(c.Date)));
+        string detail = next is { DayIndex: { } nextDay }
+            ? _localizer[rules is null ? "ResultsNotLoggedNextFormat" : "ResultsPendingCrossFormat", nextDay + 1]
+            : _localizer["ResultsNotLogged"];
+        return new(name, detail, id);
+    }
 
     private ResultsTableViewModel ToViewModel(ResultsTable table)
     {

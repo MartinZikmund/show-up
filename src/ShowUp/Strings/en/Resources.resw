@@ -1024,6 +1024,15 @@
   <data name="ResultsNotLogged" xml:space="preserve">
     <value>Not logged yet</value>
   </data>
+  <data name="ResultsPendingDoneFormat" xml:space="preserve">
+    <value>Day {0} is done, its results are missing</value>
+  </data>
+  <data name="ResultsPendingCrossFormat" xml:space="preserve">
+    <value>Cross off day {0} to log it</value>
+  </data>
+  <data name="ResultsPendingLogNameFormat" xml:space="preserve">
+    <value>Log your results: {0}</value>
+  </data>
   <data name="ResultsPendingHeader" xml:space="preserve">
     <value>Waiting for results</value>
   </data>

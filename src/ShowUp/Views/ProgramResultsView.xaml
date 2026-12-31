@@ -274,19 +274,38 @@
                     </ItemsRepeater.Layout>
                     <ItemsRepeater.ItemTemplate>
                         <DataTemplate x:DataType="vm:PendingResultsViewModel">
-                            <StackPanel
+                            <Grid
                                 Padding="12,8"
                                 AutomationProperties.AutomationId="{x:Bind AutomationId}"
                                 Background="{ThemeResource CalendarCellBackgroundBrush}"
                                 BorderBrush="{ThemeResource CalendarCellBorderBrush}"
                                 BorderThickness="1"
+                                ColumnSpacing="12"
                                 CornerRadius="{ThemeResource ControlCornerRadius}">
-                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Title}" />
-                                <TextBlock
-                                    Foreground="{ThemeResource MutedTextBrush}"
-                                    Style="{StaticResource CaptionTextBlockStyle}"
-                                    Text="{x:Bind Detail}" />
-                            </StackPanel>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock
+                                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                                        Text="{x:Bind Title}"
+                                        TextWrapping="Wrap" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource MutedTextBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind Detail}"
+                                        TextWrapping="Wrap" />
+                                </StackPanel>
+                                <Button
+                                    Grid.Column="1"
+                                    VerticalAlignment="Center"
+                                    AutomationProperties.AutomationId="ResultsPendingLogButton"
+                                    AutomationProperties.Name="{x:Bind LogName}"
+                                    Command="{x:Bind LogCommand}"
+                                    Content="{markup:Localize Key=CrossMomentLogResults}"
+                                    Visibility="{x:Bind CanLog}" />
+                            </Grid>
                         </DataTemplate>
                     </ItemsRepeater.ItemTemplate>
                 </ItemsRepeater>

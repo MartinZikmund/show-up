@@ -1024,6 +1024,15 @@
   <data name="ResultsNotLogged" xml:space="preserve">
     <value>Zatím nezapsáno</value>
   </data>
+  <data name="ResultsPendingDoneFormat" xml:space="preserve">
+    <value>Den {0} máte hotový, chybí výsledky</value>
+  </data>
+  <data name="ResultsPendingCrossFormat" xml:space="preserve">
+    <value>Nejdřív odškrtněte den {0}</value>
+  </data>
+  <data name="ResultsPendingLogNameFormat" xml:space="preserve">
+    <value>Zapsat výsledky: {0}</value>
+  </data>
   <data name="ResultsPendingHeader" xml:space="preserve">
     <value>Čeká na výsledky</value>
   </data>
