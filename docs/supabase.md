@@ -300,8 +300,8 @@ catalog publish. The Free plan pauses a project after a week without activity.
 | Auth settings: 6-digit code, valid 10 minutes, a new one after 30 s | live since 2026-12-30 |
 | `Supabase:Url` and the publishable key in `appsettings.json` | in the repo |
 | Custom SMTP (Resend, from `showup@mail.mzikmund.dev`) and the code email | live since 2026-12-31 |
-| `SUPABASE_URL` in the `catalog` environment | set |
-| `SUPABASE_SECRET_KEY` and the first catalog publish | **to do** |
+| `catalog` environment: both secrets, limited to `main` | set |
+| Catalog version 2 (630 workouts, 39 programs) | published 2026-12-31 |
 
 **Linking and migrations.** `npx supabase@3 login` once, then:
 
