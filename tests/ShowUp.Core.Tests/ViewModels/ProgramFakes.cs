@@ -280,7 +280,9 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
         return Task.CompletedTask;
     }
 
-    public Task<IReadOnlyList<CompletedSession>> GetCompletionsAsync(Guid enrollmentId) => Task.FromResult<IReadOnlyList<CompletedSession>>([]);
+    public List<CompletedSession> Completions { get; set; } = [];
+
+    public Task<IReadOnlyList<CompletedSession>> GetCompletionsAsync(Guid enrollmentId) => Task.FromResult<IReadOnlyList<CompletedSession>>([.. Completions]);
 
     public Task<IReadOnlyList<BonusWorkoutEntity>> GetBonusWorkoutsAsync(Guid enrollmentId) => Task.FromResult<IReadOnlyList<BonusWorkoutEntity>>([]);
 
