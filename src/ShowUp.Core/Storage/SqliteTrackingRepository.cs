@@ -405,6 +405,29 @@ public sealed class SqliteTrackingRepository(
         return OldestFirst(rows).Select(s => new ScheduleShift(s.FromDate, s.Days)).ToList();
     }
 
+    public async Task RemoveEndedEnrollmentAsync(Guid enrollmentId)
+    {
+        var connection = await ConnectAsync();
+        await connection.RunInTransactionAsync(c =>
+        {
+            if (c.Find<EnrollmentEntity>(enrollmentId) is not { } row || !IsVisible(row))
+            {
+                return;
+            }
+
+            if (row.EndedAt is null)
+            {
+                throw new InvalidOperationException($"Enrollment {enrollmentId} is still active.");
+            }
+
+            Tombstone(c, Query<CompletionEntity>(c, x => x.EnrollmentId == enrollmentId));
+            Tombstone(c, Query<ScheduleShiftEntity>(c, x => x.EnrollmentId == enrollmentId));
+            Tombstone(c, Query<NoteEntity>(c, x => x.EnrollmentId == enrollmentId));
+            Tombstone(c, Query<MetricEntryEntity>(c, x => x.EnrollmentId == enrollmentId));
+            Touch(c, row, delete: true);
+        });
+    }
+
     public async Task RemoveLatestShiftAsync(Guid enrollmentId, ScheduleShift shift)
     {
         ArgumentNullException.ThrowIfNull(shift);

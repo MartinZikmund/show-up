@@ -895,58 +895,14 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
     private void UpdateWeeks()
     {
-        CalendarWeekViewModel? phaseStart = null;
-        string? phaseName = null;
-        List<CalendarDayViewModel> phaseDays = [];
-        foreach (var week in Weeks)
-        {
-            // A phase named like its week has no header to count in
-            if (week.IsPhaseStart || week.PhaseName != phaseName)
-            {
-                (phaseStart, phaseName, phaseDays) = (week.IsPhaseStart ? week : null, week.PhaseName, []);
-            }
-
-            IReadOnlyList<CalendarDayViewModel> training = [.. week.Days.Where(d => !d.IsRestDay)];
-            if (!week.TrainingDays.SequenceEqual(training))
-            {
-                week.TrainingDays = training;
-            }
-
-            week.DoneText = DoneOf(training);
-            week.IsCurrent = week.Days.Any(d => d.IsToday);
-            IReadOnlyList<string> weekdays = [.. week.Days.Select(d => d.WeekdayLabel)];
-            if (!week.WeekdayLabels.SequenceEqual(weekdays))
-            {
-                week.WeekdayLabels = weekdays;
-            }
-
-            phaseDays.AddRange(training);
-            phaseStart?.PhaseDoneText = DoneOf(phaseDays);
-        }
-
-        DoneText = DoneOf([.. _days.Where(d => !d.IsRestDay)]);
+        CalendarWeeks.Update(Weeks, _localizer);
+        DoneText = CalendarWeeks.DoneOf([.. _days.Where(d => !d.IsRestDay)], _localizer);
         AllWeeksText = _localizer.Format("CalendarAllWeeks", Weeks.Count);
-        IReadOnlyList<string> headers = HeadersOf(Weeks);
+        IReadOnlyList<string> headers = CalendarWeeks.HeadersOf(Weeks);
         if (!WeekdayHeaders.SequenceEqual(headers))
         {
             WeekdayHeaders = headers;
         }
-    }
-
-    private string DoneOf(IReadOnlyList<CalendarDayViewModel> training) =>
-        training.Count == 0 ? "" : _localizer["CalendarDoneFormat", training.Count(d => d.IsComplete), training.Count].Value;
-
-    private static IReadOnlyList<string> HeadersOf(IReadOnlyList<CalendarWeekViewModel> weeks)
-    {
-        if (weeks.Count == 0 || weeks[0].Days.Count == 0)
-        {
-            return [];
-        }
-
-        var first = (int)weeks[0].Days[0].Date.DayOfWeek;
-        return weeks.All(w => w.Days.Index().All(d => (int)d.Item.Date.DayOfWeek == (first + d.Index) % 7))
-            ? [.. Enumerable.Range(0, 7).Select(i => CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName((DayOfWeek)((first + i) % 7)))]
-            : [];
     }
 
     private void SyncPrograms(IReadOnlyList<ActiveEnrollment> all, ActiveEnrollment selected)
@@ -972,17 +928,9 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     {
         _days = [.. Enumerable.Range(0, dayCount).Select(i => new CalendarDayViewModel(i, _localizer))];
         Weeks.Clear();
-
-        string? previousPhase = null;
-        foreach (var week in _days.GroupBy(d => track.Locate(d.DayIndex) is var l ? (l.PhaseName, l.WeekNumber) : default))
+        foreach (var week in CalendarWeeks.Build(track, _days, _localizer, OpenWeekCommand))
         {
-            var (phase, number) = week.Key;
-            string label = _localizer["CalendarWeekFormat", number].Value;
-
-            bool namedLikeItsWeek = PhaseNaming.RepeatsWeekLabel(phase, label, number);
-            bool showsPhase = phase != previousPhase && !namedLikeItsWeek;
-            Weeks.Add(new CalendarWeekViewModel(phase, number, showsPhase, label, _localizer["CalendarOpenWeekFormat", number].Value, OpenWeekCommand, [.. week]));
-            previousPhase = phase;
+            Weeks.Add(week);
         }
     }
 

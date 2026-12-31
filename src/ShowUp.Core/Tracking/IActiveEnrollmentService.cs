@@ -154,6 +154,12 @@ public interface IActiveEnrollmentService
     Task ShiftAsync(Guid enrollmentId, DateOnly fromDate, int days);
 
     /// <summary>
+    /// Deletes an ended program with its crosses, notes and results, on every synced device. Throws <see cref="InvalidOperationException"/>
+    /// while it runs; does nothing when it's already gone.
+    /// </summary>
+    Task RemoveFromHistoryAsync(Guid enrollmentId);
+
+    /// <summary>
     /// Takes the latest shift back. Throws <see cref="InvalidOperationException"/> when it isn't <paramref name="shift"/> any more
     /// or <see cref="TrackingRules.CanRemoveLatestShift"/> says no.
     /// </summary>

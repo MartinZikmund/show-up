@@ -111,6 +111,9 @@ public sealed partial class CalendarDayViewModel : ObservableObject
     /// <summary>Why the last tap was refused; the cell shows it when it shakes.</summary>
     public string LockReason { get; private set; } = "";
 
+    /// <summary>The program ended: the day is only looked at, and none is today or still to come.</summary>
+    public bool IsEnded { get; private set; }
+
     /// <summary>Set when a locked day is tapped; the cell shakes and clears it.</summary>
     [ObservableProperty]
     public partial bool ShakeRequested { get; set; }
@@ -134,8 +137,10 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         bool canCross = true,
         int strikeNumber = 0,
         string accentColor = "",
-        string resultText = "")
+        string resultText = "",
+        bool ended = false)
     {
+        IsEnded = ended;
         var autos = completions.Where(c => c.InkJson is null).Select(c => c.SessionIndex).ToHashSet();
         IReadOnlyList<SessionItem> sessions =
             [.. sessionNames.Select((name, i) => new SessionItem(i, name, status.CompletedSessions.Contains(i)))];
@@ -149,7 +154,7 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         }
 
         Title = string.Join(" + ", sessionNames);
-        IsToday = status.Date == today;
+        IsToday = !ended && status.Date == today;
         WeekdayLabel = IsToday ? _localizer["CalendarTodayLabel"].Value : CultureInfo.CurrentCulture.DateTimeFormat.GetAbbreviatedDayName(status.Date.DayOfWeek);
         IsFuture = status.Date > today;
         IsMissed = status.IsMissed(today);
@@ -226,11 +231,11 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         {
             parts.Add(_localizer["CalendarDayToday"].Value);
         }
-        else if (IsFuture)
+        else if (IsFuture && !IsEnded)
         {
             parts.Add(_localizer["CalendarDayUpcoming"].Value);
         }
-        else if (IsLocked && !IsComplete)
+        else if (IsLocked && !IsComplete && !IsEnded)
         {
             parts.Add(_localizer["CalendarDayLocked"].Value);
         }

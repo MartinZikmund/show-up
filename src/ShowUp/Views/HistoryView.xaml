@@ -26,6 +26,7 @@
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*" />
                                 <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
                             </Grid.ColumnDefinitions>
                             <TextBlock
                                 VerticalAlignment="Center"
@@ -43,6 +44,40 @@
                                     Style="{StaticResource CaptionTextBlockStyle}"
                                     Text="{x:Bind StatusText}" />
                             </Border>
+                            <Button
+                                Grid.Column="2"
+                                Width="40"
+                                Height="40"
+                                Padding="0"
+                                AutomationProperties.AutomationId="{x:Bind MoreAutomationId}"
+                                AutomationProperties.Name="{x:Bind MoreAutomationName}"
+                                Style="{StaticResource SubtleButtonStyle}"
+                                ToolTipService.ToolTip="{markup:Localize Key=MoreOptions}"
+                                Visibility="{x:Bind IsEnded}">
+                                <Button.Flyout>
+                                    <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                        <MenuFlyoutItem
+                                            AutomationProperties.AutomationId="HistoryOpenPastItem"
+                                            Click="OpenPast_Click"
+                                            Tag="{x:Bind}"
+                                            Text="{markup:Localize Key=HistoryOpenPast}">
+                                            <MenuFlyoutItem.Icon>
+                                                <FontIcon Glyph="&#xE787;" />
+                                            </MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                        <MenuFlyoutItem
+                                            AutomationProperties.AutomationId="HistoryRemoveItem"
+                                            Click="Remove_Click"
+                                            Tag="{x:Bind}"
+                                            Text="{markup:Localize Key=HistoryRemove}">
+                                            <MenuFlyoutItem.Icon>
+                                                <FontIcon Glyph="&#xE74D;" />
+                                            </MenuFlyoutItem.Icon>
+                                        </MenuFlyoutItem>
+                                    </MenuFlyout>
+                                </Button.Flyout>
+                                <FontIcon FontSize="16" Glyph="&#xE712;" />
+                            </Button>
                         </Grid>
                         <Grid ColumnSpacing="12">
                             <Grid.ColumnDefinitions>

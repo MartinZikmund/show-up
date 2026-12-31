@@ -190,6 +190,36 @@
   <data name="HistoryStartedFormat" xml:space="preserve">
     <value>Začátek {0}</value>
   </data>
+  <data name="MoreOptions" xml:space="preserve">
+    <value>Další možnosti</value>
+  </data>
+  <data name="HistoryMoreNameFormat" xml:space="preserve">
+    <value>Další možnosti pro {0}</value>
+  </data>
+  <data name="HistoryOpenPast" xml:space="preserve">
+    <value>Otevřít kalendář</value>
+  </data>
+  <data name="HistoryRemove" xml:space="preserve">
+    <value>Odebrat z historie</value>
+  </data>
+  <data name="HistoryRemoveKeep" xml:space="preserve">
+    <value>Ponechat</value>
+  </data>
+  <data name="HistoryRemoveTitleFormat" xml:space="preserve">
+    <value>Odebrat {0} z historie?</value>
+  </data>
+  <data name="HistoryRemoveEmptyText" xml:space="preserve">
+    <value>Není v něm odškrtnutý žádný trénink. Smažou se i jeho poznámky a výsledky. Tuto akci nejde vrátit zpět.</value>
+  </data>
+  <data name="HistoryRemoveText_One" xml:space="preserve">
+    <value>Zmizí {0} odškrtnutý trénink včetně poznámek a výsledků z historie, statistik i úspěchů. Tuto akci nejde vrátit zpět.</value>
+  </data>
+  <data name="HistoryRemoveText_Few" xml:space="preserve">
+    <value>Zmizí {0} odškrtnuté tréninky včetně poznámek a výsledků z historie, statistik i úspěchů. Tuto akci nejde vrátit zpět.</value>
+  </data>
+  <data name="HistoryRemoveText_Other" xml:space="preserve">
+    <value>Zmizí {0} odškrtnutých tréninků včetně poznámek a výsledků z historie, statistik i úspěchů. Tuto akci nejde vrátit zpět.</value>
+  </data>
   <data name="HistoryRangeFormat" xml:space="preserve">
     <value>{0} – {1}</value>
   </data>
