@@ -511,6 +511,33 @@
   <data name="BonusDialogConfirm" xml:space="preserve">
     <value>Log</value>
   </data>
+  <data name="ShiftDone_One" xml:space="preserve">
+    <value>Schedule shifted by {0} day</value>
+  </data>
+  <data name="ShiftDone_Few" xml:space="preserve">
+    <value>Schedule shifted by {0} days</value>
+  </data>
+  <data name="ShiftDone_Other" xml:space="preserve">
+    <value>Schedule shifted by {0} days</value>
+  </data>
+  <data name="ShiftEarlier" xml:space="preserve">
+    <value>Earlier shifts</value>
+  </data>
+  <data name="ShiftEntry_One" xml:space="preserve">
+    <value>{0} day from {1}</value>
+  </data>
+  <data name="ShiftEntry_Few" xml:space="preserve">
+    <value>{0} days from {1}</value>
+  </data>
+  <data name="ShiftEntry_Other" xml:space="preserve">
+    <value>{0} days from {1}</value>
+  </data>
+  <data name="ShiftRemoveFailedTitle" xml:space="preserve">
+    <value>The shift can't be removed</value>
+  </data>
+  <data name="ShiftRemoveBlocked" xml:space="preserve">
+    <value>The latest shift can't be removed: a day it moved is already crossed off, or would land on a day that's closed.</value>
+  </data>
   <data name="ShiftFailedTitle" xml:space="preserve">
     <value>Nothing to shift</value>
   </data>

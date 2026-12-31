@@ -110,6 +110,19 @@ public sealed class TrackingRules(ModeTimeline modes, DateTime localNow, DayOfWe
         || !days.Any(d => d.Date < Today && ModeOn(d.Date) == TrackingMode.Strict && !d.CountsAsRest
             && d.Progress != DayProgress.Complete && !IsOpen(d.Date));
 
+    /// <summary>
+    /// Whether the latest shift can be taken back: none of the days it moved is crossed, and none would land on a date
+    /// that is already closed, where it would be missed for good or a strike.
+    /// </summary>
+    public bool CanRemoveLatestShift(EnrollmentCalendar calendar, IReadOnlyList<DayStatus> days)
+    {
+        ArgumentNullException.ThrowIfNull(calendar);
+        return calendar.WithoutLatestShift() is { } before && days.All(d => before.DateOf(d.DayIndex) is var date
+            && (date == d.Date || (d.CompletedSessions.Count == 0 && (d.CountsAsRest || date >= Today || IsStillOpen(date)))));
+
+        bool IsStillOpen(DateOnly date) => CanCross(date) && !(HasStrikes && IsStrikeClosed(date));
+    }
+
     /// <summary>Lenient forgives one missed training day per calendar week, starting on the culture's first day.</summary>
     public bool HasGrace(DateOnly date) => ModeOn(date) == TrackingMode.Lenient;
 

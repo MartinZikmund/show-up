@@ -153,6 +153,12 @@ public interface IActiveEnrollmentService
     /// <summary>Pushes the schedule back from <paramref name="fromDate"/>; crossed days never move. Strict with a missed day behind today throws.</summary>
     Task ShiftAsync(Guid enrollmentId, DateOnly fromDate, int days);
 
+    /// <summary>
+    /// Takes the latest shift back. Throws <see cref="InvalidOperationException"/> when it isn't <paramref name="shift"/> any more
+    /// or <see cref="TrackingRules.CanRemoveLatestShift"/> says no.
+    /// </summary>
+    Task RemoveLatestShiftAsync(Guid enrollmentId, ScheduleShift shift);
+
     /// <summary>Bonus workouts on any day in the range, with or without an enrollment.</summary>
     Task<IReadOnlyList<BonusWorkoutEntity>> GetBonusWorkoutsAsync(DateOnly from, DateOnly to);
 

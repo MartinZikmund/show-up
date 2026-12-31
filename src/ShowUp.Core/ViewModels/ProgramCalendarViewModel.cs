@@ -51,6 +51,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     private int _offeringStruckOut;
     private StrikeTally _strikes = StrikeTally.None;
     private int _checkStruckOut = 1;
+    private (Guid EnrollmentId, ScheduleShift Shift)? _undoableShift;
     private DateTime _loadedAt;
     private bool _syncingSelection;
     private readonly LiveRefresher _live;
@@ -175,6 +176,13 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
     /// <summary>With several programs the switcher is the title.</summary>
     public bool ShowProgramTitle => !ShowProgramSwitcher;
+
+    /// <summary>"Schedule shifted by 3 days", with Undo.</summary>
+    [ObservableProperty]
+    public partial bool ShowShiftNotice { get; set; }
+
+    [ObservableProperty]
+    public partial string ShiftNotice { get; private set; } = "";
 
     /// <summary>Pro lapsed and this isn't the primary program: shown, not crossed.</summary>
     [ObservableProperty]
@@ -433,6 +441,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             ProgramName = active.Program.Name;
             SyncPrograms(all, active);
             IsReadOnly = _enrollments.IsReadOnly(active);
+            UpdateShiftNotice(active, statuses, rules);
             CanFinish = MilestoneDetector.IsProgramComplete(statuses);
             Mode = rules.Mode;
             ModeText = _localizer[Mode == TrackingMode.Strict ? "TrackingModeStrict" : "TrackingModeLenient"].Value;
@@ -641,14 +650,22 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             return;
         }
 
-        if (await _prompts.AskShiftDaysAsync() is not { } days)
+        var shifts = active.Calendar.Shifts;
+        if (await _prompts.AskShiftAsync(shifts, Rules.CanRemoveLatestShift(active.Calendar, _statuses)) is not { } answer)
         {
+            return;
+        }
+
+        if (answer.RemoveLatest)
+        {
+            await RemoveShiftAsync(active.Id, shifts[^1]);
             return;
         }
 
         try
         {
-            await _live.WriteAsync(() => _enrollments.ShiftAsync(active.Id, Today, days));
+            await _live.WriteAsync(() => _enrollments.ShiftAsync(active.Id, Today, answer.Days));
+            _undoableShift = (await _enrollments.GetAsync(active.Id))?.Calendar.Shifts.LastOrDefault() is { } shift ? (active.Id, shift) : null;
         }
         catch (InvalidOperationException)
         {
@@ -657,6 +674,48 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         }
 
         await RefreshAsync();
+    }
+
+    [RelayCommand]
+    private Task UndoShiftAsync() => _undoableShift is { } undo ? RemoveShiftAsync(undo.EnrollmentId, undo.Shift) : Task.CompletedTask;
+
+    private async Task RemoveShiftAsync(Guid enrollmentId, ScheduleShift shift)
+    {
+        try
+        {
+            await _live.WriteAsync(() => _enrollments.RemoveLatestShiftAsync(enrollmentId, shift));
+        }
+        catch (InvalidOperationException)
+        {
+            // A moved day was crossed, or a day closed, since the button was shown.
+            await _dialogs.ShowAsync(_localizer["ShiftRemoveFailedTitle"], _localizer["ShiftRemoveBlocked"]);
+        }
+
+        await RefreshAsync();
+    }
+
+    partial void OnShowShiftNoticeChanged(bool value)
+    {
+        if (!value)
+        {
+            _undoableShift = null;
+        }
+    }
+
+    // Undo goes away by itself once it can't work: another shift, a moved day crossed, another program.
+    private void UpdateShiftNotice(ActiveEnrollment active, IReadOnlyList<DayStatus> statuses, TrackingRules rules)
+    {
+        if (_undoableShift is { } undo && undo.EnrollmentId == active.Id && !IsReadOnly
+            && active.Calendar.Shifts.LastOrDefault() == undo.Shift && rules.CanRemoveLatestShift(active.Calendar, statuses))
+        {
+            ShiftNotice = _localizer.Format("ShiftDone", undo.Shift.Days);
+            ShowShiftNotice = true;
+        }
+        else
+        {
+            _undoableShift = null;
+            ShowShiftNotice = false;
+        }
     }
 
     /// <summary>Strict or lenient from today on (earlier days keep the result they had), and three strikes on or, before any strike, off.</summary>
@@ -696,6 +755,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     private void ShowNoEnrollment()
     {
         _active = null;
+        ShowShiftNotice = false;
         _days = [];
         _statuses = [];
         _completions = [];

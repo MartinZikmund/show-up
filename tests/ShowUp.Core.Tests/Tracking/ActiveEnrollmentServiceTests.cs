@@ -120,6 +120,31 @@ public sealed class ActiveEnrollmentServiceTests
     }
 
     [TestMethod]
+    public async Task RemoveLatestShift_JustShifted_RestoresTheDates()
+    {
+        var active = await EnrollAsync("p");
+        await _service.ShiftAsync(active.Id, _today, 3);
+
+        await _service.RemoveLatestShiftAsync(active.Id, new ScheduleShift(_today, 3));
+
+        (await _service.GetAsync(active.Id))!.Calendar.DateOf(0).Should().Be(_today);
+    }
+
+    [TestMethod]
+    public async Task RemoveLatestShift_AMovedDayIsCrossed_Throws()
+    {
+        var active = await EnrollAsync("p");
+        await _service.ShiftAsync(active.Id, _today, 1);
+        _time.Advance(TimeSpan.FromDays(1));
+        await _service.CrossAsync(active.Id, 0, 0);
+
+        Func<Task> act = () => _service.RemoveLatestShiftAsync(active.Id, new ScheduleShift(_today, 1));
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        (await _service.GetAsync(active.Id))!.Calendar.Shifts.Should().ContainSingle();
+    }
+
+    [TestMethod]
     public async Task CrossAsync_Crossed_SendsMessage()
     {
         var enrollment = await _repository.EnrollAsync("p", 1, "t", _today);

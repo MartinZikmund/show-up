@@ -95,6 +95,9 @@ public interface ITrackingRepository
     /// <summary>Shifts the schedule by 1 to 30 days; a day that is already crossed never moves.</summary>
     Task ShiftScheduleAsync(Guid enrollmentId, DateOnly fromDate, int days, int dayCount);
 
+    /// <summary>Takes the latest shift back. Throws <see cref="InvalidOperationException"/> when that isn't <paramref name="shift"/> any more.</summary>
+    Task RemoveLatestShiftAsync(Guid enrollmentId, ScheduleShift shift);
+
     Task<BonusWorkoutEntity> LogBonusAsync(string? workoutId, string title, DateOnly date, int? durationMinutes);
 
     Task<IReadOnlyList<BonusWorkoutEntity>> GetBonusWorkoutsAsync(DateOnly from, DateOnly to);

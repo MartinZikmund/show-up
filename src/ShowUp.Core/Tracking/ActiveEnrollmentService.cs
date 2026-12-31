@@ -575,6 +575,18 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         NotifyChanged();
     }
 
+    public async Task RemoveLatestShiftAsync(Guid enrollmentId, ScheduleShift shift)
+    {
+        var active = await RequireWritableAsync(enrollmentId);
+        if (!TrackingRules.For(active, _time).CanRemoveLatestShift(active.Calendar, await StatusesAsync(active)))
+        {
+            throw new InvalidOperationException("The latest shift can't be taken back any more.");
+        }
+
+        await _repository.RemoveLatestShiftAsync(active.Id, shift);
+        NotifyChanged();
+    }
+
     public Task<IReadOnlyList<BonusWorkoutEntity>> GetBonusWorkoutsAsync(DateOnly from, DateOnly to) =>
         _repository.GetBonusWorkoutsAsync(from, to);
 

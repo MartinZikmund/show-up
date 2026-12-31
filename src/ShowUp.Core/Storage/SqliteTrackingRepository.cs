@@ -402,12 +402,28 @@ public sealed class SqliteTrackingRepository(
     {
         var connection = await ConnectAsync();
         var rows = await QueryAsync<ScheduleShiftEntity>(connection, s => s.EnrollmentId == enrollmentId && s.DeletedAt == null);
-        return rows
-            .OrderBy(s => s.CreatedAt)
-            .ThenBy(s => s.Id.ToString("D"), StringComparer.Ordinal)
-            .Select(s => new ScheduleShift(s.FromDate, s.Days))
-            .ToList();
+        return OldestFirst(rows).Select(s => new ScheduleShift(s.FromDate, s.Days)).ToList();
     }
+
+    public async Task RemoveLatestShiftAsync(Guid enrollmentId, ScheduleShift shift)
+    {
+        ArgumentNullException.ThrowIfNull(shift);
+        var connection = await ConnectAsync();
+        await RequireActiveEnrollmentAsync(connection, enrollmentId);
+        await connection.RunInTransactionAsync(c =>
+        {
+            var latest = OldestFirst(Query<ScheduleShiftEntity>(c, s => s.EnrollmentId == enrollmentId && s.DeletedAt == null)).LastOrDefault();
+            if (latest is null || latest.FromDate != shift.FromDate || latest.Days != shift.Days)
+            {
+                throw new InvalidOperationException($"The shift by {shift.Days} days from {shift.FromDate} is no longer the latest.");
+            }
+
+            Touch(c, latest, delete: true);
+        });
+    }
+
+    private static IOrderedEnumerable<ScheduleShiftEntity> OldestFirst(IEnumerable<ScheduleShiftEntity> shifts) =>
+        shifts.OrderBy(s => s.CreatedAt).ThenBy(s => s.Id.ToString("D"), StringComparer.Ordinal);
 
     public async Task ShiftScheduleAsync(Guid enrollmentId, DateOnly fromDate, int days, int dayCount)
     {

@@ -65,6 +65,11 @@ session. A second tap on a day while its write is in flight is ignored. When a c
 the X big, the cell lands it without animating. A shift with nothing left to move says so through
 `IDialogService`.
 
+After a shift an InfoBar offers Undo (`UndoShiftCommand`), and the Shift schedule dialog lists earlier shifts with Remove
+on the latest. Both call `IActiveEnrollmentService.RemoveLatestShiftAsync`, which deletes the shift's row (synced like any
+deletion). `TrackingRules.CanRemoveLatestShift` allows it while no day the shift moved is crossed and none would land on a
+closed date (strict mode), or past its cut-off with three strikes on, so taking a shift back never makes a strike.
+
 Which days can be crossed, whether the schedule can shift and the streak all come from `TrackingRules`
 (strict or lenient, see [tracking-modes.md](./tracking-modes.md)). In strict mode Shift schedule explains instead of
 asking while a missed strict day sits behind today. The header's mode button switches the program's mode from today on.

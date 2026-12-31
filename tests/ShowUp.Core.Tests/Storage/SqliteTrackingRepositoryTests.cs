@@ -497,6 +497,36 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
     }
 
     [TestMethod]
+    public async Task RemoveLatestShift_TwoShifts_RemovesTheNewestAndSyncsIt()
+    {
+        var (repo, e) = await EnrolledAsync();
+        ScheduleShift first = new(_today, 2);
+        ScheduleShift second = new(_today.AddDays(2), 3);
+        await repo.ShiftScheduleAsync(e.Id, first.FromDate, first.Days, DayCount);
+        Time.Advance(TimeSpan.FromMinutes(1));
+        await repo.ShiftScheduleAsync(e.Id, second.FromDate, second.Days, DayCount);
+
+        await repo.RemoveLatestShiftAsync(e.Id, second);
+
+        (await repo.GetShiftsAsync(e.Id)).Should().Equal(first);
+        var row = (await (await Db.GetConnectionAsync()).Table<ScheduleShiftEntity>().ToListAsync()).Single(s => s.Days == 3);
+        row.DeletedAt.Should().NotBeNull();
+        row.SyncPending.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task RemoveLatestShift_NoLongerTheLatest_Throws()
+    {
+        var (repo, e) = await EnrolledAsync();
+        await repo.ShiftScheduleAsync(e.Id, _today, 2, DayCount);
+
+        Func<Task> act = () => repo.RemoveLatestShiftAsync(e.Id, new ScheduleShift(_today, 3));
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        (await repo.GetShiftsAsync(e.Id)).Should().ContainSingle();
+    }
+
+    [TestMethod]
     public async Task Shift_ZeroDays_Throws()
     {
         var (repo, e) = await EnrolledAsync();
