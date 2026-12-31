@@ -124,6 +124,7 @@
                     <Button
                         Grid.Column="1"
                         AutomationProperties.AutomationId="NewScheduleButton"
+                        AutomationProperties.Name="{markup:Localize Key=NewSchedule}"
                         Command="{x:Bind ViewModel.NewScheduleCommand, Mode=OneTime}">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <FontIcon FontSize="16" Glyph="&#xE710;" />

@@ -17,6 +17,7 @@ What the app does for keyboard, screen-reader, reduced-motion and high-contrast 
 - Statistics: every bar, every heatmap square and every program row has a name with the date and the count ("Week of November 15. Workouts: 6."), carried by a text element, because a `Grid` or `StackPanel` has no automation peer and a name set on one is never read. Time is named only where it is known. Colour is never the only signal.
 - Results: each cell reads its metric, column, value and change.
 - The drawing square has a name and a hint that points to *Do it for me*. Dialogs are named by their title.
+- Buttons with an icon next to their text need `AutomationProperties.Name`: a button only reads its content by itself when that is a plain string. `XamlAccessibilityTests` fails for a button without one.
 - Decorative elements (hero decoration, confetti, the animated emoji, the marker X itself) are out of the automation tree.
 
 ## Reduced motion, sound, haptics
