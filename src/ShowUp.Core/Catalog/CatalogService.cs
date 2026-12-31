@@ -280,7 +280,7 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
                     continue;
                 }
 
-                if (TryAcceptProgram(row.Json, workouts, out bool heroStripped) is { } program && program.Id == row.Id && program.Revision == row.Revision)
+                if (TryAcceptProgram(row.Json, workouts, mayBeNewer: true, out bool heroStripped) is { } program && program.Id == row.Id && program.Revision == row.Revision)
                 {
                     accepted.Add(new(row.Id, row.Revision, remote.Version, row.Json));
                     added.Add(heroStripped ? WithFallbackHero(program, [.. current.All, .. added]) : program);
@@ -328,7 +328,7 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
         try
         {
             string json = "[" + string.Join(',', remote.Workouts) + "]";
-            var incoming = CatalogParser.ParseWorkouts(json);
+            var incoming = CatalogParser.ParseWorkouts(json, mayBeNewer: true);
             var ids = incoming.Select(w => w.Id).ToHashSet();
             var removed = keep.Select(w => w.Id).Where(id => !ids.Contains(id)).ToList();
             var errors = CatalogValidator.Validate(new WorkoutCatalog(remote.Version, incoming, []));
@@ -351,10 +351,10 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
         return (keep, current.CachedWorkoutsJson, false);
     }
 
-    private WorkoutProgram? TryAcceptProgram(string json, IReadOnlyList<Workout> workouts, out bool heroStripped)
+    private WorkoutProgram? TryAcceptProgram(string json, IReadOnlyList<Workout> workouts, bool mayBeNewer, out bool heroStripped)
     {
         heroStripped = false;
-        if (!CatalogParser.TryParseProgram(json, out var program, out var error))
+        if (!CatalogParser.TryParseProgram(json, out var program, out var error, mayBeNewer))
         {
             _logger.LogWarning("Skipping unreadable catalog program: {Error}", error);
             return null;
@@ -397,7 +397,7 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
 
         foreach (var json in await _source.ReadProgramsAsync())
         {
-            if (TryAcceptProgram(json, workouts, out _) is { } program && seen.Add((program.Id, program.Revision)))
+            if (TryAcceptProgram(json, workouts, mayBeNewer: false, out _) is { } program && seen.Add((program.Id, program.Revision)))
             {
                 programs.Add(program);
             }
@@ -416,7 +416,7 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
             foreach (var row in cached.Programs.OrderBy(p => p.Id, StringComparer.Ordinal).ThenBy(p => p.Revision))
             {
                 if (!seen.Contains((row.Id, row.Revision))
-                    && TryAcceptProgram(row.Json, workouts, out bool heroStripped) is { } program
+                    && TryAcceptProgram(row.Json, workouts, mayBeNewer: true, out bool heroStripped) is { } program
                     && seen.Add((program.Id, program.Revision)))
                 {
                     programs.Add(heroStripped ? WithFallbackHero(program, programs) : program);
@@ -464,7 +464,7 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
     {
         try
         {
-            var cached = CatalogParser.ParseWorkouts(json);
+            var cached = CatalogParser.ParseWorkouts(json, mayBeNewer: true);
             var ids = cached.Select(w => w.Id).ToHashSet();
             if (bundled.All(w => ids.Contains(w.Id)))
             {
