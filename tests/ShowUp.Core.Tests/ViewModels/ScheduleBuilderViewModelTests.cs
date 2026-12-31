@@ -56,12 +56,30 @@ public sealed class ScheduleBuilderViewModelTests
         viewModel.Name = "Mine";
         FillWeek(viewModel.Weeks[0]);
 
-        viewModel.WeekCountValue = double.NaN;
+        viewModel.WeekCount = 0;
 
-        viewModel.WeekCount.Should().Be(0);
         viewModel.Weeks.Should().BeEmpty();
         viewModel.WeeksError.Should().Be("BuilderErrorNoWeeks");
         viewModel.CanSave.Should().BeFalse();
+    }
+
+    [TestMethod]
+    [DataRow(double.NaN, 3, DisplayName = "Cleared: keeps the count")]
+    [DataRow(0d, 1)]
+    [DataRow(-4d, 1)]
+    [DataRow(2d, 2)]
+    public async Task WeekCountValue_Typed_AlwaysLeavesAWeek(double typed, int expected)
+    {
+        var viewModel = await NewAsync();
+        viewModel.WeekCount = 3;
+        List<string?> changed = [];
+        viewModel.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        viewModel.WeekCountValue = typed;
+
+        viewModel.Weeks.Should().HaveCount(expected);
+        viewModel.WeekCountValue.Should().Be(expected);
+        changed.Should().Contain(nameof(viewModel.WeekCountValue), "the box has to show the count again");
     }
 
     [TestMethod]
