@@ -5,7 +5,7 @@
     xmlns:markup="using:ShowUp.Markup"
     xmlns:vm="using:ShowUp.Core.ViewModels">
 
-    <ItemsRepeater ItemsSource="{x:Bind Inputs, Mode=OneWay}">
+    <ItemsRepeater ItemsSource="{x:Bind Inputs, Mode=OneWay}" TabFocusNavigation="Local">
         <ItemsRepeater.Layout>
             <StackLayout Spacing="8" />
         </ItemsRepeater.Layout>

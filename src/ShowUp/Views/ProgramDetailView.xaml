@@ -166,7 +166,7 @@
                                 AutomationProperties.HeadingLevel="Level2"
                                 Style="{StaticResource BodyStrongTextBlockStyle}"
                                 Text="{markup:Localize Key=ProgramGetHeader}" />
-                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Links, Mode=OneWay}">
+                            <ItemsRepeater ItemsSource="{x:Bind ViewModel.Links, Mode=OneWay}" TabFocusNavigation="Local">
                                 <ItemsRepeater.Layout>
                                     <UniformGridLayout
                                         ItemsJustification="Start"

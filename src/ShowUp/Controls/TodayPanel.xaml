@@ -6,7 +6,7 @@
     xmlns:markup="using:ShowUp.Markup"
     xmlns:vm="using:ShowUp.Core.ViewModels">
 
-    <ItemsRepeater ItemsSource="{x:Bind ViewModel.OtherPrograms, Mode=OneWay}">
+    <ItemsRepeater ItemsSource="{x:Bind ViewModel.OtherPrograms, Mode=OneWay}" TabFocusNavigation="Local">
         <ItemsRepeater.Layout>
             <StackLayout Spacing="24" />
         </ItemsRepeater.Layout>
@@ -114,7 +114,7 @@
                     </Border>
 
                     <!--  Today's sessions  -->
-                    <ItemsRepeater ItemsSource="{x:Bind Sessions, Mode=OneWay}">
+                    <ItemsRepeater ItemsSource="{x:Bind Sessions, Mode=OneWay}" TabFocusNavigation="Local">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="12" />
                         </ItemsRepeater.Layout>

@@ -155,7 +155,10 @@
                             </DropDownButton.Flyout>
                         </DropDownButton>
                     </Grid>
-                    <ItemsRepeater ItemTemplate="{StaticResource SessionChipTemplate}" ItemsSource="{x:Bind Sessions, Mode=OneTime}">
+                    <ItemsRepeater
+                        ItemTemplate="{StaticResource SessionChipTemplate}"
+                        ItemsSource="{x:Bind Sessions, Mode=OneTime}"
+                        TabFocusNavigation="Local">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="4" />
                         </ItemsRepeater.Layout>
@@ -317,7 +320,10 @@
                     </StackPanel>
 
                     <!--  Narrow: weeks as collapsible sections with their days inline  -->
-                    <ItemsRepeater x:Name="NarrowWeeks" ItemsSource="{x:Bind ViewModel.Weeks, Mode=OneTime}">
+                    <ItemsRepeater
+                        x:Name="NarrowWeeks"
+                        ItemsSource="{x:Bind ViewModel.Weeks, Mode=OneTime}"
+                        TabFocusNavigation="Local">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="8" />
                         </ItemsRepeater.Layout>
@@ -350,7 +356,10 @@
                                                 Content="{markup:Localize Key=BuilderCopyToAll}"
                                                 IsEnabled="{x:Bind CanCopyToAll, Mode=OneWay}" />
                                         </StackPanel>
-                                        <ItemsRepeater ItemTemplate="{StaticResource DayEditorTemplate}" ItemsSource="{x:Bind Days, Mode=OneTime}">
+                                        <ItemsRepeater
+                                            ItemTemplate="{StaticResource DayEditorTemplate}"
+                                            ItemsSource="{x:Bind Days, Mode=OneTime}"
+                                            TabFocusNavigation="Local">
                                             <ItemsRepeater.Layout>
                                                 <StackLayout Spacing="8" />
                                             </ItemsRepeater.Layout>
@@ -420,7 +429,10 @@
                             Content="{markup:Localize Key=BuilderCopyToAll}"
                             IsEnabled="{x:Bind ViewModel.SelectedWeek.CanCopyToAll, Mode=OneWay, FallbackValue=False}" />
                     </Grid>
-                    <ItemsRepeater ItemTemplate="{StaticResource DayEditorTemplate}" ItemsSource="{x:Bind ViewModel.SelectedWeek.Days, Mode=OneWay}">
+                    <ItemsRepeater
+                        ItemTemplate="{StaticResource DayEditorTemplate}"
+                        ItemsSource="{x:Bind ViewModel.SelectedWeek.Days, Mode=OneWay}"
+                        TabFocusNavigation="Local">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="8" />
                         </ItemsRepeater.Layout>

@@ -268,7 +268,10 @@
                         AutomationProperties.HeadingLevel="Level2"
                         Style="{StaticResource SubtitleTextBlockStyle}"
                         Text="{markup:Localize Key=HistoryProgramsHeader}" />
-                    <ItemsRepeater ItemTemplate="{StaticResource ProgramTemplate}" ItemsSource="{x:Bind ViewModel.Programs, Mode=OneWay}">
+                    <ItemsRepeater
+                        ItemTemplate="{StaticResource ProgramTemplate}"
+                        ItemsSource="{x:Bind ViewModel.Programs, Mode=OneWay}"
+                        TabFocusNavigation="Local">
                         <ItemsRepeater.Layout>
                             <StackLayout Spacing="12" />
                         </ItemsRepeater.Layout>
