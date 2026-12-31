@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using ShowUp.Core.Browsing;
 using ShowUp.Core.Catalog;
 using ShowUp.Core.CustomPrograms;
 using ShowUp.Core.Entitlements;
@@ -7,9 +8,7 @@ using ShowUp.Core.Services;
 
 namespace ShowUp.Core.ViewModels;
 
-public sealed record FamilyOption(string? Family, string Display);
-
-/// <summary>The catalog as a filterable grid of program cards, under the user's own schedules.</summary>
+/// <summary>The catalog as a filterable, sortable grid of program cards, under the user's own schedules.</summary>
 public partial class ProgramsViewModel : ViewModelBase
 {
     private readonly IStringLocalizer _localizer;
@@ -28,6 +27,7 @@ public partial class ProgramsViewModel : ViewModelBase
         ICustomProgramService customPrograms,
         IEntitlementService entitlements,
         INavigationService navigation,
+        CatalogBrowseState browseState,
         ILogger<ProgramsViewModel> logger)
     {
         _localizer = localizer;
@@ -38,27 +38,14 @@ public partial class ProgramsViewModel : ViewModelBase
         _logger = logger;
         CanCreateSchedule = customPrograms.CanEdit;
         PageTitle = localizer["Programs"];
-        // A concrete List: the compiler's one-item read-only list throws from IList.IndexOf for a foreign item.
-        List<FamilyOption> options = [new(null, localizer["ProgramsAllFamilies"])];
-        FamilyOptions = options;
-        SelectedFamilyOption = options[0];
+        Filters = new(localizer, browseState);
+        Filters.Changed += (_, _) => ShowMatches();
     }
 
     [ObservableProperty]
     public partial IReadOnlyList<ProgramCardViewModel> Programs { get; private set; } = [];
 
-    [ObservableProperty]
-    public partial string Filter { get; set; } = "";
-
-    [ObservableProperty]
-    public partial IReadOnlyList<string> Families { get; private set; } = [];
-
-    /// <summary>The families plus a leading "all" entry, for the picker.</summary>
-    [ObservableProperty]
-    public partial IReadOnlyList<FamilyOption> FamilyOptions { get; private set; }
-
-    [ObservableProperty]
-    public partial FamilyOption SelectedFamilyOption { get; set; }
+    public CatalogFiltersViewModel Filters { get; }
 
     [ObservableProperty]
     public partial bool HasNoMatches { get; private set; }
@@ -76,12 +63,6 @@ public partial class ProgramsViewModel : ViewModelBase
     public partial bool CanCreateSchedule { get; private set; }
 
     public bool ShowScheduleGate => !CanCreateSchedule;
-
-    public string? SelectedFamily
-    {
-        get => SelectedFamilyOption?.Family;
-        set => SelectedFamilyOption = FamilyOptions.FirstOrDefault(o => o.Family == value) ?? FamilyOptions[0];
-    }
 
     public override void ViewLoaded()
     {
@@ -115,7 +96,7 @@ public partial class ProgramsViewModel : ViewModelBase
 
         var catalog = await _catalog.GetCatalogAsync();
         var workouts = catalog.WorkoutsById;
-        _all = [.. catalog.Programs.Where(p => !p.IsCustom).Select(p => ToCard(p, 0, workouts))];
+        _all = catalog.Programs.Where(p => !p.IsCustom).Select(p => ToCard(p, 0, workouts)).ToList();
         List<ProgramCardViewModel> custom = [];
         foreach (var program in catalog.Programs.Where(p => p.IsCustom))
         {
@@ -124,12 +105,8 @@ public partial class ProgramsViewModel : ViewModelBase
 
         CustomPrograms = custom;
 
-        string[] families = [.. _all.Select(p => p.Family).Distinct().Order(StringComparer.CurrentCultureIgnoreCase)];
-        Families = families;
-        List<FamilyOption> options = [FamilyOptions[0], .. families.Select(f => new FamilyOption(f, f))];
-        FamilyOptions = options;
-        SelectedFamilyOption = options[0];
-        ApplyFilter();
+        Filters.SetCatalog(_all);
+        ShowMatches();
     }
 
     [RelayCommand]
@@ -147,26 +124,13 @@ public partial class ProgramsViewModel : ViewModelBase
     [RelayCommand]
     private void OpenPro() => _navigation.Navigate<ProViewModel>();
 
-    partial void OnFilterChanged(string value) => ApplyFilter();
-
-    partial void OnSelectedFamilyOptionChanged(FamilyOption value)
+    private void ShowMatches()
     {
-        OnPropertyChanged(nameof(SelectedFamily));
-        ApplyFilter();
-    }
-
-    private void ApplyFilter()
-    {
-        string text = Filter.Trim();
-        string? family = SelectedFamily;
-
-        Programs =
-        [
-            .. _all.Where(p => (family is null || p.Family == family)
-                && (text.Length == 0 || p.Name.Contains(text, StringComparison.CurrentCultureIgnoreCase)
-                    || p.Publisher.Contains(text, StringComparison.CurrentCultureIgnoreCase))),
-        ];
-        HasNoMatches = _all.Count > 0 && Programs.Count == 0;
+        if (_all.Count > 0)
+        {
+            Programs = Filters.Apply();
+            HasNoMatches = Programs.Count == 0;
+        }
     }
 
     private ProgramCardViewModel ToCard(WorkoutProgram program, int versionNumber, IReadOnlyDictionary<string, Workout> workouts)
@@ -210,7 +174,9 @@ public partial class ProgramsViewModel : ViewModelBase
             summary,
             verification,
             program.IsCustom ? _localizer["CustomProgramBadgeTooltip"] : _localizer[official ? "VerificationOfficialTooltip" : "VerificationCommunityTooltip"],
-            string.Join(", ", spoken.Where(s => s.Length > 0)));
+            string.Join(", ", spoken.Where(s => s.Length > 0)),
+            ProgramFacts.Type(days, workouts),
+            minutes);
     }
 
     private void OnEntitlementsChanged(object? sender, EventArgs e)
