@@ -2,6 +2,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
 using ShowUp.Core.Catalog;
+using ShowUp.Core.Localization;
 using ShowUp.Core.Marking;
 using ShowUp.Core.Messages;
 using ShowUp.Core.Navigation;
@@ -471,7 +472,7 @@ public partial class TodayViewModel : ViewModelBase
 
     private string BonusDetail(BonusWorkoutEntity bonus, DateOnly today)
     {
-        var day = bonus.Date == today ? _localizer["TodayBonusToday"].Value : bonus.Date.ToString("ddd d MMM", CultureInfo.CurrentCulture);
+        var day = bonus.Date == today ? _localizer["TodayBonusToday"].Value : $"{bonus.Date.ToString("ddd", CultureInfo.CurrentCulture)} {bonus.Date.ToShortDayMonth()}";
         return bonus.DurationMinutes is { } minutes ? $"{day} · {_localizer["TodayDurationFormat", minutes].Value}" : day;
     }
 

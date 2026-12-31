@@ -2,6 +2,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
 using ShowUp.Core.Entitlements;
+using ShowUp.Core.Localization;
 using ShowUp.Core.Messages;
 using ShowUp.Core.Navigation;
 using ShowUp.Core.Services;
@@ -165,7 +166,7 @@ public partial class StatsViewModel : ViewModelBase
         WeekBars =
         [
             .. summary.Weeks.Select(w => new StatsBarViewModel(
-                ShortDate(w.WeekStart),
+                w.WeekStart.ToShortDayMonth(),
                 Fraction(w.Workouts, busiest),
                 w.Workouts.ToString("N0", culture),
                 w.Minutes > 0
@@ -220,11 +221,4 @@ public partial class StatsViewModel : ViewModelBase
         : _localizer["StatsHoursMinutes", minutes / 60, minutes % 60].Value;
 
     private static double Fraction(int value, int max) => max <= 0 ? 0 : (double)value / max;
-
-    // The culture's month-day order with a short month: "Nov 16", "16. lis".
-    private static string ShortDate(DateOnly date)
-    {
-        var culture = CultureInfo.CurrentCulture;
-        return date.ToString(culture.DateTimeFormat.MonthDayPattern.Replace("MMMM", "MMM", StringComparison.Ordinal), culture);
-    }
 }
