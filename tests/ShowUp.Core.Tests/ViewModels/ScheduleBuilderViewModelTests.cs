@@ -272,6 +272,17 @@ public sealed class ScheduleBuilderViewModelTests
     }
 
     [TestMethod]
+    public async Task Week_ReadAsAListItem_SaysItsNumberAndSummary()
+    {
+        var week = (await NewAsync()).Weeks[0];
+        week.ToString().Should().Be($"{week.Label}, {week.Summary}");
+
+        week.Days[0].MakeRestCommand.Execute(null);
+
+        week.ToString().Should().Be($"{week.Label}, {week.Summary}");
+    }
+
+    [TestMethod]
     public async Task WeekCount_StepDownAndBackUp_KeepsTheWeek()
     {
         var viewModel = await NewAsync();

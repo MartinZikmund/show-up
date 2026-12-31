@@ -18,6 +18,7 @@ What the app does for keyboard, screen-reader, reduced-motion and high-contrast 
 - Results: each cell reads its metric, column, value and change.
 - The drawing square has a name and a hint that points to *Do it for me*. Dialogs are named by their title.
 - Buttons with an icon next to their text need `AutomationProperties.Name`: a button only reads its content by itself when that is a plain string. `XamlAccessibilityTests` fails for a button without one.
+- A `ListView` item with a template is read by its view model's `ToString()`, so override it (see `BuilderWeekViewModel`); without that it reads the class name.
 - Decorative elements (hero decoration, confetti, the animated emoji, the marker X itself) are out of the automation tree.
 
 ## Reduced motion, sound, haptics
