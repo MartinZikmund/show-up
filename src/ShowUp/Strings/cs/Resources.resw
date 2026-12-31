@@ -527,7 +527,7 @@
     <value>Hledat programy</value>
   </data>
   <data name="ProgramsNoMatches" xml:space="preserve">
-    <value>Žádný program neodpovídá. Zkus kratší hledání nebo méně filtrů.</value>
+    <value>Žádný program neodpovídá. Zkuste kratší hledání nebo méně filtrů.</value>
   </data>
   <data name="Filters" xml:space="preserve">
     <value>Filtry</value>
