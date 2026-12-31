@@ -1,3 +1,4 @@
+using System.Globalization;
 using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging.Abstractions;
@@ -45,6 +46,29 @@ public sealed class ProgramResultsViewModelTests
         await viewModel.LoadAsync();
 
         viewModel.Tables.Single().Columns.Select(c => c.Label).Should().Equal("CalendarDayNumberFormat", "CalendarDayNumberFormat");
+    }
+
+    [TestMethod]
+    [DataRow("cs-CZ", "1. lis")]
+    [DataRow("en-US", "Nov 1")]
+    [DataRow("en-GB", "1 Nov")]
+    public async Task Load_ColumnDate_FollowsTheLanguage(string culture, string expected)
+    {
+        var previous = CultureInfo.CurrentCulture;
+        CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+        try
+        {
+            _journal.Results = Build([Entry(0, "fit", "row", 10)]);
+            var viewModel = Create(today: _start);
+
+            await viewModel.LoadAsync();
+
+            viewModel.Tables.Single().Columns[0].DateLabel.Should().Be(expected);
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
     }
 
     [TestMethod]
