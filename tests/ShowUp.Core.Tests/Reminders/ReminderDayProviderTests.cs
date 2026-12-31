@@ -42,6 +42,20 @@ public sealed class ReminderDayProviderTests
     }
 
     [TestMethod]
+    public async Task Load_ProgramEnded_DropsItsWorkouts()
+    {
+        var run = await _repository.EnrollAsync("p", 1, "t", _today);
+        await _repository.EnrollAsync("q", 1, "t", _today);
+        _service.Invalidate();
+
+        await _service.EndAsync(run.Id, ShowUp.Core.Storage.EnrollmentEndReason.Abandoned);
+        var day = await LoadAsync();
+
+        day(_today).Should().Be(new ReminderDay(false, "Abs", false));
+        day(_today.AddDays(2)).Completed.Should().BeTrue("only the ended program had a workout then");
+    }
+
+    [TestMethod]
     public async Task Load_OpenWorkout_NamesIt()
     {
         await _repository.EnrollAsync("p", 1, "t", _today);
