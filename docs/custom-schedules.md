@@ -24,6 +24,11 @@ week count hides the extra weeks without losing them, until the page is left.
 Save stays disabled until the schedule is valid: a name, 1–26 weeks, and no empty day. Problems
 show inline (name, weeks, a hint on each empty day) and as a summary above Save.
 
+Leaving with unsaved changes (Back, Cancel, the title bar or system back, another section, the Pro
+link, or closing the window on Windows and Desktop) asks **Discard** or **Keep editing**. Edits
+undone by hand don't count. The builder implements `ILeaveGuard`, which `LeaveGate` asks on behalf of
+the navigation service. Mobile and WebAssembly don't ask when the OS or browser closes the app.
+
 Phones get one column with collapsible weeks; at 1008 px and wider the week list sits on the
 left and the selected week's days on the right.
 

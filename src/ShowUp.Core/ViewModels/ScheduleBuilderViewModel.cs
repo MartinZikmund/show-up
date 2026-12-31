@@ -40,6 +40,8 @@ public partial class ScheduleBuilderViewModel : ViewModelBase, ILeaveGuard
     private IReadOnlyDictionary<string, Workout> _catalogWorkouts = new Dictionary<string, Workout>();
     private bool _loaded;
     private bool _isSaving;
+    private bool _saved;
+    private string _baseline = "";
     private bool _listening;
     private SynchronizationContext? _context;
 
@@ -129,9 +131,22 @@ public partial class ScheduleBuilderViewModel : ViewModelBase, ILeaveGuard
 
     public bool CanSave => !IsLocked && _loaded && ValidationMessages.Count == 0;
 
-    public bool HasUnsavedChanges => false;
+    public bool HasUnsavedChanges => _loaded && !_saved && Snapshot() != _baseline;
 
-    public Task<bool> ConfirmLeaveAsync() => Task.FromResult(true);
+    public async Task<bool> ConfirmLeaveAsync()
+    {
+        // A save in flight navigates by itself; leaving now would navigate twice.
+        if (_isSaving)
+        {
+            return false;
+        }
+
+        return await _confirmation.ConfirmDestructiveAsync(
+            _localizer["BuilderDiscardTitle"],
+            _localizer["BuilderDiscardMessage"],
+            _localizer["BuilderDiscardConfirm"],
+            _localizer["BuilderKeepEditing"]) == ConfirmationResult.Confirmed;
+    }
 
     public override void OnNavigatedTo(object? parameter)
     {
@@ -185,6 +200,7 @@ public partial class ScheduleBuilderViewModel : ViewModelBase, ILeaveGuard
                 WeekCount = 1;
             }
 
+            _baseline = Snapshot();
             _loaded = true;
             Revalidate();
         }
@@ -213,6 +229,7 @@ public partial class ScheduleBuilderViewModel : ViewModelBase, ILeaveGuard
         try
         {
             await _programs.SaveAsync(ToDraft());
+            _saved = true;
         }
         catch (CustomProgramLockedException)
         {
@@ -251,6 +268,19 @@ public partial class ScheduleBuilderViewModel : ViewModelBase, ILeaveGuard
         {
             SelectedAccent = swatch;
         }
+    }
+
+    // What leaving would lose, so edits undone by hand don't count. Hidden weeks do, unless they're empty.
+    private string Snapshot()
+    {
+        List<string> weeks = [.. _weekStore.Select(w => string.Join('|', w.ToDays().Select(
+            day => string.Join(',', day.Select(s => s.Optional ? $"{s.WorkoutId}?" : s.WorkoutId)))))];
+        while (weeks.Count > 0 && weeks[^1].All(c => c == '|'))
+        {
+            weeks.RemoveAt(weeks.Count - 1);
+        }
+
+        return string.Join('\n', [Name.Trim(), SelectedAccent?.Hex, $"{WeekCount}", .. weeks]);
     }
 
     internal string Text(string key, params object[] args) => args.Length == 0 ? _localizer[key] : _localizer[key, args];

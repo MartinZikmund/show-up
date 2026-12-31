@@ -60,6 +60,9 @@ public sealed partial class BottomTabBar : UserControl
         if (section != SelectedSection && NavigateCommand?.CanExecute(section) == true)
         {
             NavigateCommand.Execute(section);
+
+            // The page may not have let go (yet): keep the check on the section that's showing.
+            UpdateCheckedTab();
         }
     }
 }

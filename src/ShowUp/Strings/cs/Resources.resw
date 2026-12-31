@@ -1438,6 +1438,18 @@
   <data name="BuilderSaveFailedMessage" xml:space="preserve">
     <value>Při ukládání se něco pokazilo. Změny tu zůstaly, zkuste to znovu.</value>
   </data>
+  <data name="BuilderDiscardTitle" xml:space="preserve">
+    <value>Zahodit změny?</value>
+  </data>
+  <data name="BuilderDiscardMessage" xml:space="preserve">
+    <value>Změny v rozvrhu nejsou uložené. Pokud teď odejdete, přijdete o ně.</value>
+  </data>
+  <data name="BuilderDiscardConfirm" xml:space="preserve">
+    <value>Zahodit</value>
+  </data>
+  <data name="BuilderKeepEditing" xml:space="preserve">
+    <value>Upravovat dál</value>
+  </data>
   <data name="BuilderLockedLink" xml:space="preserve">
     <value>Odemkněte Pro a sestavujte a upravujte rozvrhy</value>
   </data>
