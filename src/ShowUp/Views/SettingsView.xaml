@@ -387,7 +387,10 @@
                 Style="{StaticResource CaptionTextBlockStyle}"
                 Text="{markup:Localize Key=CreditsDescription}"
                 TextWrapping="Wrap" />
-            <ItemsRepeater AutomationProperties.AutomationId="CreditsList" ItemsSource="{x:Bind ViewModel.Credits.Items}">
+            <ItemsRepeater
+                AutomationProperties.AutomationId="CreditsList"
+                ItemsSource="{x:Bind ViewModel.Credits.Items}"
+                TabFocusNavigation="Local">
                 <ItemsRepeater.Layout>
                     <StackLayout Spacing="4" />
                 </ItemsRepeater.Layout>

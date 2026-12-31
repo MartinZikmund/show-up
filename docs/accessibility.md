@@ -6,6 +6,7 @@ What the app does for keyboard, screen-reader, reduced-motion and high-contrast 
 
 - **Calendar grid.** The grid is one tab stop. Inside it, the arrow keys move between days, Left and Right wrap to the previous and next week, Up and Down keep the column (clamped in a short last week), Home and End go to the first and last day of the week. Enter or Space crosses the day, or opens its details once it is crossed; the context menu key opens the day's menu.
 - **Tab lands on today.** Tabbing into the grid focuses today's cell instead of day 1, also when today's week is scrolled out of view. Focus that comes back after a dialog or the cross moment closes stays on the day you were on.
+- **Lists with controls in them.** An `ItemsRepeater` is one tab stop by default (`TabFocusNavigation="Once"`), so Tab skips everything after the first control. Set `TabFocusNavigation="Local"` when its items hold buttons or input boxes. Leave the default for a grid of equal tiles, where the arrow keys move between them (program tiles, weekday buttons).
 - **Cross moment.** Escape, Enter or Space dismiss it; while drawing, Escape cancels. *Do it for me* is the keyboard and screen-reader route past the drawing square. The moment of a completed program waits on *Finish program* / *Keep it open*; there, Escape or a tap outside means *Keep it open*.
 - Where the focus goes is decided by `CalendarFocusMap.Move` (Core, tested); `ProgramCalendarControl` applies it.
 

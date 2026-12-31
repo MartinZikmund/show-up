@@ -16,7 +16,7 @@
             Text="{markup:Localize Key=TodayBonusEmpty}"
             TextWrapping="Wrap"
             Visibility="{x:Bind NoBonuses(ViewModel.HasBonuses), Mode=OneWay}" />
-        <ItemsRepeater ItemsSource="{x:Bind ViewModel.BonusItems, Mode=OneWay}">
+        <ItemsRepeater ItemsSource="{x:Bind ViewModel.BonusItems, Mode=OneWay}" TabFocusNavigation="Local">
             <ItemsRepeater.Layout>
                 <StackLayout Spacing="8" />
             </ItemsRepeater.Layout>
