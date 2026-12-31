@@ -108,6 +108,9 @@ public sealed partial class CalendarDayViewModel : ObservableObject
     [ObservableProperty]
     public partial string AutomationName { get; private set; } = "";
 
+    /// <summary>Why the last tap was refused; the cell shows it when it shakes.</summary>
+    public string LockReason { get; private set; } = "";
+
     /// <summary>Set when a locked day is tapped; the cell shakes and clears it.</summary>
     [ObservableProperty]
     public partial bool ShakeRequested { get; set; }
@@ -115,8 +118,9 @@ public sealed partial class CalendarDayViewModel : ObservableObject
     /// <summary>False while a cross moment shows the cross big, so the cell lands it without animating.</summary>
     public bool AnimateMarks { get; set; } = true;
 
-    internal void RequestShake()
+    internal void Refuse(string reason)
     {
+        LockReason = reason;
         ShakeRequested = false;
         ShakeRequested = true;
     }
@@ -138,8 +142,7 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         IReadOnlyList<string> inks = [.. completions.Where(c => c.InkJson is not null).Select(c => c.InkJson!)];
 
         Date = status.Date;
-        var dateFormat = _localizer["CalendarDateFormat"];
-        DateLabel = status.Date.ToString(dateFormat.ResourceNotFound ? "d" : dateFormat.Value, CultureInfo.CurrentCulture);
+        DateLabel = FormatDate(status.Date, _localizer);
         if (!Sessions.SequenceEqual(sessions))
         {
             Sessions = sessions;
@@ -169,6 +172,12 @@ public sealed partial class CalendarDayViewModel : ObservableObject
 
         MarkStrokes = MarkerAppearance.StrokesFor(status, autos);
         AutomationName = BuildAutomationName(status, sessionNames);
+    }
+
+    internal static string FormatDate(DateOnly date, IStringLocalizer localizer)
+    {
+        var format = localizer["CalendarDateFormat"];
+        return date.ToString(format.ResourceNotFound ? "d" : format.Value, CultureInfo.CurrentCulture);
     }
 
     /// <summary>

@@ -7,7 +7,7 @@ either mode (lenient's weekly grace day still absorbs the first one).
 
 | | Lenient | Strict |
 |---|---|---|
-| Crossing past days | any day up to today | today, and yesterday until 12:00 local time; older days shake like future ones |
+| Crossing past days | any day up to today | today, and yesterday until 12:00 local time; older days say why they are closed, like future ones |
 | Shift schedule | always | not while a strict training day behind today is missed for good (a yesterday before noon doesn't count: it can still be crossed) |
 | *Already done* catch-up at start ([programs.md](./programs.md#starting-a-program-already-under-way)) | offered | not offered |
 | Streak | one missed training day per calendar week is forgiven | any missed training day breaks it |
