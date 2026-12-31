@@ -62,6 +62,7 @@ public sealed class ProgramCalendarViewModelTests
 
         _repository.Crosses.Should().BeEmpty();
         future.ShakeRequested.Should().BeTrue();
+        future.LockReason.Should().Be($"CalendarLockedUntilFormat({_today.AddDays(2):d})");
     }
 
     [TestMethod]
@@ -703,6 +704,7 @@ public sealed class ProgramCalendarViewModelTests
         viewModel.IsReadOnly.Should().BeTrue();
         viewModel.IsEditable.Should().BeFalse();
         day.ShakeRequested.Should().BeTrue();
+        day.LockReason.Should().Be("ProgramReadOnlyMessage");
         _repository.Crosses.Should().BeEmpty();
     }
 
@@ -804,6 +806,7 @@ public sealed class ProgramCalendarViewModelTests
 
         _repository.Crosses.Should().BeEmpty();
         old.ShakeRequested.Should().BeTrue();
+        old.LockReason.Should().Be($"CalendarLockedStrictFormat({_today.AddDays(-1):d})", "a strict day closes at noon the day after");
         old.IsLocked.Should().BeTrue();
         Day(viewModel, 1).IsLocked.Should().BeFalse("yesterday stays open until noon");
     }
