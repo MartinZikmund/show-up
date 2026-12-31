@@ -8,10 +8,10 @@ public static class ProgramQuery
 {
     public static List<ProgramCardViewModel> Apply(IEnumerable<ProgramCardViewModel> cards, CatalogBrowseState state)
     {
-        string search = state.Search.Trim();
+        string search = TextSearch.Normalize(state.Search);
         var filters = state.Selected.GroupBy(v => v.Kind).ToList();
         var matches = cards.Where(card =>
-            (search.Length == 0 || Contains(card.Name, search) || Contains(card.Publisher, search) || Contains(card.Family, search))
+            (search.Length == 0 || TextSearch.Matches(TextSearch.Normalize($"{card.Name} {card.Publisher} {card.Family}"), search))
             && filters.All(filter => ValueOf(card, filter.Key) is { } value && filter.Contains(new(filter.Key, value))));
 
         return [.. Sort(matches, state)];
@@ -41,6 +41,4 @@ public static class ProgramQuery
         var sorted = state.Descending ? knownFirst.ThenByDescending(number) : knownFirst.ThenBy(number);
         return sorted.ThenBy(c => c.Name, names);
     }
-
-    private static bool Contains(string text, string search) => text.Contains(search, StringComparison.CurrentCultureIgnoreCase);
 }

@@ -14,7 +14,9 @@ on the Calendar.
 `ProgramsViewModel.Filters` (`CatalogFiltersViewModel`) holds what the toolbar above the tiles binds to; `ProgramQuery`
 (`src/ShowUp.Core/Browsing`) does the matching.
 
-- **Search** matches the name, the publisher and the family, ignoring case.
+- **Search** needs every typed word somewhere in the name, the publisher or the family, in any order. Case,
+  diacritics, punctuation and spacing don't matter, so "max30" and "max 30" both find "Insanity MAX:30" (`TextSearch`,
+  which the workout search uses too). Numbers written as words ("seven") aren't understood.
 - **Filters** are a flyout with five groups. Choices inside a group widen the result (OR), groups narrow it (AND). Only
   values that occur in the catalog are offered.
 
