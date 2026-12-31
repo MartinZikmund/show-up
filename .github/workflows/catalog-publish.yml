@@ -69,6 +69,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         if: steps.secrets.outputs.enabled == 'true'
         with:
+          # Nerdbank.GitVersioning counts commits, so the build fails on a shallow clone.
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: ./.github/actions/setup-dotnet-build
