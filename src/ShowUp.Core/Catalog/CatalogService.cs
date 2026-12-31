@@ -21,6 +21,7 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
     private readonly ILogger<CatalogService> _logger;
     private readonly ICatalogCache? _cache;
     private readonly string? _heroHost;
+    private readonly IStringLocalizer? _localizer;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly ConditionalWeakTable<ProgramTrack, IReadOnlyList<ScheduleDay>> _days = new();
 
@@ -35,9 +36,10 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
     // Bumped by full invalidations only, so a bundled read that raced one isn't cached.
     private int _bundledGeneration;
 
-    public CatalogService(IBundledCatalogSource source, ICustomProgramRepository customPrograms, ILogger<CatalogService> logger, IMessenger? messenger = null, ICatalogCache? cache = null, SupabaseOptions? options = null)
+    public CatalogService(IBundledCatalogSource source, ICustomProgramRepository customPrograms, ILogger<CatalogService> logger, IMessenger? messenger = null, ICatalogCache? cache = null, SupabaseOptions? options = null, IStringLocalizer? localizer = null)
     {
         _cache = cache;
+        _localizer = localizer;
         _heroHost = options is { IsConfigured: true } ? new Uri(options.Url).Host : null;
         _source = source;
         _customPrograms = customPrograms;
@@ -203,9 +205,15 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
             .SelectMany(p => p.Workouts ?? [])
             .GroupBy(w => w.Id)
             .Select(g => g.First());
-        WorkoutCatalog catalog = new(bundled.Version, [.. bundled.Workouts, .. customWorkouts], [.. bundled.Programs, .. custom]);
+        WorkoutCatalog catalog = new(bundled.Version, [.. bundled.Workouts.Select(LocalizeRest), .. customWorkouts], [.. bundled.Programs, .. custom]);
         return new(catalog, catalog.WorkoutsById);
     }
+
+    // Workout names stay as the publisher wrote them; a rest day isn't a workout, so it gets the app's word.
+    private Workout LocalizeRest(Workout workout) =>
+        workout.Id == CustomProgramFactory.RestWorkoutId && _localizer?["BuilderRest"] is { ResourceNotFound: false } name
+            ? workout with { Name = name.Value }
+            : workout;
 
     private WorkoutProgram? ParseCustom(CustomProgramEntity entity, IReadOnlyList<Workout> bundledWorkouts)
     {
@@ -280,7 +288,7 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
                     continue;
                 }
 
-                if (TryAcceptProgram(row.Json, workouts, out bool heroStripped) is { } program && program.Id == row.Id && program.Revision == row.Revision)
+                if (TryAcceptProgram(row.Json, workouts, mayBeNewer: true, out bool heroStripped) is { } program && program.Id == row.Id && program.Revision == row.Revision)
                 {
                     accepted.Add(new(row.Id, row.Revision, remote.Version, row.Json));
                     added.Add(heroStripped ? WithFallbackHero(program, [.. current.All, .. added]) : program);
@@ -328,7 +336,7 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
         try
         {
             string json = "[" + string.Join(',', remote.Workouts) + "]";
-            var incoming = CatalogParser.ParseWorkouts(json);
+            var incoming = CatalogParser.ParseWorkouts(json, mayBeNewer: true);
             var ids = incoming.Select(w => w.Id).ToHashSet();
             var removed = keep.Select(w => w.Id).Where(id => !ids.Contains(id)).ToList();
             var errors = CatalogValidator.Validate(new WorkoutCatalog(remote.Version, incoming, []));
@@ -351,10 +359,10 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
         return (keep, current.CachedWorkoutsJson, false);
     }
 
-    private WorkoutProgram? TryAcceptProgram(string json, IReadOnlyList<Workout> workouts, out bool heroStripped)
+    private WorkoutProgram? TryAcceptProgram(string json, IReadOnlyList<Workout> workouts, bool mayBeNewer, out bool heroStripped)
     {
         heroStripped = false;
-        if (!CatalogParser.TryParseProgram(json, out var program, out var error))
+        if (!CatalogParser.TryParseProgram(json, out var program, out var error, mayBeNewer))
         {
             _logger.LogWarning("Skipping unreadable catalog program: {Error}", error);
             return null;
@@ -397,7 +405,7 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
 
         foreach (var json in await _source.ReadProgramsAsync())
         {
-            if (TryAcceptProgram(json, workouts, out _) is { } program && seen.Add((program.Id, program.Revision)))
+            if (TryAcceptProgram(json, workouts, mayBeNewer: false, out _) is { } program && seen.Add((program.Id, program.Revision)))
             {
                 programs.Add(program);
             }
@@ -416,7 +424,7 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
             foreach (var row in cached.Programs.OrderBy(p => p.Id, StringComparer.Ordinal).ThenBy(p => p.Revision))
             {
                 if (!seen.Contains((row.Id, row.Revision))
-                    && TryAcceptProgram(row.Json, workouts, out bool heroStripped) is { } program
+                    && TryAcceptProgram(row.Json, workouts, mayBeNewer: true, out bool heroStripped) is { } program
                     && seen.Add((program.Id, program.Revision)))
                 {
                     programs.Add(heroStripped ? WithFallbackHero(program, programs) : program);
@@ -464,7 +472,7 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
     {
         try
         {
-            var cached = CatalogParser.ParseWorkouts(json);
+            var cached = CatalogParser.ParseWorkouts(json, mayBeNewer: true);
             var ids = cached.Select(w => w.Id).ToHashSet();
             if (bundled.All(w => ids.Contains(w.Id)))
             {

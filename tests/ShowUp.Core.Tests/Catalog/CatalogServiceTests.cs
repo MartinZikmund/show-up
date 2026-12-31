@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging.Abstractions;
 using ShowUp.Core.Catalog;
 using ShowUp.Core.CustomPrograms;
 using ShowUp.Core.Tests.CustomPrograms;
+using ShowUp.Core.Tests.ViewModels;
 
 namespace ShowUp.Core.Tests.Catalog;
 
@@ -34,6 +35,19 @@ public class CatalogServiceTests
         var catalog = await service.GetCatalogAsync();
 
         catalog.Programs.Select(p => p.Id).Should().Equal("sample");
+    }
+
+    [TestMethod]
+    public async Task GetCatalog_RestDay_IsNamedInTheAppsLanguage()
+    {
+        CatalogService service = new(new FakeSource([Fixture("sample-program.json")]), new FakeCustomProgramRepository(), NullLogger<CatalogService>.Instance, localizer: new PassThroughLocalizer());
+        var original = await new CatalogService(new FakeSource([Fixture("sample-program.json")]), new FakeCustomProgramRepository(), NullLogger<CatalogService>.Instance).GetCatalogAsync();
+
+        var catalog = await service.GetCatalogAsync();
+
+        catalog.WorkoutsById["rest"].Name.Should().Be("BuilderRest");
+        (await service.GetWorkoutAsync("rest"))!.Name.Should().Be("BuilderRest");
+        catalog.Workouts.Where(w => w.Id != "rest").Should().Equal(original.Workouts.Where(w => w.Id != "rest"), "other names stay as the publisher wrote them");
     }
 
     [TestMethod]

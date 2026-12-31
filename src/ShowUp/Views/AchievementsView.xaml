@@ -73,6 +73,7 @@
                     Margin="-8,0,0,-12"
                     HorizontalAlignment="Left"
                     AutomationProperties.AutomationId="AchievementsBackButton"
+                    AutomationProperties.Name="{markup:Localize Key=Back}"
                     Command="{x:Bind ViewModel.GoBackCommand, Mode=OneTime}"
                     Style="{StaticResource SubtleButtonStyle}">
                     <StackPanel Orientation="Horizontal" Spacing="8">

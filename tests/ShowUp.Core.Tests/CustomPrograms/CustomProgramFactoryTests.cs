@@ -45,6 +45,17 @@ public sealed class CustomProgramFactoryTests
     }
 
     [TestMethod]
+    public void Parse_SyncedFromANewerApp_IgnoresFieldsItDoesNotKnow()
+    {
+        CustomProgramDraft draft = new("custom-a", "Mine", "#3E8E41", [[.. Enumerable.Repeat<IReadOnlyList<CustomSession>>([new CustomSession("rest")], 7)]], []);
+        var json = CustomProgramFactory.Serialize(CustomProgramFactory.Create(draft, new DateOnly(2026, 11, 21)));
+
+        var program = CustomProgramFactory.Parse(new CustomProgramEntity { SubjectKey = "c:custom-a", Revision = 1, ProgramJson = "{\"surprise\":1," + json[1..] });
+
+        program!.Name.Should().Be("Mine");
+    }
+
+    [TestMethod]
     public void Parse_Unreadable_ReturnsNull() =>
         CustomProgramFactory.Parse(new CustomProgramEntity { SubjectKey = "c:custom-a", Revision = 1, ProgramJson = "{" }).Should().BeNull();
 

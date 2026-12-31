@@ -1,6 +1,7 @@
 using System.Globalization;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
+using ShowUp.Core.Localization;
 using ShowUp.Core.Messages;
 using ShowUp.Core.Services;
 using ShowUp.Core.Tracking;
@@ -252,7 +253,7 @@ public partial class ProgramResultsViewModel : ViewModelBase
         [
             .. table.Columns.Select(c => new ResultsColumnHeader(
                 c.DayIndex is { } d ? string.Format(CultureInfo.CurrentCulture, dayFormat, d + 1) : bonus,
-                c.Date.ToString("d MMM", CultureInfo.CurrentCulture))),
+                c.Date.ToShortDayMonth())),
         ];
 
         List<ResultsRowViewModel> rows = [];

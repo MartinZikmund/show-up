@@ -267,6 +267,28 @@ public sealed class TodayViewModelTests
     }
 
     [TestMethod]
+    public async Task Bonus_EarlierDay_DateFollowsTheLanguage()
+    {
+        var previous = System.Globalization.CultureInfo.CurrentCulture;
+        System.Globalization.CultureInfo.CurrentCulture = System.Globalization.CultureInfo.GetCultureInfo("cs-CZ");
+        try
+        {
+            var viewModel = await LoadAsync(_today, "run");
+            var date = _today.AddDays(-1);
+            _bonusDialog.Title = "Yoga";
+            _bonusDialog.Date = date;
+
+            await viewModel.LogBonusCommand.ExecuteAsync(null);
+
+            viewModel.BonusItems.Single().Detail.Should().Contain($" {date.Day}. ", "Czech puts a dot after the day");
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = previous;
+        }
+    }
+
+    [TestMethod]
     public async Task Load_PastMidnight_TimerMovesToTomorrowsSessions()
     {
         _time.SetUtcNow(new DateTimeOffset(2026, 11, 21, 23, 59, 0, TimeSpan.Zero));

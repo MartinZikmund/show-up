@@ -1088,7 +1088,7 @@
     <value>Marker color</value>
   </data>
   <data name="ProFeaturePersonalizationFree" xml:space="preserve">
-    <value>Default red</value>
+    <value>The program's color</value>
   </data>
   <data name="ProFeaturePersonalizationPro" xml:space="preserve">
     <value>Pick any</value>

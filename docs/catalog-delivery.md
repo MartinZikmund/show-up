@@ -25,6 +25,11 @@ has, with a debug log and no user-facing error. A failed check does not use up t
 
 ## Validation
 
+- **Made for a newer app:** installed apps read catalogs published long after they were built, so downloaded and cached
+  JSON is read leniently (`CatalogParser`, `mayBeNewer`). Unknown fields are skipped, an unknown `kind` is read as `mixed`, an
+  unknown metric `unit` as `text`, and an unknown `intensity` as none. An unknown `verification` skips the program. Your
+  own schedules, which sync between devices, are read the same way. The bundled files and the publisher stay strict: there
+  an unknown field is a typo. Renaming, removing or retyping a field still breaks older apps.
 - **Programs:** each one goes through `CatalogParser.TryParseProgram` and `CatalogValidator` against the workouts
   that would be current, and its row id and revision must match the JSON. An invalid one is skipped with a warning;
   the installed (bundled or cached) version of that program stays.

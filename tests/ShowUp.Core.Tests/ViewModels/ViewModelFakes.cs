@@ -94,8 +94,11 @@ internal sealed class FakeBonusWorkoutDialog : IBonusWorkoutDialog
 
     public string? WorkoutId { get; set; }
 
+    /// <summary>The day picked in the dialog; the suggested one when null.</summary>
+    public DateOnly? Date { get; set; }
+
     public Task<BonusWorkoutEntry?> ShowAsync(DateOnly date) =>
-        Task.FromResult<BonusWorkoutEntry?>(Title is null ? null : new(WorkoutId, Title, null, date));
+        Task.FromResult<BonusWorkoutEntry?>(Title is null ? null : new(WorkoutId, Title, null, Date ?? date));
 }
 
 internal sealed class FakeSectionNavigator : ISectionNavigator

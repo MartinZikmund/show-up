@@ -105,6 +105,60 @@ public sealed class OtaCatalogTests : StorageTestBase
     }
 
     [TestMethod]
+    public async Task Remote_FieldsFromANewerApp_AreIgnored()
+    {
+        var (service, updates) = Create(_memoryCache);
+        var workout = NewWorkout.Replace("\"id\": \"yoga\"", "\"id\": \"yoga\", \"equipment\": [\"mat\"]");
+        var program = Program("sample", 2, name: "Sample v2").Replace("\"revision\": 2", "\"revision\": 2, \"trailer\": { \"length\": 30 }");
+        _remote.Publish(2, [workout, .. Workouts()], [program]);
+
+        await updates.StartAsync();
+
+        (await service.GetWorkoutAsync("yoga"))!.Name.Should().Be("Yoga");
+        (await service.GetProgramAsync("sample"))!.Revision.Should().Be(2);
+        (await service.GetCatalogAsync()).Version.Should().Be(2);
+
+        var (restarted, _) = Create(_memoryCache);
+        (await restarted.GetWorkoutAsync("yoga")).Should().NotBeNull("the cache is read the same way");
+        (await restarted.GetProgramAsync("sample"))!.Revision.Should().Be(2);
+    }
+
+    [TestMethod]
+    public async Task Remote_ValuesFromANewerApp_FallBack()
+    {
+        var (service, updates) = Create(_memoryCache);
+        const string Workout = """
+            { "id": "yoga", "name": "Yoga", "durationMinutes": 45, "kind": "pilates", "family": null,
+              "metrics": [{ "id": "pulse", "name": "Pulse", "unit": "beatsPerMinute" }] }
+            """;
+        var program = Program("sample", 2, name: "Sample v2").Replace("\"revision\": 2", "\"revision\": 2, \"intensity\": \"brutal\"");
+        _remote.Publish(2, [Workout, .. Workouts()], [program]);
+
+        await updates.StartAsync();
+
+        var yoga = (await service.GetWorkoutAsync("yoga"))!;
+        yoga.Kind.Should().Be(WorkoutKind.Mixed);
+        yoga.Metrics!.Single().Unit.Should().Be(MetricUnit.Text);
+        (await service.GetWorkoutAsync("abs"))!.Kind.Should().Be(WorkoutKind.Abs, "known values are read as before");
+        var sample = (await service.GetProgramAsync("sample"))!;
+        sample.Revision.Should().Be(2);
+        sample.Intensity.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task Remote_UnknownVerification_IsSkipped()
+    {
+        var (service, updates) = Create(_memoryCache);
+        var program = System.Text.RegularExpressions.Regex.Replace(Program("sample", 2, name: "Sample v2"), "\"verification\": \"\\w+\"", "\"verification\": \"sponsored\"");
+        _remote.Publish(2, [NewWorkout, .. Workouts()], [program]);
+
+        await updates.StartAsync();
+
+        (await service.GetProgramAsync("sample"))!.Revision.Should().Be(1, "how far a program can be trusted is never guessed");
+        (await service.GetWorkoutAsync("yoga")).Should().NotBeNull();
+    }
+
+    [TestMethod]
     public async Task Remote_WorkoutIdRemoved_RejectsWorkouts()
     {
         var (service, updates) = Create(_memoryCache);
@@ -494,12 +548,10 @@ public sealed class OtaCatalogTests : StorageTestBase
 
         private static RemoteProgram ToRow(string json)
         {
-            if (!CatalogParser.TryParseProgram(json, out var program, out _))
-            {
-                return new("garbage", 1, json);
-            }
-
-            return new(program.Id, program.Revision, json);
+            // The server stores the id and revision next to the JSON, whatever is in it.
+            var id = System.Text.RegularExpressions.Regex.Match(json, "\"id\": \"([^\"]+)\"");
+            var revision = System.Text.RegularExpressions.Regex.Match(json, "\"revision\": (\\d+)");
+            return new(id.Success ? id.Groups[1].Value : "broken", revision.Success ? int.Parse(revision.Groups[1].Value) : 1, json);
         }
     }
 
