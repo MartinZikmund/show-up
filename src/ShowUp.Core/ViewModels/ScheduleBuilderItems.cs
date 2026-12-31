@@ -253,6 +253,9 @@ public sealed partial class BuilderWeekViewModel : ObservableObject
 
     public string AutomationId => $"BuilderWeek{Number}";
 
+    /// <summary>What a screen reader calls the week in the week list.</summary>
+    public override string ToString() => $"{Label}, {Summary}";
+
     public string CopyNextAutomationId => $"BuilderWeek{Number}CopyNext";
 
     public string CopyAllAutomationId => $"BuilderWeek{Number}CopyAll";
