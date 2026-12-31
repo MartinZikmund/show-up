@@ -3,6 +3,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging;
 using ShowUp.Core.Catalog;
+using ShowUp.Core.Entitlements;
 using ShowUp.Core.Localization;
 using ShowUp.Core.Marking;
 using ShowUp.Core.Messages;
@@ -34,6 +35,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     private readonly IJournalService _journal;
     private readonly IAppPreferences _preferences;
     private readonly INavigationService _navigation;
+    private readonly IEntitlementService _entitlements;
     private readonly ILogger<ProgramCalendarViewModel> _logger;
 
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
@@ -70,6 +72,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         IJournalService journal,
         IAppPreferences preferences,
         INavigationService navigation,
+        IEntitlementService entitlements,
         ILogger<ProgramCalendarViewModel> logger)
     {
         _localizer = localizer;
@@ -88,6 +91,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         _journal = journal;
         _preferences = preferences;
         _navigation = navigation;
+        _entitlements = entitlements;
         _logger = logger;
         _live = new(time, logger, "Refreshing the program calendar failed.", RefreshAsync, now => TrackingRules.UntilNextBoundary(now, time.LocalTimeZone));
         PageTitle = localizer["Calendar"];
@@ -203,6 +207,43 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             // Ended or went read-only under the page: the refresh that follows shows the new state.
             await RefreshAsync();
         }
+    }
+
+    /// <summary>Ends the program on screen as stopped, after asking. Read-only ones too: it changes no tracking.</summary>
+    [RelayCommand]
+    private async Task StopProgramAsync()
+    {
+        if (_active is not { } active)
+        {
+            return;
+        }
+
+        var text = _localizer["StopProgramMessage"].Value;
+        if (!FeatureGate.CanUse(ProFeature.FullHistory, _entitlements.IsPro))
+        {
+            text += " " + _localizer["StopProgramFreeHistory"].Value;
+        }
+
+        var confirmed = await _confirmation.ConfirmDestructiveAsync(
+            _localizer["StopProgramTitleFormat", active.Program.Name],
+            text,
+            _localizer["StopProgramConfirm"],
+            _localizer["StopProgramKeep"]);
+        if (confirmed != ConfirmationResult.Confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            await _live.WriteAsync(() => _enrollments.EndAsync(active.Id, EnrollmentEndReason.Abandoned));
+        }
+        catch (InvalidOperationException)
+        {
+            // It ended under us; the refresh shows what's true now.
+        }
+
+        await RefreshAsync();
     }
 
     /// <summary>The selected program's mode today; changed from the header (<see cref="ChangeModeCommand"/>).</summary>

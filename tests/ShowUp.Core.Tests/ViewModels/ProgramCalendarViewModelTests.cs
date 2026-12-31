@@ -1184,6 +1184,109 @@ public sealed class ProgramCalendarViewModelTests
         return viewModel;
     }
 
+    [TestMethod]
+    public async Task StopProgram_Asking_NamesTheProgramAndUsesVerbs()
+    {
+        var viewModel = await LoadAsync(_today, "run", "run");
+        _confirmation.Result = ConfirmationResult.Denied;
+
+        await viewModel.StopProgramCommand.ExecuteAsync(null);
+
+        _confirmation.Destructive.Should().Equal(
+            ("StopProgramTitleFormat(Program p r1)", "StopProgramMessage", "StopProgramConfirm", "StopProgramKeep"));
+    }
+
+    [TestMethod]
+    public async Task StopProgram_KeepGoing_ChangesNothing()
+    {
+        var viewModel = await LoadAsync(_today, "run", "run");
+        _confirmation.Result = ConfirmationResult.Denied;
+
+        await viewModel.StopProgramCommand.ExecuteAsync(null);
+
+        viewModel.HasEnrollment.Should().BeTrue();
+        (await _service!.GetAllAsync()).Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task StopProgram_Confirmed_EndsItAsAbandonedAndShowsTheEmptyState()
+    {
+        var viewModel = await LoadAsync(_today, "run", "run");
+
+        await viewModel.StopProgramCommand.ExecuteAsync(null);
+
+        (await _service!.GetHistoryAsync()).Should().ContainSingle()
+            .Which.Enrollment.EndReason.Should().Be(EnrollmentEndReason.Abandoned);
+        viewModel.ShowEmptyState.Should().BeTrue();
+        viewModel.EnrollmentId.Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task StopProgram_TwoPrograms_StopsTheShownOneThenShowsTheOther()
+    {
+        var (viewModel, first, second) = await LoadTwoAsync();
+        await viewModel.SelectProgramAsync(viewModel.Programs.Single(p => p.Id == first));
+
+        await viewModel.StopProgramCommand.ExecuteAsync(null);
+
+        viewModel.EnrollmentId.Should().Be(second);
+        viewModel.ShowProgramSwitcher.Should().BeFalse();
+
+        await viewModel.StopProgramCommand.ExecuteAsync(null);
+
+        viewModel.ShowEmptyState.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task StopProgram_ReadOnly_IsAllowed()
+    {
+        var (viewModel, first, second) = await LoadTwoAsync();
+        await _service!.SetPrimaryAsync(second);
+        await viewModel.SelectProgramAsync(viewModel.Programs.Single(p => p.Id == first));
+        _entitlements.SetPro(false);
+        viewModel.IsReadOnly.Should().BeTrue();
+
+        await viewModel.StopProgramCommand.ExecuteAsync(null);
+
+        viewModel.EnrollmentId.Should().Be(second);
+        viewModel.IsReadOnly.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task StopProgram_Free_SaysHistoryShowsOnlyTheCurrentProgram()
+    {
+        _entitlements.IsPro = false;
+        var viewModel = await LoadAsync(_today, "run");
+        _confirmation.Result = ConfirmationResult.Denied;
+
+        await viewModel.StopProgramCommand.ExecuteAsync(null);
+
+        _confirmation.Destructive.Should().ContainSingle().Which.Text.Should().Be("StopProgramMessage StopProgramFreeHistory");
+    }
+
+    [TestMethod]
+    public async Task StopProgram_SwitchedWhileAsking_StopsTheOneThatWasAskedAbout()
+    {
+        var (viewModel, first, second) = await LoadTwoAsync();
+        await viewModel.SelectProgramAsync(viewModel.Programs.Single(p => p.Id == first));
+        _confirmation.WhileAsking = () => viewModel.SelectProgramAsync(viewModel.Programs.Single(p => p.Id == second));
+
+        await viewModel.StopProgramCommand.ExecuteAsync(null);
+
+        (await _service!.GetAllAsync()).Select(e => e.Id).Should().Equal(second);
+    }
+
+    [TestMethod]
+    public async Task StopProgram_EndedUnderThePage_DoesNotThrow()
+    {
+        var viewModel = await LoadAsync(_today, "run", "run");
+        _counting!.FailWrites = true;
+
+        var act = () => viewModel.StopProgramCommand.ExecuteAsync(null);
+
+        await act.Should().NotThrowAsync();
+    }
+
     private async Task<ProgramCalendarViewModel> LoadAsync(DateOnly start, params string[] days)
     {
         var program = TestCatalog.Program("p", 1, days);
@@ -1214,6 +1317,7 @@ public sealed class ProgramCalendarViewModelTests
             _journal,
             _preferences,
             _navigation,
+            _entitlements,
             NullLogger<ProgramCalendarViewModel>.Instance);
     }
 
