@@ -53,6 +53,9 @@ Nothing is deleted. With more programs running than Free allows:
 - `IsReadOnly(enrollment)` is true for the others. Crossing, uncrossing, shifting and journal writes
   throw `EnrollmentReadOnlyException`; Calendar and Today show a banner with "Unlock Pro to run
   several programs", the day sheet and program note open without Save.
+- A read-only program can still be [stopped](./calendar.md#stopping-a-program): ending it adds no tracking and is how
+  to get down to one. Stopping the primary one makes the most recently started of the rest writable; with two or more
+  left, the prompt asks again on the next launch.
 - Getting Pro back clears read-only at once: the service re-sends `TrackingChangedMessage` on every
   `IEntitlementService.Changed`.
 - At a cached subscription's end mid-session, the Store and RevenueCat services ask the store again

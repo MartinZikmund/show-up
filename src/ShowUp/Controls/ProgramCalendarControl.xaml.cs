@@ -86,16 +86,20 @@ public sealed partial class ProgramCalendarControl : UserControl
         }
     }
 
-    // A phone has no room for commands next to the name: all of them go behind the three dots
+    // A phone has no room for commands next to the name: all of them go behind the three dots, above Stop program
     private void RootGrid_SizeChanged(object sender, SizeChangedEventArgs e)
     {
-        var (from, to) = e.NewSize.Width < NarrowWidth ? (Commands.PrimaryCommands, Commands.SecondaryCommands) : (Commands.SecondaryCommands, Commands.PrimaryCommands);
-        while (from.Count > 0)
+        var narrow = e.NewSize.Width < NarrowWidth;
+        var (from, to) = narrow ? (Commands.PrimaryCommands, Commands.SecondaryCommands) : (Commands.SecondaryCommands, Commands.PrimaryCommands);
+        var moving = from.Where(c => c != StopSeparator && c != StopCommand).ToList();
+        for (int i = 0; i < moving.Count; i++)
         {
-            var command = from[0];
-            from.RemoveAt(0);
-            to.Add(command);
+            from.Remove(moving[i]);
+            to.Insert(narrow ? i : to.Count, moving[i]);
         }
+
+        // Nothing to separate it from while the other commands are outside the menu
+        StopSeparator.Visibility = narrow ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // Today's day waits for its cross while that is still on the photo

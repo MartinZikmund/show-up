@@ -85,7 +85,21 @@ internal sealed class FakeConfirmationDialogService : IConfirmationDialogService
 
     public Task<DialogChoice> ChooseAsync(string title, string text, string primary, string secondary) => Task.FromResult(Choice);
 
-    public Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm, string? cancel = null) => Task.FromResult(Result);
+    public List<(string Title, string Text, string Confirm, string? Cancel)> Destructive { get; } = [];
+
+    /// <summary>Runs while the destructive question is up.</summary>
+    public Func<Task>? WhileAsking { get; set; }
+
+    public async Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm, string? cancel = null)
+    {
+        Destructive.Add((title, text, confirm, cancel));
+        if (WhileAsking is not null)
+        {
+            await WhileAsking();
+        }
+
+        return Result;
+    }
 }
 
 internal sealed class FakeBonusWorkoutDialog : IBonusWorkoutDialog

@@ -1819,6 +1819,24 @@
   <data name="CalendarFinishMessage" xml:space="preserve">
     <value>Dokončením se program přesune do historie. Do té doby ho můžete upravovat.</value>
   </data>
+  <data name="StopProgramCommand" xml:space="preserve">
+    <value>Zastavit program</value>
+  </data>
+  <data name="StopProgramTitleFormat" xml:space="preserve">
+    <value>Zastavit program {0}?</value>
+  </data>
+  <data name="StopProgramMessage" xml:space="preserve">
+    <value>Dnes skončí a v Historii ho najdete jako zastavený, i s jeho křížky. Poznámky a výsledky zůstanou uložené, ale už je neotevřete. Později v něm nebudete moct pokračovat.</value>
+  </data>
+  <data name="StopProgramFreeHistory" xml:space="preserve">
+    <value>Ve verzi Free ukazuje Historie jen váš aktuální program.</value>
+  </data>
+  <data name="StopProgramConfirm" xml:space="preserve">
+    <value>Zastavit program</value>
+  </data>
+  <data name="StopProgramKeep" xml:space="preserve">
+    <value>Pokračovat</value>
+  </data>
   <data name="CrossMomentProgramComplete" xml:space="preserve">
     <value>Dorazili jste. Až do konce.</value>
   </data>

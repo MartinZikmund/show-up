@@ -1819,6 +1819,28 @@
   <data name="CalendarFinishMessage" xml:space="preserve">
     <value>Finish the program to move it to your history. Until then you can still change it.</value>
   </data>
+  <data name="StopProgramCommand" xml:space="preserve">
+    <value>Stop program</value>
+    <comment>Calendar menu command and its screen reader name.</comment>
+  </data>
+  <data name="StopProgramTitleFormat" xml:space="preserve">
+    <value>Stop {0}?</value>
+    <comment>{0} program name.</comment>
+  </data>
+  <data name="StopProgramMessage" xml:space="preserve">
+    <value>It ends today and shows as Stopped in History, with its crosses. Notes and results stay saved, but you can't open them afterwards. You can't continue it later.</value>
+  </data>
+  <data name="StopProgramFreeHistory" xml:space="preserve">
+    <value>In Free, History shows only your current program.</value>
+    <comment>Added after StopProgramMessage without Pro.</comment>
+  </data>
+  <data name="StopProgramConfirm" xml:space="preserve">
+    <value>Stop program</value>
+  </data>
+  <data name="StopProgramKeep" xml:space="preserve">
+    <value>Keep going</value>
+    <comment>The safe, default button.</comment>
+  </data>
   <data name="CrossMomentProgramComplete" xml:space="preserve">
     <value>You showed up. All the way through.</value>
   </data>
