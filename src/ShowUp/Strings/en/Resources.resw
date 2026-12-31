@@ -1438,6 +1438,18 @@
   <data name="BuilderSaveFailedMessage" xml:space="preserve">
     <value>Something went wrong while saving. Your changes are still here, so try again.</value>
   </data>
+  <data name="BuilderDiscardTitle" xml:space="preserve">
+    <value>Discard changes?</value>
+  </data>
+  <data name="BuilderDiscardMessage" xml:space="preserve">
+    <value>Your changes to this schedule aren't saved. If you leave now, they're gone.</value>
+  </data>
+  <data name="BuilderDiscardConfirm" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="BuilderKeepEditing" xml:space="preserve">
+    <value>Keep editing</value>
+  </data>
   <data name="BuilderLockedLink" xml:space="preserve">
     <value>Unlock Pro to build and edit schedules</value>
   </data>

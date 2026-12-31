@@ -2,6 +2,7 @@
 using Microsoft.Extensions.Localization;
 using ShowUp.Core.Navigation;
 using ShowUp.Core.Services;
+using ShowUp.Core.Tests.Navigation;
 using ShowUp.Core.ViewModels;
 
 namespace ShowUp.Core.Tests.ViewModels;
@@ -112,8 +113,59 @@ public sealed class WindowShellViewModelTests
         viewModel.SelectedSection.Should().Be(NavigationSection.Calendar);
     }
 
-    private sealed class FakeNavigationService : INavigationService
+    [TestMethod]
+    public void NavigateToSection_UnsavedChanges_AsksBeforeAnythingChanges()
     {
+        FakeLeaveGuard guard = new();
+        FakeNavigationService navigation = new(guard);
+        WindowShellViewModel viewModel = new(navigation, new FakeStringLocalizer());
+
+        viewModel.NavigateToSection(NavigationSection.History);
+
+        guard.Asked.Should().Be(1);
+        navigation.NavigatedViewModels.Should().BeEmpty();
+        navigation.BackStackClearCount.Should().Be(0);
+        viewModel.SelectedSection.Should().Be(NavigationSection.Calendar);
+    }
+
+    [TestMethod]
+    public void NavigateToSection_Discard_NavigatesAndSelects()
+    {
+        FakeLeaveGuard guard = new();
+        FakeNavigationService navigation = new(guard);
+        WindowShellViewModel viewModel = new(navigation, new FakeStringLocalizer());
+        viewModel.NavigateToSection(NavigationSection.History);
+
+        guard.Answer(leave: true);
+
+        navigation.NavigatedViewModels.Should().Equal(typeof(HistoryViewModel));
+        navigation.BackStackClearCount.Should().Be(1);
+        viewModel.SelectedSection.Should().Be(NavigationSection.History);
+    }
+
+    [TestMethod]
+    public void NavigateToSection_KeepEditing_StaysAndAsksAgainNextTime()
+    {
+        FakeLeaveGuard guard = new();
+        FakeNavigationService navigation = new(guard);
+        WindowShellViewModel viewModel = new(navigation, new FakeStringLocalizer());
+        viewModel.NavigateToSection(NavigationSection.History);
+
+        guard.Answer(leave: false);
+        viewModel.NavigateToSection(NavigationSection.History);
+
+        navigation.NavigatedViewModels.Should().BeEmpty();
+        guard.Asked.Should().Be(2);
+    }
+
+    private sealed class FakeNavigationService(ILeaveGuard? guard = null) : INavigationService
+    {
+        private readonly LeaveGate _gate = new(() => guard);
+
+        public bool NeedsLeaveConfirmation => _gate.NeedsConfirmation;
+
+        public void Leave(Action leave) => _gate.Leave(leave);
+
         public List<Type> NavigatedViewModels { get; } = [];
 
         public int BackStackClearCount { get; private set; }

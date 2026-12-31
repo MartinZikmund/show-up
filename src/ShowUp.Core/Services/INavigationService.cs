@@ -17,4 +17,10 @@ public interface INavigationService
     bool GoBack();
 
     void ClearBackStack();
+
+    /// <summary>True when the current page would ask before being left.</summary>
+    bool NeedsLeaveConfirmation => false;
+
+    /// <summary>Runs <paramref name="leave"/> now, or once the current page agrees to be left.</summary>
+    void Leave(Action leave) => leave();
 }

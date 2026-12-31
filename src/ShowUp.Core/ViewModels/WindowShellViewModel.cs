@@ -39,6 +39,11 @@ public partial class WindowShellViewModel : ObservableObject, ISectionNavigator
             return;
         }
 
+        _navigationService.Leave(() => OpenSection(section));
+    }
+
+    private void OpenSection(NavigationSection section)
+    {
         switch (section)
         {
             case NavigationSection.Calendar:

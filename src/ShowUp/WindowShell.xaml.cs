@@ -46,6 +46,7 @@ public sealed partial class WindowShell : Page, IWindowShell
         _associatedWindow = associatedWindow;
         _associatedWindow.Closed += OnWindowClosed;
         _associatedWindow.Activated += OnWindowActivated;
+        _associatedWindow.AppWindow.Closing += OnAppWindowClosing;
         CustomizeWindow();
 
         ViewModel = ServiceProvider.GetRequiredService<WindowShellViewModel>();
@@ -190,12 +191,31 @@ public sealed partial class WindowShell : Page, IWindowShell
         }
         _associatedWindow.Closed -= OnWindowClosed;
         _associatedWindow.Activated -= OnWindowActivated;
+        _associatedWindow.AppWindow.Closing -= OnAppWindowClosing;
         if (_reminderShell == this)
         {
             _reminderShell = null;
         }
         InnerFrame.Navigated -= InnerFrame_Navigated;
         ViewModel.PropertyChanged -= ViewModel_PropertyChanged;
+    }
+
+    // Closing the window leaves the page too. Only the desktop heads raise this.
+    private void OnAppWindowClosing(AppWindow sender, AppWindowClosingEventArgs args)
+    {
+        var navigation = ServiceProvider.GetRequiredService<INavigationService>();
+        if (!navigation.NeedsLeaveConfirmation)
+        {
+            return;
+        }
+
+        args.Cancel = true;
+        if (sender.Presenter is OverlappedPresenter { State: OverlappedPresenterState.Minimized } presenter)
+        {
+            presenter.Restore();
+        }
+
+        navigation.Leave(_associatedWindow.Close);
     }
 
     // The Android theme asks for dark status bar icons, which vanish against the dark theme.
@@ -256,6 +276,9 @@ public sealed partial class WindowShell : Page, IWindowShell
         {
             ViewModel.NavigateToSection(section);
         }
+
+        // The page may not have let go (yet): keep the highlight on the section that's showing.
+        UpdateNavigationViewSelection();
     }
 
     private void NavView_BackRequested(NavigationView sender, NavigationViewBackRequestedEventArgs args)

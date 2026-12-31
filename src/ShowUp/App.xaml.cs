@@ -233,7 +233,7 @@ public partial class App : Application, IApplication
         services.AddScoped<IPrimaryProgramPrompt, PrimaryProgramPrompt>();
         services.AddScoped<INavigationService>(sp =>
         {
-            var service = new NavigationService(sp.GetRequiredService<IFrameProvider>());
+            var service = new NavigationService(sp.GetRequiredService<IFrameProvider>(), sp.GetRequiredService<ILogger<NavigationService>>());
             service.RegisterView(typeof(Views.ProgramCalendarView), typeof(ProgramCalendarViewModel));
             service.RegisterView(typeof(Views.ProgramsView), typeof(ProgramsViewModel));
             service.RegisterView(typeof(Views.ProgramDetailView), typeof(ProgramDetailViewModel));

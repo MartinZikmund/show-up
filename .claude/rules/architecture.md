@@ -32,6 +32,8 @@ description: Project layout, MVVM, DI, navigation, and localization conventions
 - Convention-based, type-driven. Navigate with `INavigationService.Navigate<TViewModel>()`.
 - Register each page explicitly (avoid reflection) in the `NavigationService` factory in `RegisterServices`: `service.RegisterView(typeof(Views.XView), typeof(XViewModel));`.
 
+- A page with work to lose implements `ILeaveGuard` on its ViewModel; the navigation service asks it before any way off the page. `Navigate`/`GoBack` may therefore happen later or never, so put anything that depends on them inside `INavigationService.Leave(...)`.
+
 ## Messaging
 - For decoupled cross-ViewModel communication, use CommunityToolkit.Mvvm's **`WeakReferenceMessenger`** (`WeakReferenceMessenger.Default.Send(...)` / `.Register<TMessage>(this, ...)`) rather than direct VM-to-VM references or events. Weak references avoid the leaks that `StrongReferenceMessenger` risks.
 - Define message types in Core (e.g. a `Messages/` folder) so both sender and receiver stay head-independent.

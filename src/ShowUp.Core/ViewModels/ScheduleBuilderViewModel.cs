@@ -4,13 +4,14 @@ using ShowUp.Core.Catalog;
 using ShowUp.Core.CustomPrograms;
 using ShowUp.Core.Entitlements;
 using ShowUp.Core.Localization;
+using ShowUp.Core.Navigation;
 using ShowUp.Core.Services;
 using ShowUp.Services.Dialogs;
 
 namespace ShowUp.Core.ViewModels;
 
 /// <summary>Builds or edits a custom program (Pro): name, color, weeks, and per day workouts, rest or optional sessions.</summary>
-public partial class ScheduleBuilderViewModel : ViewModelBase
+public partial class ScheduleBuilderViewModel : ViewModelBase, ILeaveGuard
 {
     /// <summary>Hex values of the eight accent swatches, with their resource-name suffixes.</summary>
     public static IReadOnlyList<(string Hex, string Name)> Palette { get; } =
@@ -39,6 +40,8 @@ public partial class ScheduleBuilderViewModel : ViewModelBase
     private IReadOnlyDictionary<string, Workout> _catalogWorkouts = new Dictionary<string, Workout>();
     private bool _loaded;
     private bool _isSaving;
+    private bool _saved;
+    private string _baseline = "";
     private bool _listening;
     private SynchronizationContext? _context;
 
@@ -128,6 +131,23 @@ public partial class ScheduleBuilderViewModel : ViewModelBase
 
     public bool CanSave => !IsLocked && _loaded && ValidationMessages.Count == 0;
 
+    public bool HasUnsavedChanges => _loaded && !_saved && Snapshot() != _baseline;
+
+    public async Task<bool> ConfirmLeaveAsync()
+    {
+        // A save in flight navigates by itself; leaving now would navigate twice.
+        if (_isSaving)
+        {
+            return false;
+        }
+
+        return await _confirmation.ConfirmDestructiveAsync(
+            _localizer["BuilderDiscardTitle"],
+            _localizer["BuilderDiscardMessage"],
+            _localizer["BuilderDiscardConfirm"],
+            _localizer["BuilderKeepEditing"]) == ConfirmationResult.Confirmed;
+    }
+
     public override void OnNavigatedTo(object? parameter)
     {
         base.OnNavigatedTo(parameter);
@@ -180,6 +200,7 @@ public partial class ScheduleBuilderViewModel : ViewModelBase
                 WeekCount = 1;
             }
 
+            _baseline = Snapshot();
             _loaded = true;
             Revalidate();
         }
@@ -208,6 +229,7 @@ public partial class ScheduleBuilderViewModel : ViewModelBase
         try
         {
             await _programs.SaveAsync(ToDraft());
+            _saved = true;
         }
         catch (CustomProgramLockedException)
         {
@@ -246,6 +268,19 @@ public partial class ScheduleBuilderViewModel : ViewModelBase
         {
             SelectedAccent = swatch;
         }
+    }
+
+    // What leaving would lose, so edits undone by hand don't count. Hidden weeks do, unless they're empty.
+    private string Snapshot()
+    {
+        List<string> weeks = [.. _weekStore.Select(w => string.Join('|', w.ToDays().Select(
+            day => string.Join(',', day.Select(s => s.Optional ? $"{s.WorkoutId}?" : s.WorkoutId)))))];
+        while (weeks.Count > 0 && weeks[^1].All(c => c == '|'))
+        {
+            weeks.RemoveAt(weeks.Count - 1);
+        }
+
+        return string.Join('\n', [Name.Trim(), SelectedAccent?.Hex, $"{WeekCount}", .. weeks]);
     }
 
     internal string Text(string key, params object[] args) => args.Length == 0 ? _localizer[key] : _localizer[key, args];
