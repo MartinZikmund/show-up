@@ -279,6 +279,16 @@ generation, so it is trim and AOT safe. It only knows what the app needs.
 
 A file or keychain entry that cannot be decrypted reads as "signed out", never as an error.
 
+## Trying sign-in and sync locally
+
+Two copies of the app can sync through the local stack, without touching the hosted project:
+
+1. Work in a git worktree: its build has its own identity, so its data stays apart (see [worktree-identity.md](./worktree-identity.md)).
+2. Run the `start` command [above](#running-it-locally) without `mailpit` in the `-x` list. Codes then arrive at `http://127.0.0.1:54324`.
+3. In the worktree, set `Supabase:Url` to `http://127.0.0.1:54321` and `PublishableKey` to the one `npx supabase@3 status`
+   prints. Don't commit that.
+4. Build the Windows and the Desktop head and sign in on both with the same made-up address.
+
 ## Going live
 
 The hosted project is `show-up` (ref `iezwetsdzdnryilftqhf`, Free plan, eu-west-1). Nothing in CI touches it except the
@@ -289,8 +299,9 @@ catalog publish. The Free plan pauses a project after a week without activity.
 | Schema (all migrations up to `20261212160000`) | live since 2026-12-30 |
 | Auth settings: 6-digit code, valid 10 minutes, a new one after 30 s | live since 2026-12-30 |
 | `Supabase:Url` and the publishable key in `appsettings.json` | in the repo |
-| Custom SMTP and the code email | **to do** |
-| `SUPABASE_URL` / `SUPABASE_SECRET_KEY` and the first catalog publish | **to do** |
+| Custom SMTP (Resend, from `showup@mail.mzikmund.dev`) and the code email | live since 2026-12-31 |
+| `SUPABASE_URL` in the `catalog` environment | set |
+| `SUPABASE_SECRET_KEY` and the first catalog publish | **to do** |
 
 **Linking and migrations.** `npx supabase@3 login` once, then:
 
@@ -303,15 +314,11 @@ npx supabase@3 db push --remote           # asks for confirmation; --yes skips i
 **Settings.** `[remotes.production]` in `config.toml` holds the values that differ from the local stack. Preview with
 `npx supabase@3 config diff`, apply with `npx supabase@3 config push`.
 
-**Email.** Until custom SMTP is set up, nobody outside the project's team gets a code: the built-in sender mails only
-team members, 2 messages an hour, and a Free project can't change the email text without its own SMTP server.
-
-1. Add the SMTP provider in the dashboard (Authentication, Emails, SMTP Settings). The password stays there, not in
-   `config.toml`.
-2. `npx supabase@3 config push` sends the code email (`supabase/templates/code.html`, for both the *Confirm signup* and
-   the *Magic Link* template). It is expected to be refused before step 1.
-3. Check the email rate limit (30 an hour after enabling SMTP) against the expected sign-ups.
-4. Sign in with a fresh address and with an existing one: both emails must show a code.
+**Email.** Codes go out through Resend, set up in the dashboard (Authentication, Emails, SMTP Settings). The password is a
+Resend key that can only send, and only from `mail.mzikmund.dev`; it stays in the dashboard, not in `config.toml`.
+`config push` sends the code email (`supabase/templates/code.html`, for both the *Confirm signup* and the *Magic Link*
+template) and leaves the SMTP settings alone. `config diff` lists them as `remote_only`, which is expected. The limit is
+30 emails an hour; raise it under Authentication, Rate Limits before a launch.
 
 **Catalog.** In GitHub, Settings, Environments, `catalog`: limit *Deployment branches* to `main` (the workflow also refuses
 any other branch) and add the secrets `SUPABASE_URL` and `SUPABASE_SECRET_KEY` (`sb_secret_...`, from Settings, API Keys;
