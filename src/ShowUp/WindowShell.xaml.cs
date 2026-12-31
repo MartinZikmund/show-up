@@ -36,6 +36,7 @@ public sealed partial class WindowShell : Page, IWindowShell
 
         var navigationService = ServiceProvider.GetRequiredService<INavigationService>();
         navigationService.Initialize();
+        CrossMomentOverlay.OpenPro = () => navigationService.Navigate<ProViewModel>();
 
         // Restore saved theme
         var settings = ServiceProvider.GetRequiredService<IAppPreferences>();

@@ -52,6 +52,7 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
     public CrossMomentOverlay()
     {
         InitializeComponent();
+        Pen.OpenProCommand = new RelayCommand(OpenProFromPen);
 
         _dismissTimer = DispatcherQueue.CreateTimer();
         _dismissTimer.IsRepeating = false;
@@ -84,6 +85,9 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
 
     /// <summary>The page content under the overlay; hidden from screen readers while the overlay is open.</summary>
     public UIElement? ShellContent { get; set; }
+
+    /// <summary>Opens the Pro page in this window; "Unlock with Pro" in the drawing dialog runs it after closing the dialog.</summary>
+    public Action? OpenPro { get; set; }
 
     public Task ShowAsync(CrossMomentInfo info)
     {
@@ -424,6 +428,12 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
     }
 
     private void CancelButton_Click(object sender, RoutedEventArgs e) => Dismiss();
+
+    private void OpenProFromPen()
+    {
+        Dismiss();
+        OpenPro?.Invoke();
+    }
 
     private void DoItForMeButton_Click(object sender, RoutedEventArgs e) => DoItForMe();
 

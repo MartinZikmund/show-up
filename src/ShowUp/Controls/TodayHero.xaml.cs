@@ -70,6 +70,7 @@ public sealed partial class TodayHero : UserControl, ICrossSurface
     public TodayHero()
     {
         InitializeComponent();
+        Pen.OpenProCommand = new RelayCommand(OpenProFromPen);
         _saveTimer = DispatcherQueue.CreateTimer();
         _saveTimer.IsRepeating = false;
         _saveTimer.Interval = _saveTimeout;
@@ -383,6 +384,13 @@ public sealed partial class TodayHero : UserControl, ICrossSurface
     }
 
     private void PenFlyout_Opening(object sender, object e) => Pen.Refresh();
+
+    private void OpenProFromPen()
+    {
+        PenFlyout.Hide();
+        Cancel();
+        OpenProCommand?.Execute(null);
+    }
 
     private void Cancel()
     {

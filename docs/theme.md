@@ -16,7 +16,7 @@ flame repaint at once. High Contrast ignores the setting. The bottom tab underli
 
 The drawing dialog has the same swatch row (`PenPicker`, backed by `PenPickerViewModel`). It writes the same
 global setting, so a drawn cross and a generated one always match, and it follows the same gate: a lapsed user
-sees the row disabled with the Pro hint.
+sees the row disabled with the Pro hint. The hint closes the drawing, without crossing the day, and opens the Pro page.
 
 ## Pen thickness
 

@@ -1,3 +1,4 @@
+using System.Windows.Input;
 using ShowUp.Core.Marking;
 using ShowUp.Core.ViewModels;
 
@@ -6,6 +7,9 @@ namespace ShowUp.Controls;
 /// <summary>Pen color and thickness swatches for the drawing dialog; both are the global settings, so Settings stays in step.</summary>
 public sealed partial class PenPicker : UserControl
 {
+    public static readonly DependencyProperty OpenProCommandProperty = DependencyProperty.Register(
+        nameof(OpenProCommand), typeof(ICommand), typeof(PenPicker), new PropertyMetadata(null));
+
     public PenPicker()
     {
         ViewModel = App.Current.Services.GetRequiredService<PenPickerViewModel>();
@@ -13,6 +17,13 @@ public sealed partial class PenPicker : UserControl
     }
 
     public PenPickerViewModel ViewModel { get; }
+
+    /// <summary>Runs from "Unlock with Pro" under the locked colors. The host closes its drawing first.</summary>
+    public ICommand? OpenProCommand
+    {
+        get => (ICommand?)GetValue(OpenProCommandProperty);
+        set => SetValue(OpenProCommandProperty, value);
+    }
 
     /// <summary>Re-reads the settings; call whenever the dialog opens.</summary>
     public void Refresh() => ViewModel.Refresh();
