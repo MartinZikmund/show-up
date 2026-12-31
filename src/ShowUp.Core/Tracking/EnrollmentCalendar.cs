@@ -3,31 +3,38 @@ namespace ShowUp.Core.Tracking;
 public sealed class EnrollmentCalendar
 {
     private readonly DateOnly _startDate;
+    private readonly DateOnly? _today;
     private readonly DateOnly[] _dates;
 
-    public EnrollmentCalendar(DateOnly startDate, int dayCount, IReadOnlyList<ScheduleShift> shifts)
+    /// <param name="breaks">Oldest first, not overlapping (<see cref="ScheduleBreak.Merge"/>).</param>
+    /// <param name="today">How far an open break reaches so far; needed only with breaks.</param>
+    public EnrollmentCalendar(
+        DateOnly startDate, int dayCount, IReadOnlyList<ScheduleShift> shifts, IReadOnlyList<ScheduleBreak>? breaks = null, DateOnly? today = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(dayCount, 1);
         ArgumentNullException.ThrowIfNull(shifts);
 
         _startDate = startDate;
+        _today = today;
         Shifts = shifts;
+        Breaks = breaks ?? [];
         _dates = new DateOnly[dayCount];
         for (int i = 0; i < dayCount; i++)
         {
             _dates[i] = startDate.AddDays(i);
         }
 
-        foreach (ScheduleShift shift in shifts)
+        for (int made = 0; made <= shifts.Count; made++)
         {
-            ArgumentOutOfRangeException.ThrowIfLessThan(shift.Days, 1, nameof(shifts));
-
-            for (int i = 0; i < _dates.Length; i++)
+            foreach (var pause in Breaks.Where(b => Math.Min(b.AfterShifts, shifts.Count) == made))
             {
-                if (_dates[i] >= shift.FromDate)
-                {
-                    _dates[i] = _dates[i].AddDays(shift.Days);
-                }
+                Move(pause.From, pause.DaysOn(today ?? pause.From));
+            }
+
+            if (made < shifts.Count)
+            {
+                ArgumentOutOfRangeException.ThrowIfLessThan(shifts[made].Days, 1, nameof(shifts));
+                Move(shifts[made].FromDate, shifts[made].Days);
             }
         }
     }
@@ -37,8 +44,20 @@ public sealed class EnrollmentCalendar
     /// <summary>Oldest first.</summary>
     public IReadOnlyList<ScheduleShift> Shifts { get; }
 
-    /// <summary>The same schedule before its latest shift; null when it was never shifted.</summary>
-    public EnrollmentCalendar? WithoutLatestShift() => Shifts.Count == 0 ? null : new(_startDate, DayCount, [.. Shifts.Take(Shifts.Count - 1)]);
+    /// <summary>Oldest first.</summary>
+    public IReadOnlyList<ScheduleBreak> Breaks { get; }
+
+    /// <summary>The break that is on, or starts tomorrow; null when there is none.</summary>
+    public ScheduleBreak? CurrentBreak => _today is { } today && Breaks.LastOrDefault() is { } last && !last.IsOver(today) ? last : null;
+
+    /// <summary>
+    /// The same schedule before its latest shift; null when it was never shifted, or a break came after that shift and
+    /// counts on it.
+    /// </summary>
+    public EnrollmentCalendar? WithoutLatestShift() =>
+        Shifts.Count == 0 || Breaks.Any(b => b.AfterShifts >= Shifts.Count)
+            ? null
+            : new(_startDate, DayCount, [.. Shifts.Take(Shifts.Count - 1)], Breaks, _today);
 
     public DateOnly EndDate => _dates[^1];
 
@@ -53,5 +72,18 @@ public sealed class EnrollmentCalendar
     {
         int index = Array.IndexOf(_dates, date);
         return index < 0 ? null : index;
+    }
+
+    public bool IsOnBreak(DateOnly date) => Breaks.Any(b => b.Covers(date));
+
+    private void Move(DateOnly from, int days)
+    {
+        for (int i = 0; i < _dates.Length; i++)
+        {
+            if (_dates[i] >= from)
+            {
+                _dates[i] = _dates[i].AddDays(days);
+            }
+        }
     }
 }

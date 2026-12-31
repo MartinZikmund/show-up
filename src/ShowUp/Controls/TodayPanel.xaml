@@ -83,11 +83,11 @@
                             <TextBlock
                                 AutomationProperties.AutomationId="TodayOffScheduleTitle"
                                 Style="{StaticResource DisplayNumberTextBlockStyle}"
-                                Text="{markup:Localize Key=TodayOffScheduleTitle}" />
+                                Text="{x:Bind OffScheduleTitle, Mode=OneWay}" />
                             <TextBlock
                                 Foreground="{ThemeResource MutedTextBrush}"
                                 Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{markup:Localize Key=TodayOffScheduleMessage}"
+                                Text="{x:Bind OffScheduleMessage, Mode=OneWay}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>

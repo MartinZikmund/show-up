@@ -448,7 +448,7 @@ public sealed class SqliteTrackingRepository(
     private static IOrderedEnumerable<ScheduleShiftEntity> OldestFirst(IEnumerable<ScheduleShiftEntity> shifts) =>
         shifts.OrderBy(s => s.CreatedAt).ThenBy(s => s.Id.ToString("D"), StringComparer.Ordinal);
 
-    public async Task ShiftScheduleAsync(Guid enrollmentId, DateOnly fromDate, int days, int dayCount)
+    public async Task ShiftScheduleAsync(Guid enrollmentId, DateOnly fromDate, int days, int dayCount, IReadOnlyList<ScheduleBreak>? breaks = null)
     {
         ArgumentOutOfRangeException.ThrowIfLessThan(days, 1);
         ArgumentOutOfRangeException.ThrowIfGreaterThan(days, ScheduleShift.MaxDays);
@@ -456,7 +456,7 @@ public sealed class SqliteTrackingRepository(
         var connection = await ConnectAsync();
         EnrollmentEntity enrollment = await RequireActiveEnrollmentAsync(connection, enrollmentId);
 
-        EnrollmentCalendar calendar = new(enrollment.StartDate, dayCount, await GetShiftsAsync(enrollmentId));
+        EnrollmentCalendar calendar = new(enrollment.StartDate, dayCount, await GetShiftsAsync(enrollmentId), breaks, Today);
         var completions = await GetCompletionsAsync(enrollmentId);
         int lastCrossed = completions.Where(c => c.DayIndex < dayCount).Select(c => c.DayIndex).DefaultIfEmpty(-1).Max();
         if (lastCrossed >= 0)

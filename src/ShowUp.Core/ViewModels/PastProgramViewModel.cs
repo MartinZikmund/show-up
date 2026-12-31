@@ -162,11 +162,11 @@ public partial class PastProgramViewModel : ViewModelBase
             }
         }
 
-        CalendarWeeks.Update(Weeks, _localizer);
+        CalendarWeeks.Update(Weeks, _localizer, record.Calendar, rules.Today);
         WeekdayHeaders = CalendarWeeks.HeadersOf(Weeks);
         PageTitle = record.Program.Name;
         StatusText = _localizer["HistoryStatus" + HistoryProgramViewModel.StatusOf(record.Enrollment)].Value;
-        DatesText = HistoryProgramViewModel.DatesOf(record.Enrollment, _localizer, _time);
+        DatesText = HistoryProgramViewModel.DatesOf(record, _localizer, _time);
         DoneText = CalendarWeeks.DoneOf([.. days.Where(d => !d.IsRestDay)], _localizer);
         Note = note;
     }

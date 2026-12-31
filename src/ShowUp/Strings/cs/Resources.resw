@@ -566,7 +566,7 @@
     <value>Posun nejde odebrat</value>
   </data>
   <data name="ShiftRemoveBlocked" xml:space="preserve">
-    <value>Poslední posun nejde odebrat: některý z posunutých dní už je odškrtnutý, nebo by připadl na uzavřený den.</value>
+    <value>Poslední posun nejde odebrat: některý z posunutých dní už je odškrtnutý nebo by připadl na uzavřený den, nebo jste si od té doby dali pauzu.</value>
   </data>
   <data name="ShiftFailedTitle" xml:space="preserve">
     <value>Nen&#237; co posunout</value>
@@ -2284,5 +2284,134 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   </data>
   <data name="RateAppDecline" xml:space="preserve">
     <value>Ne, děkuji</value>
+  </data>
+  <data name="BreakTitle" xml:space="preserve">
+    <value>Máte pauzu</value>
+  </data>
+  <data name="BreakTake" xml:space="preserve">
+    <value>Dát si pauzu</value>
+  </data>
+  <data name="BreakEnd" xml:space="preserve">
+    <value>Jsem zpátky</value>
+  </data>
+  <data name="BreakCancel" xml:space="preserve">
+    <value>Zrušit pauzu</value>
+  </data>
+  <data name="BreakConfirm" xml:space="preserve">
+    <value>Začít pauzu</value>
+  </data>
+  <data name="BreakReasonHeader" xml:space="preserve">
+    <value>Co se děje?</value>
+  </data>
+  <data name="BreakReasonSick" xml:space="preserve">
+    <value>Nemoc nebo zranění</value>
+  </data>
+  <data name="BreakReasonAway" xml:space="preserve">
+    <value>Cesty, na kterých nejde cvičit</value>
+  </data>
+  <data name="BreakReasonNotFeelingLikeIt" xml:space="preserve">
+    <value>Prostě se mi nechce</value>
+  </data>
+  <data name="BreakPepTalkTitle" xml:space="preserve">
+    <value>Díky za upřímnost.</value>
+  </data>
+  <data name="BreakPepTalkText" xml:space="preserve">
+    <value>Takový den má občas každý a křížek má právě tehdy největší cenu. Začněte dnešní trénink a dejte mu pět minut. Když budete chtít přestat i potom, přestaňte.</value>
+  </data>
+  <data name="BreakPepTalkGrace" xml:space="preserve">
+    <value>Jeden vynechaný den v týdnu vám ve volném režimu sérii nepřeruší.</value>
+  </data>
+  <data name="BreakFrom" xml:space="preserve">
+    <value>První den pauzy</value>
+  </data>
+  <data name="BreakKnowsReturn" xml:space="preserve">
+    <value>Vím, kdy budu zpátky</value>
+  </data>
+  <data name="BreakReturn" xml:space="preserve">
+    <value>První den zpátky</value>
+  </data>
+  <data name="BreakMissed_One" xml:space="preserve">
+    <value>{0} zmeškaný trénink na vás počká: {1}</value>
+  </data>
+  <data name="BreakMissed_Few" xml:space="preserve">
+    <value>{0} zmeškané tréninky na vás počkají: {1}</value>
+  </data>
+  <data name="BreakMissed_Other" xml:space="preserve">
+    <value>{0} zmeškaných tréninků na vás počká: {1}</value>
+  </data>
+  <data name="BreakWordSick" xml:space="preserve">
+    <value>Opravdu mi v těchto dnech bránila nemoc nebo zranění</value>
+  </data>
+  <data name="BreakWordAway" xml:space="preserve">
+    <value>Opravdu mi v těchto dnech bránilo cestování</value>
+  </data>
+  <data name="BreakWordNote" xml:space="preserve">
+    <value>Nikdo to nekontroluje. Vy to ale vědět budete.</value>
+  </data>
+  <data name="BreakEarlier_One" xml:space="preserve">
+    <value>Zatím {0} pauza, dnů volna: {1}</value>
+  </data>
+  <data name="BreakEarlier_Few" xml:space="preserve">
+    <value>Zatím {0} pauzy, dnů volna: {1}</value>
+  </data>
+  <data name="BreakEarlier_Other" xml:space="preserve">
+    <value>Zatím {0} pauz, dnů volna: {1}</value>
+  </data>
+  <data name="BreakNote" xml:space="preserve">
+    <value>Všechny vaše běžící programy počkají a připomínky zůstanou zticha. Pauza zůstane vidět v kalendáři a v historii. Důvod se neukládá.</value>
+  </data>
+  <data name="BreakWaitingSinceFormat" xml:space="preserve">
+    <value>Od {0}. Program na vás počká a nic se nepočítá jako zmeškané.</value>
+  </data>
+  <data name="BreakWaitingUntilFormat" xml:space="preserve">
+    <value>Do {0}. Program na vás počká a nic se nepočítá jako zmeškané.</value>
+  </data>
+  <data name="BreakDoneOpenFormat" xml:space="preserve">
+    <value>Pauza začala {0}</value>
+  </data>
+  <data name="BreakDonePlannedFormat" xml:space="preserve">
+    <value>Pauza od {0} do {1}</value>
+  </data>
+  <data name="BreakRangeFormat" xml:space="preserve">
+    <value>Pauza {0} – {1}, {2}</value>
+  </data>
+  <data name="BreakOneDayFormat" xml:space="preserve">
+    <value>Pauza {0}, {1}</value>
+  </data>
+  <data name="BreakOpenFormat" xml:space="preserve">
+    <value>Pauza od {0}, {1}</value>
+  </data>
+  <data name="BreakLength_One" xml:space="preserve">
+    <value>{0} den</value>
+  </data>
+  <data name="BreakLength_Few" xml:space="preserve">
+    <value>{0} dny</value>
+  </data>
+  <data name="BreakLength_Other" xml:space="preserve">
+    <value>{0} dní</value>
+  </data>
+  <data name="BreakDays_One" xml:space="preserve">
+    <value>{0} den pauzy</value>
+  </data>
+  <data name="BreakDays_Few" xml:space="preserve">
+    <value>{0} dny pauzy</value>
+  </data>
+  <data name="BreakDays_Other" xml:space="preserve">
+    <value>{0} dní pauzy</value>
+  </data>
+  <data name="BreakNoShift" xml:space="preserve">
+    <value>Plán už na vás čeká. Nejdřív dejte vědět, že jste zpátky, a pak ho můžete posunout.</value>
+  </data>
+  <data name="BreakUnavailableTitle" xml:space="preserve">
+    <value>Není co odložit</value>
+  </data>
+  <data name="BreakUnavailableMessage" xml:space="preserve">
+    <value>Žádný z vašich programů už nemá den, který by pauza mohla posunout.</value>
+  </data>
+  <data name="BreakUndoFailedTitle" xml:space="preserve">
+    <value>Pauzu nejde vrátit</value>
+  </data>
+  <data name="BreakUndoFailedMessage" xml:space="preserve">
+    <value>Od jejího začátku se něco změnilo.</value>
   </data>
 </root>

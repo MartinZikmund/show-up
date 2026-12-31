@@ -2,6 +2,7 @@ using System.Globalization;
 using CommunityToolkit.Mvvm.Input;
 using ShowUp.Core.Catalog;
 using ShowUp.Core.Localization;
+using ShowUp.Core.Tracking;
 
 namespace ShowUp.Core.ViewModels;
 
@@ -24,8 +25,9 @@ internal static class CalendarWeeks
         }
     }
 
-    public static void Update(IReadOnlyList<CalendarWeekViewModel> weeks, IStringLocalizer localizer)
+    public static void Update(IReadOnlyList<CalendarWeekViewModel> weeks, IStringLocalizer localizer, EnrollmentCalendar calendar, DateOnly today)
     {
+        var breaks = calendar.Breaks.Where(b => b.DaysOn(today) > 0).ToLookup(b => WeekAfter(weeks, b.Until ?? today));
         CalendarWeekViewModel? phaseStart = null;
         string? phaseName = null;
         List<CalendarDayViewModel> phaseDays = [];
@@ -43,6 +45,7 @@ internal static class CalendarWeeks
                 week.TrainingDays = training;
             }
 
+            week.BreakText = string.Join(" · ", breaks[week].Select(b => BreakText.Of(b, today, localizer)));
             week.DoneText = DoneOf(training, localizer);
             week.IsCurrent = week.Days.Any(d => d.IsToday);
             IReadOnlyList<string> weekdays = [.. week.Days.Select(d => d.WeekdayLabel)];
@@ -55,6 +58,10 @@ internal static class CalendarWeeks
             phaseStart?.PhaseDoneText = DoneOf(phaseDays, localizer);
         }
     }
+
+    // Where a break shows: beside the first day after it
+    private static CalendarWeekViewModel? WeekAfter(IReadOnlyList<CalendarWeekViewModel> weeks, DateOnly lastDayOff) =>
+        weeks.FirstOrDefault(w => w.Days.Any(d => d.Date > lastDayOff));
 
     /// <summary>"26 of 40 done"; empty without a training day.</summary>
     public static string DoneOf(IReadOnlyList<CalendarDayViewModel> training, IStringLocalizer localizer) =>

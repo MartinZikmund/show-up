@@ -259,6 +259,16 @@
                                 IsEnabledChanged="CrossButton_IsEnabledChanged"
                                 Style="{StaticResource AccentButtonStyle}"
                                 Visibility="{x:Bind controls:TodayHero.VisibleToCross(Hero.State), Mode=OneWay}" />
+                            <Button
+                                x:Name="BackButton"
+                                Grid.Column="3"
+                                MinHeight="40"
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.AutomationId="TodayEndBreakButton"
+                                Command="{x:Bind Hero.EndBreakCommand, Mode=OneWay}"
+                                Content="{markup:Localize Key=BreakEnd}"
+                                Style="{StaticResource AccentButtonStyle}"
+                                Visibility="{x:Bind controls:TodayHero.VisibleWhen(Hero.IsOnBreak), Mode=OneWay}" />
                         </Grid>
                     </StackPanel>
                 </Grid>

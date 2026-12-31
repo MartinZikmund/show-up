@@ -38,6 +38,13 @@ public sealed partial class CalendarWeekViewModel(string phaseName, int weekNumb
     [ObservableProperty]
     public partial IReadOnlyList<string> WeekdayLabels { get; internal set; } = [];
 
+    /// <summary>"Break 12/29 – 1/2, 5 days", in the week the program went on in; empty without one.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AutomationName), nameof(HasBreak))]
+    public partial string BreakText { get; internal set; } = "";
+
+    public bool HasBreak => BreakText.Length > 0;
+
     /// <summary>The Week view shows this one.</summary>
     [ObservableProperty]
     public partial bool IsShown { get; internal set; }

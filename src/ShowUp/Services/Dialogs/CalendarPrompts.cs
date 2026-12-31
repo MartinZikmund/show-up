@@ -3,12 +3,14 @@ using ShowUp.Controls;
 using ShowUp.Core.Localization;
 using ShowUp.Core.Services;
 using ShowUp.Core.Tracking;
+using ShowUp.Core.ViewModels;
 using ShowUp.Services.Localization;
+using ShowUp.Views;
 using Windows.Globalization.NumberFormatting;
 
 namespace ShowUp.Services.Dialogs;
 
-public sealed class CalendarPrompts(IDialogCoordinator dialogCoordinator, IXamlRootProvider xamlRootProvider) : ICalendarPrompts
+public sealed class CalendarPrompts(IDialogCoordinator dialogCoordinator, IXamlRootProvider xamlRootProvider, IStringLocalizer localizer) : ICalendarPrompts
 {
     public async Task<ShiftAnswer?> AskShiftAsync(IReadOnlyList<ScheduleShift> earlier, bool canRemoveLatest)
     {
@@ -78,6 +80,13 @@ public sealed class CalendarPrompts(IDialogCoordinator dialogCoordinator, IXamlR
         return remove ? new ShiftAnswer(RemoveLatest: true)
             : result == ContentDialogResult.Primary && ScheduleShift.DaysFrom(ScheduleShift.Coerce(days.Value)) is { } count ? new ShiftAnswer(count)
             : null;
+    }
+
+    public async Task<BreakAnswer?> AskBreakAsync(BreakOffer offer)
+    {
+        BreakDialogViewModel viewModel = new(offer, localizer);
+        BreakDialog dialog = new(viewModel) { XamlRoot = xamlRootProvider.XamlRoot };
+        return await dialogCoordinator.ShowAsync(dialog) == ContentDialogResult.Primary ? viewModel.Answer : null;
     }
 
     // Newest first; only that one can go, the others count on it.

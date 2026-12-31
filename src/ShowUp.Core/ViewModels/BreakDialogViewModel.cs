@@ -1,0 +1,119 @@
+using System.Globalization;
+using ShowUp.Core.Localization;
+using ShowUp.Core.Services;
+using ShowUp.Core.Tracking;
+
+namespace ShowUp.Core.ViewModels;
+
+public enum BreakReason
+{
+    None,
+    Sick,
+    Away,
+
+    /// <summary>The honest answer that gets a nudge instead of a break.</summary>
+    NotFeelingLikeIt,
+}
+
+/// <summary>
+/// "Take a break": why, from when, back when. Misusing it takes a lie: only sick or away starts a break, and excusing workouts
+/// already missed also takes the user's word. The reason stays in the dialog; it's never stored.
+/// </summary>
+public sealed partial class BreakDialogViewModel : ObservableObject
+{
+    private readonly BreakOffer _offer;
+    private readonly IStringLocalizer _localizer;
+
+    public BreakDialogViewModel(BreakOffer offer, IStringLocalizer localizer)
+    {
+        ArgumentNullException.ThrowIfNull(offer);
+        _offer = offer;
+        _localizer = localizer;
+        From = offer.Latest;
+        FirstDayBack = EarliestReturn;
+    }
+
+    public DateOnly Earliest => _offer.Earliest;
+
+    public DateOnly Latest => _offer.Latest;
+
+    public DateOnly EarliestReturn => From.AddDays(1);
+
+    public DateOnly LatestReturn => From.AddDays(ScheduleBreak.MaxDays);
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ShowsPlan), nameof(ShowsPepTalk), nameof(WordText), nameof(CanConfirm))]
+    public partial BreakReason Reason { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NeedsWord), nameof(MissedText), nameof(CanConfirm), nameof(EarliestReturn), nameof(LatestReturn))]
+    public partial DateOnly From { get; set; }
+
+    /// <summary>Off: the break stays open until the user says they're back.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NeedsWord), nameof(MissedText), nameof(CanConfirm))]
+    public partial bool KnowsReturn { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(NeedsWord), nameof(MissedText), nameof(CanConfirm))]
+    public partial DateOnly FirstDayBack { get; set; }
+
+    /// <summary>"I was sick or injured on these days": ticked by the user, asked again when the days or the reason change.</summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(CanConfirm))]
+    public partial bool GivesWord { get; set; }
+
+    public bool ShowsPlan => Reason is BreakReason.Sick or BreakReason.Away;
+
+    public bool ShowsPepTalk => Reason == BreakReason.NotFeelingLikeIt;
+
+    public bool ForgivesOneAWeek => _offer.ForgivesOneAWeek;
+
+    /// <summary>The break would excuse workouts that are missed already.</summary>
+    public bool NeedsWord => Missed.Count > 0;
+
+    /// <summary>"3 missed workouts will wait for you: Tue 11/17, Wed 11/18, Thu 11/19".</summary>
+    public string MissedText => Missed is { Count: > 0 } missed
+        ? _localizer[PluralForms.KeyFor(CultureInfo.CurrentUICulture, "BreakMissed", missed.Count), missed.Count, string.Join(", ", missed.Select(DayName))].Value
+        : "";
+
+    public string WordText => Reason switch
+    {
+        BreakReason.Sick => _localizer["BreakWordSick"].Value,
+        BreakReason.Away => _localizer["BreakWordAway"].Value,
+        _ => "",
+    };
+
+    /// <summary>"2 breaks so far, 9 days", a plain count of what's behind; empty before the first one.</summary>
+    public string EarlierText => _offer.EarlierBreaks == 0 ? ""
+        : _localizer[PluralForms.KeyFor(CultureInfo.CurrentUICulture, "BreakEarlier", _offer.EarlierBreaks), _offer.EarlierBreaks, _offer.EarlierDays].Value;
+
+    public bool CanConfirm => ShowsPlan && (!NeedsWord || GivesWord);
+
+    public BreakAnswer? Answer => CanConfirm ? new(From, KnowsReturn ? FirstDayBack.AddDays(-1) : null) : null;
+
+    private List<DateOnly> Missed => [.. _offer.Missed.Where(d => d >= From && (!KnowsReturn || d < FirstDayBack))];
+
+    partial void OnReasonChanged(BreakReason value) => GivesWord = false;
+
+    partial void OnFromChanged(DateOnly value)
+    {
+        GivesWord = false;
+
+        // Whoever was sick last week is most likely back today
+        FirstDayBack = EarliestReturn > _offer.Today ? EarliestReturn : _offer.Today;
+    }
+
+    partial void OnKnowsReturnChanged(bool value) => GivesWord = false;
+
+    partial void OnFirstDayBackChanged(DateOnly value)
+    {
+        GivesWord = false;
+        if (value < EarliestReturn)
+        {
+            FirstDayBack = EarliestReturn;
+        }
+    }
+
+    private static string DayName(DateOnly date) => $"{date.ToString("ddd", CultureInfo.CurrentCulture)} {date.ToShortDayMonth()}";
+}

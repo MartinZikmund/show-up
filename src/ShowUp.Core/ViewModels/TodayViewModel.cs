@@ -298,9 +298,15 @@ public partial class TodayViewModel : ViewModelBase
         // The same program keeps its photo, so a refresh never cuts an animation short
         var hero = Hero?.Program == program
             ? Hero
-            : new TodayHeroViewModel(program, () => UndoAsync(program), session => _journalDialogs.LogResultsAsync(program.EnrollmentId, program.DayIndex, session));
+            : new TodayHeroViewModel(program, () => UndoAsync(program), EndBreakAsync, session => _journalDialogs.LogResultsAsync(program.EnrollmentId, program.DayIndex, session));
         hero.Update(due, workouts, await _journal.GetHeadlineResultsAsync(program.EnrollmentId), _preferences.UnitSystem, _localizer);
         Hero = hero;
+    }
+
+    private async Task EndBreakAsync()
+    {
+        await _live.WriteAsync(_enrollments.EndBreakAsync);
+        await RefreshAsync();
     }
 
     private async Task UndoAsync(TodayProgramViewModel program)
@@ -370,6 +376,9 @@ public partial class TodayViewModel : ViewModelBase
         {
             card.DayIndex = -1;
             card.IsOffSchedule = true;
+            (card.OffScheduleTitle, card.OffScheduleMessage) = due.IsOnBreak
+                ? (_localizer["BreakTitle"].Value, BreakText.Waiting(active.Calendar.CurrentBreak, _localizer))
+                : (_localizer["TodayOffScheduleTitle"].Value, _localizer["TodayOffScheduleMessage"].Value);
             card.IsRestDay = false;
             card.DayNumber = null;
             card.DayText = "";

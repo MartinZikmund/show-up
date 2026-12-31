@@ -566,7 +566,7 @@
     <value>The shift can't be removed</value>
   </data>
   <data name="ShiftRemoveBlocked" xml:space="preserve">
-    <value>The latest shift can't be removed: a day it moved is already crossed off, or would land on a day that's closed.</value>
+    <value>The latest shift can't be removed: a day it moved is already crossed off or would land on a closed day, or you took a break since.</value>
   </data>
   <data name="ShiftFailedTitle" xml:space="preserve">
     <value>Nothing to shift</value>
@@ -2291,5 +2291,134 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   </data>
   <data name="RateAppDecline" xml:space="preserve">
     <value>No, thanks</value>
+  </data>
+  <data name="BreakTitle" xml:space="preserve">
+    <value>On a break</value>
+  </data>
+  <data name="BreakTake" xml:space="preserve">
+    <value>Take a break</value>
+  </data>
+  <data name="BreakEnd" xml:space="preserve">
+    <value>I'm back</value>
+  </data>
+  <data name="BreakCancel" xml:space="preserve">
+    <value>Cancel the break</value>
+  </data>
+  <data name="BreakConfirm" xml:space="preserve">
+    <value>Start the break</value>
+  </data>
+  <data name="BreakReasonHeader" xml:space="preserve">
+    <value>What's going on?</value>
+  </data>
+  <data name="BreakReasonSick" xml:space="preserve">
+    <value>I'm sick or injured</value>
+  </data>
+  <data name="BreakReasonAway" xml:space="preserve">
+    <value>I'm away and can't train</value>
+  </data>
+  <data name="BreakReasonNotFeelingLikeIt" xml:space="preserve">
+    <value>I just don't feel like it</value>
+  </data>
+  <data name="BreakPepTalkTitle" xml:space="preserve">
+    <value>Thanks for being honest.</value>
+  </data>
+  <data name="BreakPepTalkText" xml:space="preserve">
+    <value>Everyone has days like this, and they're the ones the X is worth the most on. Start today's workout and give it five minutes. If you still want to stop, stop.</value>
+  </data>
+  <data name="BreakPepTalkGrace" xml:space="preserve">
+    <value>One skipped day a week doesn't break your streak in lenient mode.</value>
+  </data>
+  <data name="BreakFrom" xml:space="preserve">
+    <value>First day off</value>
+  </data>
+  <data name="BreakKnowsReturn" xml:space="preserve">
+    <value>I know when I'll be back</value>
+  </data>
+  <data name="BreakReturn" xml:space="preserve">
+    <value>First day back</value>
+  </data>
+  <data name="BreakMissed_One" xml:space="preserve">
+    <value>{0} missed workout will wait for you: {1}</value>
+  </data>
+  <data name="BreakMissed_Few" xml:space="preserve">
+    <value>{0} missed workouts will wait for you: {1}</value>
+  </data>
+  <data name="BreakMissed_Other" xml:space="preserve">
+    <value>{0} missed workouts will wait for you: {1}</value>
+  </data>
+  <data name="BreakWordSick" xml:space="preserve">
+    <value>I really was sick or injured on these days</value>
+  </data>
+  <data name="BreakWordAway" xml:space="preserve">
+    <value>I really was away and couldn't train on these days</value>
+  </data>
+  <data name="BreakWordNote" xml:space="preserve">
+    <value>Nobody checks this. You'll know, though.</value>
+  </data>
+  <data name="BreakEarlier_One" xml:space="preserve">
+    <value>{0} break so far, days off: {1}</value>
+  </data>
+  <data name="BreakEarlier_Few" xml:space="preserve">
+    <value>{0} breaks so far, days off: {1}</value>
+  </data>
+  <data name="BreakEarlier_Other" xml:space="preserve">
+    <value>{0} breaks so far, days off: {1}</value>
+  </data>
+  <data name="BreakNote" xml:space="preserve">
+    <value>All your running programs wait and reminders stay quiet. The break stays visible in your calendar and History. The reason isn't saved.</value>
+  </data>
+  <data name="BreakWaitingSinceFormat" xml:space="preserve">
+    <value>Since {0}. Your program waits, and nothing counts as missed.</value>
+  </data>
+  <data name="BreakWaitingUntilFormat" xml:space="preserve">
+    <value>Until {0}. Your program waits, and nothing counts as missed.</value>
+  </data>
+  <data name="BreakDoneOpenFormat" xml:space="preserve">
+    <value>Your break started on {0}</value>
+  </data>
+  <data name="BreakDonePlannedFormat" xml:space="preserve">
+    <value>Break from {0} to {1}</value>
+  </data>
+  <data name="BreakRangeFormat" xml:space="preserve">
+    <value>Break {0} – {1}, {2}</value>
+  </data>
+  <data name="BreakOneDayFormat" xml:space="preserve">
+    <value>Break {0}, {1}</value>
+  </data>
+  <data name="BreakOpenFormat" xml:space="preserve">
+    <value>Break since {0}, {1}</value>
+  </data>
+  <data name="BreakLength_One" xml:space="preserve">
+    <value>{0} day</value>
+  </data>
+  <data name="BreakLength_Few" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="BreakLength_Other" xml:space="preserve">
+    <value>{0} days</value>
+  </data>
+  <data name="BreakDays_One" xml:space="preserve">
+    <value>{0} day on a break</value>
+  </data>
+  <data name="BreakDays_Few" xml:space="preserve">
+    <value>{0} days on a break</value>
+  </data>
+  <data name="BreakDays_Other" xml:space="preserve">
+    <value>{0} days on a break</value>
+  </data>
+  <data name="BreakNoShift" xml:space="preserve">
+    <value>The schedule already waits for you. Say you're back first, then you can shift it.</value>
+  </data>
+  <data name="BreakUnavailableTitle" xml:space="preserve">
+    <value>Nothing to hold back</value>
+  </data>
+  <data name="BreakUnavailableMessage" xml:space="preserve">
+    <value>None of your programs has a day left that a break could move.</value>
+  </data>
+  <data name="BreakUndoFailedTitle" xml:space="preserve">
+    <value>The break can't be undone</value>
+  </data>
+  <data name="BreakUndoFailedMessage" xml:space="preserve">
+    <value>Something has changed since it started.</value>
   </data>
 </root>
