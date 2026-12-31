@@ -55,7 +55,7 @@ Tapping a day (`CrossNextCommand`):
 
 | Day | What happens |
 | --- | --- |
-| Locked (`IsLocked`: future, or in strict mode older than yesterday, or yesterday after noon) | `ShakeRequested` is set, nothing is written |
+| Locked (`IsLocked`: future, or in strict mode older than yesterday, or yesterday after noon), or a read-only program | the cell shakes (`ShakeRequested`) and a flyout names the day, its workout and why it's locked (`LockReason`); nothing is written |
 | Nothing left (`CanCross` false) | the cell offers "Uncross last session" instead (a day detail sheet replaces this later) |
 | Otherwise, Draw it yourself | `ICrossMoment.DrawAsync` with `MarkerAppearance.Outcomes`, then `CrossAsync` with the ink |
 | Otherwise, Auto marker | `CrossAsync`, then the cross moment if `CrossMomentPolicy.ShouldShow(mode, isToday)`, else the X animates in the cell |

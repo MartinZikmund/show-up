@@ -2024,6 +2024,12 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
     <value>can't be crossed off any more</value>
     <comment>Part of a calendar day's screen reader name: a strict-mode day that is past its cut-off.</comment>
   </data>
+  <data name="CalendarLockedUntilFormat" xml:space="preserve">
+    <value>You can cross this day off on {0}.</value>
+  </data>
+  <data name="CalendarLockedStrictFormat" xml:space="preserve">
+    <value>Strict mode closed this day on {0} at noon.</value>
+  </data>
   <data name="CrossTooLateTitle" xml:space="preserve">
     <value>Too late to cross off</value>
   </data>

@@ -80,6 +80,7 @@ public sealed partial class CalendarDayCell : Button
     private Border? _result;
     private TextBlock? _resultText;
     private Storyboard? _shakeStoryboard;
+    private Flyout? _lockFlyout;
     private bool _isCompact;
     private bool _isLarge;
 
@@ -201,6 +202,7 @@ public sealed partial class CalendarDayCell : Button
         }
 
         StopShake();
+        _lockFlyout?.Hide();
         ApplyAll();
     }
 
@@ -218,6 +220,7 @@ public sealed partial class CalendarDayCell : Button
                 break;
             case nameof(CalendarDayViewModel.ShakeRequested) when Day!.ShakeRequested:
                 Shake();
+                ShowLockReason(Day);
                 break;
             case nameof(CalendarDayViewModel.ShakeRequested):
                 break;
@@ -443,6 +446,29 @@ public sealed partial class CalendarDayCell : Button
             return null;
         }
     });
+
+    private void ShowLockReason(CalendarDayViewModel day)
+    {
+        TextBlock reason = new() { Text = day.LockReason, TextWrapping = TextWrapping.Wrap };
+        AutomationProperties.SetAutomationId(reason, "CalendarLockReason");
+        AutomationProperties.SetLiveSetting(reason, AutomationLiveSetting.Polite);
+        StackPanel content = new()
+        {
+            MaxWidth = 280,
+            Spacing = 4,
+            Children =
+            {
+                new TextBlock { Text = $"{string.Format(CultureInfo.CurrentCulture, Localizer.Instance["CalendarDayNumberFormat"], day.DayNumber)} · {day.DateLabel}", Style = (Style)Application.Current.Resources["CaptionTextBlockStyle"] },
+                new TextBlock { Text = day.Title, TextWrapping = TextWrapping.Wrap, Style = (Style)Application.Current.Resources["BodyStrongTextBlockStyle"] },
+                reason,
+            },
+        };
+
+        _lockFlyout?.Hide();
+        _lockFlyout = new() { Content = content };
+        _lockFlyout.Opened += (_, _) => FrameworkElementAutomationPeer.CreatePeerForElement(reason)?.RaiseAutomationEvent(AutomationEvents.LiveRegionChanged);
+        _lockFlyout.ShowAt(this);
+    }
 
     private static bool IsHighContrast => _accessibility.Value?.HighContrast ?? false;
 

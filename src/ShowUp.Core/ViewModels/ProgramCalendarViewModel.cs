@@ -464,7 +464,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
         if (!Rules.CanCross(day.Date) || IsReadOnly)
         {
-            day.RequestShake();
+            day.Refuse(LockReason(day.Date));
             return;
         }
 
@@ -503,6 +503,11 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             _inFlight.Remove(day.DayIndex);
         }
     }
+
+    private string LockReason(DateOnly date) =>
+        IsReadOnly ? _localizer["ProgramReadOnlyMessage"]
+        : date > Rules.Today ? _localizer["CalendarLockedUntilFormat", CalendarDayViewModel.FormatDate(date, _localizer)]
+        : _localizer["CalendarLockedStrictFormat", CalendarDayViewModel.FormatDate(date.AddDays(1), _localizer)];
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task UncrossLastAsync(CalendarDayViewModel? day)

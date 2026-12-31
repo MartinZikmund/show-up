@@ -2018,6 +2018,12 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   <data name="CalendarDayLocked" xml:space="preserve">
     <value>u&#382; nejde od&#353;krtnout</value>
   </data>
+  <data name="CalendarLockedUntilFormat" xml:space="preserve">
+    <value>Tento den půjde odškrtnout {0}</value>
+  </data>
+  <data name="CalendarLockedStrictFormat" xml:space="preserve">
+    <value>Přísný režim tento den uzavřel {0} v poledne.</value>
+  </data>
   <data name="CrossTooLateTitle" xml:space="preserve">
     <value>Na od&#353;krtnut&#237; je pozd&#283;</value>
   </data>
