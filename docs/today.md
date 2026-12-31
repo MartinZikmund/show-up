@@ -56,7 +56,7 @@ calendar and Today both call it with a `CrossTarget` and `CrossHooks` (their own
 
 `IBonusWorkoutDialog` opens `BonusWorkoutDialog` (a `ContentDialog`) over `BonusWorkoutDialogViewModel`:
 
-- Search every catalog workout by name (case and diacritics ignored, family shown, at most 20), or type a
+- Search every catalog workout by name (every typed word, in any order; case, diacritics and punctuation ignored, family shown, at most 20), or type a
   custom title.
 - Duration is prefilled from the workout; the day defaults to today, past days are allowed, future days
   are not.

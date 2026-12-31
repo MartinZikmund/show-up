@@ -28,6 +28,8 @@ public sealed class ProgramQueryTests
     [DataRow("higdon", "Novice")]
     [DataRow("shaun", "Insanity")]
     [DataRow("  NHS ", "Couch")]
+    [DataRow("beast bodi", "Beast")]
+    [DataRow("shaun insan", "Insanity")]
     public void Apply_Search_MatchesNamePublisherAndFamily(string search, string expected)
     {
         _state.Search = search;

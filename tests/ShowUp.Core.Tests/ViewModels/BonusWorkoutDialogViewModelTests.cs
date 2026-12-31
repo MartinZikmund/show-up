@@ -39,6 +39,16 @@ public sealed class BonusWorkoutDialogViewModelTests
     }
 
     [TestMethod]
+    public void Search_WordsInAnyOrder_Match()
+    {
+        var viewModel = Create();
+
+        viewModel.Query = "challenge car";
+
+        viewModel.Suggestions.Should().ContainSingle().Which.Id.Should().Be("cardio-challenge");
+    }
+
+    [TestMethod]
     public void Search_RestIsNotAWorkout()
     {
         var viewModel = Create();

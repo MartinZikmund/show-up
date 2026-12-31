@@ -1,10 +1,9 @@
-using System.Globalization;
-using System.Text;
+using ShowUp.Core.Browsing;
 using ShowUp.Core.Catalog;
 
 namespace ShowUp.Core.ViewModels;
 
-/// <summary>Name search over workouts, ignoring case and diacritics; prefix matches first. Rest is never offered.</summary>
+/// <summary>Name search over workouts (<see cref="TextSearch"/>); prefix matches first. Rest is never offered.</summary>
 public sealed class WorkoutSearch
 {
     public const int MaxSuggestions = 20;
@@ -19,13 +18,13 @@ public sealed class WorkoutSearch
             .. workouts
                 .Where(w => w.Kind != WorkoutKind.Rest)
                 .OrderBy(w => w.Name, StringComparer.CurrentCultureIgnoreCase)
-                .Select(w => (w, Fold(w.Name))),
+                .Select(w => (w, TextSearch.Normalize(w.Name))),
         ];
     }
 
     public IReadOnlyList<Workout> Search(string query)
     {
-        var needle = Fold(query.Trim());
+        var needle = TextSearch.Normalize(query);
         if (needle.Length == 0)
         {
             return [];
@@ -34,26 +33,10 @@ public sealed class WorkoutSearch
         return
         [
             .. _workouts
-                .Where(w => w.Folded.Contains(needle, StringComparison.Ordinal))
+                .Where(w => TextSearch.Matches(w.Folded, needle))
                 .OrderByDescending(w => w.Folded.StartsWith(needle, StringComparison.Ordinal))
                 .Select(w => w.Workout)
                 .Take(MaxSuggestions),
         ];
-    }
-
-    // Case and diacritics don't matter: "cardio" finds "Cardío", "ab" finds "Ab Attack".
-    private static string Fold(string text)
-    {
-        var decomposed = text.Normalize(NormalizationForm.FormD);
-        StringBuilder builder = new(decomposed.Length);
-        foreach (var c in decomposed)
-        {
-            if (CharUnicodeInfo.GetUnicodeCategory(c) != UnicodeCategory.NonSpacingMark)
-            {
-                builder.Append(char.ToLowerInvariant(c));
-            }
-        }
-
-        return builder.ToString();
     }
 }
