@@ -31,7 +31,7 @@ public sealed class ConfirmationDialogService : IConfirmationDialogService
         return result == ContentDialogResult.Primary ? ConfirmationResult.Confirmed : ConfirmationResult.Denied;
     }
 
-    public async Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm)
+    public async Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm, string? cancel = null)
     {
         var dialog = new ContentDialog
         {
@@ -39,7 +39,7 @@ public sealed class ConfirmationDialogService : IConfirmationDialogService
             Content = text,
             PrimaryButtonText = confirm,
             PrimaryButtonStyle = (Style)Application.Current.Resources["DestructiveButtonStyle"],
-            CloseButtonText = Localizer.Instance.GetString("Cancel"),
+            CloseButtonText = cancel ?? Localizer.Instance.GetString("Cancel"),
             DefaultButton = ContentDialogButton.Close,
             Resources = QuietDefaultButton(),
             XamlRoot = _xamlRootProvider.XamlRoot,

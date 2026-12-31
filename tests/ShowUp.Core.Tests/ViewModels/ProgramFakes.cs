@@ -65,8 +65,13 @@ internal sealed class StubConfirmationDialogService : IConfirmationDialogService
     public Task<DialogChoice> ChooseAsync(string title, string text, string primary, string secondary) =>
         throw new NotSupportedException();
 
-    public Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm) =>
-        throw new NotSupportedException();
+    public List<(string Title, string Confirm, string? Cancel)> Destructive { get; } = [];
+
+    public Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm, string? cancel = null)
+    {
+        Destructive.Add((title, confirm, cancel));
+        return Task.FromResult(Result);
+    }
 }
 
 /// <summary>Records the write calls; <see cref="All"/> (or <see cref="Active"/> for one) is what the getters return.</summary>

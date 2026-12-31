@@ -7,6 +7,7 @@ using ShowUp.Core.Tests.CustomPrograms;
 using ShowUp.Core.Tests.Entitlements;
 using ShowUp.Core.Tests.Tracking;
 using ShowUp.Core.ViewModels;
+using ShowUp.Services.Dialogs;
 
 namespace ShowUp.Core.Tests.ViewModels;
 
@@ -332,7 +333,7 @@ public sealed class ScheduleBuilderViewModelTests
         var viewModel = await NewAsync();
         viewModel.WeekCount = 2;
         FillWeek(viewModel.Weeks[0]);
-        _confirmation.Result = ShowUp.Services.Dialogs.ConfirmationResult.Denied;
+        _confirmation.Result = ConfirmationResult.Denied;
 
         await viewModel.Weeks[0].CopyToAllCommand.ExecuteAsync(null);
 
@@ -365,6 +366,127 @@ public sealed class ScheduleBuilderViewModelTests
         viewModel.Weeks[0].Days[0].Sessions[0].ToggleOptionalCommand.Execute(null);
 
         viewModel.ToDraft().Weeks[1][0].Should().Equal(new CustomSession("run"));
+    }
+
+    [TestMethod]
+    public async Task HasUnsavedChanges_Untouched_False()
+    {
+        var viewModel = await NewAsync();
+
+        viewModel.HasUnsavedChanges.Should().BeFalse();
+    }
+
+    [TestMethod]
+    [DataRow("name")]
+    [DataRow("accent")]
+    [DataRow("weeks")]
+    [DataRow("workout")]
+    public async Task HasUnsavedChanges_AfterAnEdit_True(string edit)
+    {
+        var viewModel = await NewAsync();
+
+        switch (edit)
+        {
+            case "name":
+                viewModel.Name = "Mine";
+                break;
+            case "accent":
+                viewModel.SelectAccentCommand.Execute(viewModel.AccentSwatches[2]);
+                break;
+            case "weeks":
+                viewModel.WeekCount = 2;
+                break;
+            default:
+                await AddAsync(viewModel.Weeks[0].Days[0], "run");
+                break;
+        }
+
+        viewModel.HasUnsavedChanges.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task HasUnsavedChanges_EditsUndoneByHand_False()
+    {
+        var viewModel = await NewAsync();
+        viewModel.Name = "Mine";
+        viewModel.SelectAccentCommand.Execute(viewModel.AccentSwatches[2]);
+        viewModel.WeekCount = 3;
+        _picker.Next = new SessionPick(null, "Hill sprints", 25, WorkoutKind.Cardio, false);
+        await viewModel.Weeks[0].Days[0].AddWorkoutCommand.ExecuteAsync(null);
+
+        viewModel.Name = "";
+        viewModel.SelectAccentCommand.Execute(viewModel.AccentSwatches[0]);
+        viewModel.WeekCount = 1;
+        viewModel.Weeks[0].Days[0].ClearCommand.Execute(null);
+
+        viewModel.HasUnsavedChanges.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task HasUnsavedChanges_FilledWeekHiddenByTheCount_True()
+    {
+        var viewModel = await NewAsync();
+        viewModel.WeekCount = 2;
+        FillWeek(viewModel.Weeks[1]);
+
+        viewModel.WeekCount = 1;
+
+        viewModel.HasUnsavedChanges.Should().BeTrue("leaving drops the hidden week");
+    }
+
+    [TestMethod]
+    public async Task HasUnsavedChanges_LoadedProgram_OnlyAfterAnEdit()
+    {
+        var program = CustomProgramFactory.Create(
+            new CustomProgramDraft("custom-abc", "Saved", "#2F6FDB", [Week("run")], []),
+            new DateOnly(2026, 11, 21)) with { Revision = 5 };
+        var viewModel = Create(new FakeCatalogServiceWith(TestCatalog.Workouts, program));
+        await viewModel.LoadAsync("custom-abc");
+        viewModel.HasUnsavedChanges.Should().BeFalse();
+
+        viewModel.Weeks[0].Days[0].Sessions[0].ToggleOptionalCommand.Execute(null);
+
+        viewModel.HasUnsavedChanges.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task Save_Valid_LeavesWithNothingUnsaved()
+    {
+        var viewModel = await NewAsync();
+        viewModel.Name = "Mine";
+        FillWeek(viewModel.Weeks[0]);
+
+        await viewModel.SaveAsync();
+
+        viewModel.HasUnsavedChanges.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task Save_Fails_KeepsTheChangesUnsaved()
+    {
+        var viewModel = await NewAsync();
+        viewModel.Name = "Mine";
+        FillWeek(viewModel.Weeks[0]);
+        _programs.SaveFailure = new IOException("disk");
+
+        await viewModel.SaveAsync();
+
+        viewModel.HasUnsavedChanges.Should().BeTrue();
+    }
+
+    [TestMethod]
+    [DataRow(ConfirmationResult.Confirmed, true)]
+    [DataRow(ConfirmationResult.Denied, false)]
+    public async Task ConfirmLeave_AsksToDiscardOrKeepEditing(ConfirmationResult answer, bool leaves)
+    {
+        var viewModel = await NewAsync();
+        _confirmation.Result = answer;
+
+        bool result = await viewModel.ConfirmLeaveAsync();
+
+        result.Should().Be(leaves);
+        _confirmation.Destructive.Should().ContainSingle()
+            .Which.Should().Be(("BuilderDiscardTitle", "BuilderDiscardConfirm", "BuilderKeepEditing"));
     }
 
     private static IReadOnlyList<IReadOnlyList<CustomSession>> Week(string first) =>

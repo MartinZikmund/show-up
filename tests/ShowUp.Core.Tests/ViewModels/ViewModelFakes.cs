@@ -85,7 +85,7 @@ internal sealed class FakeConfirmationDialogService : IConfirmationDialogService
 
     public Task<DialogChoice> ChooseAsync(string title, string text, string primary, string secondary) => Task.FromResult(Choice);
 
-    public Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm) => Task.FromResult(Result);
+    public Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm, string? cancel = null) => Task.FromResult(Result);
 }
 
 internal sealed class FakeBonusWorkoutDialog : IBonusWorkoutDialog

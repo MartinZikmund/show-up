@@ -4,13 +4,14 @@ using ShowUp.Core.Catalog;
 using ShowUp.Core.CustomPrograms;
 using ShowUp.Core.Entitlements;
 using ShowUp.Core.Localization;
+using ShowUp.Core.Navigation;
 using ShowUp.Core.Services;
 using ShowUp.Services.Dialogs;
 
 namespace ShowUp.Core.ViewModels;
 
 /// <summary>Builds or edits a custom program (Pro): name, color, weeks, and per day workouts, rest or optional sessions.</summary>
-public partial class ScheduleBuilderViewModel : ViewModelBase
+public partial class ScheduleBuilderViewModel : ViewModelBase, ILeaveGuard
 {
     /// <summary>Hex values of the eight accent swatches, with their resource-name suffixes.</summary>
     public static IReadOnlyList<(string Hex, string Name)> Palette { get; } =
@@ -127,6 +128,10 @@ public partial class ScheduleBuilderViewModel : ViewModelBase
     public bool HasValidationMessages => ValidationMessages.Count > 0;
 
     public bool CanSave => !IsLocked && _loaded && ValidationMessages.Count == 0;
+
+    public bool HasUnsavedChanges => false;
+
+    public Task<bool> ConfirmLeaveAsync() => Task.FromResult(true);
 
     public override void OnNavigatedTo(object? parameter)
     {
