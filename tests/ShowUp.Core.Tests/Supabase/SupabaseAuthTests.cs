@@ -184,12 +184,13 @@ public sealed class SupabaseAuthTests
     {
         SupabaseAuth auth = await SignedInAsync();
         _handler.Enqueue(HttpStatusCode.OK, FakeHandler.Token("access-2", "refresh-2"));
-        _handler.Gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        // The handler clears Gate when it picks the request up, maybe before this test gets to release it.
+        TaskCompletionSource gate = _handler.Gate = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
         Task<Session?> first = auth.RefreshAsync();
         Task<Session?> second = auth.RefreshAsync();
         Task<Session?> third = auth.RefreshAsync();
-        _handler.Gate.SetResult();
+        gate.SetResult();
         Session?[] results = await Task.WhenAll(first, second, third);
 
         _handler.Requests.Should().HaveCount(2);
