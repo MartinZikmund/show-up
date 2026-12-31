@@ -278,16 +278,16 @@
                             </controls:MarkerSwatchPicker.ItemsPanel>
                             <controls:MarkerSwatchPicker.ItemTemplate>
                                 <DataTemplate x:DataType="vm:AccentSwatch">
+                                    <!--  36 wide, so all eight fit in one row on a 360 px phone  -->
                                     <Grid
-                                        Width="38"
-                                        Height="38"
+                                        Width="36"
+                                        Height="36"
                                         ToolTipService.ToolTip="{x:Bind Name, Mode=OneTime}">
                                         <Ellipse
-                                            Margin="1"
                                             Stroke="{ThemeResource TextFillColorPrimaryBrush}"
                                             StrokeThickness="2"
                                             Visibility="{x:Bind IsSelected, Mode=OneWay}" />
-                                        <Ellipse Margin="6" Fill="{x:Bind local:ScheduleBuilderView.BrushOf(Hex), Mode=OneTime}" />
+                                        <Ellipse Margin="5" Fill="{x:Bind local:ScheduleBuilderView.BrushOf(Hex), Mode=OneTime}" />
                                     </Grid>
                                 </DataTemplate>
                             </controls:MarkerSwatchPicker.ItemTemplate>
@@ -345,7 +345,7 @@
                                         </StackPanel>
                                     </Expander.Header>
                                     <StackPanel Spacing="8">
-                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <controls:WrapPanel Spacing="8">
                                             <Button
                                                 AutomationProperties.AutomationId="{x:Bind CopyNextAutomationId, Mode=OneTime}"
                                                 Command="{x:Bind CopyToNextCommand, Mode=OneTime}"
@@ -356,7 +356,7 @@
                                                 Command="{x:Bind CopyToAllCommand, Mode=OneTime}"
                                                 Content="{markup:Localize Key=BuilderCopyToAll}"
                                                 IsEnabled="{x:Bind CanCopyToAll, Mode=OneWay}" />
-                                        </StackPanel>
+                                        </controls:WrapPanel>
                                         <ItemsRepeater
                                             ItemTemplate="{StaticResource DayEditorTemplate}"
                                             ItemsSource="{x:Bind Days, Mode=OneTime}"
@@ -406,30 +406,25 @@
                 IsTabStop="False"
                 Visibility="Collapsed">
                 <StackPanel Spacing="8">
-                    <Grid ColumnSpacing="8">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="Auto" />
-                            <ColumnDefinition Width="Auto" />
-                        </Grid.ColumnDefinitions>
+                    <controls:WrapPanel Spacing="8">
                         <TextBlock
-                            VerticalAlignment="Center"
+                            Margin="0,0,8,0"
                             AutomationProperties.HeadingLevel="Level2"
                             Style="{StaticResource SubtitleTextBlockStyle}"
                             Text="{x:Bind ViewModel.SelectedWeek.Label, Mode=OneWay, FallbackValue=''}" />
-                        <Button
-                            Grid.Column="1"
-                            AutomationProperties.AutomationId="BuilderSelectedWeekCopyNext"
-                            Command="{x:Bind ViewModel.SelectedWeek.CopyToNextCommand, Mode=OneWay}"
-                            Content="{markup:Localize Key=BuilderCopyToNext}"
-                            IsEnabled="{x:Bind ViewModel.SelectedWeek.CanCopyToNext, Mode=OneWay, FallbackValue=False}" />
-                        <Button
-                            Grid.Column="2"
-                            AutomationProperties.AutomationId="BuilderSelectedWeekCopyAll"
-                            Command="{x:Bind ViewModel.SelectedWeek.CopyToAllCommand, Mode=OneWay}"
-                            Content="{markup:Localize Key=BuilderCopyToAll}"
-                            IsEnabled="{x:Bind ViewModel.SelectedWeek.CanCopyToAll, Mode=OneWay, FallbackValue=False}" />
-                    </Grid>
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button
+                                AutomationProperties.AutomationId="BuilderSelectedWeekCopyNext"
+                                Command="{x:Bind ViewModel.SelectedWeek.CopyToNextCommand, Mode=OneWay}"
+                                Content="{markup:Localize Key=BuilderCopyToNext}"
+                                IsEnabled="{x:Bind ViewModel.SelectedWeek.CanCopyToNext, Mode=OneWay, FallbackValue=False}" />
+                            <Button
+                                AutomationProperties.AutomationId="BuilderSelectedWeekCopyAll"
+                                Command="{x:Bind ViewModel.SelectedWeek.CopyToAllCommand, Mode=OneWay}"
+                                Content="{markup:Localize Key=BuilderCopyToAll}"
+                                IsEnabled="{x:Bind ViewModel.SelectedWeek.CanCopyToAll, Mode=OneWay, FallbackValue=False}" />
+                        </StackPanel>
+                    </controls:WrapPanel>
                     <ItemsRepeater
                         ItemTemplate="{StaticResource DayEditorTemplate}"
                         ItemsSource="{x:Bind ViewModel.SelectedWeek.Days, Mode=OneWay}"
