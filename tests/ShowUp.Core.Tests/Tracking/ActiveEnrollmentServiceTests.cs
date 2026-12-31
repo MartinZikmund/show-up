@@ -180,6 +180,54 @@ public sealed class ActiveEnrollmentServiceTests
     }
 
     [TestMethod]
+    public async Task EndAsync_ActiveEnrollment_KeepsItsCrossesAndAnnouncesTheChangeOnce()
+    {
+        var active = await EnrollAsync("p");
+        await _service.CrossAsync(active.Id, 0, 0);
+        var messages = 0;
+        _messenger.Register<TrackingChangedMessage>(this, (_, _) => messages++);
+
+        await _service.EndAsync(active.Id, EnrollmentEndReason.Abandoned);
+
+        messages.Should().Be(1);
+        var ended = (await _service.GetHistoryAsync()).Should().ContainSingle().Subject.Enrollment;
+        ended.EndReason.Should().Be(EnrollmentEndReason.Abandoned);
+        ended.EndedAt.Should().Be(_time.GetUtcNow());
+        (await _service.GetHistoryCompletionsAsync(active.Id)).Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task EndAsync_ReadOnlyEnrollment_EndsItAndKeepsThePrimary()
+    {
+        var a = await EnrollAsync("p");
+        var b = await EnrollAsync("q");
+        await _service.SetPrimaryAsync(a.Id);
+        _entitlements.SetPro(false);
+
+        await _service.EndAsync(b.Id, EnrollmentEndReason.Abandoned);
+
+        (await _service.GetAllAsync()).Select(e => e.Id).Should().Equal(a.Id);
+        (await _service.GetPrimaryAsync())!.Id.Should().Be(a.Id);
+    }
+
+    [TestMethod]
+    public async Task EndAsync_PrimaryWhileLapsed_TheNewestOfTheRestBecomesWritable()
+    {
+        var a = await EnrollAsync("p");
+        _time.Advance(TimeSpan.FromMinutes(1));
+        var b = await EnrollAsync("q");
+        _time.Advance(TimeSpan.FromMinutes(1));
+        var c = await EnrollAsync("o");
+        await _service.SetPrimaryAsync(a.Id);
+        _entitlements.SetPro(false);
+
+        await _service.EndAsync(a.Id, EnrollmentEndReason.Abandoned);
+
+        _service.IsReadOnly((await _service.GetAsync(c.Id))!).Should().BeFalse();
+        _service.IsReadOnly((await _service.GetAsync(b.Id))!).Should().BeTrue();
+    }
+
+    [TestMethod]
     public async Task GetBonusWorkoutsAsync_BonusOutsideCalendar_IsExcluded()
     {
         var enrollment = await _repository.EnrollAsync("p", 1, "t", _today);

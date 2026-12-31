@@ -114,6 +114,20 @@
                                     <FontIcon Glyph="&#xE823;" />
                                 </AppBarButton.Icon>
                             </AppBarButton>
+                            <!--  Ending the program is always behind the three dots, so it can't be hit by accident  -->
+                            <CommandBar.SecondaryCommands>
+                                <AppBarSeparator x:Name="StopSeparator" />
+                                <AppBarButton
+                                    x:Name="StopCommand"
+                                    AutomationProperties.AutomationId="CalendarStopProgramButton"
+                                    AutomationProperties.Name="{markup:Localize Key=StopProgramCommand}"
+                                    Command="{x:Bind ViewModel.StopProgramCommand, Mode=OneWay}"
+                                    Label="{markup:Localize Key=StopProgramCommand}">
+                                    <AppBarButton.Icon>
+                                        <FontIcon Glyph="&#xE71A;" />
+                                    </AppBarButton.Icon>
+                                </AppBarButton>
+                            </CommandBar.SecondaryCommands>
                         </CommandBar>
                     </Grid>
 

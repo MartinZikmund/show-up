@@ -73,6 +73,20 @@ The view model refreshes on `TrackingChangedMessage` (skipped while its own writ
 since it refreshes itself right after), at local midnight and noon (when a strict yesterday closes; a `TimeProvider` timer,
 so it's unit-tested with `FakeTimeProvider`) and when the window is activated after a midnight or noon passed.
 
+## Stopping a program
+
+`StopProgramCommand` ends the shown program. It sits in the header's "…" menu at every width, so one stray tap
+can't reach it. The confirmation names the program; **Keep going** is the default. It then calls
+`IActiveEnrollmentService.EndAsync(id, EnrollmentEndReason.Abandoned)`, the same end a replaced program gets:
+
+- [History](./history.md) shows it as *Stopped*. Crosses, notes and results stay stored and keep syncing, but an
+  ended program's notes and results can't be opened, and it can't be continued.
+- The end syncs like any other change, and `TrackingChangedMessage` drops its reminders.
+- Calendar shows the next running program, or the empty state.
+
+It works on a read-only program too ([multiple-programs.md](./multiple-programs.md)). There's no way to delete a
+program started by mistake, because enrollments have no deletion (locally or in sync).
+
 ## The control
 
 `ProgramCalendarControl` (`src/ShowUp/Controls`) is the whole page: the header with the commands, today's photo and the

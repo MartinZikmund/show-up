@@ -8,7 +8,7 @@ There is no Today tab: the bottom bar and the nav pane have Calendar, Programs, 
 is the landing page (cold start, reminder taps and notification clicks all open it). `ProgramCalendarView` hosts
 `ProgramCalendarControl`, one scrolling page, at most 1200 px wide, at every width:
 
-1. a greeting by time of day, the program's name and the commands (all in the "…" menu below 640 px),
+1. a greeting by time of day, the program's name and the commands (all in the "…" menu below 640 px; [Stop program](./calendar.md#stopping-a-program) is always there),
 2. today's photo (`TodayHero`),
 3. today's cards of the other running programs (`TodayPanel`),
 4. the week or the whole calendar ([calendar.md](./calendar.md)),

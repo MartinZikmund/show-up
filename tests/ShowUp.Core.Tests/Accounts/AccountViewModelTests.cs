@@ -410,7 +410,7 @@ public sealed class AccountViewModelTests
 
         public List<string> Destructive { get; } = [];
 
-        public Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm)
+        public Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm, string? cancel = null)
         {
             Destructive.Add(title);
             return Task.FromResult(Result);

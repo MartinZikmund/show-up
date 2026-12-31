@@ -65,7 +65,7 @@ internal sealed class StubConfirmationDialogService : IConfirmationDialogService
     public Task<DialogChoice> ChooseAsync(string title, string text, string primary, string secondary) =>
         throw new NotSupportedException();
 
-    public Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm) =>
+    public Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm, string? cancel = null) =>
         throw new NotSupportedException();
 }
 

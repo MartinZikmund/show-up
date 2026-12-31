@@ -321,9 +321,10 @@ public partial class HistoryViewModel : ViewModelBase
         }
 
         var started = FormatDate(enrollment.StartDate);
-        var dates = enrollment.EndedAt is { } ended
-            ? _localizer["HistoryRangeFormat", started, FormatDate(LocalDateOf(ended))].Value
-            : _localizer["HistoryStartedFormat", started].Value;
+        // Stopped before its start date: there is no range to show
+        var dates = enrollment.EndedAt is not { } ended ? _localizer["HistoryStartedFormat", started].Value
+            : LocalDateOf(ended) < enrollment.StartDate ? FormatDate(LocalDateOf(ended))
+            : _localizer["HistoryRangeFormat", started, FormatDate(LocalDateOf(ended))].Value;
 
         var hasResults = isActive && _catalog.GetTrackDays(active.Track)
             .Any(d => d.Sessions.Any(s => workouts.GetValueOrDefault(s.WorkoutId) is { HasMetrics: true }));

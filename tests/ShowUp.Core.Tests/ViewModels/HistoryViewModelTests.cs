@@ -526,6 +526,18 @@ public sealed class HistoryViewModelTests
         _dialogs.Shown.Should().ContainSingle().Which.Title.Should().Be("FinishedProgramFailedTitle");
     }
 
+    [TestMethod]
+    public async Task Programs_StoppedBeforeItStarted_ShowsOnlyTheDayItStopped()
+    {
+        var enrollment = await _repository.EnrollAsync("new", 1, "t", _today.AddDays(3));
+        await _repository.EndEnrollmentAsync(enrollment.Id, EnrollmentEndReason.Abandoned);
+        var viewModel = Create();
+
+        await viewModel.LoadAsync();
+
+        viewModel.Programs.Should().ContainSingle().Which.DatesText.Should().Be("11/21/2026");
+    }
+
     private HistoryViewModel Create()
     {
         _service = TestEnrollments.Create(_repository, _catalog, _messenger, _settings, _entitlements);
