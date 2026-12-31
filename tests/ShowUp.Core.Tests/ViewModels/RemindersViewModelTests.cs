@@ -161,6 +161,7 @@ public sealed class RemindersViewModelTests
         viewModel.Items.Should().BeEmpty();
         viewModel.IsEmpty.Should().BeTrue();
         _changes.Should().ContainSingle();
+        _confirmation.Buttons.Should().Equal(("Delete", null));
     }
 
     [TestMethod]

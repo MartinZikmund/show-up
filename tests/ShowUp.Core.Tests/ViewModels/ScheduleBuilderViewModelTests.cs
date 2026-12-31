@@ -366,7 +366,7 @@ public sealed class ScheduleBuilderViewModelTests
 
         await viewModel.Weeks[0].CopyToAllCommand.ExecuteAsync(null);
 
-        _confirmation.Asked.Should().ContainSingle().Which.Title.Should().Be("BuilderCopyAllTitle(1)");
+        _confirmation.Destructive.Should().Equal(("BuilderCopyAllTitle(1)", "Replace", null));
         viewModel.ToDraft().Weeks[1].Should().OnlyContain(d => d.Count == 0);
     }
 

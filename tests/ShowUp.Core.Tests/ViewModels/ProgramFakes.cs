@@ -69,6 +69,7 @@ internal sealed class StubConfirmationDialogService : IConfirmationDialogService
 
     public Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm, string? cancel = null)
     {
+        Asked.Add((title, text));
         Destructive.Add((title, confirm, cancel));
         return Task.FromResult(Result);
     }

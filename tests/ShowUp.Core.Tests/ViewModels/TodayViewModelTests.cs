@@ -233,6 +233,7 @@ public sealed class TodayViewModelTests
         await viewModel.RemoveBonusCommand.ExecuteAsync(viewModel.Bonuses[0]);
 
         viewModel.Bonuses.Should().ContainSingle();
+        _confirmation.Buttons.Should().Equal(("Remove", null));
     }
 
     [TestMethod]
