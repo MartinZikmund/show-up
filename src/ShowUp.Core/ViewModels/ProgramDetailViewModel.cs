@@ -323,9 +323,10 @@ public partial class ProgramDetailViewModel : ViewModelBase
             return;
         }
 
-        var answer = await _confirmation.ShowAsync(
+        var answer = await _confirmation.ConfirmDestructiveAsync(
             _localizer["CustomProgramDeleteTitle"],
-            _localizer[IsActiveProgram ? "CustomProgramDeleteRunningMessageFormat" : "CustomProgramDeleteMessageFormat", program.Name]);
+            _localizer[IsActiveProgram ? "CustomProgramDeleteRunningMessageFormat" : "CustomProgramDeleteMessageFormat", program.Name],
+            _localizer["Delete"]);
         if (answer != ConfirmationResult.Confirmed)
         {
             return;
@@ -369,9 +370,10 @@ public partial class ProgramDetailViewModel : ViewModelBase
 
             if (replaced is not null)
             {
-                var answer = await _confirmation.ShowAsync(
+                var answer = await _confirmation.ConfirmDestructiveAsync(
                     _localizer["ProgramReplaceTitle"],
-                    _localizer["ProgramReplaceMessageFormat", replaced.Program.Name, program.Name]);
+                    _localizer["ProgramReplaceMessageFormat", replaced.Program.Name, program.Name],
+                    _localizer["ProgramReplaceConfirm"]);
                 if (answer != ConfirmationResult.Confirmed)
                 {
                     return;

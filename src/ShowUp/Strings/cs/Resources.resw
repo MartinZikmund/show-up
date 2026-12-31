@@ -151,12 +151,6 @@
   <data name="Ok" xml:space="preserve">
     <value>OK</value>
   </data>
-  <data name="Yes" xml:space="preserve">
-    <value>Ano</value>
-  </data>
-  <data name="No" xml:space="preserve">
-    <value>Ne</value>
-  </data>
   <data name="ElementTheme_Default" xml:space="preserve">
     <value>Syst&#233;mov&#253; v&#253;choz&#237;</value>
   </data>
@@ -1613,7 +1607,7 @@
     <value>Něco se pokazilo. Zkuste to znovu.</value>
   </data>
   <data name="AccountClaimMessage" xml:space="preserve">
-    <value>Programy, odškrtnuté dny, poznámky a připomínky na tomto zařízení vznikly bez přihlášení. Ano je přidá k tomuto účtu. Ne je nechá jen na tomto zařízení: během přihlášení zůstanou skryté, po odhlášení se vrátí a při příštím přihlášení se zeptáme znovu.</value>
+    <value>Programy, odškrtnuté dny, poznámky a připomínky na tomto zařízení vznikly bez přihlášení. Můžete je přidat k tomuto účtu, nebo je nechat jen na tomto zařízení: během přihlášení pak zůstanou skryté, po odhlášení se vrátí a při příštím přihlášení se zeptáme znovu.</value>
   </data>
   <data name="AccountSignOutUnsyncedTitle" xml:space="preserve">
     <value>Odhlásit se se změnami, které se ještě nesynchronizovaly?</value>
@@ -2191,5 +2185,32 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   </data>
   <data name="StrikesPendingMessage" xml:space="preserve">
     <value>Potvrd&#237; se po p&#345;&#237;&#353;t&#237; synchronizaci, pro p&#345;&#237;pad, &#382;e jste den v&#269;as od&#353;krtli na jin&#233;m za&#345;&#237;zen&#237;.</value>
+  </data>
+  <data name="Delete" xml:space="preserve">
+    <value>Smazat</value>
+  </data>
+  <data name="Remove" xml:space="preserve">
+    <value>Odebrat</value>
+  </data>
+  <data name="Replace" xml:space="preserve">
+    <value>Nahradit</value>
+  </data>
+  <data name="UncrossKeep" xml:space="preserve">
+    <value>Ponechat</value>
+  </data>
+  <data name="ProgramReplaceConfirm" xml:space="preserve">
+    <value>Změnit</value>
+  </data>
+  <data name="AccountClaimConfirm" xml:space="preserve">
+    <value>Přidat k účtu</value>
+  </data>
+  <data name="AccountClaimKeep" xml:space="preserve">
+    <value>Nechat v zařízení</value>
+  </data>
+  <data name="RateAppConfirm" xml:space="preserve">
+    <value>Ohodnotit</value>
+  </data>
+  <data name="RateAppDecline" xml:space="preserve">
+    <value>Ne, děkuji</value>
   </data>
 </root>

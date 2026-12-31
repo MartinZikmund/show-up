@@ -342,9 +342,10 @@ public partial class ScheduleBuilderViewModel : ViewModelBase, ILeaveGuard
             return;
         }
 
-        var answer = await _confirmation.ShowAsync(
+        var answer = await _confirmation.ConfirmDestructiveAsync(
             _localizer["BuilderCopyAllTitle", source.Number],
-            _localizer["BuilderCopyAllMessage"]);
+            _localizer["BuilderCopyAllMessage"],
+            _localizer["Replace"]);
         if (answer == ConfirmationResult.Confirmed)
         {
             CopyWeek(source, toAll: true);

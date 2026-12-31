@@ -154,6 +154,7 @@ public sealed class ProgramDetailViewModelTests
         await viewModel.StartAsync();
 
         _confirmation.Asked.Should().ContainSingle().Which.Text.Should().Contain("Program old r1").And.Contain("Program new r1");
+        _confirmation.Destructive.Should().ContainSingle().Which.Confirm.Should().Be("ProgramReplaceConfirm");
         _enrollments.EndReason.Should().Be(EnrollmentEndReason.Abandoned);
         _enrollments.Calls.Should().Equal($"Replace:{EnrollmentEndReason.Abandoned}");
         _navigator.Sections.Should().Equal(NavigationSection.Calendar);
@@ -598,6 +599,7 @@ public sealed class ProgramDetailViewModelTests
         await viewModel.DeleteAsync();
 
         _confirmation.Asked.Should().ContainSingle().Which.Text.Should().StartWith("CustomProgramDeleteMessageFormat");
+        _confirmation.Destructive.Should().ContainSingle().Which.Confirm.Should().Be("Delete");
         _customPrograms.Deleted.Should().Equal("custom-a");
         _navigation.BackCount.Should().Be(1);
     }

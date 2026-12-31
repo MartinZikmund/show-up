@@ -56,7 +56,7 @@ internal sealed class StubConfirmationDialogService : IConfirmationDialogService
 
     public List<(string Title, string Text)> Asked { get; } = [];
 
-    public Task<ConfirmationResult> ShowAsync(string title, string text)
+    public Task<ConfirmationResult> ShowAsync(string title, string text, string confirm, string decline)
     {
         Asked.Add((title, text));
         return Task.FromResult(Result);
@@ -69,6 +69,7 @@ internal sealed class StubConfirmationDialogService : IConfirmationDialogService
 
     public Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm, string? cancel = null)
     {
+        Asked.Add((title, text));
         Destructive.Add((title, confirm, cancel));
         return Task.FromResult(Result);
     }

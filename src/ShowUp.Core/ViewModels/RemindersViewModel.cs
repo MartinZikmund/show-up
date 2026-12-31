@@ -318,7 +318,10 @@ public partial class RemindersViewModel : ViewModelBase
 
     private async Task DeleteAsync(ReminderItemViewModel item)
     {
-        var answer = await _confirmation.ShowAsync(_localizer["ReminderDeleteTitle"], _localizer["ReminderDeleteText", item.TimeText]);
+        var answer = await _confirmation.ConfirmDestructiveAsync(
+            _localizer["ReminderDeleteTitle"],
+            _localizer["ReminderDeleteText", item.TimeText],
+            _localizer["Delete"]);
         if (answer != ConfirmationResult.Confirmed)
         {
             return;

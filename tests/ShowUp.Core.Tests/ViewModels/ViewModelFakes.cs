@@ -75,7 +75,9 @@ internal sealed class FakeConfirmationDialogService : IConfirmationDialogService
 
     public List<string> Messages { get; } = [];
 
-    public Task<ConfirmationResult> ShowAsync(string title, string text)
+    public IEnumerable<(string Confirm, string? Cancel)> Buttons => Destructive.Select(q => (q.Confirm, q.Cancel));
+
+    public Task<ConfirmationResult> ShowAsync(string title, string text, string confirm, string decline)
     {
         Messages.Add(text);
         return Task.FromResult(Result);
@@ -92,6 +94,7 @@ internal sealed class FakeConfirmationDialogService : IConfirmationDialogService
 
     public async Task<ConfirmationResult> ConfirmDestructiveAsync(string title, string text, string confirm, string? cancel = null)
     {
+        Messages.Add(text);
         Destructive.Add((title, text, confirm, cancel));
         if (WhileAsking is not null)
         {

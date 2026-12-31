@@ -927,6 +927,7 @@ public sealed class ProgramCalendarViewModelTests
         await viewModel.UncrossLastCommand.ExecuteAsync(Day(viewModel, 0));
 
         _confirmation.Messages.Should().ContainSingle().Which.Should().StartWith("UncrossConfirmFormat");
+        _confirmation.Buttons.Should().Equal(("CalendarUncross", "UncrossKeep"));
     }
 
     [TestMethod]

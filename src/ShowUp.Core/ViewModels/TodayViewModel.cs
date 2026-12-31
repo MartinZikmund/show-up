@@ -231,9 +231,10 @@ public partial class TodayViewModel : ViewModelBase
             return;
         }
 
-        var confirmed = await _confirmation.ShowAsync(
+        var confirmed = await _confirmation.ConfirmDestructiveAsync(
             _localizer["BonusRemoveConfirmTitle"],
-            _localizer["BonusRemoveConfirmFormat", bonus.Title]);
+            _localizer["BonusRemoveConfirmFormat", bonus.Title],
+            _localizer["Remove"]);
         if (confirmed != ConfirmationResult.Confirmed)
         {
             return;
@@ -321,7 +322,12 @@ public partial class TodayViewModel : ViewModelBase
             var session = latest.SessionIndex;
             var (message, strikes) = UncrossPrompt.For(program.Statuses, program.Completions, RulesOf(program), dayIndex, session);
             var name = program.Sessions.FirstOrDefault(s => s.Index == session)?.Name ?? "";
-            if (await _confirmation.ShowAsync(_localizer["UncrossConfirmTitle"], _localizer[message, dayIndex + 1, name, strikes]) != ConfirmationResult.Confirmed)
+            var confirmed = await _confirmation.ConfirmDestructiveAsync(
+                _localizer["UncrossConfirmTitle"],
+                _localizer[message, dayIndex + 1, name, strikes],
+                _localizer["CalendarUncross"],
+                _localizer["UncrossKeep"]);
+            if (confirmed != ConfirmationResult.Confirmed)
             {
                 return;
             }

@@ -339,7 +339,11 @@ public partial class AccountViewModel : ObservableObject
     }
 
     private async Task<bool> ConfirmClaimAsync(AnonymousProgress progress) =>
-        await _confirmation.ShowAsync(_localizer["AccountClaimTitleFormat", DescribeProgress(progress)], _localizer["AccountClaimMessage"]) == ConfirmationResult.Confirmed;
+        await _confirmation.ShowAsync(
+            _localizer["AccountClaimTitleFormat", DescribeProgress(progress)],
+            _localizer["AccountClaimMessage"],
+            _localizer["AccountClaimConfirm"],
+            _localizer["AccountClaimKeep"]) == ConfirmationResult.Confirmed;
 
     /// <summary>"2 programs, 23 crossed workouts and 4 other entries", leaving out what there's none of.</summary>
     public string DescribeProgress(AnonymousProgress progress)

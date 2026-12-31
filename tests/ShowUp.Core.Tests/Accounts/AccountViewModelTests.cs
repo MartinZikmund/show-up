@@ -392,7 +392,7 @@ public sealed class AccountViewModelTests
 
         public ConfirmationResult Result { get; set; } = ConfirmationResult.Confirmed;
 
-        public Task<ConfirmationResult> ShowAsync(string title, string text)
+        public Task<ConfirmationResult> ShowAsync(string title, string text, string confirm, string decline)
         {
             Asked.Add(title);
             return Task.FromResult(Result);
