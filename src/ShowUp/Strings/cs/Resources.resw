@@ -511,6 +511,33 @@
   <data name="BonusDialogConfirm" xml:space="preserve">
     <value>Zapsat</value>
   </data>
+  <data name="ShiftDone_One" xml:space="preserve">
+    <value>Plán je posunutý o {0} den</value>
+  </data>
+  <data name="ShiftDone_Few" xml:space="preserve">
+    <value>Plán je posunutý o {0} dny</value>
+  </data>
+  <data name="ShiftDone_Other" xml:space="preserve">
+    <value>Plán je posunutý o {0} dní</value>
+  </data>
+  <data name="ShiftEarlier" xml:space="preserve">
+    <value>Dřívější posuny</value>
+  </data>
+  <data name="ShiftEntry_One" xml:space="preserve">
+    <value>O {0} den od {1}</value>
+  </data>
+  <data name="ShiftEntry_Few" xml:space="preserve">
+    <value>O {0} dny od {1}</value>
+  </data>
+  <data name="ShiftEntry_Other" xml:space="preserve">
+    <value>O {0} dní od {1}</value>
+  </data>
+  <data name="ShiftRemoveFailedTitle" xml:space="preserve">
+    <value>Posun nejde odebrat</value>
+  </data>
+  <data name="ShiftRemoveBlocked" xml:space="preserve">
+    <value>Poslední posun nejde odebrat: některý z posunutých dní už je odškrtnutý, nebo by připadl na uzavřený den.</value>
+  </data>
   <data name="ShiftFailedTitle" xml:space="preserve">
     <value>Nen&#237; co posunout</value>
   </data>

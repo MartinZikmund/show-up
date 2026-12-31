@@ -147,6 +147,21 @@
                             Text="{x:Bind ViewModel.StrikesText, Mode=OneWay}" />
                     </StackPanel>
 
+                    <!--  Right after a shift, while it can still be taken back  -->
+                    <InfoBar
+                        AutomationProperties.AutomationId="CalendarShiftNotice"
+                        IsOpen="{x:Bind ViewModel.ShowShiftNotice, Mode=TwoWay}"
+                        Message="{x:Bind ViewModel.ShiftNotice, Mode=OneWay}"
+                        Severity="Success"
+                        Visibility="{x:Bind ViewModel.ShowShiftNotice, Mode=OneWay}">
+                        <InfoBar.ActionButton>
+                            <Button
+                                AutomationProperties.AutomationId="CalendarUndoShiftButton"
+                                Command="{x:Bind ViewModel.UndoShiftCommand, Mode=OneWay}"
+                                Content="{markup:Localize Key=DayDetailUndo}" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+
                     <!--  Every required session is crossed; finishing is offered, never automatic  -->
                     <InfoBar
                         Title="{markup:Localize Key=CalendarFinishTitle}"
