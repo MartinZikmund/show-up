@@ -17,6 +17,7 @@ When you add a setting or a table, add it here first.
 | Android `planned-reminders.json` | app files | per device (what this device scheduled with the OS) |
 | `primary-enrollment` | `ISyncedSettings` | synced |
 | `custom-deleted:{programId}` | `ISyncedSettings` | synced |
+| `break:{enrollmentId}:{first day number}` | `ISyncedSettings` through `ActiveEnrollmentService` | synced; never the reason, see [breaks.md](./breaks.md) |
 | `MarkerColor`, `CrossOffStyle`, `UnitSystem`, `PenThickness` | `ISyncedSettings` through `SyncedPersonalization` | synced |
 
 `MarkerColor`, `CrossOffStyle`, `UnitSystem` and `PenThickness` are still read and written through `IAppPreferences` (so callers did not change),

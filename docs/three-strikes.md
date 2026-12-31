@@ -44,6 +44,8 @@ A training day is a strike when it **closes without being crossed off**, and it 
   long after the day, but they record days done before the app, so they count as in time. (Catch-up days are before the day
   strikes start anyway, and an added finished program is already ended.)
 - **Shift schedule doesn't clear strikes.** It only moves days from today on; a missed day behind today stays missed.
+- **A break does.** Days off for being sick or away aren't training days, so strikes on them go away, but only while the
+  program is still running ([breaks.md](./breaks.md)).
 - **Read-only days never count.** When Pro lapses and a program goes read-only it can't be crossed, so strikes pause: the first
   check that sees it read-only stores `StrikesPausedOn` (today) and the strike days so far in `StrikesCarried`; nothing counts
   while it stays read-only, and it is never struck out. Once it can be crossed again, strikes count from that day
