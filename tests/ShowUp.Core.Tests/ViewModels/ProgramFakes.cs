@@ -312,6 +312,8 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
 
     public Task RemoveLatestShiftAsync(Guid enrollmentId, ScheduleShift shift) => Task.CompletedTask;
 
+    public Task RemoveFromHistoryAsync(Guid enrollmentId) => Task.CompletedTask;
+
     public Exception? CatchUpFailure { get; set; }
 
     public List<(Guid Enrollment, int Days)> CatchUps { get; } = [];

@@ -11,6 +11,7 @@ using ShowUp.Core.Tests.Entitlements;
 using ShowUp.Core.Tests.Tracking;
 using ShowUp.Core.Tracking;
 using ShowUp.Core.ViewModels;
+using ShowUp.Services.Dialogs;
 
 namespace ShowUp.Core.Tests.ViewModels;
 
@@ -31,6 +32,7 @@ public sealed class HistoryViewModelTests
     private readonly RecordingSectionNavigator _navigator = new();
     private readonly StubFinishedProgramDialog _finishedDialog = new();
     private readonly RecordingDialogService _dialogs = new();
+    private readonly StubConfirmationDialogService _confirmation = new();
     private ActiveEnrollmentService _service = null!;
 
     public HistoryViewModelTests()
@@ -52,6 +54,63 @@ public sealed class HistoryViewModelTests
 
         viewModel.Programs.Select(p => p.Name).Should().Equal("Program new r1");
         viewModel.ShowGate.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task OpenPast_EndedProgram_OpensItsCalendar()
+    {
+        var viewModel = await LoadWithEndedProgramAsync();
+
+        viewModel.OpenPastCommand.Execute(viewModel.Programs[1]);
+        viewModel.OpenPastCommand.Execute(viewModel.Programs[0]);
+
+        _navigation.Navigations.Should().Equal((typeof(PastProgramViewModel), viewModel.Programs[1].EnrollmentId));
+    }
+
+    [TestMethod]
+    public async Task Remove_Confirmed_NamesTheWorkoutsAndRemovesTheProgram()
+    {
+        var viewModel = await LoadWithEndedProgramAsync();
+
+        await viewModel.RemoveCommand.ExecuteAsync(viewModel.Programs[1]);
+
+        _confirmation.Destructive.Should().Equal(("HistoryRemoveTitleFormat(Program old r1)", "Remove", "HistoryRemoveKeep"));
+        _confirmation.Asked[0].Text.Should().Be("HistoryRemoveText_Other(2)");
+        viewModel.Programs.Select(p => p.Name).Should().Equal("Program new r1");
+    }
+
+    [TestMethod]
+    public async Task Remove_Declined_KeepsTheProgram()
+    {
+        var viewModel = await LoadWithEndedProgramAsync();
+        _confirmation.Result = ConfirmationResult.Denied;
+
+        await viewModel.RemoveCommand.ExecuteAsync(viewModel.Programs[1]);
+
+        viewModel.Programs.Should().HaveCount(2);
+    }
+
+    [TestMethod]
+    public async Task Remove_ARunningProgram_DoesNotAsk()
+    {
+        var viewModel = await LoadWithEndedProgramAsync();
+
+        await viewModel.RemoveCommand.ExecuteAsync(viewModel.Programs[0]);
+
+        _confirmation.Asked.Should().BeEmpty();
+        viewModel.Programs.Should().HaveCount(2);
+    }
+
+    // "new" runs, "old" was stopped with two workouts crossed.
+    private async Task<HistoryViewModel> LoadWithEndedProgramAsync()
+    {
+        var old = await _repository.EnrollAsync("old", 1, "t", _today.AddDays(-20));
+        await _repository.CrossSessionAsync(old.Id, 0, 0, old.StartDate);
+        await _repository.CrossSessionAsync(old.Id, 1, 0, old.StartDate.AddDays(1));
+        await _repository.ReplaceEnrollmentAsync(old.Id, EnrollmentEndReason.Abandoned, "new", 1, "t", _today);
+        var viewModel = Create();
+        await viewModel.LoadAsync();
+        return viewModel;
     }
 
     [TestMethod]
@@ -552,6 +611,7 @@ public sealed class HistoryViewModelTests
             _time,
             _finishedDialog,
             _dialogs,
+            _confirmation,
             NullLogger<HistoryViewModel>.Instance);
     }
 }

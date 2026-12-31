@@ -351,6 +351,14 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         return Task.CompletedTask;
     }
 
+    public Task RemoveEndedEnrollmentAsync(Guid enrollmentId)
+    {
+        _enrollments.RemoveAll(e => e.Id == enrollmentId);
+        _completions.RemoveAll(c => c.Enrollment == enrollmentId);
+        _shifts.RemoveAll(s => s.Enrollment == enrollmentId);
+        return Task.CompletedTask;
+    }
+
     public Task<BonusWorkoutEntity> LogBonusAsync(string? workoutId, string title, DateOnly date, int? durationMinutes)
     {
         BonusWorkoutEntity entity = new() { Id = Guid.NewGuid(), WorkoutId = workoutId, Title = title, Date = date, DurationMinutes = durationMinutes };

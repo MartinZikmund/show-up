@@ -734,6 +734,48 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
     }
 
     [TestMethod]
+    public async Task RemoveEnded_DeletesTheProgramWithEverythingInItAndSyncsThat()
+    {
+        var (repo, e) = await EnrolledAsync();
+        var notes = CreateNotesRepository();
+        var metrics = CreateMetricsRepository();
+        await repo.CrossSessionAsync(e.Id, 0, 0, e.StartDate);
+        await repo.ShiftScheduleAsync(e.Id, _today, 2, DayCount);
+        await notes.SetNotesAsync(e.Id, [new NoteEdit(0, null, "Hard")]);
+        await metrics.SetValuesAsync(MetricTarget.ForSession(e.Id, 0, 0, "fit"), new Dictionary<string, MetricValue> { ["reps"] = new MetricValue(20) });
+        await repo.EndEnrollmentAsync(e.Id, EnrollmentEndReason.Abandoned);
+        var other = await repo.EnrollAsync("q", 1, "t", _today);
+        await repo.CrossSessionAsync(other.Id, 0, 0, _today);
+        Time.Advance(TimeSpan.FromHours(1));
+
+        await repo.RemoveEndedEnrollmentAsync(e.Id);
+
+        (await repo.GetAllEnrollmentsAsync()).Select(x => x.Id).Should().Equal(other.Id);
+        (await repo.GetCompletionsAsync(other.Id)).Should().ContainSingle();
+        var connection = await Db.GetConnectionAsync();
+        List<SyncableEntity> removed =
+        [
+            .. (await connection.Table<EnrollmentEntity>().ToListAsync()).Where(x => x.Id == e.Id),
+            .. (await connection.Table<CompletionEntity>().ToListAsync()).Where(x => x.EnrollmentId == e.Id),
+            .. (await connection.Table<ScheduleShiftEntity>().ToListAsync()).Where(x => x.EnrollmentId == e.Id),
+            .. (await connection.Table<NoteEntity>().ToListAsync()).Where(x => x.EnrollmentId == e.Id),
+            .. (await connection.Table<MetricEntryEntity>().ToListAsync()).Where(x => x.EnrollmentId == e.Id),
+        ];
+        removed.Should().HaveCount(5).And.OnlyContain(x => x.DeletedAt == Time.GetUtcNow() && x.SyncPending);
+    }
+
+    [TestMethod]
+    public async Task RemoveEnded_ARunningProgram_ThrowsAndKeepsIt()
+    {
+        var (repo, e) = await EnrolledAsync();
+
+        var act = () => repo.RemoveEndedEnrollmentAsync(e.Id);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        (await repo.GetActiveEnrollmentsAsync()).Should().ContainSingle();
+    }
+
+    [TestMethod]
     public async Task RemoveBonus_SetsUpdatedAtAndDeviceId()
     {
         var repo = CreateRepository();

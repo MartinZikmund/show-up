@@ -304,6 +304,34 @@ public sealed class StrikeOutTests
     }
 
     [TestMethod]
+    public async Task RemoveFromHistory_TheProgramStartedAfterAStrikeOut_DoesNotBringThatOneBack()
+    {
+        var failed = await StartAsync();
+        Advance(3);
+        await _service.StrikeOutAsync();
+        var program = (await _catalog.GetProgramAsync("q"))!;
+        var next = await _service.EnrollAsync(program, program.Tracks[0], _today.AddDays(3));
+        await _service.EndAsync(next.Id, EnrollmentEndReason.Abandoned);
+
+        await _service.RemoveFromHistoryAsync(next.Id);
+        _repository.AddCompletion(failed.Id, new CompletedSession(1, 0, Guid.NewGuid(), _today.AddDays(1), CompletedAt: new(_today.AddDays(1).ToDateTime(new TimeOnly(9, 0)), TimeSpan.Zero), OffsetMinutes: 0));
+        await _service.StrikeOutAsync();
+
+        (await _service.GetStruckOutAsync()).Should().BeNull();
+        (await RowAsync(failed.Id)).EndReason.Should().Be(EnrollmentEndReason.Failed);
+    }
+
+    [TestMethod]
+    public async Task RemoveFromHistory_ARunningProgram_Throws()
+    {
+        var active = await StartAsync();
+
+        var act = () => _service.RemoveFromHistoryAsync(active.Id);
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+    }
+
+    [TestMethod]
     public async Task Reopen_CarriesTheStrikesAtTheEndAndCountsFromToday()
     {
         var active = await StartAsync();
