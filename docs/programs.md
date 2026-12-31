@@ -6,10 +6,45 @@ on the Calendar.
 ## Browsing
 
 `ProgramsViewModel` (`src/ShowUp.Core/ViewModels`) turns `ICatalogService.GetCatalogAsync()` into
-`ProgramCardViewModel`s. `Filter` matches the name or the publisher case-insensitively; `SelectedFamily` narrows by
-family (`FamilyOptions` adds the leading "All families" entry for the picker). `TotalDays` is the
-longest track. Cards sit in an `ItemsRepeater` with a `UniformGridLayout` (`MinItemWidth` 280, so
-phones get one column).
+`ProgramCardViewModel`s. `TotalDays` is the longest track. Cards sit in an `ItemsRepeater` with a
+`UniformGridLayout` (`MinItemWidth` 280, so phones get one column).
+
+## Search, filters and sorting
+
+`ProgramsViewModel.Filters` (`CatalogFiltersViewModel`) holds what the toolbar above the tiles binds to; `ProgramQuery`
+(`src/ShowUp.Core/Browsing`) does the matching.
+
+- **Search** matches the name, the publisher and the family, ignoring case.
+- **Filters** are a flyout with five groups. Choices inside a group widen the result (OR), groups narrow it (AND). Only
+  values that occur in the catalog are offered.
+
+  | Group | Values |
+  | :---- | :----- |
+  | Type | Strength, Cardio, Running, Mixed |
+  | Intensity | Easy, Moderate, Hard, Very hard |
+  | Workout length (average, minutes) | up to 20, 21-30, 31-45, over 45 |
+  | Program length (weeks of the longest track) | up to 4, 5-8, 9-12, over 12 |
+  | Company or author | the programs' publishers |
+
+  A program whose average length is unknown ("Length varies") matches no workout length.
+- **Sort** by name (in the UI language's order), program length or workout length, either way round. Ties go by name,
+  and unknown lengths come last in both directions.
+- Every chosen value is a removable chip. "Clear all" drops the filters and the search but keeps the sort.
+
+The choices live in `CatalogBrowseState`, registered per window, so they survive opening a program and going back.
+They are not saved between runs.
+
+### A program's type
+
+`ProgramFacts.Type` works it out from the longest track, counting sessions that are neither optional nor rest:
+
+1. **Running** when at least 60 % are cardio workouts whose name says they are a run: "Run", "Race", a distance
+   like "10K", or intervals like "8 x 400 m".
+2. else **Strength** when at least 60 % are strength workouts,
+3. else **Cardio** when at least 60 % are cardio workouts,
+4. else **Mixed**.
+
+`BundledProgramTypeTests` pins the type of every bundled program, so a catalog change that moves one is noticed.
 
 Day and track counts are pluralized through `PluralForms`: resource keys end in `_One`, `_Few` or
 `_Other` (`ProgramDays_Few` is "2 dny" in Czech).

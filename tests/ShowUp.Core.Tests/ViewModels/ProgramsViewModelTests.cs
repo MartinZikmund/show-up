@@ -1,7 +1,7 @@
-using System.Collections;
 using System.Globalization;
 using AwesomeAssertions;
 using Microsoft.Extensions.Logging.Abstractions;
+using ShowUp.Core.Browsing;
 using ShowUp.Core.Catalog;
 using ShowUp.Core.Localization;
 using ShowUp.Core.Tests.CustomPrograms;
@@ -17,13 +17,14 @@ public sealed class ProgramsViewModelTests
     private readonly RecordingNavigationService _navigation = new();
     private readonly FakeCustomProgramService _customPrograms = new();
     private readonly FakeEntitlementService _entitlements = new() { IsPro = true };
+    private readonly CatalogBrowseState _browseState = new();
 
     [TestMethod]
     public async Task Filter_ByName_IsCaseInsensitive()
     {
         var viewModel = await LoadAsync(Program("insanity", "Insanity", "Insanity"), Program("p90x", "P90X", "P90X"));
 
-        viewModel.Filter = "INSAN";
+        viewModel.Filters.Search = "INSAN";
 
         viewModel.Programs.Should().ContainSingle().Which.Id.Should().Be("insanity");
     }
@@ -35,7 +36,7 @@ public sealed class ProgramsViewModelTests
             Program("insanity", "Insanity", "Insanity") with { Publisher = "BODi" },
             Program("novice-5k", "Novice 5K", "Hal Higdon") with { Publisher = "Hal Higdon" });
 
-        viewModel.Filter = "higdon";
+        viewModel.Filters.Search = "higdon";
 
         viewModel.Programs.Should().ContainSingle().Which.Id.Should().Be("novice-5k");
     }
@@ -77,30 +78,43 @@ public sealed class ProgramsViewModelTests
     {
         var viewModel = await LoadAsync(Program("insanity", "Insanity", "Insanity"));
 
-        viewModel.Filter = "zzz";
+        viewModel.Filters.Search = "zzz";
 
         viewModel.Programs.Should().BeEmpty();
         viewModel.HasNoMatches.Should().BeTrue();
     }
 
     [TestMethod]
-    public async Task SelectedFamily_NarrowsTheList()
+    public async Task Filters_ChosenBeforeLeaving_StillApplyOnTheWayBack()
     {
-        var viewModel = await LoadAsync(Program("insanity", "Insanity", "Insanity"), Program("unhinged", "Unhinged", "Insanity"), Program("p90x", "P90X", "P90X"));
+        var first = await LoadAsync(Program("insanity", "Insanity", "Insanity"), Program("p90x", "P90X", "P90X"));
+        first.Filters.Search = "p90";
 
-        viewModel.SelectedFamily = "Insanity";
+        var second = await LoadAsync(Program("insanity", "Insanity", "Insanity"), Program("p90x", "P90X", "P90X"));
 
-        viewModel.Programs.Select(p => p.Id).Should().BeEquivalentTo(["insanity", "unhinged"]);
+        second.Filters.Search.Should().Be("p90");
+        second.Programs.Should().ContainSingle().Which.Id.Should().Be("p90x");
     }
 
     [TestMethod]
-    public async Task Families_AreDistinctAndSorted()
+    public async Task Filters_DoNotTouchMySchedules()
     {
-        var viewModel = await LoadAsync(Program("a", "A", "P90X"), Program("b", "B", "Insanity"), Program("c", "C", "P90X"));
+        var custom = Program("custom-a", "Mine", "") with { Verification = VerificationLevel.Custom };
+        var viewModel = await LoadAsync(Program("insanity", "Insanity", "Insanity"), custom);
 
-        viewModel.Families.Should().Equal("Insanity", "P90X");
-        viewModel.FamilyOptions.Should().HaveCount(3);
-        viewModel.SelectedFamily.Should().BeNull();
+        viewModel.Filters.Search = "zzz";
+
+        viewModel.Programs.Should().BeEmpty();
+        viewModel.CustomPrograms.Should().ContainSingle();
+    }
+
+    [TestMethod]
+    public async Task Card_CarriesWhatTheFiltersNeed()
+    {
+        var card = (await LoadAsync(TestCatalog.Program("p", 1, "run+abs", "rest", "run+abs"))).Programs.Single();
+
+        card.Type.Should().Be(ProgramType.Mixed);
+        card.AverageMinutes.Should().Be(45);
     }
 
     [TestMethod]
@@ -182,7 +196,6 @@ public sealed class ProgramsViewModelTests
         var viewModel = await LoadAsync(Program("insanity", "Insanity", "Insanity"), custom);
 
         viewModel.Programs.Select(p => p.Id).Should().Equal("insanity");
-        viewModel.Families.Should().Equal("Insanity");
         var card = viewModel.CustomPrograms.Should().ContainSingle().Subject;
         card.IsCustom.Should().BeTrue();
         card.VerificationText.Should().Be("CustomProgramBadgeFormat(3)");
@@ -211,30 +224,11 @@ public sealed class ProgramsViewModelTests
         viewModel.ShowScheduleGate.Should().BeTrue();
     }
 
-    // A ComboBox asks its ItemsSource for the index of its own containers (#68).
-    [TestMethod]
-    public void FamilyOptions_BeforeLoad_ToleratesForeignItemLookups()
-    {
-        var options = (IList)Create().FamilyOptions;
-
-        options.IndexOf(new object()).Should().Be(-1);
-        options.Contains(new object()).Should().BeFalse();
-    }
-
-    [TestMethod]
-    public async Task FamilyOptions_AfterLoad_ToleratesForeignItemLookups()
-    {
-        var options = (IList)(await LoadAsync(Program("insanity", "Insanity", "Insanity"))).FamilyOptions;
-
-        options.IndexOf(new object()).Should().Be(-1);
-        options.Contains(new object()).Should().BeFalse();
-    }
-
     private static WorkoutProgram Program(string id, string name, string family) =>
         TestCatalog.Program(id, 1, "run", "run") with { Name = name, Family = family };
 
     private ProgramsViewModel Create(params WorkoutProgram[] programs) =>
-        new(new PassThroughLocalizer(), new FakeCatalogService(programs), _customPrograms, _entitlements, _navigation, NullLogger<ProgramsViewModel>.Instance);
+        new(new PassThroughLocalizer(), new FakeCatalogService(programs), _customPrograms, _entitlements, _navigation, _browseState, NullLogger<ProgramsViewModel>.Instance);
 
     private async Task<ProgramsViewModel> LoadAsync(params WorkoutProgram[] programs)
     {

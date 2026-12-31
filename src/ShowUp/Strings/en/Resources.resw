@@ -526,14 +526,107 @@
   <data name="ProgramsSearchPlaceholder" xml:space="preserve">
     <value>Search programs</value>
   </data>
-  <data name="ProgramsAllFamilies" xml:space="preserve">
-    <value>All families</value>
-  </data>
-  <data name="ProgramsFamilyPicker" xml:space="preserve">
-    <value>Family</value>
-  </data>
   <data name="ProgramsNoMatches" xml:space="preserve">
-    <value>Nothing matches that. Try a shorter name, or pick another family.</value>
+    <value>No program matches. Try a shorter search or fewer filters.</value>
+  </data>
+  <data name="Filters" xml:space="preserve">
+    <value>Filters</value>
+  </data>
+  <data name="FiltersActiveFormat" xml:space="preserve">
+    <value>Filters, {0} active</value>
+  </data>
+  <data name="FilterPublisher" xml:space="preserve">
+    <value>Company or author</value>
+  </data>
+  <data name="FilterType" xml:space="preserve">
+    <value>Type</value>
+  </data>
+  <data name="FilterIntensity" xml:space="preserve">
+    <value>Intensity</value>
+  </data>
+  <data name="FilterLength" xml:space="preserve">
+    <value>Workout length</value>
+  </data>
+  <data name="FilterDuration" xml:space="preserve">
+    <value>Program length</value>
+  </data>
+  <data name="ProgramTypeStrength" xml:space="preserve">
+    <value>Strength</value>
+  </data>
+  <data name="ProgramTypeCardio" xml:space="preserve">
+    <value>Cardio</value>
+  </data>
+  <data name="ProgramTypeRunning" xml:space="preserve">
+    <value>Running</value>
+  </data>
+  <data name="ProgramTypeMixed" xml:space="preserve">
+    <value>Mixed</value>
+  </data>
+  <data name="LengthUpTo20" xml:space="preserve">
+    <value>Up to 20 min</value>
+  </data>
+  <data name="LengthFrom21To30" xml:space="preserve">
+    <value>21–30 min</value>
+  </data>
+  <data name="LengthFrom31To45" xml:space="preserve">
+    <value>31–45 min</value>
+  </data>
+  <data name="LengthOver45" xml:space="preserve">
+    <value>Over 45 min</value>
+  </data>
+  <data name="DurationUpTo4Weeks" xml:space="preserve">
+    <value>Up to 4 weeks</value>
+  </data>
+  <data name="DurationFrom5To8Weeks" xml:space="preserve">
+    <value>5–8 weeks</value>
+  </data>
+  <data name="DurationFrom9To12Weeks" xml:space="preserve">
+    <value>9–12 weeks</value>
+  </data>
+  <data name="DurationOver12Weeks" xml:space="preserve">
+    <value>Over 12 weeks</value>
+  </data>
+  <data name="RemoveFilterFormat" xml:space="preserve">
+    <value>Remove filter {0}</value>
+  </data>
+  <data name="ProgramsClearAll" xml:space="preserve">
+    <value>Clear all</value>
+  </data>
+  <data name="ProgramsClearFilters" xml:space="preserve">
+    <value>Clear filters</value>
+  </data>
+  <data name="ProgramsCount_One" xml:space="preserve">
+    <value>{0} program</value>
+  </data>
+  <data name="ProgramsCount_Few" xml:space="preserve">
+    <value>{0} programs</value>
+  </data>
+  <data name="ProgramsCount_Other" xml:space="preserve">
+    <value>{0} programs</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SortByDuration" xml:space="preserve">
+    <value>Program length</value>
+  </data>
+  <data name="SortByLength" xml:space="preserve">
+    <value>Workout length</value>
+  </data>
+  <data name="SortAToZ" xml:space="preserve">
+    <value>A to Z</value>
+  </data>
+  <data name="SortZToA" xml:space="preserve">
+    <value>Z to A</value>
+  </data>
+  <data name="SortShortestFirst" xml:space="preserve">
+    <value>Shortest first</value>
+  </data>
+  <data name="SortLongestFirst" xml:space="preserve">
+    <value>Longest first</value>
+  </data>
+  <data name="SortAutomationFormat" xml:space="preserve">
+    <value>Sort by {0}, {1}</value>
   </data>
   <data name="ProgramDays_One" xml:space="preserve">
     <value>{0} day</value>

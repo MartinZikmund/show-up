@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using MZikmund.Toolkit.WinUI.Services;
 using ShowUp.Core.Accounts;
 using ShowUp.Core.Achievements;
+using ShowUp.Core.Browsing;
 using ShowUp.Core.Catalog;
 using ShowUp.Core.CustomPrograms;
 using ShowUp.Core.Entitlements;
@@ -131,6 +132,7 @@ public static class CoreServices
         private void AddViewModels()
         {
             // Per window
+            services.AddScoped<CatalogBrowseState>();
             services.AddScoped<WindowShellViewModel>();
             services.AddScoped<ISectionNavigator>(sp => sp.GetRequiredService<WindowShellViewModel>());
 

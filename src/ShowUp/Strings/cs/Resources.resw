@@ -526,14 +526,107 @@
   <data name="ProgramsSearchPlaceholder" xml:space="preserve">
     <value>Hledat programy</value>
   </data>
-  <data name="ProgramsAllFamilies" xml:space="preserve">
-    <value>V&#353;echny &#345;ady</value>
-  </data>
-  <data name="ProgramsFamilyPicker" xml:space="preserve">
-    <value>&#344;ada</value>
-  </data>
   <data name="ProgramsNoMatches" xml:space="preserve">
-    <value>Nic takov&#233;ho tu nen&#237;. Zkuste krat&#353;&#237; n&#225;zev nebo jinou &#345;adu.</value>
+    <value>Žádný program neodpovídá. Zkuste kratší hledání nebo méně filtrů.</value>
+  </data>
+  <data name="Filters" xml:space="preserve">
+    <value>Filtry</value>
+  </data>
+  <data name="FiltersActiveFormat" xml:space="preserve">
+    <value>Filtry, aktivní: {0}</value>
+  </data>
+  <data name="FilterPublisher" xml:space="preserve">
+    <value>Firma nebo autor</value>
+  </data>
+  <data name="FilterType" xml:space="preserve">
+    <value>Typ</value>
+  </data>
+  <data name="FilterIntensity" xml:space="preserve">
+    <value>Náročnost</value>
+  </data>
+  <data name="FilterLength" xml:space="preserve">
+    <value>Délka tréninku</value>
+  </data>
+  <data name="FilterDuration" xml:space="preserve">
+    <value>Délka programu</value>
+  </data>
+  <data name="ProgramTypeStrength" xml:space="preserve">
+    <value>Síla</value>
+  </data>
+  <data name="ProgramTypeCardio" xml:space="preserve">
+    <value>Kardio</value>
+  </data>
+  <data name="ProgramTypeRunning" xml:space="preserve">
+    <value>Běh</value>
+  </data>
+  <data name="ProgramTypeMixed" xml:space="preserve">
+    <value>Kombinace</value>
+  </data>
+  <data name="LengthUpTo20" xml:space="preserve">
+    <value>Do 20 min</value>
+  </data>
+  <data name="LengthFrom21To30" xml:space="preserve">
+    <value>21–30 min</value>
+  </data>
+  <data name="LengthFrom31To45" xml:space="preserve">
+    <value>31–45 min</value>
+  </data>
+  <data name="LengthOver45" xml:space="preserve">
+    <value>Nad 45 min</value>
+  </data>
+  <data name="DurationUpTo4Weeks" xml:space="preserve">
+    <value>Do 4 týdnů</value>
+  </data>
+  <data name="DurationFrom5To8Weeks" xml:space="preserve">
+    <value>5–8 týdnů</value>
+  </data>
+  <data name="DurationFrom9To12Weeks" xml:space="preserve">
+    <value>9–12 týdnů</value>
+  </data>
+  <data name="DurationOver12Weeks" xml:space="preserve">
+    <value>Přes 12 týdnů</value>
+  </data>
+  <data name="RemoveFilterFormat" xml:space="preserve">
+    <value>Odebrat filtr {0}</value>
+  </data>
+  <data name="ProgramsClearAll" xml:space="preserve">
+    <value>Vymazat vše</value>
+  </data>
+  <data name="ProgramsClearFilters" xml:space="preserve">
+    <value>Vymazat filtry</value>
+  </data>
+  <data name="ProgramsCount_One" xml:space="preserve">
+    <value>{0} program</value>
+  </data>
+  <data name="ProgramsCount_Few" xml:space="preserve">
+    <value>{0} programy</value>
+  </data>
+  <data name="ProgramsCount_Other" xml:space="preserve">
+    <value>{0} programů</value>
+  </data>
+  <data name="SortByName" xml:space="preserve">
+    <value>Název</value>
+  </data>
+  <data name="SortByDuration" xml:space="preserve">
+    <value>Délka programu</value>
+  </data>
+  <data name="SortByLength" xml:space="preserve">
+    <value>Délka tréninku</value>
+  </data>
+  <data name="SortAToZ" xml:space="preserve">
+    <value>Od A do Z</value>
+  </data>
+  <data name="SortZToA" xml:space="preserve">
+    <value>Od Z do A</value>
+  </data>
+  <data name="SortShortestFirst" xml:space="preserve">
+    <value>Od nejkratších</value>
+  </data>
+  <data name="SortLongestFirst" xml:space="preserve">
+    <value>Od nejdelších</value>
+  </data>
+  <data name="SortAutomationFormat" xml:space="preserve">
+    <value>Řazení: {0}, {1}</value>
   </data>
   <data name="ProgramDays_One" xml:space="preserve">
     <value>{0} den</value>

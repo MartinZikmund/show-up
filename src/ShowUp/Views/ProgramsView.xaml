@@ -8,6 +8,41 @@
     xmlns:vm="using:ShowUp.Core.ViewModels">
 
     <local:ProgramsViewBase.Resources>
+        <DataTemplate x:Key="FilterOptionTemplate" x:DataType="vm:FilterOptionViewModel">
+            <CheckBox
+                AutomationProperties.AutomationId="{x:Bind AutomationId}"
+                Content="{x:Bind Label}"
+                IsChecked="{x:Bind IsSelected, Mode=TwoWay}" />
+        </DataTemplate>
+
+        <DataTemplate x:Key="FilterGroupTemplate" x:DataType="vm:FilterGroupViewModel">
+            <StackPanel Spacing="4" Visibility="{x:Bind HasOptions}">
+                <TextBlock
+                    AutomationProperties.HeadingLevel="Level3"
+                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                    Text="{x:Bind Title}" />
+                <ItemsControl
+                    AutomationProperties.Name="{x:Bind Title}"
+                    IsTabStop="False"
+                    ItemTemplate="{StaticResource FilterOptionTemplate}"
+                    ItemsSource="{x:Bind Options}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <DataTemplate x:Key="FilterChipTemplate" x:DataType="vm:FilterChipViewModel">
+            <Button
+                AutomationProperties.AutomationId="{x:Bind AutomationId}"
+                AutomationProperties.Name="{x:Bind AutomationName}"
+                Click="Chip_Click"
+                Command="{x:Bind RemoveCommand}"
+                Tag="{x:Bind}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <TextBlock Text="{x:Bind Label}" />
+                    <FontIcon FontSize="12" Glyph="&#xE711;" />
+                </StackPanel>
+            </Button>
+        </DataTemplate>
+
         <DataTemplate x:Key="ProgramCardTemplate" x:DataType="vm:ProgramCardViewModel">
             <Button
                 Padding="0"
@@ -124,35 +159,146 @@
                 Style="{StaticResource SubtitleTextBlockStyle}"
                 Text="{markup:Localize Key=CatalogHeader}" />
 
-            <Grid
-                x:Name="FilterGrid"
-                ColumnSpacing="12"
-                RowSpacing="8">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto" />
-                    <RowDefinition Height="Auto" />
-                </Grid.RowDefinitions>
-                <AutoSuggestBox
-                    x:Name="FilterBox"
-                    AutomationProperties.AutomationId="ProgramsFilterBox"
-                    AutomationProperties.Name="{markup:Localize Key=ProgramsSearchPlaceholder}"
-                    PlaceholderText="{markup:Localize Key=ProgramsSearchPlaceholder}"
-                    QueryIcon="Find"
-                    Text="{x:Bind ViewModel.Filter, Mode=TwoWay}" />
-                <ComboBox
-                    x:Name="FamilyPicker"
-                    Grid.Column="1"
-                    MinWidth="200"
-                    AutomationProperties.AutomationId="ProgramsFamilyPicker"
-                    AutomationProperties.Name="{markup:Localize Key=ProgramsFamilyPicker}"
-                    DisplayMemberPath="Display"
-                    ItemsSource="{x:Bind ViewModel.FamilyOptions, Mode=OneWay}"
-                    SelectedItem="{x:Bind ViewModel.SelectedFamilyOption, Mode=TwoWay}" />
-            </Grid>
+            <StackPanel Spacing="8">
+                <Grid ColumnSpacing="8" RowSpacing="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <AutoSuggestBox
+                        x:Name="SearchBox"
+                        AutomationProperties.AutomationId="ProgramsFilterBox"
+                        AutomationProperties.Name="{markup:Localize Key=ProgramsSearchPlaceholder}"
+                        PlaceholderText="{markup:Localize Key=ProgramsSearchPlaceholder}"
+                        QueryIcon="Find"
+                        Text="{x:Bind ViewModel.Filters.Search, Mode=TwoWay}" />
+                    <StackPanel
+                        x:Name="FilterActions"
+                        Grid.Column="1"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <Button
+                            x:Name="FiltersButton"
+                            AutomationProperties.AutomationId="ProgramsFiltersButton"
+                            AutomationProperties.Name="{x:Bind ViewModel.Filters.FiltersAutomationName, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon FontSize="16" Glyph="&#xE71C;" />
+                                <TextBlock Text="{markup:Localize Key=Filters}" />
+                                <InfoBadge
+                                    VerticalAlignment="Center"
+                                    Visibility="{x:Bind ViewModel.Filters.HasChips, Mode=OneWay}"
+                                    Value="{x:Bind ViewModel.Filters.ActiveCount, Mode=OneWay}" />
+                            </StackPanel>
+                            <Button.Flyout>
+                                <Flyout Opening="FiltersFlyout_Opening" Placement="BottomEdgeAlignedLeft">
+                                    <StackPanel
+                                        x:Name="FilterColumns"
+                                        Orientation="Horizontal"
+                                        Spacing="24">
+                                        <StackPanel MinWidth="160" Spacing="16">
+                                            <ContentControl
+                                                Content="{x:Bind ViewModel.Filters.Types, Mode=OneWay}"
+                                                ContentTemplate="{StaticResource FilterGroupTemplate}"
+                                                IsTabStop="False" />
+                                            <ContentControl
+                                                Content="{x:Bind ViewModel.Filters.Intensities, Mode=OneWay}"
+                                                ContentTemplate="{StaticResource FilterGroupTemplate}"
+                                                IsTabStop="False" />
+                                            <ContentControl
+                                                Content="{x:Bind ViewModel.Filters.Lengths, Mode=OneWay}"
+                                                ContentTemplate="{StaticResource FilterGroupTemplate}"
+                                                IsTabStop="False" />
+                                        </StackPanel>
+                                        <StackPanel MinWidth="160" Spacing="16">
+                                            <ContentControl
+                                                Content="{x:Bind ViewModel.Filters.Durations, Mode=OneWay}"
+                                                ContentTemplate="{StaticResource FilterGroupTemplate}"
+                                                IsTabStop="False" />
+                                            <ContentControl
+                                                Content="{x:Bind ViewModel.Filters.Publishers, Mode=OneWay}"
+                                                ContentTemplate="{StaticResource FilterGroupTemplate}"
+                                                IsTabStop="False" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Flyout>
+                            </Button.Flyout>
+                        </Button>
+                        <DropDownButton AutomationProperties.AutomationId="ProgramsSortButton" AutomationProperties.Name="{x:Bind ViewModel.Filters.SortAutomationName, Mode=OneWay}">
+                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                <FontIcon FontSize="16" Glyph="{x:Bind ViewModel.Filters.SortGlyph, Mode=OneWay}" />
+                                <TextBlock Text="{x:Bind ViewModel.Filters.SortText, Mode=OneWay}" />
+                            </StackPanel>
+                            <DropDownButton.Flyout>
+                                <MenuFlyout Placement="BottomEdgeAlignedRight">
+                                    <RadioMenuFlyoutItem
+                                        AutomationProperties.AutomationId="ProgramsSortByName"
+                                        GroupName="ProgramsSortKey"
+                                        IsChecked="{x:Bind ViewModel.Filters.IsSortByName, Mode=TwoWay}"
+                                        Text="{markup:Localize Key=SortByName}" />
+                                    <RadioMenuFlyoutItem
+                                        AutomationProperties.AutomationId="ProgramsSortByDuration"
+                                        GroupName="ProgramsSortKey"
+                                        IsChecked="{x:Bind ViewModel.Filters.IsSortByDuration, Mode=TwoWay}"
+                                        Text="{markup:Localize Key=SortByDuration}" />
+                                    <RadioMenuFlyoutItem
+                                        AutomationProperties.AutomationId="ProgramsSortByLength"
+                                        GroupName="ProgramsSortKey"
+                                        IsChecked="{x:Bind ViewModel.Filters.IsSortByLength, Mode=TwoWay}"
+                                        Text="{markup:Localize Key=SortByLength}" />
+                                    <MenuFlyoutSeparator />
+                                    <RadioMenuFlyoutItem
+                                        AutomationProperties.AutomationId="ProgramsSortAscending"
+                                        GroupName="ProgramsSortDirection"
+                                        IsChecked="{x:Bind ViewModel.Filters.IsAscending, Mode=TwoWay}"
+                                        Text="{x:Bind ViewModel.Filters.AscendingText, Mode=OneWay}" />
+                                    <RadioMenuFlyoutItem
+                                        AutomationProperties.AutomationId="ProgramsSortDescending"
+                                        GroupName="ProgramsSortDirection"
+                                        IsChecked="{x:Bind ViewModel.Filters.IsDescending, Mode=TwoWay}"
+                                        Text="{x:Bind ViewModel.Filters.DescendingText, Mode=OneWay}" />
+                                </MenuFlyout>
+                            </DropDownButton.Flyout>
+                        </DropDownButton>
+                    </StackPanel>
+                </Grid>
+
+                <ItemsControl
+                    x:Name="FilterChips"
+                    IsTabStop="False"
+                    ItemTemplate="{StaticResource FilterChipTemplate}"
+                    ItemsSource="{x:Bind ViewModel.Filters.Chips, Mode=OneWay}"
+                    Visibility="{x:Bind ViewModel.Filters.HasChips, Mode=OneWay}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <controls:WrapPanel Spacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                </ItemsControl>
+
+                <StackPanel
+                    MinHeight="32"
+                    Orientation="Horizontal"
+                    Spacing="8">
+                    <TextBlock
+                        x:Name="ResultCount"
+                        VerticalAlignment="Center"
+                        AutomationProperties.AutomationId="ProgramsResultCount"
+                        AutomationProperties.LiveSetting="Polite"
+                        Foreground="{ThemeResource MutedTextBrush}"
+                        Loaded="ResultCount_Loaded"
+                        Text="{x:Bind ViewModel.Filters.ResultText, Mode=OneWay}" />
+                    <HyperlinkButton
+                        AutomationProperties.AutomationId="ProgramsClearAll"
+                        Click="ClearFilters_Click"
+                        Command="{x:Bind ViewModel.Filters.ClearAllCommand, Mode=OneTime}"
+                        Content="{markup:Localize Key=ProgramsClearAll}"
+                        Visibility="{x:Bind ViewModel.Filters.CanClear, Mode=OneWay}" />
+                </StackPanel>
+            </StackPanel>
 
             <ItemsRepeater ItemTemplate="{StaticResource ProgramCardTemplate}" ItemsSource="{x:Bind ViewModel.Programs, Mode=OneWay}">
                 <ItemsRepeater.Layout>
@@ -164,13 +310,19 @@
                 </ItemsRepeater.Layout>
             </ItemsRepeater>
 
-            <TextBlock
-                AutomationProperties.AutomationId="ProgramsNoMatches"
-                Foreground="{ThemeResource MutedTextBrush}"
-                Style="{StaticResource BodyTextBlockStyle}"
-                Text="{markup:Localize Key=ProgramsNoMatches}"
-                TextWrapping="Wrap"
-                Visibility="{x:Bind ViewModel.HasNoMatches, Mode=OneWay}" />
+            <StackPanel Spacing="12" Visibility="{x:Bind ViewModel.HasNoMatches, Mode=OneWay}">
+                <TextBlock
+                    AutomationProperties.AutomationId="ProgramsNoMatches"
+                    Foreground="{ThemeResource MutedTextBrush}"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    Text="{markup:Localize Key=ProgramsNoMatches}"
+                    TextWrapping="Wrap" />
+                <Button
+                    AutomationProperties.AutomationId="ProgramsClearFilters"
+                    Click="ClearFilters_Click"
+                    Command="{x:Bind ViewModel.Filters.ClearAllCommand, Mode=OneTime}"
+                    Content="{markup:Localize Key=ProgramsClearFilters}" />
+            </StackPanel>
 
             <TextBlock
                 Margin="0,8,0,0"
@@ -189,9 +341,10 @@
                     </VisualState.StateTriggers>
                     <VisualState.Setters>
                         <Setter Target="ContentPanel.Padding" Value="16,12,16,24" />
-                        <Setter Target="FamilyPicker.(Grid.Column)" Value="0" />
-                        <Setter Target="FamilyPicker.(Grid.Row)" Value="1" />
-                        <Setter Target="FamilyPicker.HorizontalAlignment" Value="Stretch" />
+                        <Setter Target="SearchBox.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="FilterActions.(Grid.Column)" Value="0" />
+                        <Setter Target="FilterActions.(Grid.ColumnSpan)" Value="2" />
+                        <Setter Target="FilterActions.(Grid.Row)" Value="1" />
                     </VisualState.Setters>
                 </VisualState>
                 <VisualState x:Name="Wide">

@@ -28,6 +28,7 @@ These are ours, not the source's:
 ## File format
 
 - `catalog/workouts.json`: every workout (`id`, `name`, `durationMinutes`, `kind`, `family`, optional `metrics`), described by [`catalog/schema/workouts.schema.json`](../catalog/schema/workouts.schema.json).
+- **Running workouts** need "Run", "Race", a distance like "10K" or intervals like "8 x 400 m" in their name: that is how the Programs page tells running plans from other cardio ([programs.md](./programs.md#a-programs-type)).
 - **Metrics** are the numbers a program asks you to write down: `{ "id": "power-jacks", "name": "Power Jacks", "unit": "reps" }`. Units: `reps`, `count`, `seconds`, `duration` (typed `mm:ss`, stored as seconds), `weight`, `distance`, `text`. `higherIsBetter` (default `true`) colours the deltas in the results table. Ids must be unique within a workout. Only add metrics an official worksheet asks for, with the source in `catalog/VERIFICATION.md`.
 - `catalog/programs/<id>.json`: one program, validated by [`catalog/schema/program.schema.json`](../catalog/schema/program.schema.json) and by `CatalogValidator` in `ShowUp.Core.Catalog`.
 - A program has tracks, tracks have phases, phases have weeks, weeks have days, days have sessions. A session is `{ "workoutId": "...", "alternates": [...], "optional": true, "streamUrl": "https://..." }`; everything but `workoutId` can be left out.
