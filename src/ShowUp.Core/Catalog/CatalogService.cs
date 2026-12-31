@@ -21,6 +21,7 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
     private readonly ILogger<CatalogService> _logger;
     private readonly ICatalogCache? _cache;
     private readonly string? _heroHost;
+    private readonly IStringLocalizer? _localizer;
     private readonly SemaphoreSlim _gate = new(1, 1);
     private readonly ConditionalWeakTable<ProgramTrack, IReadOnlyList<ScheduleDay>> _days = new();
 
@@ -35,9 +36,10 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
     // Bumped by full invalidations only, so a bundled read that raced one isn't cached.
     private int _bundledGeneration;
 
-    public CatalogService(IBundledCatalogSource source, ICustomProgramRepository customPrograms, ILogger<CatalogService> logger, IMessenger? messenger = null, ICatalogCache? cache = null, SupabaseOptions? options = null)
+    public CatalogService(IBundledCatalogSource source, ICustomProgramRepository customPrograms, ILogger<CatalogService> logger, IMessenger? messenger = null, ICatalogCache? cache = null, SupabaseOptions? options = null, IStringLocalizer? localizer = null)
     {
         _cache = cache;
+        _localizer = localizer;
         _heroHost = options is { IsConfigured: true } ? new Uri(options.Url).Host : null;
         _source = source;
         _customPrograms = customPrograms;
@@ -203,9 +205,15 @@ public sealed class CatalogService : ICatalogService, ICatalogUpdateTarget
             .SelectMany(p => p.Workouts ?? [])
             .GroupBy(w => w.Id)
             .Select(g => g.First());
-        WorkoutCatalog catalog = new(bundled.Version, [.. bundled.Workouts, .. customWorkouts], [.. bundled.Programs, .. custom]);
+        WorkoutCatalog catalog = new(bundled.Version, [.. bundled.Workouts.Select(LocalizeRest), .. customWorkouts], [.. bundled.Programs, .. custom]);
         return new(catalog, catalog.WorkoutsById);
     }
+
+    // Workout names stay as the publisher wrote them; a rest day isn't a workout, so it gets the app's word.
+    private Workout LocalizeRest(Workout workout) =>
+        workout.Id == CustomProgramFactory.RestWorkoutId && _localizer?["BuilderRest"] is { ResourceNotFound: false } name
+            ? workout with { Name = name.Value }
+            : workout;
 
     private WorkoutProgram? ParseCustom(CustomProgramEntity entity, IReadOnlyList<Workout> bundledWorkouts)
     {

@@ -23,6 +23,7 @@ These are ours, not the source's:
 - **22 Minute Hard Corps** offers the Deluxe kit's Special Ops workouts as alternates. Hell Week is a track of its own, to do after the eight weeks.
 - **Transform :20** starts on Day 1; the calendar's Day 0 is only for photos. Its bonus workouts with weights "can be added to any day", so they are not in the schedule.
 - **Hal Higdon** plans use the miles tables. His "rest or run/walk", "run or cross" and "rest or easy run" days are the first option with the other as an alternate. Cross-training days are a generic "Cross-training" workout.
+- **Names** of programs and workouts are shown as the publisher wrote them, in every language. The one exception is the `rest` workout: `CatalogService` gives it the app's own word ("Rest", "Volno").
 - **Caroline Girvan EPIC** plans have one workout per scheduled day (named as printed in her guide). "Rest day / active rest day" is rest with an active rest alternate.
 
 ## File format
