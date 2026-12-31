@@ -211,6 +211,7 @@
                     Margin="-8,0,0,0"
                     HorizontalAlignment="Left"
                     AutomationProperties.AutomationId="BuilderBackButton"
+                    AutomationProperties.Name="{markup:Localize Key=Back}"
                     Command="{x:Bind ViewModel.CancelCommand, Mode=OneTime}"
                     Style="{StaticResource SubtleButtonStyle}">
                     <StackPanel Orientation="Horizontal" Spacing="8">

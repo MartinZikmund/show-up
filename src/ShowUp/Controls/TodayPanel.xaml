@@ -171,6 +171,7 @@
                                             <HyperlinkButton
                                                 Padding="0,4"
                                                 AutomationProperties.AutomationId="TodaySessionWatch"
+                                                AutomationProperties.Name="{markup:Localize Key=WorkoutWatch}"
                                                 Command="{x:Bind WatchCommand}"
                                                 Visibility="{x:Bind HasStream}">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">

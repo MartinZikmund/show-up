@@ -90,6 +90,7 @@
                                         Margin="0,4,0,0"
                                         Padding="0,4"
                                         AutomationProperties.AutomationId="DayDetailSessionWatch"
+                                        AutomationProperties.Name="{markup:Localize Key=WorkoutWatch}"
                                         Command="{x:Bind WatchCommand}"
                                         Visibility="{x:Bind HasStream}">
                                         <StackPanel Orientation="Horizontal" Spacing="6">
