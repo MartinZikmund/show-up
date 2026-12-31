@@ -47,8 +47,12 @@ public sealed partial class DaySessionViewModel : ObservableObject
 
     public string UndoAutomationId => $"DayDetailUndoUncross_{Index}";
 
-    /// <summary>The enrollment is read-only (Pro lapsed): no uncross, no note edits.</summary>
+    /// <summary>The enrollment is read-only (ended, or Pro lapsed): no uncross, no edits.</summary>
     public bool IsLocked { get; }
+
+    public bool IsEditable => !IsLocked;
+
+    public bool ShowsNote => IsEditable || _initialNote.Length > 0;
 
     /// <summary>Crossed off when the sheet opened.</summary>
     public bool IsDone { get; }
@@ -78,11 +82,13 @@ public sealed partial class DaySessionViewModel : ObservableObject
     internal bool NoteChanged => Note.Trim() != _initialNote;
 }
 
-public sealed class DayBonusViewModel(BonusWorkoutEntity bonus, ResultsEditorViewModel? results)
+public sealed class DayBonusViewModel(BonusWorkoutEntity bonus, ResultsEditorViewModel? results, bool isEditable = true)
 {
     public BonusWorkoutEntity Bonus { get; } = bonus;
 
     public string Title => Bonus.Title;
+
+    public bool IsEditable { get; } = isEditable;
 
     public ResultsEditorViewModel? Results { get; } = results;
 
@@ -114,6 +120,10 @@ public sealed partial class DayDetailViewModel(
 
     public bool IsEditable => !IsReadOnly;
 
+    /// <summary>Read-only because Pro lapsed, not because the program ended.</summary>
+    [ObservableProperty]
+    public partial bool ShowsProNote { get; private set; }
+
     [ObservableProperty]
     public partial string Title { get; private set; } = "";
 
@@ -130,22 +140,27 @@ public sealed partial class DayDetailViewModel(
     [ObservableProperty]
     public partial string DayNote { get; set; } = "";
 
+    /// <summary>False when it's empty and can't be written.</summary>
+    [ObservableProperty]
+    public partial bool ShowsDayNote { get; private set; }
+
     [ObservableProperty]
     public partial bool CanSave { get; private set; }
 
     public bool HasBonuses => Bonuses.Count > 0;
 
-    /// <returns>False when the enrollment isn't active or has no such day.</returns>
+    /// <returns>False when the enrollment is gone or has no such day.</returns>
     public async Task<bool> LoadAsync(Guid enrollmentId, int dayIndex)
     {
-        if (await enrollments.GetAsync(enrollmentId) is not { } active || await journal.GetDayAsync(enrollmentId, dayIndex) is not { } day)
+        if ((await enrollments.GetAsync(enrollmentId) ?? await enrollments.GetEndedAsync(enrollmentId)) is not { } active || await journal.GetDayAsync(enrollmentId, dayIndex) is not { } day)
         {
             return false;
         }
 
         var metric = preferences.UnitSystem;
         EnrollmentId = enrollmentId;
-        IsReadOnly = enrollments.IsReadOnly(active);
+        ShowsProNote = active.Enrollment.EndedAt is null && enrollments.IsReadOnly(active);
+        IsReadOnly = active.Enrollment.EndedAt is not null || ShowsProNote;
         DayIndex = dayIndex;
         Title = localizer["CalendarDayNumberFormat", dayIndex + 1];
         DateLabel = day.Date.ToString("D", CultureInfo.CurrentCulture);
@@ -166,8 +181,9 @@ public sealed partial class DayDetailViewModel(
                 : localizer["DayDetailUncrossStrikeFormat", strikes].Value;
         }
 
-        Bonuses = [.. day.Bonuses.Select(b => new DayBonusViewModel(b.Bonus, b.Results is { } r ? new ResultsEditorViewModel(r, localizer, metric) : null))];
+        Bonuses = [.. day.Bonuses.Select(b => new DayBonusViewModel(b.Bonus, b.Results is { } r ? new ResultsEditorViewModel(r, localizer, metric) : null, IsEditable))];
         DayNote = _initialDayNote = day.Note;
+        ShowsDayNote = IsEditable || day.Note.Length > 0;
 
         foreach (var input in Editors().SelectMany(e => e.Inputs))
         {

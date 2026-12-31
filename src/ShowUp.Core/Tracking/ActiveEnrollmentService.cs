@@ -575,6 +575,33 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         NotifyChanged();
     }
 
+    public async Task RemoveFromHistoryAsync(Guid enrollmentId)
+    {
+        var history = await GetHistoryAsync();
+        if (history.FirstOrDefault(e => e.Id == enrollmentId) is not { } record)
+        {
+            return;
+        }
+
+        if (record.Enrollment.EndedAt is null)
+        {
+            throw new InvalidOperationException($"Enrollment {enrollmentId} is still active.");
+        }
+
+        // Starting this one is what settled a program that struck out before it; without it, that one could reopen.
+        if (!await AddedAsFinishedAsync(record))
+        {
+            foreach (var failed in history.Where(h => h.Id != record.Id
+                && h.Enrollment is { EndReason: EnrollmentEndReason.Failed, EndedAt: { } ended } && record.Enrollment.CreatedAt >= ended))
+            {
+                await MarkStruckOutShownAsync(failed.Id, startedAgain: true);
+            }
+        }
+
+        await _repository.RemoveEndedEnrollmentAsync(enrollmentId);
+        NotifyChanged();
+    }
+
     public async Task RemoveLatestShiftAsync(Guid enrollmentId, ScheduleShift shift)
     {
         var active = await RequireWritableAsync(enrollmentId);

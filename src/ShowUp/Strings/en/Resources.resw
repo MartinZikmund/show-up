@@ -190,6 +190,36 @@
   <data name="HistoryStartedFormat" xml:space="preserve">
     <value>Started {0}</value>
   </data>
+  <data name="MoreOptions" xml:space="preserve">
+    <value>More options</value>
+  </data>
+  <data name="HistoryMoreNameFormat" xml:space="preserve">
+    <value>More options for {0}</value>
+  </data>
+  <data name="HistoryOpenPast" xml:space="preserve">
+    <value>Open calendar</value>
+  </data>
+  <data name="HistoryRemove" xml:space="preserve">
+    <value>Remove from history</value>
+  </data>
+  <data name="HistoryRemoveKeep" xml:space="preserve">
+    <value>Keep it</value>
+  </data>
+  <data name="HistoryRemoveTitleFormat" xml:space="preserve">
+    <value>Remove {0} from history?</value>
+  </data>
+  <data name="HistoryRemoveEmptyText" xml:space="preserve">
+    <value>No workout is crossed off in it. Its notes and results will be deleted too. This can't be undone.</value>
+  </data>
+  <data name="HistoryRemoveText_One" xml:space="preserve">
+    <value>The {0} workout you crossed off, with its notes and results, will disappear from History, statistics and achievements. This can't be undone.</value>
+  </data>
+  <data name="HistoryRemoveText_Few" xml:space="preserve">
+    <value>The {0} workouts you crossed off, with their notes and results, will disappear from History, statistics and achievements. This can't be undone.</value>
+  </data>
+  <data name="HistoryRemoveText_Other" xml:space="preserve">
+    <value>The {0} workouts you crossed off, with their notes and results, will disappear from History, statistics and achievements. This can't be undone.</value>
+  </data>
   <data name="HistoryRangeFormat" xml:space="preserve">
     <value>{0} – {1}</value>
   </data>

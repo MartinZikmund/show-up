@@ -3,7 +3,7 @@ using CommunityToolkit.Mvvm.Input;
 namespace ShowUp.Core.ViewModels;
 
 /// <summary>A program week: one calendar row of up to seven days.</summary>
-public sealed partial class CalendarWeekViewModel(string phaseName, int weekNumber, bool isPhaseStart, string weekLabel, string openLabel, IRelayCommand<CalendarWeekViewModel> openCommand, IReadOnlyList<CalendarDayViewModel> days) : ObservableObject
+public sealed partial class CalendarWeekViewModel(string phaseName, int weekNumber, bool isPhaseStart, string weekLabel, string openLabel, IRelayCommand<CalendarWeekViewModel>? openCommand, IReadOnlyList<CalendarDayViewModel> days) : ObservableObject
 {
     public string PhaseName { get; } = phaseName;
 
@@ -17,7 +17,7 @@ public sealed partial class CalendarWeekViewModel(string phaseName, int weekNumb
     /// <summary>"Open week 3", for the button beside the row.</summary>
     public string OpenLabel { get; } = openLabel;
 
-    public IRelayCommand<CalendarWeekViewModel> OpenCommand { get; } = openCommand;
+    public IRelayCommand<CalendarWeekViewModel>? OpenCommand { get; } = openCommand;
 
     public IReadOnlyList<CalendarDayViewModel> Days { get; } = days;
 

@@ -16,6 +16,12 @@ public sealed partial class HistoryView : HistoryViewBase
     private void Calendar_Click(object sender, RoutedEventArgs e) =>
         ViewModel.OpenCalendarCommand.Execute(((FrameworkElement)sender).Tag as HistoryProgramViewModel);
 
+    private void OpenPast_Click(object sender, RoutedEventArgs e) =>
+        ViewModel.OpenPastCommand.Execute(((FrameworkElement)sender).Tag as HistoryProgramViewModel);
+
+    private void Remove_Click(object sender, RoutedEventArgs e) =>
+        ViewModel.RemoveCommand.Execute(((FrameworkElement)sender).Tag as HistoryProgramViewModel);
+
     private void Results_Click(object sender, RoutedEventArgs e) =>
         ViewModel.OpenResultsCommand.Execute(((FrameworkElement)sender).Tag as HistoryProgramViewModel);
 }

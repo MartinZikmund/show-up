@@ -1468,6 +1468,8 @@ public sealed class ProgramCalendarViewModelTests
 
         public Task RemoveLatestShiftAsync(Guid enrollmentId, ScheduleShift shift) => Write(() => inner.RemoveLatestShiftAsync(enrollmentId, shift));
 
+        public Task RemoveFromHistoryAsync(Guid enrollmentId) => Write(() => inner.RemoveFromHistoryAsync(enrollmentId));
+
         public Task CatchUpAsync(Guid enrollmentId, int days) => Write(() => inner.CatchUpAsync(enrollmentId, days));
 
         public Task<Guid> AddFinishedAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, DateOnly endDate) =>

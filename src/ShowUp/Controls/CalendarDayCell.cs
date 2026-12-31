@@ -92,15 +92,17 @@ public sealed partial class CalendarDayCell : Button
         MenuFlyout context = new() { Items = { _detailsItem, _uncrossItem, _bonusItem } };
         context.Opening += (_, _) =>
         {
+            var ended = Day is { IsEnded: true };
+            _uncrossItem.Visibility = _bonusItem.Visibility = Visible(!ended);
             _uncrossItem.IsEnabled = Day?.Sessions.Any(s => s.IsDone) == true;
             _bonusItem.IsEnabled = Day is { IsFuture: false };
-            _detailsItem.IsEnabled = Day is { IsFuture: false };
+            _detailsItem.IsEnabled = ended || Day is { IsFuture: false };
         };
         ContextFlyout = context;
 
         Click += (_, _) =>
         {
-            ActionRequested?.Invoke(this, Day is { CanCross: false } ? CalendarCellAction.Details : CalendarCellAction.Cross);
+            ActionRequested?.Invoke(this, Day is { CanCross: false } or { IsEnded: true } ? CalendarCellAction.Details : CalendarCellAction.Cross);
         };
         SizeChanged += (_, e) => UpdateSize(e.NewSize.Width, e.NewSize.Height);
         ActualThemeChanged += (_, _) => ApplyText();

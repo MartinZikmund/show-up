@@ -13,7 +13,7 @@ public sealed partial class DayDetailDialog : ContentDialog
         JournalDialogLayout.Apply(this, ContentPanel);
         if (viewModel.IsReadOnly)
         {
-            // Nothing to save: a lapsed program is shown, not edited.
+            // Nothing to save: a lapsed or ended program is shown, not edited.
             PrimaryButtonText = "";
             CloseButtonText = Localizer.Instance["Close"];
         }

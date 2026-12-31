@@ -37,12 +37,16 @@ public sealed record HistoryProgramViewModel(
     bool HasResults,
     string CalendarAutomationName,
     string ResultsAutomationName,
+    string MoreAutomationName,
     string AddedLaterText = "")
 {
     public bool IsActive => Status == HistoryStatus.Active;
 
     /// <summary>Every cross was marked in bulk: a program from before the app.</summary>
     public bool IsAddedLater => AddedLaterText.Length > 0;
+
+    /// <summary>An ended program has a menu instead of the links: open its calendar, or remove it.</summary>
+    public bool IsEnded => !IsActive;
 
     public bool ShowResultsLink => IsActive && HasResults;
 
@@ -54,9 +58,35 @@ public sealed record HistoryProgramViewModel(
 
     public string ResultsAutomationId => $"HistoryResults_{EnrollmentId}";
 
+    public string MoreAutomationId => $"HistoryMore_{EnrollmentId}";
+
     public string AutomationName => IsAddedLater
         ? $"{Name}, {StatusText}, {ProgressText}, {CrossedText}, {BestText}, {DatesText}, {AddedLaterText}"
         : $"{Name}, {StatusText}, {ProgressText}, {CrossedText}, {BestText}, {DatesText}";
+
+    internal static HistoryStatus StatusOf(EnrollmentEntity enrollment) => enrollment switch
+    {
+        { EndedAt: null } => HistoryStatus.Active,
+        { EndReason: EnrollmentEndReason.Abandoned } => HistoryStatus.Stopped,
+        { EndReason: EnrollmentEndReason.Failed } => HistoryStatus.StruckOut,
+        _ => HistoryStatus.Finished,
+    };
+
+    /// <summary>"Started 11/1/2026", or from when to when.</summary>
+    internal static string DatesOf(EnrollmentEntity enrollment, IStringLocalizer localizer, TimeProvider time)
+    {
+        var started = enrollment.StartDate.ToString("d", CultureInfo.CurrentCulture);
+        if (enrollment.EndedAt is not { } moment)
+        {
+            return localizer["HistoryStartedFormat", started].Value;
+        }
+
+        var ended = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(moment, time.LocalTimeZone).DateTime);
+        var end = ended.ToString("d", CultureInfo.CurrentCulture);
+
+        // Stopped before its start date: there is no range to show
+        return ended < enrollment.StartDate ? end : localizer["HistoryRangeFormat", started, end].Value;
+    }
 }
 
 public sealed record HistoryBonusViewModel(string Title, string DurationText, string DateText, string AutomationName);
@@ -81,6 +111,7 @@ public partial class HistoryViewModel : ViewModelBase
     private readonly TimeProvider _time;
     private readonly IFinishedProgramDialog _finishedDialog;
     private readonly IDialogService _dialogs;
+    private readonly IConfirmationDialogService _confirmation;
     private readonly ILogger<HistoryViewModel> _logger;
     private readonly LiveRefresher _live;
     private readonly SemaphoreSlim _loadGate = new(1, 1);
@@ -96,6 +127,7 @@ public partial class HistoryViewModel : ViewModelBase
         TimeProvider time,
         IFinishedProgramDialog finishedDialog,
         IDialogService dialogs,
+        IConfirmationDialogService confirmation,
         ILogger<HistoryViewModel> logger)
     {
         _enrollments = enrollments;
@@ -108,6 +140,7 @@ public partial class HistoryViewModel : ViewModelBase
         _time = time;
         _finishedDialog = finishedDialog;
         _dialogs = dialogs;
+        _confirmation = confirmation;
         _logger = logger;
         _live = new(time, logger, "Loading the history failed.", LoadAsync, now => now.Date.AddDays(1) - now.DateTime);
         PageTitle = localizer["History"];
@@ -242,6 +275,47 @@ public partial class HistoryViewModel : ViewModelBase
     }
 
     [RelayCommand]
+    private void OpenPast(HistoryProgramViewModel? program)
+    {
+        if (program is { IsEnded: true })
+        {
+            _navigation.Navigate<PastProgramViewModel>(program.EnrollmentId);
+        }
+    }
+
+    [RelayCommand]
+    private async Task RemoveAsync(HistoryProgramViewModel? program)
+    {
+        if (program is not { IsEnded: true })
+        {
+            return;
+        }
+
+        var workouts = (await _enrollments.GetHistoryCompletionsAsync(program.EnrollmentId)).Count;
+        var confirmed = await _confirmation.ConfirmDestructiveAsync(
+            _localizer["HistoryRemoveTitleFormat", program.Name],
+            workouts == 0 ? _localizer["HistoryRemoveEmptyText"] : _localizer.Format("HistoryRemoveText", workouts),
+            _localizer["Remove"],
+            _localizer["HistoryRemoveKeep"]);
+        if (confirmed != ConfirmationResult.Confirmed)
+        {
+            return;
+        }
+
+        try
+        {
+            await _live.WriteAsync(() => _enrollments.RemoveFromHistoryAsync(program.EnrollmentId));
+        }
+        catch (InvalidOperationException ex)
+        {
+            // Reopened by a sync while the question was up; the reload shows it running.
+            _logger.LogWarning(ex, "Removing enrollment {EnrollmentId} failed.", program.EnrollmentId);
+        }
+
+        await LoadAsync();
+    }
+
+    [RelayCommand]
     private void OpenPro() => _navigation.Navigate<ProViewModel>();
 
     [RelayCommand]
@@ -295,13 +369,7 @@ public partial class HistoryViewModel : ViewModelBase
         var rules = TrackingRules.For(active, _time);
         var best = StreakCalculator.Longest(statuses, rules);
 
-        var status = isActive ? HistoryStatus.Active
-            : enrollment.EndReason switch
-            {
-                EnrollmentEndReason.Abandoned => HistoryStatus.Stopped,
-                EnrollmentEndReason.Failed => HistoryStatus.StruckOut,
-                _ => HistoryStatus.Finished,
-            };
+        var status = HistoryProgramViewModel.StatusOf(enrollment);
 
         string progress;
         if (isActive)
@@ -320,12 +388,6 @@ public partial class HistoryViewModel : ViewModelBase
             progress = _localizer.Format("ProgramDays", calendar.DayCount);
         }
 
-        var started = FormatDate(enrollment.StartDate);
-        // Stopped before its start date: there is no range to show
-        var dates = enrollment.EndedAt is not { } ended ? _localizer["HistoryStartedFormat", started].Value
-            : LocalDateOf(ended) < enrollment.StartDate ? FormatDate(LocalDateOf(ended))
-            : _localizer["HistoryRangeFormat", started, FormatDate(LocalDateOf(ended))].Value;
-
         var hasResults = isActive && _catalog.GetTrackDays(active.Track)
             .Any(d => d.Sessions.Any(s => workouts.GetValueOrDefault(s.WorkoutId) is { HasMetrics: true }));
 
@@ -338,10 +400,11 @@ public partial class HistoryViewModel : ViewModelBase
             progress,
             _localizer["HistoryCrossedFormat", crossed].Value,
             _localizer["CalendarLongestStreakFormat", best].Value,
-            dates,
+            HistoryProgramViewModel.DatesOf(enrollment, _localizer, _time),
             hasResults,
             _localizer["HistoryCalendarNameFormat", active.Program.Name].Value,
             _localizer["HistoryResultsNameFormat", active.Program.Name].Value,
+            _localizer["HistoryMoreNameFormat", active.Program.Name].Value,
             enrollment.EndedAt is not null && completions.Count > 0 && completions.All(c => c.Backfilled) ? _localizer["HistoryAddedLater"].Value : "");
     }
 
@@ -362,11 +425,6 @@ public partial class HistoryViewModel : ViewModelBase
         var duration = bonus.DurationMinutes is { } minutes ? _localizer["TodayDurationFormat", minutes].Value : "";
         return new(bonus.Title, duration, date, duration.Length == 0 ? $"{bonus.Title}, {date}" : $"{bonus.Title}, {duration}, {date}");
     }
-
-    private static string FormatDate(DateOnly date) => date.ToString("d", CultureInfo.CurrentCulture);
-
-    private DateOnly LocalDateOf(DateTimeOffset moment) =>
-        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(moment, _time.LocalTimeZone).DateTime);
 
     private static string MonthName(DateOnly date)
     {

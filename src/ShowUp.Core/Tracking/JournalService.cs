@@ -81,7 +81,7 @@ public sealed class JournalService(
 
     public async Task<string> GetProgramNoteAsync(Guid enrollmentId)
     {
-        if (await enrollments.GetAsync(enrollmentId) is not { } active)
+        if (await FindAsync(enrollmentId) is not { } active)
         {
             return "";
         }
@@ -99,7 +99,7 @@ public sealed class JournalService(
 
     public async Task<DayJournal?> GetDayAsync(Guid enrollmentId, int dayIndex)
     {
-        if (await enrollments.GetAsync(enrollmentId) is not { } active || dayIndex < 0 || dayIndex >= active.Calendar.DayCount)
+        if (await FindAsync(enrollmentId) is not { } active || dayIndex < 0 || dayIndex >= active.Calendar.DayCount)
         {
             return null;
         }
@@ -108,7 +108,7 @@ public sealed class JournalService(
         var day = catalog.GetTrackDays(active.Track)[dayIndex];
         var date = active.Calendar.DateOf(dayIndex);
         var dayNotes = (await notes.GetNotesAsync(active.Enrollment.Id)).Where(n => n.DayIndex == dayIndex).ToList();
-        var done = (await enrollments.GetCompletionsAsync(active.Id)).Where(c => c.DayIndex == dayIndex).Select(c => c.SessionIndex).ToHashSet();
+        var done = (await enrollments.GetHistoryCompletionsAsync(active.Id)).Where(c => c.DayIndex == dayIndex).Select(c => c.SessionIndex).ToHashSet();
         var entries = (await metrics.GetSessionEntriesAsync(active.Enrollment.Id)).Where(e => e.DayIndex == dayIndex).ToList();
 
         List<SessionJournal> sessions = [];
@@ -226,12 +226,16 @@ public sealed class JournalService(
     }
 
     public async Task<IReadOnlyList<HeadlineResult>> GetHeadlineResultsAsync(Guid enrollmentId) =>
-        await enrollments.GetAsync(enrollmentId) is { } active
+        await FindAsync(enrollmentId) is { } active
             ? HeadlineResults.From(
                 await metrics.GetSessionEntriesAsync(active.Enrollment.Id),
                 catalog.GetTrackDays(active.Track),
                 (await catalog.GetCatalogAsync()).WorkoutsById)
             : [];
+
+    // Ended ones too: their notes and results stay readable from History.
+    private async Task<ActiveEnrollment?> FindAsync(Guid enrollmentId) =>
+        await enrollments.GetAsync(enrollmentId) ?? await enrollments.GetEndedAsync(enrollmentId);
 
     private async Task ValidateAsync(ActiveEnrollment? active, MetricTarget target, IReadOnlyDictionary<string, MetricValue> values)
     {

@@ -2,6 +2,7 @@ using AwesomeAssertions;
 using CommunityToolkit.Mvvm.Messaging;
 using Microsoft.Extensions.Logging.Abstractions;
 using ShowUp.Core.Messages;
+using ShowUp.Core.Storage;
 using ShowUp.Core.Tests.Entitlements;
 using ShowUp.Core.Tests.Storage;
 using ShowUp.Core.Tests.ViewModels;
@@ -61,6 +62,26 @@ public sealed class JournalServiceTests : StorageTestBase
         await viewModel.Sessions[1].WatchCommand.ExecuteAsync(null);
 
         launcher.Launched.Should().Equal(new Uri("https://watch.example/fit"));
+    }
+
+    [TestMethod]
+    public async Task DayDetail_EndedProgram_ShowsItsNotesWithoutEditing()
+    {
+        await _enrollments.CrossAsync(_id, 1, 0);
+        await _journal.SaveDayAsync(_id, 1, new DayEdit("Hard", new Dictionary<int, string>(), []));
+        await _journal.SaveProgramNoteAsync(_id, "Second round");
+        await _enrollments.EndAsync(_id, EnrollmentEndReason.Abandoned);
+        DayDetailViewModel viewModel = new(_journal, _enrollments, new FakeStringLocalizer(), _preferences, new RecordingLauncher(), Time, NullLogger<DayDetailViewModel>.Instance);
+
+        (await viewModel.LoadAsync(_id, 1)).Should().BeTrue();
+
+        viewModel.DayNote.Should().Be("Hard");
+        viewModel.Sessions.Select(s => s.IsDone).Should().Equal(true, false);
+        viewModel.Sessions.Should().OnlyContain(s => s.IsLocked && !s.IsEditable && !s.ShowsNote, "an empty note has nothing to show");
+        viewModel.ShowsDayNote.Should().BeTrue();
+        viewModel.IsReadOnly.Should().BeTrue();
+        viewModel.ShowsProNote.Should().BeFalse("it ended, Pro changes nothing");
+        (await _journal.GetProgramNoteAsync(_id)).Should().Be("Second round");
     }
 
     [TestMethod]

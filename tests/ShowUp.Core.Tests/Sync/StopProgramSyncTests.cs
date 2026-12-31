@@ -40,5 +40,17 @@ public sealed class StopProgramSyncTests
         var ended = (await onLaptop.GetHistoryAsync()).Should().ContainSingle().Subject;
         ended.Enrollment.EndReason.Should().Be(EnrollmentEndReason.Abandoned);
         (await onLaptop.GetHistoryCompletionsAsync(ended.Id)).Should().ContainSingle();
+
+        await onPhone.RemoveFromHistoryAsync(active.Id);
+        await phone.SyncAsync();
+        await laptop.SyncAsync();
+        onLaptop.Invalidate();
+
+        (await onLaptop.GetHistoryAsync()).Should().BeEmpty("removing it from history reaches the other device too");
+        (await laptop.AllRowsAsync<CompletionEntity>()).Should().OnlyContain(c => c.DeletedAt != null);
+        await laptop.SyncAsync();
+        await phone.SyncAsync();
+        onPhone.Invalidate();
+        (await onPhone.GetHistoryAsync()).Should().BeEmpty("nothing the laptop had brings it back");
     }
 }

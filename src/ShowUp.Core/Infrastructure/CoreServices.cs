@@ -146,6 +146,7 @@ public static class CoreServices
             services.AddTransient<DayDetailViewModel>();
             services.AddTransient<LogResultsViewModel>();
             services.AddTransient<HistoryViewModel>();
+            services.AddTransient<PastProgramViewModel>();
             services.AddTransient<StatsViewModel>();
             services.AddTransient<AchievementsViewModel>();
             services.AddTransient<SettingsViewModel>();

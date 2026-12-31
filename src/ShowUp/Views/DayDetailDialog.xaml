@@ -30,7 +30,7 @@
                 Style="{StaticResource BodyTextBlockStyle}"
                 Text="{markup:Localize Key=ProgramReadOnlyMessage}"
                 TextWrapping="Wrap"
-                Visibility="{x:Bind ViewModel.IsReadOnly, Mode=OneWay}" />
+                Visibility="{x:Bind ViewModel.ShowsProNote, Mode=OneWay}" />
 
             <ItemsRepeater ItemsSource="{x:Bind ViewModel.Sessions, Mode=OneWay}" TabFocusNavigation="Local">
                 <ItemsRepeater.Layout>
@@ -116,7 +116,10 @@
                                     Tag="{x:Bind}"
                                     Visibility="{x:Bind PendingUncross, Mode=OneWay}" />
                             </Grid>
-                            <controls:MetricInputsControl Inputs="{x:Bind Inputs}" Visibility="{x:Bind HasResults}" />
+                            <controls:MetricInputsControl
+                                Inputs="{x:Bind Inputs}"
+                                IsEnabled="{x:Bind IsEditable}"
+                                Visibility="{x:Bind HasResults}" />
                             <TextBox
                                 AcceptsReturn="True"
                                 AutomationProperties.AutomationId="{x:Bind NoteAutomationId}"
@@ -125,7 +128,8 @@
                                 MaxLength="4000"
                                 PlaceholderText="{markup:Localize Key=DayDetailNotePlaceholder}"
                                 Text="{x:Bind Note, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                TextWrapping="Wrap" />
+                                TextWrapping="Wrap"
+                                Visibility="{x:Bind ShowsNote}" />
                         </StackPanel>
                     </DataTemplate>
                 </ItemsRepeater.ItemTemplate>
@@ -152,7 +156,10 @@
                                     Style="{StaticResource BodyStrongTextBlockStyle}"
                                     Text="{x:Bind Title}"
                                     TextWrapping="Wrap" />
-                                <controls:MetricInputsControl Inputs="{x:Bind Inputs}" Visibility="{x:Bind HasResults}" />
+                                <controls:MetricInputsControl
+                                    Inputs="{x:Bind Inputs}"
+                                    IsEnabled="{x:Bind IsEditable}"
+                                    Visibility="{x:Bind HasResults}" />
                             </StackPanel>
                         </DataTemplate>
                     </ItemsRepeater.ItemTemplate>
@@ -168,7 +175,8 @@
                 MaxLength="4000"
                 PlaceholderText="{markup:Localize Key=DayDetailNotePlaceholder}"
                 Text="{x:Bind ViewModel.DayNote, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                TextWrapping="Wrap" />
+                TextWrapping="Wrap"
+                Visibility="{x:Bind ViewModel.ShowsDayNote, Mode=OneWay}" />
         </StackPanel>
     </ScrollViewer>
 </ContentDialog>
