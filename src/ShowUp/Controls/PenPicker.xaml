@@ -42,12 +42,9 @@
                 </DataTemplate>
             </controls:MarkerSwatchPicker.ItemTemplate>
         </controls:MarkerSwatchPicker>
-        <TextBlock
+        <controls:ProGateHint
             HorizontalAlignment="Center"
-            Foreground="{ThemeResource MutedTextBrush}"
-            Style="{StaticResource CaptionTextBlockStyle}"
-            Text="{markup:Localize Key=ProUnlockLink}"
-            TextWrapping="Wrap"
+            Command="{x:Bind OpenProCommand, Mode=OneWay}"
             Visibility="{x:Bind ViewModel.IsMarkerColorLocked, Mode=OneWay}" />
 
         <controls:MarkerSwatchPicker
