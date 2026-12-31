@@ -548,12 +548,10 @@ public sealed class OtaCatalogTests : StorageTestBase
 
         private static RemoteProgram ToRow(string json)
         {
-            if (!CatalogParser.TryParseProgram(json, out var program, out _))
-            {
-                return new("garbage", 1, json);
-            }
-
-            return new(program.Id, program.Revision, json);
+            // The server stores the id and revision next to the JSON, whatever is in it.
+            var id = System.Text.RegularExpressions.Regex.Match(json, "\"id\": \"([^\"]+)\"");
+            var revision = System.Text.RegularExpressions.Regex.Match(json, "\"revision\": (\\d+)");
+            return new(id.Success ? id.Groups[1].Value : "broken", revision.Success ? int.Parse(revision.Groups[1].Value) : 1, json);
         }
     }
 
