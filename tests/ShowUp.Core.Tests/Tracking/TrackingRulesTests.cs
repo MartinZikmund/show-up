@@ -33,6 +33,51 @@ public class TrackingRulesTests
         Rules(TrackingMode.Lenient, hour: 18).CanCross(_today.AddDays(offset)).Should().Be(expected);
     }
 
+    // A program of 6 daily workouts that started 3 days ago, then moved by 2 days from the given day on.
+    private static (EnrollmentCalendar Calendar, IReadOnlyList<DayStatus> Days) Shifted(int fromOffset, params int[] crossed)
+    {
+        EnrollmentCalendar calendar = new(_today.AddDays(-3), 6, [new ScheduleShift(_today.AddDays(fromOffset), 2)]);
+        return (calendar, [.. Enumerable.Range(0, 6).Select(i => new DayStatus(i, calendar.DateOf(i), 1, crossed.Contains(i) ? new HashSet<int> { 0 } : new HashSet<int>(), false))]);
+    }
+
+    [TestMethod]
+    [DataRow(TrackingMode.Lenient, 0, true, DisplayName = "Lenient, shifted today")]
+    [DataRow(TrackingMode.Lenient, -2, true, DisplayName = "Lenient, days land in the past: they can still be crossed")]
+    [DataRow(TrackingMode.Strict, 0, true, DisplayName = "Strict, shifted today")]
+    [DataRow(TrackingMode.Strict, -1, true, DisplayName = "Strict, a day lands on yesterday before noon")]
+    [DataRow(TrackingMode.Strict, -2, false, DisplayName = "Strict, a day lands on a closed date")]
+    public void CanRemoveLatestShift_NothingCrossed_DependsOnWhereTheDaysLand(TrackingMode mode, int fromOffset, bool expected)
+    {
+        var (calendar, days) = Shifted(fromOffset);
+
+        Rules(mode).CanRemoveLatestShift(calendar, days).Should().Be(expected);
+    }
+
+    [TestMethod]
+    [DataRow(2, true, DisplayName = "Crossed before the shift: never moved")]
+    [DataRow(3, false, DisplayName = "Crossed after it moved")]
+    public void CanRemoveLatestShift_CrossedDay_MustNotMove(int crossedDay, bool expected)
+    {
+        var (calendar, days) = Shifted(0, crossedDay);
+
+        Rules(TrackingMode.Lenient).CanRemoveLatestShift(calendar, days).Should().Be(expected);
+    }
+
+    [TestMethod]
+    [DataRow(-2, false)]
+    [DataRow(-1, true)]
+    public void CanRemoveLatestShift_ThreeStrikes_NeverMakesAStrike(int fromOffset, bool expected)
+    {
+        var (calendar, days) = Shifted(fromOffset);
+        TrackingRules rules = new(new ModeTimeline(TrackingMode.Lenient, []), _today.ToDateTime(new TimeOnly(9, 0)), DayOfWeek.Monday, _today.AddDays(-3));
+
+        rules.CanRemoveLatestShift(calendar, days).Should().Be(expected);
+    }
+
+    [TestMethod]
+    public void CanRemoveLatestShift_NeverShifted_IsFalse() =>
+        Rules(TrackingMode.Lenient).CanRemoveLatestShift(new(_today, 1, []), DaysEndingToday(".")).Should().BeFalse();
+
     [TestMethod]
     [DataRow(0, 23, 59, 59, true)]
     [DataRow(-1, 0, 0, 0, true)]

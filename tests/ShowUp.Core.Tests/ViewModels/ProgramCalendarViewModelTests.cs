@@ -475,6 +475,65 @@ public sealed class ProgramCalendarViewModelTests
     }
 
     [TestMethod]
+    public async Task UndoShift_JustShifted_PutsTheDaysBack()
+    {
+        _prompts.ShiftDays = 3;
+        var viewModel = await LoadAsync(_today, "run", "run", "run");
+        await viewModel.ShiftScheduleCommand.ExecuteAsync(null);
+        viewModel.ShowShiftNotice.Should().BeTrue();
+        viewModel.ShiftNotice.Should().Be("ShiftDone_Other(3)");
+
+        await viewModel.UndoShiftCommand.ExecuteAsync(null);
+
+        Day(viewModel, 0).Date.Should().Be(_today);
+        viewModel.ShowShiftNotice.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task ShiftNotice_AMovedDayIsCrossed_Closes()
+    {
+        _prompts.ShiftDays = 1;
+        var viewModel = await LoadAsync(_today, "run", "run", "run");
+        await viewModel.ShiftScheduleCommand.ExecuteAsync(null);
+        _time.Advance(TimeSpan.FromDays(1));
+        await viewModel.RefreshAsync();
+        viewModel.ShowShiftNotice.Should().BeTrue();
+
+        await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 0));
+
+        viewModel.ShowShiftNotice.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task ShiftNotice_ClosedByTheUser_StaysClosed()
+    {
+        _prompts.ShiftDays = 1;
+        var viewModel = await LoadAsync(_today, "run", "run");
+        await viewModel.ShiftScheduleCommand.ExecuteAsync(null);
+
+        viewModel.ShowShiftNotice = false;
+        await viewModel.RefreshAsync();
+
+        viewModel.ShowShiftNotice.Should().BeFalse();
+    }
+
+    [TestMethod]
+    public async Task ShiftSchedule_RemoveChosen_RemovesTheLatestShift()
+    {
+        _prompts.ShiftDays = 2;
+        var viewModel = await LoadAsync(_today, "run", "run", "run");
+        await viewModel.ShiftScheduleCommand.ExecuteAsync(null);
+        _prompts.RemoveShift = true;
+
+        await viewModel.ShiftScheduleCommand.ExecuteAsync(null);
+
+        _prompts.Offered.Earlier.Should().Equal(new ScheduleShift(_today, 2));
+        _prompts.Offered.CanRemoveLatest.Should().BeTrue();
+        Day(viewModel, 0).Date.Should().Be(_today);
+        viewModel.ShowShiftNotice.Should().BeFalse();
+    }
+
+    [TestMethod]
     public async Task ShiftSchedule_NothingLeftToShift_ShowsMessage()
     {
         _prompts.ShiftDays = 2;
@@ -1407,6 +1466,8 @@ public sealed class ProgramCalendarViewModelTests
 
         public Task ShiftAsync(Guid enrollmentId, DateOnly fromDate, int days) => Write(() => inner.ShiftAsync(enrollmentId, fromDate, days));
 
+        public Task RemoveLatestShiftAsync(Guid enrollmentId, ScheduleShift shift) => Write(() => inner.RemoveLatestShiftAsync(enrollmentId, shift));
+
         public Task CatchUpAsync(Guid enrollmentId, int days) => Write(() => inner.CatchUpAsync(enrollmentId, days));
 
         public Task<Guid> AddFinishedAsync(WorkoutProgram program, ProgramTrack track, DateOnly startDate, DateOnly endDate) =>
@@ -1451,10 +1512,16 @@ public sealed class ProgramCalendarViewModelTests
 
         public bool? CanTurnOffStrikes { get; private set; }
 
-        public Task<int?> AskShiftDaysAsync()
+        /// <summary>Answers with "Remove" instead of a number of days.</summary>
+        public bool RemoveShift { get; set; }
+
+        public (IReadOnlyList<ScheduleShift> Earlier, bool CanRemoveLatest) Offered { get; private set; } = ([], false);
+
+        public Task<ShiftAnswer?> AskShiftAsync(IReadOnlyList<ScheduleShift> earlier, bool canRemoveLatest)
         {
             ShiftAsks++;
-            return Task.FromResult(ShiftDays);
+            Offered = (earlier, canRemoveLatest);
+            return Task.FromResult<ShiftAnswer?>(RemoveShift ? new(RemoveLatest: true) : ShiftDays is { } days ? new(days) : null);
         }
 
         public Task<TrackingChoice?> AskTrackingAsync(TrackingChoice current, bool canTurnOffStrikes)

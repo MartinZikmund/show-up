@@ -17,6 +17,19 @@ public class EnrollmentCalendarTests
     }
 
     [TestMethod]
+    public void WithoutLatestShift_TwoShifts_KeepsTheEarlierOne()
+    {
+        ScheduleShift first = new(_start.AddDays(1), 2);
+        EnrollmentCalendar calendar = new(_start, 5, [first, new ScheduleShift(_start.AddDays(4), 3)]);
+
+        var before = calendar.WithoutLatestShift()!;
+
+        before.Shifts.Should().Equal(first);
+        Enumerable.Range(0, 5).Select(before.DateOf).Should().Equal(Enumerable.Range(0, 5).Select(new EnrollmentCalendar(_start, 5, [first]).DateOf));
+        before.WithoutLatestShift()!.WithoutLatestShift().Should().BeNull();
+    }
+
+    [TestMethod]
     public void DateOf_NoShifts_IsStartPlusIndex()
     {
         EnrollmentCalendar calendar = new(_start, 90, []);
