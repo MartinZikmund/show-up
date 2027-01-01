@@ -557,7 +557,7 @@ public sealed class ProgramCalendarViewModelTests
     }
 
     [TestMethod]
-    public async Task OpenBreak_FreezesEveryDayAndHidesTheDatesToCome()
+    public async Task OpenBreak_PausesEveryDayAndHidesTheDatesToCome()
     {
         var viewModel = await LoadAsync(_today.AddDays(-2), "run", "run", "run", "run");
         await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 0));
@@ -565,18 +565,18 @@ public sealed class ProgramCalendarViewModelTests
 
         await viewModel.ToggleBreakCommand.ExecuteAsync(null);
 
-        viewModel.Weeks.SelectMany(w => w.Days).Should().OnlyContain(d => d.IsFrozen);
+        viewModel.Weeks.SelectMany(w => w.Days).Should().OnlyContain(d => d.IsPaused);
         Day(viewModel, 0).DateLabel.Should().NotBeEmpty("a day that was done keeps its date");
         Day(viewModel, 1).DateLabel.Should().BeEmpty("nobody knows when it will be");
         Day(viewModel, 1).WeekdayLabel.Should().BeEmpty();
-        Day(viewModel, 1).AutomationName.Should().EndWith("CalendarDayFrozen");
+        Day(viewModel, 1).AutomationName.Should().EndWith("CalendarDayPaused");
 
         await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 1));
         Day(viewModel, 1).LockReason.Should().Be("BreakDayLocked");
 
         await viewModel.ToggleBreakCommand.ExecuteAsync(null);
 
-        viewModel.Weeks.SelectMany(w => w.Days).Should().OnlyContain(d => !d.IsFrozen);
+        viewModel.Weeks.SelectMany(w => w.Days).Should().OnlyContain(d => !d.IsPaused);
         Day(viewModel, 1).IsToday.Should().BeTrue();
     }
 
@@ -588,7 +588,7 @@ public sealed class ProgramCalendarViewModelTests
 
         await viewModel.ToggleBreakCommand.ExecuteAsync(null);
 
-        Day(viewModel, 0).IsFrozen.Should().BeTrue();
+        Day(viewModel, 0).IsPaused.Should().BeTrue();
         Day(viewModel, 0).DateLabel.Should().NotBeEmpty();
         Day(viewModel, 0).WeekdayLabel.Should().NotBeEmpty();
     }
