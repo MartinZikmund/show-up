@@ -29,6 +29,7 @@ public sealed partial class PausedHero : UserControl
     // A phone has no room beside the text
     private void PlaceButton(bool below)
     {
+        Grid.SetColumnSpan(Message, below ? 2 : 1);
         Grid.SetRow(BackButton, below ? 2 : 1);
         Grid.SetColumn(BackButton, below ? 0 : 1);
         Grid.SetColumnSpan(BackButton, below ? 2 : 1);

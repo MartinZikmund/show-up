@@ -73,6 +73,7 @@
 
         <!--  Plain lettering on purpose: the big capitals are for workouts  -->
         <StackPanel
+            x:Name="Message"
             Grid.Row="1"
             MaxWidth="560"
             HorizontalAlignment="Left"
