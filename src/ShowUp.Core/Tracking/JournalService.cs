@@ -19,7 +19,11 @@ public sealed record BonusJournal(BonusWorkoutEntity Bonus, ResultsSheet? Result
 public sealed record DayJournal(int DayIndex, DateOnly Date, IReadOnlyList<SessionJournal> Sessions, string Note, IReadOnlyList<BonusJournal> Bonuses);
 
 /// <summary>A workout's metrics with what is logged so far, for one scheduled session or bonus workout.</summary>
-public sealed record ResultsSheet(Workout Workout, MetricTarget Target, DateOnly Date, int? DayNumber, IReadOnlyDictionary<string, MetricValue> Values);
+public sealed record ResultsSheet(Workout Workout, MetricTarget Target, DateOnly Date, int? DayNumber, IReadOnlyDictionary<string, MetricValue> Values)
+{
+    /// <summary>What each metric gave the last time before this one; without an entry when it was never logged.</summary>
+    public IReadOnlyDictionary<string, MetricValue> Previous { get; init; } = new Dictionary<string, MetricValue>();
+}
 
 public sealed record ResultsEdit(MetricTarget Target, IReadOnlyDictionary<string, MetricValue> Values);
 
@@ -111,6 +115,8 @@ public sealed class JournalService(
         var done = (await enrollments.GetHistoryCompletionsAsync(active.Id)).Where(c => c.DayIndex == dayIndex).Select(c => c.SessionIndex).ToHashSet();
         var entries = (await metrics.GetSessionEntriesAsync(active.Enrollment.Id)).Where(e => e.DayIndex == dayIndex).ToList();
 
+        var tables = day.Sessions.Any(s => workouts.GetValueOrDefault(s.WorkoutId) is { HasMetrics: true }) ? await TablesAsync(active) : [];
+
         List<SessionJournal> sessions = [];
         for (var s = 0; s < day.Sessions.Count; s++)
         {
@@ -123,15 +129,17 @@ public sealed class JournalService(
                 done.Contains(s),
                 session.Optional,
                 dayNotes.FirstOrDefault(n => n.SessionIndex == s)?.Text ?? "",
-                workout is { HasMetrics: true } ? Sheet(workout, target, date, dayIndex + 1, entries) : null,
+                workout is { HasMetrics: true } ? WithPrevious(Sheet(workout, target, date, dayIndex + 1, entries), tables) : null,
                 session.StreamUrlOr(workout)));
         }
 
         var bonuses = await enrollments.GetBonusWorkoutsAsync(date, date);
         var bonusEntries = await metrics.GetBonusEntriesAsync([.. bonuses.Select(b => b.Id)]);
+        var bonusSheets = bonuses.Select(b => (Bonus: b, Sheet: BonusSheet(b, workouts, bonusEntries))).ToList();
+        var allTables = bonusSheets.Any(b => b.Sheet is not null) ? await AllTablesAsync() : [];
         List<BonusJournal> bonusJournals =
         [
-            .. bonuses.Select(b => new BonusJournal(b, BonusSheet(b, workouts, bonusEntries))),
+            .. bonusSheets.Select(b => new BonusJournal(b.Bonus, b.Sheet is { } sheet ? WithPrevious(sheet, allTables) : null)),
         ];
 
         return new DayJournal(dayIndex, date, sessions, dayNotes.FirstOrDefault(n => n.SessionIndex is null)?.Text ?? "", bonusJournals);
@@ -183,19 +191,22 @@ public sealed class JournalService(
         }
 
         var entries = (await metrics.GetSessionEntriesAsync(enrollmentId)).Where(e => e.DayIndex == dayIndex).ToList();
-        return Sheet(
+        var sheet = Sheet(
             workout,
             MetricTarget.ForSession(enrollmentId, dayIndex, sessionIndex, workout.Id),
             scheduled.Active.Calendar.DateOf(dayIndex),
             dayIndex + 1,
             entries);
+        return WithPrevious(sheet, await TablesAsync(scheduled.Active));
     }
 
     public async Task<ResultsSheet?> GetBonusResultsSheetAsync(BonusWorkoutEntity bonus)
     {
         ArgumentNullException.ThrowIfNull(bonus);
         var workouts = (await catalog.GetCatalogAsync()).WorkoutsById;
-        return BonusSheet(bonus, workouts, await metrics.GetBonusEntriesAsync([bonus.Id]));
+        return BonusSheet(bonus, workouts, await metrics.GetBonusEntriesAsync([bonus.Id])) is { } sheet
+            ? WithPrevious(sheet, await AllTablesAsync())
+            : null;
     }
 
     public async Task SaveResultsAsync(MetricTarget target, IReadOnlyDictionary<string, MetricValue> values)
@@ -207,13 +218,11 @@ public sealed class JournalService(
         NotifyChanged();
     }
 
-    public async Task<IReadOnlyList<ResultsTable>> GetResultsAsync(Guid enrollmentId)
-    {
-        if (await enrollments.GetAsync(enrollmentId) is not { } active)
-        {
-            return [];
-        }
+    public async Task<IReadOnlyList<ResultsTable>> GetResultsAsync(Guid enrollmentId) =>
+        await enrollments.GetAsync(enrollmentId) is { } active ? await TablesAsync(active) : [];
 
+    private async Task<IReadOnlyList<ResultsTable>> TablesAsync(ActiveEnrollment active)
+    {
         var workouts = (await catalog.GetCatalogAsync()).WorkoutsById;
         var bonuses = await enrollments.GetBonusWorkoutsAsync(active.Calendar.DateOf(0).AddDays(-BonusDaysBeforeStart), active.Calendar.EndDate);
         return ResultsTable.Build(
@@ -232,6 +241,27 @@ public sealed class JournalService(
                 catalog.GetTrackDays(active.Track),
                 (await catalog.GetCatalogAsync()).WorkoutsById)
             : [];
+
+    // A bonus workout belongs to no program, so any running one can have the last time
+    private async Task<IReadOnlyList<ResultsTable>> AllTablesAsync()
+    {
+        List<ResultsTable> tables = [];
+        foreach (var active in await enrollments.GetAllAsync())
+        {
+            tables.AddRange(await TablesAsync(active));
+        }
+
+        return tables;
+    }
+
+    private static ResultsSheet WithPrevious(ResultsSheet sheet, IEnumerable<ResultsTable> tables) => sheet with
+    {
+        Previous = tables
+            .Where(t => t.Workout.Id == sheet.Workout.Id)
+            .SelectMany(t => t.LastBefore(sheet.Target, sheet.Date))
+            .GroupBy(v => v.MetricId)
+            .ToDictionary(g => g.Key, g => g.OrderByDescending(v => v.Date).First().Value),
+    };
 
     // Ended ones too: their notes and results stay readable from History.
     private async Task<ActiveEnrollment?> FindAsync(Guid enrollmentId) =>

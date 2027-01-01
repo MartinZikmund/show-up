@@ -40,6 +40,27 @@ public sealed record ResultsTable(Workout Workout, IReadOnlyList<ResultsColumn> 
         };
     }
 
+    /// <summary>Each metric's last value before this attempt, whenever that was: one skipped last time still has an older one.</summary>
+    public IEnumerable<(string MetricId, DateOnly Date, MetricValue Value)> LastBefore(MetricTarget target, DateOnly date)
+    {
+        foreach (var row in Rows)
+        {
+            for (var i = Columns.Count - 1; i >= 0; i--)
+            {
+                if (row.Cells[i].Value is { } value && IsBefore(Columns[i], target, date))
+                {
+                    yield return (row.Metric.Id, Columns[i].Date, value);
+                    break;
+                }
+            }
+        }
+    }
+
+    // On the same day a bonus workout comes after the scheduled ones, as in the columns
+    private static bool IsBefore(ResultsColumn column, MetricTarget target, DateOnly date) =>
+        column.Date < date
+        || (column.Date == date && !column.IsBonus && (target.IsBonus || column.SessionIndex < target.SessionIndex));
+
     /// <summary>
     /// A table per workout with metrics, in order of first appearance. Scheduled occurrences are always columns (empty until
     /// logged); a bonus workout is a column only when it has a value.
