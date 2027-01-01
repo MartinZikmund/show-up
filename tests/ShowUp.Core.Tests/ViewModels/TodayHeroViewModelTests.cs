@@ -70,6 +70,7 @@ public sealed class TodayHeroViewModelTests
         var hero = viewModel.Hero!;
         hero.State.Should().Be(HeroState.OnBreak);
         hero.Title.Should().Be("BreakTitle");
+        hero.DayText.Should().Be("BreakDayFormat(1)");
         hero.CrossCommand.CanExecute(null).Should().BeFalse();
 
         await hero.EndBreakCommand.ExecuteAsync(null);

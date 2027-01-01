@@ -66,6 +66,7 @@ public sealed class HistoryViewModelTests
         await viewModel.LoadAsync();
 
         viewModel.Programs.Single().DatesText.Should().EndWith(" · BreakDays_Other(3)");
+        viewModel.Programs.Single().StatusText.Should().Be("HistoryStatusFrozen");
     }
 
     [TestMethod]
