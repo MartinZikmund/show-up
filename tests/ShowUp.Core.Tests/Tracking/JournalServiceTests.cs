@@ -365,4 +365,56 @@ public sealed class JournalServiceTests : StorageTestBase
         viewModel.Sessions[0].PendingUncross.Should().BeFalse();
         (await _enrollments.GetCompletionsAsync(other)).Should().ContainSingle();
     }
+
+    [TestMethod]
+    public async Task GetResultsSheet_LoggedBefore_HasEachMetricsLatestEarlierValue()
+    {
+        await SaveAsync(0, 0, ("jacks", 40), ("time", 95));
+        await SaveAsync(1, 1, ("jacks", 44));
+        await SaveAsync(3, 0, ("jacks", 48));
+
+        (await _journal.GetResultsSheetAsync(_id, 0, 0))!.Previous.Should().BeEmpty();
+        (await _journal.GetResultsSheetAsync(_id, 1, 1))!.Previous["jacks"].Number.Should().Be(40, "what came later isn't the last time");
+        var last = (await _journal.GetResultsSheetAsync(_id, 3, 0))!.Previous;
+        last["jacks"].Number.Should().Be(44);
+        last["time"].Number.Should().Be(95, "it was skipped the second time");
+    }
+
+    [TestMethod]
+    public async Task GetDay_LoggedBefore_HasThePreviousValuesToo()
+    {
+        await SaveAsync(0, 0, ("jacks", 40));
+
+        (await _journal.GetDayAsync(_id, 1))!.Sessions[1].Results!.Previous["jacks"].Number.Should().Be(40);
+    }
+
+    [TestMethod]
+    public async Task Previous_BonusInBetween_CountsBothWays()
+    {
+        await SaveAsync(0, 0, ("jacks", 40));
+        var bonus = await _enrollments.LogBonusAsync("fit", "Fit Test", _start.AddDays(2), null);
+        var sheet = (await _journal.GetBonusResultsSheetAsync(bonus))!;
+        sheet.Previous["jacks"].Number.Should().Be(40);
+
+        await _journal.SaveResultsAsync(sheet.Target, new Dictionary<string, MetricValue> { ["jacks"] = new(41) });
+
+        (await _journal.GetResultsSheetAsync(_id, 3, 0))!.Previous["jacks"].Number.Should().Be(41);
+        (await _journal.GetDayAsync(_id, 2))!.Bonuses.Single().Results!.Previous["jacks"].Number.Should().Be(40, "never the value being edited");
+    }
+
+    [TestMethod]
+    public async Task LogResults_LoggedBefore_ShowsTheNumbersToBeat()
+    {
+        await SaveAsync(0, 0, ("jacks", 40));
+        LogResultsViewModel viewModel = new(_journal, new FakeStringLocalizer(), _preferences);
+
+        await viewModel.LoadForSessionAsync(_id, 3, 0);
+
+        viewModel.Inputs.Select(i => i.PreviousText).Should().Equal("MetricLastFormat(40)", "");
+    }
+
+    private async Task SaveAsync(int day, int session, params (string Metric, double Value)[] values) =>
+        await _journal.SaveResultsAsync(
+            (await _journal.GetResultsSheetAsync(_id, day, session))!.Target,
+            values.ToDictionary(v => v.Metric, v => new MetricValue(v.Value)));
 }

@@ -125,6 +125,28 @@ public sealed class MetricInputViewModelTests
         input.ErrorText.Should().BeEmpty();
     }
 
+    [TestMethod]
+    [DataRow(MetricUnit.Reps, 40d, "MetricLastFormat(40)")]
+    [DataRow(MetricUnit.Duration, 95d, "MetricLastFormat(1:35)")]
+    public void Previous_Logged_IsShownAndReadWithTheBox(MetricUnit unit, double value, string expected)
+    {
+        MetricInputViewModel input = new(new WorkoutMetric("m", "Metric", unit), null, new FakeStringLocalizer(), UnitSystem.Metric, new MetricValue(value));
+
+        input.PreviousText.Should().Be(expected);
+        input.HasPrevious.Should().BeTrue();
+        input.AccessibleName.Should().StartWith("Metric (").And.EndWith($", {expected}");
+        input.IsChanged.Should().BeFalse("it's only there to look at");
+    }
+
+    [TestMethod]
+    public void Previous_NeverLogged_ShowsNothing()
+    {
+        var input = Create(MetricUnit.Reps);
+
+        input.HasPrevious.Should().BeFalse();
+        input.PreviousText.Should().BeEmpty();
+    }
+
     private static MetricInputViewModel Create(MetricUnit unit, MetricValue? initial = null, UnitSystem system = UnitSystem.Metric) =>
         new(new WorkoutMetric("m", "Metric", unit), initial, new FakeStringLocalizer(), system);
 }
