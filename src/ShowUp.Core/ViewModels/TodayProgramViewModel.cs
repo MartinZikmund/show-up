@@ -52,9 +52,9 @@ public sealed partial class TodayProgramViewModel(Guid enrollmentId) : Observabl
 
     /// <summary>On a break; shown instead of <see cref="IsOffSchedule"/>.</summary>
     [ObservableProperty]
-    public partial bool IsFrozen { get; internal set; }
+    public partial bool IsPaused { get; internal set; }
 
-    /// <summary>"Program frozen" or "Nothing scheduled today", with a sentence under it.</summary>
+    /// <summary>"Paused" or "Nothing scheduled today", with a sentence under it.</summary>
     [ObservableProperty]
     public partial string OffScheduleTitle { get; internal set; } = "";
 

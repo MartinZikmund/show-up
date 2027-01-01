@@ -67,8 +67,8 @@
         SizeChanged="Root_SizeChanged">
         <controls:TintedPhoto
             x:Name="Photo"
-            AccentColor="{x:Bind Hero.AccentColor, Mode=OneWay}"
             CornerRadius="{ThemeResource OverlayCornerRadius}"
+            PhotoKey="{x:Bind Hero.PhotoKey, Mode=OneWay}"
             ShadeStyle="Hero" />
 
         <controls:MarkerCrossControl
@@ -264,9 +264,9 @@
             </Grid>
         </Grid>
 
-        <!--  On a break: covers the photo, whose own parts are hidden then  -->
-        <controls:FrozenHero
-            x:Name="Frozen"
+        <!--  On a break: instead of the cross and the text  -->
+        <controls:PausedHero
+            x:Name="Paused"
             Hero="{x:Bind Hero, Mode=OneWay}"
             Visibility="Collapsed" />
 

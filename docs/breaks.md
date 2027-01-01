@@ -7,22 +7,23 @@ the day you're back. Free and Pro both have it.
 
 - **Taking one.** *Take a break* in the calendar page's "…" menu opens `BreakDialog`: why, the first day off, and, if known,
   the first day back. Without that the break stays open.
-- **During it.** The program is *frozen*, and looks it: see below. The button is *I'm back*. Reminders stay quiet. Shifting the
+- **During it.** The program is *paused*, and looks it: see below. The button is *I'm back*. Reminders stay quiet. Shifting the
   schedule is off.
 - **Coming back.** *I'm back* ends the break yesterday, so the next workout is today's. A planned break ends by itself.
 - **Undo** in the notice takes a new break back, until something is crossed off.
 
-## How frozen looks
+## How paused looks
 
-A break must never read like one more workout, so nothing of the program's own look is left until the user is back:
+A break must never read like one more workout, so the program's colour drains out until the user is back. *I'm back* is the only
+colour left.
 
-- `FrozenHero` covers today's photo: ice over the picture, snowflakes, plain lettering instead of the workout capitals, the day
-  of the break and the streak that's kept. Other programs on the page get a small card in the same ice.
-- Every day in the calendar is ice (`CalendarDayViewModel.IsFrozen`, `Ice`), crossed ones a deeper blue with their crosses. No
-  day is today. While the break is open, the days to come have no date, because nobody knows it yet.
+- `PausedHero` takes over today's photo, which stays black and white: a pause sign where the streak counts, plain lettering
+  instead of the workout capitals, the day of the break and the streak that's kept. Other programs on the page get a small card.
+- Every day in the calendar is grey (`CalendarDayViewModel.IsPaused`, `DayInk.Paused`); the crosses stay. No day is today. While
+  the break is open, the days to come have no date, because nobody knows it yet.
 - `BreakBand` marks where a break is, or was, between the weeks. It stays after the break.
 
-High contrast has no ice: there the snowflake and the words say it. Colours for XAML are the `Ice*` brushes in `Colors.xaml`.
+High contrast has no greys: there the pause sign and the words say it.
 
 ## Why cheating feels wrong
 

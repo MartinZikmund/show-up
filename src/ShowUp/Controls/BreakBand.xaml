@@ -7,8 +7,8 @@
 
     <Border
         Padding="12,8"
-        Background="{ThemeResource IceBackgroundBrush}"
-        BorderBrush="{ThemeResource IceBorderBrush}"
+        Background="{ThemeResource CalendarCellBackgroundBrush}"
+        BorderBrush="{ThemeResource CalendarCellBorderBrush}"
         BorderThickness="1"
         CornerRadius="{ThemeResource ControlCornerRadius}">
         <Grid ColumnSpacing="8">
@@ -16,15 +16,14 @@
                 <ColumnDefinition Width="Auto" />
                 <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
-            <controls:Snowflake
+            <controls:PauseSign
                 Width="16"
                 Height="16"
                 VerticalAlignment="Center"
-                Foreground="{ThemeResource IceTextBrush}" />
+                Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
             <TextBlock
                 Grid.Column="1"
                 VerticalAlignment="Center"
-                Foreground="{ThemeResource IceTextBrush}"
                 Text="{x:Bind Text, Mode=OneWay}"
                 TextWrapping="Wrap" />
         </Grid>

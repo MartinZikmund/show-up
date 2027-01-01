@@ -1,6 +1,6 @@
 namespace ShowUp.Controls;
 
-/// <summary>A strip of ice in the calendar where a break was, or is: "Break 12/29 – 1/2, 5 days".</summary>
+/// <summary>Marks in the calendar where a break was, or is: "Break 12/29 – 1/2, 5 days".</summary>
 public sealed partial class BreakBand : UserControl
 {
     public static readonly DependencyProperty TextProperty = DependencyProperty.Register(

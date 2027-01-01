@@ -36,21 +36,6 @@
             <StaticResource x:Key="TabBarBorderBrush" ResourceKey="DividerStrokeColorDefaultBrush" />
             <!--  Three strikes: caution amber, so a strike never reads as the red marker X  -->
             <StaticResource x:Key="StrikeBrush" ResourceKey="SystemFillColorCautionBrush" />
-            <!--  A break: the program is frozen (docs/breaks.md); the day cells' ice is in Ice.cs  -->
-            <LinearGradientBrush x:Key="IceBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Offset="0" Color="#F4FAFD" />
-                <GradientStop Offset="1" Color="#CFE4F0" />
-            </LinearGradientBrush>
-            <SolidColorBrush x:Key="IceBorderBrush" Color="#A9CBDE" />
-            <SolidColorBrush x:Key="IceTextBrush" Color="#16394F" />
-            <!--  Frost creeping in from the corners  -->
-            <LinearGradientBrush x:Key="IceFrostBrush" StartPoint="0,1" EndPoint="1,0">
-                <GradientStop Offset="0" Color="#E6F7FCFF" />
-                <GradientStop Offset="0.6" Color="#40E3F1F9" />
-                <GradientStop Offset="1" Color="#B3FFFFFF" />
-            </LinearGradientBrush>
-            <SolidColorBrush x:Key="IceCrystalBrush" Color="#8CFFFFFF" />
-            <Visibility x:Key="IcePictureVisibility">Visible</Visibility>
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Dark">
@@ -83,21 +68,6 @@
             <StaticResource x:Key="TabBarBackgroundBrush" ResourceKey="SolidBackgroundFillColorBaseBrush" />
             <StaticResource x:Key="TabBarBorderBrush" ResourceKey="DividerStrokeColorDefaultBrush" />
             <StaticResource x:Key="StrikeBrush" ResourceKey="SystemFillColorCautionBrush" />
-            <!--  A break: the program is frozen (docs/breaks.md); the day cells' ice is in Ice.cs  -->
-            <LinearGradientBrush x:Key="IceBackgroundBrush" StartPoint="0,0" EndPoint="1,1">
-                <GradientStop Offset="0" Color="#2A424F" />
-                <GradientStop Offset="1" Color="#1C2E39" />
-            </LinearGradientBrush>
-            <SolidColorBrush x:Key="IceBorderBrush" Color="#41606F" />
-            <SolidColorBrush x:Key="IceTextBrush" Color="#E6F3FA" />
-            <!--  Frost creeping in from the corners  -->
-            <LinearGradientBrush x:Key="IceFrostBrush" StartPoint="0,1" EndPoint="1,0">
-                <GradientStop Offset="0" Color="#802A424F" />
-                <GradientStop Offset="0.6" Color="#00FFFFFF" />
-                <GradientStop Offset="1" Color="#331C2E39" />
-            </LinearGradientBrush>
-            <SolidColorBrush x:Key="IceCrystalBrush" Color="#1FFFFFFF" />
-            <Visibility x:Key="IcePictureVisibility">Visible</Visibility>
         </ResourceDictionary>
 
         <!--  System colors only  -->
@@ -120,12 +90,6 @@
             <StaticResource x:Key="TabBarBackgroundBrush" ResourceKey="SystemColorWindowColorBrush" />
             <StaticResource x:Key="TabBarBorderBrush" ResourceKey="SystemColorWindowTextColorBrush" />
             <StaticResource x:Key="StrikeBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-            <StaticResource x:Key="IceBackgroundBrush" ResourceKey="SystemColorWindowColorBrush" />
-            <StaticResource x:Key="IceBorderBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-            <StaticResource x:Key="IceTextBrush" ResourceKey="SystemColorWindowTextColorBrush" />
-            <StaticResource x:Key="IceFrostBrush" ResourceKey="SystemColorWindowColorBrush" />
-            <StaticResource x:Key="IceCrystalBrush" ResourceKey="SystemColorWindowColorBrush" />
-            <Visibility x:Key="IcePictureVisibility">Collapsed</Visibility>
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 

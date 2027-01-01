@@ -156,9 +156,9 @@ public sealed partial class CalendarDayCell : Button
     }
 
     /// <summary>A small mark for a crossed day: the program's colour, deep enough to see on a light page; the system highlight in high contrast.</summary>
-    public static Brush FillBrush(string accentColor, bool isFrozen) => IsHighContrast
+    public static Brush FillBrush(string accentColor, bool isPaused) => IsHighContrast
         ? (Brush)Application.Current.Resources["SystemColorHighlightColorBrush"]
-        : new SolidColorBrush(isFrozen ? Ice.Mark : ProgramPalette.For(accentColor).Deep);
+        : new SolidColorBrush(isPaused ? Microsoft.UI.Colors.Gray : ProgramPalette.For(accentColor).Deep);
 
     protected override void OnApplyTemplate()
     {
@@ -290,8 +290,8 @@ public sealed partial class CalendarDayCell : Button
         _bonusText!.Text = day.BonusCount > 1 ? $"+{day.BonusCount}" : "+";
 
         // Locked and rest days read quieter; the X stays at full strength. High contrast keeps full-strength text.
-        _content!.Opacity = day.IsFuture && !day.IsFrozen && !IsHighContrast ? 0.6 : 1;
-        _title!.Opacity = day.IsRestDay && !day.IsFrozen && !IsHighContrast ? 0.7 : 1;
+        _content!.Opacity = day.IsFuture && !IsHighContrast ? 0.6 : 1;
+        _title!.Opacity = day.IsRestDay && !IsHighContrast ? 0.7 : 1;
         ApplyColors(day);
         UpdateTicks();
         UpdateSize(ActualWidth, ActualHeight);
@@ -302,13 +302,8 @@ public sealed partial class CalendarDayCell : Button
     // High contrast never fills: the card, the system colours and the X say it.
     private void ApplyColors(CalendarDayViewModel day)
     {
-        if (day.IsFrozen && !HoldsMarks && !IsHighContrast)
-        {
-            Freeze(day);
-            return;
-        }
-
-        var ink = DayInk.For(MarkerInk.Current, day.AccentColor, ActualTheme == ElementTheme.Dark);
+        var isDark = ActualTheme == ElementTheme.Dark;
+        var ink = day.IsPaused ? DayInk.Paused(isDark) : DayInk.For(MarkerInk.Current, day.AccentColor, isDark);
         if (day.IsComplete && !HoldsMarks && !IsHighContrast && HasMarks(day) && ink is { Fill: { } fill, Text: { } text })
         {
             SolidColorBrush textBrush = new(text), fillBrush = new(fill);
@@ -342,31 +337,21 @@ public sealed partial class CalendarDayCell : Button
             ClearValue(BorderBrushProperty);
         }
 
-        _cross!.ClearValue(MarkerCrossControl.MarkerBrushProperty);
+        if (day is { IsPaused: true, IsComplete: false } && !IsHighContrast)
+        {
+            // Partly crossed: no colour here either
+            _cross!.MarkerBrush = new SolidColorBrush(Microsoft.UI.Colors.Gray);
+        }
+        else
+        {
+            _cross!.ClearValue(MarkerCrossControl.MarkerBrushProperty);
+        }
+
         _today!.ClearValue(Border.BorderBrushProperty);
         _strikeRing!.ClearValue(Border.BorderBrushProperty);
         foreach (var block in TextBlocks)
         {
             block.ClearValue(TextBlock.ForegroundProperty);
-        }
-    }
-
-    // Over everything else the day could be: crossed days freeze too, they only stay deeper blue
-    private void Freeze(CalendarDayViewModel day)
-    {
-        var isDark = ActualTheme == ElementTheme.Dark;
-        var isCrossed = day.IsComplete && HasMarks(day);
-        SolidColorBrush text = new(Ice.Text(isDark, isCrossed)), border = new(Ice.Border(isDark, isCrossed));
-        _fillHover!.Visibility = Visibility.Collapsed;
-        Background = Ice.Sheet(isDark, isCrossed);
-        BorderBrush = day.IsMissed ? new SolidColorBrush(Microsoft.UI.Colors.Transparent) : border;
-        _result!.Background = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
-        _cross!.MarkerBrush = text;
-        _today!.BorderBrush = text;
-        _strikeRing!.BorderBrush = text;
-        foreach (var block in TextBlocks)
-        {
-            block.Foreground = text;
         }
     }
 

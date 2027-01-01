@@ -425,7 +425,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             _strikes = StrikeCalculator.Of(statuses, completions, rules);
             var completionsByDay = completions.ToLookup(c => c.DayIndex);
             var bonusesByDate = bonuses.GroupBy(b => b.Date).ToDictionary(g => g.Key, g => g.Count());
-            var frozenBy = active.Calendar.IsOnBreak(today) ? active.Calendar.CurrentBreak : null;
+            var pausedBy = active.Calendar.IsOnBreak(today) ? active.Calendar.CurrentBreak : null;
             foreach (var status in statuses)
             {
                 _days[status.DayIndex].Update(
@@ -438,7 +438,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
                     _strikes.NumberOf(status.DayIndex),
                     active.Program.AccentColor,
                     ResultText(results[status.DayIndex]),
-                    frozenBy: frozenBy);
+                    pausedBy: pausedBy);
             }
 
             UpdateWeeks(active.Calendar, today);
@@ -534,7 +534,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
     private string LockReason(CalendarDayViewModel day) =>
         IsReadOnly ? _localizer["ProgramReadOnlyMessage"]
-        : day is { IsFrozen: true, IsFuture: true } ? _localizer["BreakDayLocked"]
+        : day is { IsPaused: true, IsFuture: true } ? _localizer["BreakDayLocked"]
         : day.IsFuture ? _localizer["CalendarLockedUntilFormat", CalendarDayViewModel.FormatDate(day.Date, _localizer)]
         : _localizer["CalendarLockedStrictFormat", CalendarDayViewModel.FormatDate(day.Date.AddDays(1), _localizer)];
 

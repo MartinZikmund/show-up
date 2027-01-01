@@ -406,7 +406,7 @@ public partial class HistoryViewModel : ViewModelBase
             active.Program.Name,
             active.Program.AccentColor,
             status,
-            _localizer[isActive && calendar.IsOnBreak(today) ? "HistoryStatusFrozen" : "HistoryStatus" + status].Value,
+            _localizer[isActive && calendar.IsOnBreak(today) ? "HistoryStatusPaused" : "HistoryStatus" + status].Value,
             progress,
             _localizer["HistoryCrossedFormat", crossed].Value,
             _localizer["CalendarLongestStreakFormat", best].Value,

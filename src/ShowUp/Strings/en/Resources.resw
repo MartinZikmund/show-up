@@ -2293,7 +2293,7 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
     <value>No, thanks</value>
   </data>
   <data name="BreakTitle" xml:space="preserve">
-    <value>Program frozen</value>
+    <value>Paused</value>
   </data>
   <data name="BreakTake" xml:space="preserve">
     <value>Take a break</value>
@@ -2365,7 +2365,7 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
     <value>{0} breaks so far, days off: {1}</value>
   </data>
   <data name="BreakNote" xml:space="preserve">
-    <value>All your running programs freeze and reminders stay quiet. The break stays visible in your calendar and History. The reason isn't saved.</value>
+    <value>All your running programs pause and reminders stay quiet. The break stays visible in your calendar and History. The reason isn't saved.</value>
   </data>
   <data name="BreakWaitingSinceFormat" xml:space="preserve">
     <value>On a break since {0}. Your streak is safe and nothing counts as missed.</value>
@@ -2433,13 +2433,13 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   <data name="BreakDayFormat" xml:space="preserve">
     <value>Day {0} of your break</value>
   </data>
-  <data name="CalendarDayFrozen" xml:space="preserve">
-    <value>frozen</value>
+  <data name="CalendarDayPaused" xml:space="preserve">
+    <value>paused</value>
   </data>
   <data name="BreakDayLocked" xml:space="preserve">
-    <value>Your program is frozen. Say you're back to go on.</value>
+    <value>Your program is paused. Say you're back to go on.</value>
   </data>
-  <data name="HistoryStatusFrozen" xml:space="preserve">
-    <value>Frozen</value>
+  <data name="HistoryStatusPaused" xml:space="preserve">
+    <value>Paused</value>
   </data>
 </root>

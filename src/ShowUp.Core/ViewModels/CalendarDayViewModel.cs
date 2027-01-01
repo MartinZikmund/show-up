@@ -78,7 +78,7 @@ public sealed partial class CalendarDayViewModel : ObservableObject
 
     /// <summary>The program is on a break right now (docs/breaks.md): the whole calendar is, crossed days too.</summary>
     [ObservableProperty]
-    public partial bool IsFrozen { get; private set; }
+    public partial bool IsPaused { get; private set; }
 
     /// <summary>Which strike this missed day is (1-3, docs/three-strikes.md); 0 when it isn't one.</summary>
     [ObservableProperty]
@@ -143,7 +143,7 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         string accentColor = "",
         string resultText = "",
         bool ended = false,
-        ScheduleBreak? frozenBy = null)
+        ScheduleBreak? pausedBy = null)
     {
         IsEnded = ended;
         var autos = completions.Where(c => c.InkJson is null).Select(c => c.SessionIndex).ToHashSet();
@@ -152,10 +152,10 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         IReadOnlyList<string> inks = [.. completions.Where(c => c.InkJson is not null).Select(c => c.InkJson!)];
 
         Date = status.Date;
-        IsFrozen = frozenBy is not null;
+        IsPaused = pausedBy is not null;
 
         // An open break has no end, so the days after it have no date
-        var hasDate = frozenBy is not { Until: null } || status.Date <= today;
+        var hasDate = pausedBy is not { Until: null } || status.Date <= today;
         DateLabel = hasDate ? FormatDate(status.Date, _localizer) : "";
         if (!Sessions.SequenceEqual(sessions))
         {
@@ -242,7 +242,7 @@ public sealed partial class CalendarDayViewModel : ObservableObject
         }
         else if (IsFuture && !IsEnded)
         {
-            parts.Add(_localizer[IsFrozen ? "CalendarDayFrozen" : "CalendarDayUpcoming"].Value);
+            parts.Add(_localizer[IsPaused ? "CalendarDayPaused" : "CalendarDayUpcoming"].Value);
         }
         else if (IsLocked && !IsComplete && !IsEnded)
         {

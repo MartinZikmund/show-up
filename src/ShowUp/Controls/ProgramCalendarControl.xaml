@@ -383,7 +383,7 @@
                                                                         StrokeThickness="2"
                                                                         Visibility="{x:Bind IsToday, Mode=OneWay}" />
                                                                     <Rectangle
-                                                                        Fill="{x:Bind controls:CalendarDayCell.FillBrush(AccentColor, IsFrozen), Mode=OneWay}"
+                                                                        Fill="{x:Bind controls:CalendarDayCell.FillBrush(AccentColor, IsPaused), Mode=OneWay}"
                                                                         RadiusX="2"
                                                                         RadiusY="2"
                                                                         Visibility="{x:Bind IsComplete, Mode=OneWay}" />
