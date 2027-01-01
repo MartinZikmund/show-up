@@ -425,6 +425,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             _strikes = StrikeCalculator.Of(statuses, completions, rules);
             var completionsByDay = completions.ToLookup(c => c.DayIndex);
             var bonusesByDate = bonuses.GroupBy(b => b.Date).ToDictionary(g => g.Key, g => g.Count());
+            var frozenBy = active.Calendar.IsOnBreak(today) ? active.Calendar.CurrentBreak : null;
             foreach (var status in statuses)
             {
                 _days[status.DayIndex].Update(
@@ -436,7 +437,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
                     rules.CanCross(status.Date),
                     _strikes.NumberOf(status.DayIndex),
                     active.Program.AccentColor,
-                    ResultText(results[status.DayIndex]));
+                    ResultText(results[status.DayIndex]),
+                    frozenBy: frozenBy);
             }
 
             UpdateWeeks(active.Calendar, today);
@@ -490,7 +492,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
         if (!Rules.CanCross(day.Date) || IsReadOnly)
         {
-            day.Refuse(LockReason(day.Date));
+            day.Refuse(LockReason(day));
             return;
         }
 
@@ -530,10 +532,11 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         }
     }
 
-    private string LockReason(DateOnly date) =>
+    private string LockReason(CalendarDayViewModel day) =>
         IsReadOnly ? _localizer["ProgramReadOnlyMessage"]
-        : date > Rules.Today ? _localizer["CalendarLockedUntilFormat", CalendarDayViewModel.FormatDate(date, _localizer)]
-        : _localizer["CalendarLockedStrictFormat", CalendarDayViewModel.FormatDate(date.AddDays(1), _localizer)];
+        : day is { IsFrozen: true, IsFuture: true } ? _localizer["BreakDayLocked"]
+        : day.IsFuture ? _localizer["CalendarLockedUntilFormat", CalendarDayViewModel.FormatDate(day.Date, _localizer)]
+        : _localizer["CalendarLockedStrictFormat", CalendarDayViewModel.FormatDate(day.Date.AddDays(1), _localizer)];
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task UncrossLastAsync(CalendarDayViewModel? day)

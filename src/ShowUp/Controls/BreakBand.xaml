@@ -1,0 +1,32 @@
+﻿<UserControl
+    x:Class="ShowUp.Controls.BreakBand"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:ShowUp.Controls"
+    IsTabStop="False">
+
+    <Border
+        Padding="12,8"
+        Background="{ThemeResource IceBackgroundBrush}"
+        BorderBrush="{ThemeResource IceBorderBrush}"
+        BorderThickness="1"
+        CornerRadius="{ThemeResource ControlCornerRadius}">
+        <Grid ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
+            </Grid.ColumnDefinitions>
+            <controls:Snowflake
+                Width="16"
+                Height="16"
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource IceTextBrush}" />
+            <TextBlock
+                Grid.Column="1"
+                VerticalAlignment="Center"
+                Foreground="{ThemeResource IceTextBrush}"
+                Text="{x:Bind Text, Mode=OneWay}"
+                TextWrapping="Wrap" />
+        </Grid>
+    </Border>
+</UserControl>

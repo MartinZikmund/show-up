@@ -297,11 +297,9 @@
                     </Grid>
 
                     <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.IsWeekView, Mode=OneWay}">
-                        <TextBlock
+                        <controls:BreakBand
                             AutomationProperties.AutomationId="CalendarShownWeekBreak"
-                            Foreground="{ThemeResource MutedTextBrush}"
                             Text="{x:Bind ViewModel.ShownWeek.BreakText, Mode=OneWay}"
-                            TextWrapping="Wrap"
                             Visibility="{x:Bind ViewModel.ShownWeek.HasBreak, Mode=OneWay}" />
                         <controls:CalendarWeekdayRow Labels="{x:Bind ViewModel.ShownWeek.WeekdayLabels, Mode=OneWay}" />
                         <controls:CalendarWeekCells
@@ -385,7 +383,7 @@
                                                                         StrokeThickness="2"
                                                                         Visibility="{x:Bind IsToday, Mode=OneWay}" />
                                                                     <Rectangle
-                                                                        Fill="{x:Bind controls:CalendarDayCell.FillBrush(AccentColor), Mode=OneWay}"
+                                                                        Fill="{x:Bind controls:CalendarDayCell.FillBrush(AccentColor, IsFrozen), Mode=OneWay}"
                                                                         RadiusX="2"
                                                                         RadiusY="2"
                                                                         Visibility="{x:Bind IsComplete, Mode=OneWay}" />
@@ -443,14 +441,12 @@
                                                 Foreground="{ThemeResource MutedTextBrush}"
                                                 Text="{x:Bind PhaseDoneText, Mode=OneWay}" />
                                         </StackPanel>
-                                        <TextBlock
+                                        <controls:BreakBand
                                             Grid.Row="1"
                                             Grid.Column="1"
                                             Margin="0,8,0,4"
                                             AutomationProperties.AutomationId="CalendarBreak"
-                                            Foreground="{ThemeResource MutedTextBrush}"
                                             Text="{x:Bind BreakText, Mode=OneWay}"
-                                            TextWrapping="Wrap"
                                             Visibility="{x:Bind HasBreak, Mode=OneWay}" />
                                         <!--  Not a tab stop: Tab must land on a day, where the arrow keys work  -->
                                         <Button

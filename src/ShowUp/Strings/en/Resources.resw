@@ -2293,7 +2293,7 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
     <value>No, thanks</value>
   </data>
   <data name="BreakTitle" xml:space="preserve">
-    <value>On a break</value>
+    <value>Program frozen</value>
   </data>
   <data name="BreakTake" xml:space="preserve">
     <value>Take a break</value>
@@ -2365,13 +2365,13 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
     <value>{0} breaks so far, days off: {1}</value>
   </data>
   <data name="BreakNote" xml:space="preserve">
-    <value>All your running programs wait and reminders stay quiet. The break stays visible in your calendar and History. The reason isn't saved.</value>
+    <value>All your running programs freeze and reminders stay quiet. The break stays visible in your calendar and History. The reason isn't saved.</value>
   </data>
   <data name="BreakWaitingSinceFormat" xml:space="preserve">
-    <value>Since {0}. Your program waits, and nothing counts as missed.</value>
+    <value>On a break since {0}. Your streak is safe and nothing counts as missed.</value>
   </data>
   <data name="BreakWaitingUntilFormat" xml:space="preserve">
-    <value>Until {0}. Your program waits, and nothing counts as missed.</value>
+    <value>On a break until {0}. Your streak is safe and nothing counts as missed.</value>
   </data>
   <data name="BreakDoneOpenFormat" xml:space="preserve">
     <value>Your break started on {0}</value>
@@ -2429,5 +2429,17 @@ Deleting the account doesn't cancel a Pro subscription: cancel it in the store y
   </data>
   <data name="BreakTomorrow" xml:space="preserve">
     <value>Tomorrow</value>
+  </data>
+  <data name="BreakDayFormat" xml:space="preserve">
+    <value>Day {0} of your break</value>
+  </data>
+  <data name="CalendarDayFrozen" xml:space="preserve">
+    <value>frozen</value>
+  </data>
+  <data name="BreakDayLocked" xml:space="preserve">
+    <value>Your program is frozen. Say you're back to go on.</value>
+  </data>
+  <data name="HistoryStatusFrozen" xml:space="preserve">
+    <value>Frozen</value>
   </data>
 </root>

@@ -169,7 +169,9 @@ public sealed partial class TodayHeroViewModel : ObservableObject
         var hasWorkout = State is HeroState.Ready or HeroState.PartlyDone or HeroState.Done;
         var minutes = named.Sum(s => s.DurationMinutes ?? 0);
         DurationText = hasWorkout && minutes > 0 ? localizer["TodayDurationFormat", minutes].Value : "";
-        DayText = Program.DayText;
+        DayText = State == HeroState.OnBreak && active.Calendar.CurrentBreak is { } pause
+            ? localizer["BreakDayFormat", pause.DaysOff(due.Today)].Value
+            : Program.DayText;
         ProgressText = hasWorkout && day is { RequiredCount: > 1 }
             ? localizer["TodayProgressFormat", day.RequiredCount - open.Count(s => !s.IsOptional), day.RequiredCount].Value
             : "";

@@ -2286,7 +2286,7 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
     <value>Ne, děkuji</value>
   </data>
   <data name="BreakTitle" xml:space="preserve">
-    <value>Máte pauzu</value>
+    <value>Program je zmrazený</value>
   </data>
   <data name="BreakTake" xml:space="preserve">
     <value>Dát si pauzu</value>
@@ -2358,13 +2358,13 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
     <value>Zatím {0} pauz, dnů volna: {1}</value>
   </data>
   <data name="BreakNote" xml:space="preserve">
-    <value>Všechny vaše běžící programy počkají a připomínky zůstanou zticha. Pauza zůstane vidět v kalendáři a v historii. Důvod se neukládá.</value>
+    <value>Všechny vaše běžící programy se zmrazí a připomínky zůstanou zticha. Pauza zůstane vidět v kalendáři a v historii. Důvod se neukládá.</value>
   </data>
   <data name="BreakWaitingSinceFormat" xml:space="preserve">
-    <value>Od {0}. Program na vás počká a nic se nepočítá jako zmeškané.</value>
+    <value>Pauza od {0}. O sérii nepřijdete a nic se nepočítá jako zmeškané.</value>
   </data>
   <data name="BreakWaitingUntilFormat" xml:space="preserve">
-    <value>Do {0}. Program na vás počká a nic se nepočítá jako zmeškané.</value>
+    <value>Pauza do {0}. O sérii nepřijdete a nic se nepočítá jako zmeškané.</value>
   </data>
   <data name="BreakDoneOpenFormat" xml:space="preserve">
     <value>Pauza začala {0}</value>
@@ -2422,5 +2422,17 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   </data>
   <data name="BreakTomorrow" xml:space="preserve">
     <value>Zítra</value>
+  </data>
+  <data name="BreakDayFormat" xml:space="preserve">
+    <value>{0}. den pauzy</value>
+  </data>
+  <data name="CalendarDayFrozen" xml:space="preserve">
+    <value>zmrazený</value>
+  </data>
+  <data name="BreakDayLocked" xml:space="preserve">
+    <value>Program je zmrazený. Až budete zpátky, dejte vědět a pojede se dál.</value>
+  </data>
+  <data name="HistoryStatusFrozen" xml:space="preserve">
+    <value>Zmrazený</value>
   </data>
 </root>

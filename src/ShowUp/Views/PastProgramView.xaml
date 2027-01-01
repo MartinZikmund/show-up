@@ -99,14 +99,12 @@
                                             Foreground="{ThemeResource MutedTextBrush}"
                                             Text="{x:Bind PhaseDoneText, Mode=OneWay}" />
                                     </StackPanel>
-                                    <TextBlock
+                                    <controls:BreakBand
                                         Grid.Row="1"
                                         Grid.Column="1"
                                         Margin="0,8,0,4"
                                         AutomationProperties.AutomationId="CalendarBreak"
-                                        Foreground="{ThemeResource MutedTextBrush}"
                                         Text="{x:Bind BreakText, Mode=OneWay}"
-                                        TextWrapping="Wrap"
                                         Visibility="{x:Bind HasBreak, Mode=OneWay}" />
                                     <TextBlock
                                         Grid.Row="2"

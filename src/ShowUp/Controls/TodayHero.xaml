@@ -69,7 +69,6 @@
             x:Name="Photo"
             AccentColor="{x:Bind Hero.AccentColor, Mode=OneWay}"
             CornerRadius="{ThemeResource OverlayCornerRadius}"
-            PhotoKey="{x:Bind Hero.PhotoKey, Mode=OneWay}"
             ShadeStyle="Hero" />
 
         <controls:MarkerCrossControl
@@ -259,21 +258,17 @@
                                 IsEnabledChanged="CrossButton_IsEnabledChanged"
                                 Style="{StaticResource AccentButtonStyle}"
                                 Visibility="{x:Bind controls:TodayHero.VisibleToCross(Hero.State), Mode=OneWay}" />
-                            <Button
-                                x:Name="BackButton"
-                                Grid.Column="3"
-                                MinHeight="40"
-                                HorizontalAlignment="Stretch"
-                                AutomationProperties.AutomationId="TodayEndBreakButton"
-                                Command="{x:Bind Hero.EndBreakCommand, Mode=OneWay}"
-                                Content="{markup:Localize Key=BreakEnd}"
-                                Style="{StaticResource AccentButtonStyle}"
-                                Visibility="{x:Bind controls:TodayHero.VisibleWhen(Hero.IsOnBreak), Mode=OneWay}" />
                         </Grid>
                     </StackPanel>
                 </Grid>
             </Grid>
         </Grid>
+
+        <!--  On a break: covers the photo, whose own parts are hidden then  -->
+        <controls:FrozenHero
+            x:Name="Frozen"
+            Hero="{x:Bind Hero, Mode=OneWay}"
+            Visibility="Collapsed" />
 
         <!--  A finger draws here instead of scrolling the page  -->
         <controls:InkPad

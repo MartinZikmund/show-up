@@ -26,6 +26,9 @@ public sealed record ScheduleBreak(DateOnly From, DateOnly? Until, int AfterShif
     /// <summary>How many days it holds the program back as of today; an open one grows by a day at midnight.</summary>
     public int DaysOn(DateOnly today) => Math.Max(0, (Until ?? today).DayNumber - From.DayNumber + 1);
 
+    /// <summary>Which day of the break it is; a planned one counts up like an open one.</summary>
+    public int DaysOff(DateOnly today) => (IsOver(today) ? this : this with { Until = null }).DaysOn(today);
+
     /// <summary>"739941;1", the last day off and <see cref="AfterShifts"/>; "-;1" while open.</summary>
     public string Format() =>
         string.Create(CultureInfo.InvariantCulture, $"{(Until is { } until ? until.DayNumber.ToString(CultureInfo.InvariantCulture) : "-")};{AfterShifts}");

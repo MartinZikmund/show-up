@@ -23,6 +23,7 @@ public sealed partial class TodayHero : UserControl, ICrossSurface
     private const double NarrowWidth = 600;
     private const double LargeTitleWidth = 880;
     private const int LongTitle = 22;
+    private const double PhotoMinHeight = 400;
     private const double DimmedOpacity = 0.45;
     private static readonly TimeSpan _settleTime = TimeSpan.FromMilliseconds(380);
     private static readonly TimeSpan _rollTime = TimeSpan.FromMilliseconds(400);
@@ -264,6 +265,17 @@ public sealed partial class TodayHero : UserControl, ICrossSurface
 
         var isDone = hero.State == HeroState.Done;
         var isBusy = IsDrawing || _isLanding;
+        Frozen.Visibility = VisibleWhen(hero.IsOnBreak);
+        Photo.Visibility = Cross.Visibility = TextLayer.Visibility = VisibleWhen(!hero.IsOnBreak);
+
+        // Only once it's shown: WinUI never loads a picture that was set while hidden
+        Photo.PhotoKey = hero.IsOnBreak ? "" : hero.PhotoKey;
+        Root.MinHeight = hero.IsOnBreak ? 0 : PhotoMinHeight;
+        if (hero.IsOnBreak)
+        {
+            Frozen.ShowPhoto(hero.PhotoKey);
+        }
+
         DayLine.Text = IsDrawing ? Localizer.Instance["TodayDrawPrompt"] : hero.DayText;
         Facts.Opacity = IsDrawing && !IsHighContrast ? DimmedOpacity : 1;
         Outline.Visibility = VisibleWhen(IsDrawing);

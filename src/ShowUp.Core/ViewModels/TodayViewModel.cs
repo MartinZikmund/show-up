@@ -375,7 +375,8 @@ public partial class TodayViewModel : ViewModelBase
         if (due.Day is not { } status)
         {
             card.DayIndex = -1;
-            card.IsOffSchedule = true;
+            card.IsFrozen = due.IsOnBreak;
+            card.IsOffSchedule = !card.IsFrozen;
             (card.OffScheduleTitle, card.OffScheduleMessage) = due.IsOnBreak
                 ? (_localizer["BreakTitle"].Value, BreakText.Waiting(active.Calendar.CurrentBreak, _localizer))
                 : (_localizer["TodayOffScheduleTitle"].Value, _localizer["TodayOffScheduleMessage"].Value);
@@ -390,6 +391,7 @@ public partial class TodayViewModel : ViewModelBase
 
         card.DayIndex = status.DayIndex;
         card.IsOffSchedule = false;
+        card.IsFrozen = false;
         card.IsRestDay = status.CountsAsRest;
         card.DayNumber = status.DayIndex + 1;
         card.DayText = _localizer["TodayDayFormat", status.DayIndex + 1, active.Calendar.DayCount].Value;

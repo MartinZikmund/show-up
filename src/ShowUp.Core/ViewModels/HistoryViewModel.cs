@@ -79,7 +79,7 @@ public sealed record HistoryProgramViewModel(
         var today = DateOnly.FromDateTime(time.GetLocalNow().DateTime);
 
         // Days off so far: a planned break counts up like an open one
-        var off = active.Calendar.Breaks.Sum(b => (b.IsOver(today) ? b : b with { Until = null }).DaysOn(today));
+        var off = active.Calendar.Breaks.Sum(b => b.DaysOff(today));
         return off == 0 ? dates : $"{dates} · {localizer.Format("BreakDays", off)}";
     }
 
@@ -406,7 +406,7 @@ public partial class HistoryViewModel : ViewModelBase
             active.Program.Name,
             active.Program.AccentColor,
             status,
-            _localizer["HistoryStatus" + status].Value,
+            _localizer[isActive && calendar.IsOnBreak(today) ? "HistoryStatusFrozen" : "HistoryStatus" + status].Value,
             progress,
             _localizer["HistoryCrossedFormat", crossed].Value,
             _localizer["CalendarLongestStreakFormat", best].Value,
