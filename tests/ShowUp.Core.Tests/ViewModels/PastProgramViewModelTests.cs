@@ -70,6 +70,26 @@ public sealed class PastProgramViewModelTests
     }
 
     [TestMethod]
+    public async Task Load_StruckOutSeenFurtherWest_ShowsAllThreeStrikes()
+    {
+        // Struck out at 12:05 in Prague, when it's 6:05 in New York and the last missed day is still open there.
+        _time.AdjustTime(new DateTimeOffset(_today.ToDateTime(new TimeOnly(11, 5)), TimeSpan.Zero));
+        var failed = await _repository.EnrollAsync("p", 1, "t", _today.AddDays(-3));
+        failed.Mode = TrackingMode.Strict;
+        failed.StrikesSince = _today.AddDays(-3);
+        await _repository.FailEnrollmentAsync(failed.Id, [0, 1, 2]);
+        _time.Advance(TimeSpan.FromDays(2));
+        _time.SetLocalTimeZone(TimeZoneInfo.FindSystemTimeZoneById("America/New_York"));
+        _viewModel.OnNavigatedTo(failed.Id);
+
+        await _viewModel.LoadAsync();
+
+        var days = _viewModel.Weeks.SelectMany(w => w.Days).ToList();
+        days.Select(d => d.StrikeNumber).Should().Equal(1, 2, 3, 0, 0, 0, 0, 0, 0);
+        days[2].IsMissed.Should().BeTrue();
+    }
+
+    [TestMethod]
     public async Task OpenDay_ShowsTheDaysDetails()
     {
         _viewModel.OnNavigatedTo(await StoppedAsync());

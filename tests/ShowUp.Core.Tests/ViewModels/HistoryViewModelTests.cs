@@ -378,6 +378,25 @@ public sealed class HistoryViewModelTests
     }
 
     [TestMethod]
+    public async Task StruckOut_OnADeviceFurtherWest_StillSaysTheDayItEnded()
+    {
+        // Struck out at 12:05 in Prague, when it's 6:05 in New York and the last missed day is still open there.
+        _time.AdjustTime(new DateTimeOffset(_today.AddDays(-1).ToDateTime(new TimeOnly(11, 5)), TimeSpan.Zero));
+        var failed = await _repository.EnrollAsync("old", 1, "t", _today.AddDays(-5));
+        failed.Mode = TrackingMode.Strict;
+        failed.StrikesSince = _today.AddDays(-5);
+        await _repository.BackfillAsync(failed.Id, [new(0, 0, _today.AddDays(-5))]);
+        await _repository.FailEnrollmentAsync(failed.Id, [1, 2, 3]);
+        _time.Advance(TimeSpan.FromDays(2));
+        _time.SetLocalTimeZone(TimeZoneInfo.FindSystemTimeZoneById("America/New_York"));
+        var viewModel = Create();
+
+        await viewModel.LoadAsync();
+
+        viewModel.Programs.Single().ProgressText.Should().Be("HistoryStruckOutDayFormat(4,7)");
+    }
+
+    [TestMethod]
     public async Task Free_WithSeveralActive_ShowsTheNewestUntilAPrimaryIsChosen()
     {
         _entitlements.IsPro = false;
