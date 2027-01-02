@@ -209,6 +209,132 @@ public sealed class TakeBreakTests
         await act.Should().ThrowAsync<InvalidOperationException>();
     }
 
+    // Strict, crossed on days 0-2, then nothing until today.
+    private async Task<Guid> StrikeOutAsync(int today)
+    {
+        var id = await StartAsync(mode: TrackingMode.Strict, strikes: true);
+        await CrossAsync(id, 3);
+        GoTo(today);
+        (await _service.StrikeOutAsync()).Should().Equal(id);
+        return id;
+    }
+
+    [TestMethod]
+    public async Task KeepStruckOut_SickOnAllThreeDays_GoesOnWithoutStrikes()
+    {
+        var id = await StrikeOutAsync(today: 6);
+        var offer = (await _service.GetStruckOutBreakOfferAsync(id))!;
+        offer.Earliest.Should().Be(_start.AddDays(3));
+        offer.Missed.Should().Equal(_start.AddDays(3), _start.AddDays(4), _start.AddDays(5));
+        offer.StrikesLeft!(_start.AddDays(3), _start.AddDays(5)).Should().Be(0);
+
+        await _service.KeepStruckOutAsync(id, _start.AddDays(3), _start.AddDays(5));
+
+        (await _service.StrikeOutAsync()).Should().BeEmpty();
+        var (streaks, strikes, calendar) = await StateAsync(id);
+        streaks.Current.Should().Be(3);
+        strikes.Should().Be(0);
+        calendar.DateOf(3).Should().Be(_start.AddDays(6));
+    }
+
+    [TestMethod]
+    public async Task KeepStruckOut_BackBeforeTheLastMisses_KeepsThoseStrikes()
+    {
+        var id = await StrikeOutAsync(today: 8);
+
+        await _service.KeepStruckOutAsync(id, _start.AddDays(3), _start.AddDays(5));
+
+        (await _service.StrikeOutAsync()).Should().BeEmpty();
+        (await StateAsync(id)).Strikes.Should().Be(2, "they were back on those two days");
+        GoTo(10);
+        (await _service.StrikeOutAsync()).Should().Equal([id], "the next missed day is the third");
+        (await _service.GetStruckOutAsync())!.Program.Id.Should().Be(id);
+    }
+
+    [TestMethod]
+    public async Task KeepStruckOut_StillThreeStrikes_RefusesAndStaysEnded()
+    {
+        var id = await StrikeOutAsync(today: 8);
+
+        var act = () => _service.KeepStruckOutAsync(id, _start.AddDays(3), _start.AddDays(3));
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        (await _service.GetAllAsync()).Should().BeEmpty();
+        (await _settings.GetByPrefixAsync(ActiveEnrollmentService.BreakPrefix)).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task KeepStruckOut_InAZoneFurtherWest_StillCountsTheLastStrike()
+    {
+        // Struck out at 12:05 in Prague, when it's 6:05 in New York and the last missed day is still open there.
+        _time.SetLocalTimeZone(TimeZoneInfo.FindSystemTimeZoneById("Europe/Prague"));
+        var id = await StartAsync(mode: TrackingMode.Strict, strikes: true);
+        await CrossAsync(id, 3);
+        _time.AdjustTime(new DateTimeOffset(_start.AddDays(7).ToDateTime(new TimeOnly(11, 5)), TimeSpan.Zero));
+        (await _service.StrikeOutAsync()).Should().Equal(id);
+        _time.SetLocalTimeZone(TimeZoneInfo.FindSystemTimeZoneById("America/New_York"));
+
+        var offer = (await _service.GetStruckOutBreakOfferAsync(id))!;
+        offer.StrikesLeft!(_start.AddDays(3), _start.AddDays(3)).Should().Be(3);
+        offer.StrikesLeft!(_start.AddDays(3), _start.AddDays(4)).Should().Be(2);
+        var act = () => _service.KeepStruckOutAsync(id, _start.AddDays(3), _start.AddDays(3));
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        (await _service.GetAllAsync()).Should().BeEmpty();
+    }
+
+    [TestMethod]
+    public async Task KeepStruckOut_StillSick_WaitsUntilBack()
+    {
+        var id = await StrikeOutAsync(today: 6);
+
+        await _service.KeepStruckOutAsync(id, _start.AddDays(3), null);
+        GoTo(16);
+
+        (await _service.StrikeOutAsync()).Should().BeEmpty();
+        await _service.EndBreakAsync();
+        (await StateAsync(id)).Calendar.DateOf(3).Should().Be(_start.AddDays(16));
+    }
+
+    [TestMethod]
+    public async Task KeepStruckOut_AnotherProgramRunning_HoldsItBackToo()
+    {
+        var other = await StartAsync("q");
+        var id = await StrikeOutAsync(today: 6);
+
+        await _service.KeepStruckOutAsync(id, _start.AddDays(3), _start.AddDays(5));
+
+        (await StateAsync(other)).Calendar.DateOf(3).Should().Be(_start.AddDays(6));
+    }
+
+    [TestMethod]
+    public async Task StruckOutOffer_TooLongAgo_IsNull()
+    {
+        // A break reaches back a week, so days 3-6 stay strikes.
+        var id = await StrikeOutAsync(today: 14);
+
+        (await _service.GetStruckOutBreakOfferAsync(id)).Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task StruckOutOffer_StartedAgain_IsNull()
+    {
+        var id = await StrikeOutAsync(today: 6);
+        await _service.StartAgainAsync(id);
+
+        (await _service.GetStruckOutBreakOfferAsync(id)).Should().BeNull();
+    }
+
+    [TestMethod]
+    public async Task StruckOutOffer_FreeWithAnotherProgramRunning_IsNull()
+    {
+        await StartAsync("q");
+        var id = await StrikeOutAsync(today: 6);
+        _entitlements.IsPro = false;
+
+        (await _service.GetStruckOutBreakOfferAsync(id)).Should().BeNull();
+    }
+
     [TestMethod]
     public async Task UndoBreak_RightAway_PutsTheDaysBack()
     {

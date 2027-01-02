@@ -154,7 +154,7 @@ public sealed class SqliteTrackingRepository(
         });
     }
 
-    public async Task<bool> ReopenFailedAsync(Guid enrollmentId, IReadOnlyList<int> carried)
+    public async Task<bool> ReopenFailedAsync(Guid enrollmentId, IReadOnlyList<int> carried, IReadOnlyDictionary<string, string>? settings = null)
     {
         ArgumentNullException.ThrowIfNull(carried);
         DateOnly today = Today;
@@ -174,6 +174,11 @@ public sealed class SqliteTrackingRepository(
             row.StrikesSince = today;
             row.StrikesPausedOn = null;
             Touch(c, row);
+            foreach (var (key, value) in settings ?? new Dictionary<string, string>())
+            {
+                SetSetting(c, key, value);
+            }
+
             reopened = true;
         });
         return reopened;

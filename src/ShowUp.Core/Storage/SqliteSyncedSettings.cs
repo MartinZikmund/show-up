@@ -6,11 +6,9 @@ public sealed class SqliteSyncedSettings(ShowUpDatabase db, TimeProvider time, I
     /// <summary>The version a seeded default carries.</summary>
     public static readonly DateTimeOffset SeedStamp = DateTimeOffset.UnixEpoch;
 
-    private static string KeyOf(string key) => $"k:{key}";
-
     public async Task<string?> GetAsync(string key)
     {
-        string subject = KeyOf(key);
+        string subject = SettingKeyOf(key);
         var connection = await ConnectAsync();
         var rows = await QueryAsync<SyncedSettingEntity>(connection, s => s.SubjectKey == subject);
         return NewestFirst(rows).FirstOrDefault()?.Value;
@@ -29,30 +27,13 @@ public sealed class SqliteSyncedSettings(ShowUpDatabase db, TimeProvider time, I
 
     public async Task SetAsync(string key, string value)
     {
-        string subject = KeyOf(key);
         var connection = await ConnectAsync();
-        await connection.RunInTransactionAsync(c =>
-        {
-            var existing = NewestFirst(Query<SyncedSettingEntity>(c, s => s.SubjectKey == subject)).ToList();
-            if (existing.Count == 0)
-            {
-                Insert(c, Stamp(new SyncedSettingEntity { SubjectKey = subject, Key = key, Value = value }));
-                return;
-            }
-
-            if (existing[0].Value != value)
-            {
-                existing[0].Value = value;
-                Touch(c, existing[0]);
-            }
-
-            Tombstone(c, existing.Skip(1));
-        });
+        await connection.RunInTransactionAsync(c => SetSetting(c, key, value));
     }
 
     public async Task SeedAsync(string key, string value)
     {
-        string subject = KeyOf(key);
+        string subject = SettingKeyOf(key);
         var connection = await ConnectAsync();
         await connection.RunInTransactionAsync(c =>
         {

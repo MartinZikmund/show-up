@@ -28,12 +28,20 @@ internal sealed class FakeCrossMoment : ICrossMoment
 
     public List<CrossMomentDrawRequest> DrawRequests { get; } = [];
 
+    /// <summary>How many more times "I was sick or away" is pressed.</summary>
+    public int Excuses { get; set; }
+
     /// <summary>When set, a shown moment stays up until it completes (the user dismisses it).</summary>
     public TaskCompletionSource? Hold { get; set; }
 
     public Task ShowAsync(CrossMomentInfo info)
     {
         Shown.Add(info);
+        if (Excuses-- > 0)
+        {
+            info.Excuse?.Invoke();
+        }
+
         return Hold?.Task ?? Task.CompletedTask;
     }
 

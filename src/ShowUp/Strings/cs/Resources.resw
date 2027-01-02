@@ -2246,6 +2246,39 @@ Smazání účtu nezruší předplatné Pro: zrušte ho v obchodě, kde jste ho 
   <data name="StruckOutStartAgain" xml:space="preserve">
     <value>Za&#269;&#237;t znovu</value>
   </data>
+  <data name="StruckOutExcuse" xml:space="preserve">
+    <value>Byla to nemoc nebo cesty</value>
+  </data>
+  <data name="StruckOutReasonHeader" xml:space="preserve">
+    <value>Co se stalo?</value>
+  </data>
+  <data name="StruckOutReasonSick" xml:space="preserve">
+    <value>Nemoc nebo zranění</value>
+  </data>
+  <data name="StruckOutReasonAway" xml:space="preserve">
+    <value>Cesty, na kterých nešlo cvičit</value>
+  </data>
+  <data name="StruckOutReasonNotFeelingLikeIt" xml:space="preserve">
+    <value>Prostě se mi nechtělo</value>
+  </data>
+  <data name="StruckOutKnowsReturn" xml:space="preserve">
+    <value>Už cvičím, nebo vím, kdy zase začnu</value>
+  </data>
+  <data name="StruckOutKeep" xml:space="preserve">
+    <value>Pokračovat</value>
+  </data>
+  <data name="StruckOutPepTalk" xml:space="preserve">
+    <value>Tři zaváhání tedy platí. Vše, co jste odškrtli, zůstává v Historii a 1. den na vás počká.</value>
+  </data>
+  <data name="StruckOutStays" xml:space="preserve">
+    <value>I s tímto volnem zbývají tři zaváhání, takže program zůstane ukončený.</value>
+  </data>
+  <data name="StruckOutKeepFailedTitle" xml:space="preserve">
+    <value>V programu se nepodařilo pokračovat</value>
+  </data>
+  <data name="StruckOutKeepFailedMessage" xml:space="preserve">
+    <value>Mezitím se něco změnilo.</value>
+  </data>
   <data name="HistoryStatusStruckOut" xml:space="preserve">
     <value>T&#345;ikr&#225;t a dost</value>
   </data>

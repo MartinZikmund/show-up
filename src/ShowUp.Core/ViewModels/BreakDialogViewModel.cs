@@ -32,8 +32,17 @@ public sealed partial class BreakDialogViewModel : ObservableObject
         FromDays = Enumerable.Range(0, offer.Latest.DayNumber - offer.Earliest.DayNumber + 1)
             .Select(back => NameOf(offer.Latest.AddDays(-back)))
             .ToArray();
-        From = offer.Latest;
-        FirstDayBack = EarliestReturn;
+        if (IsStruckOut)
+        {
+            // Comes up after the fact: most likely sick since the first missed day and back today
+            From = offer.Missed.DefaultIfEmpty(offer.Latest).First();
+            KnowsReturn = true;
+        }
+        else
+        {
+            From = offer.Latest;
+            FirstDayBack = EarliestReturn;
+        }
     }
 
     /// <summary>The days it can start, newest first: "Today", "Yesterday", "Tue Dec 29".</summary>
@@ -61,16 +70,16 @@ public sealed partial class BreakDialogViewModel : ObservableObject
     public partial BreakReason Reason { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(FromIndex), nameof(NeedsWord), nameof(MissedText), nameof(CanConfirm), nameof(EarliestReturn), nameof(LatestReturn))]
+    [NotifyPropertyChangedFor(nameof(FromIndex), nameof(NeedsWord), nameof(MissedText), nameof(StaysStruckOut), nameof(CanConfirm), nameof(EarliestReturn), nameof(LatestReturn))]
     public partial DateOnly From { get; set; }
 
     /// <summary>Off: the break stays open until the user says they're back.</summary>
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(NeedsWord), nameof(MissedText), nameof(CanConfirm))]
+    [NotifyPropertyChangedFor(nameof(NeedsWord), nameof(MissedText), nameof(StaysStruckOut), nameof(CanConfirm))]
     public partial bool KnowsReturn { get; set; }
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(NeedsWord), nameof(MissedText), nameof(CanConfirm))]
+    [NotifyPropertyChangedFor(nameof(NeedsWord), nameof(MissedText), nameof(StaysStruckOut), nameof(CanConfirm))]
     public partial DateOnly FirstDayBack { get; set; }
 
     /// <summary>"I was sick or injured on these days": ticked by the user, asked again when the days or the reason change.</summary>
@@ -82,7 +91,13 @@ public sealed partial class BreakDialogViewModel : ObservableObject
 
     public bool ShowsPepTalk => Reason == BreakReason.NotFeelingLikeIt;
 
-    public bool ForgivesOneAWeek => _offer.ForgivesOneAWeek;
+    public bool ForgivesOneAWeek => _offer.ForgivesOneAWeek && !IsStruckOut;
+
+    /// <summary>It's about a program three strikes ended: the break decides whether it goes on.</summary>
+    public bool IsStruckOut => _offer.StrikesLeft is not null;
+
+    /// <summary>Even with these days off three strikes stay, so the program stays ended.</summary>
+    public bool StaysStruckOut => _offer.StrikesLeft?.Invoke(From, Until) >= StrikeCalculator.Limit;
 
     /// <summary>The break would excuse workouts that are missed already.</summary>
     public bool NeedsWord => Missed.Count > 0;
@@ -103,9 +118,11 @@ public sealed partial class BreakDialogViewModel : ObservableObject
     public string EarlierText => _offer.EarlierBreaks == 0 ? ""
         : _localizer[PluralForms.KeyFor(CultureInfo.CurrentUICulture, "BreakEarlier", _offer.EarlierBreaks), _offer.EarlierBreaks, _offer.EarlierDays].Value;
 
-    public bool CanConfirm => ShowsPlan && (!NeedsWord || GivesWord);
+    public bool CanConfirm => ShowsPlan && (!NeedsWord || GivesWord) && !StaysStruckOut;
 
-    public BreakAnswer? Answer => CanConfirm ? new(From, KnowsReturn ? FirstDayBack.AddDays(-1) : null) : null;
+    public BreakAnswer? Answer => CanConfirm ? new(From, Until) : null;
+
+    private DateOnly? Until => KnowsReturn ? FirstDayBack.AddDays(-1) : null;
 
     private List<DateOnly> Missed => [.. _offer.Missed.Where(d => d >= From && (!KnowsReturn || d < FirstDayBack))];
 

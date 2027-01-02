@@ -37,6 +37,43 @@ public sealed class BreakDialogViewModelTests
         viewModel.Answer.Should().Be(new BreakAnswer(_today, null));
     }
 
+    private static BreakDialogViewModel CreateStruckOut(Func<DateOnly, DateOnly?, int> strikesLeft) =>
+        new(new BreakOffer(_today, _today.AddDays(-4), _today, [_today.AddDays(-3), _today.AddDays(-2), _today.AddDays(-1)], 0, 0, true, strikesLeft), new PassThroughLocalizer());
+
+    [TestMethod]
+    public void StruckOut_StartsWithTheMissedDaysAndStillWantsTheUsersWord()
+    {
+        var viewModel = CreateStruckOut((_, _) => 0);
+        viewModel.Reason = BreakReason.Sick;
+
+        viewModel.From.Should().Be(_today.AddDays(-3));
+        viewModel.KnowsReturn.Should().BeTrue();
+        viewModel.FirstDayBack.Should().Be(_today);
+        viewModel.CanConfirm.Should().BeFalse();
+
+        viewModel.GivesWord = true;
+
+        viewModel.Answer.Should().Be(new BreakAnswer(_today.AddDays(-3), _today.AddDays(-1)));
+        viewModel.ForgivesOneAWeek.Should().BeFalse("the program has ended, a grace day doesn't help any more");
+    }
+
+    [TestMethod]
+    public void StruckOut_BreakLeavesThreeStrikes_CantKeepTheProgram()
+    {
+        var viewModel = CreateStruckOut((from, until) => from == _today.AddDays(-3) && until is null ? 2 : 3);
+        viewModel.Reason = BreakReason.Sick;
+        viewModel.GivesWord = true;
+
+        viewModel.StaysStruckOut.Should().BeTrue();
+        viewModel.CanConfirm.Should().BeFalse();
+
+        viewModel.KnowsReturn = false;
+        viewModel.GivesWord = true;
+
+        viewModel.StaysStruckOut.Should().BeFalse();
+        viewModel.CanConfirm.Should().BeTrue();
+    }
+
     [TestMethod]
     public void NotFeelingLikeIt_GetsNoBreak()
     {

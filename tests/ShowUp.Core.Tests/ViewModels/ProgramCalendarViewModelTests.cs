@@ -1167,6 +1167,57 @@ public sealed class ProgramCalendarViewModelTests
     }
 
     [TestMethod]
+    public async Task StruckOut_WasSick_GoesOnWithoutTheStrikes()
+    {
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
+        _prompts.BreakAnswer = new(_today.AddDays(-3), _today.AddDays(-1));
+        _crossMoment.Excuses = 1;
+        _time.Advance(TimeSpan.FromHours(2.5));
+
+        await viewModel.RefreshAsync();
+
+        (await _repository.GetActiveEnrollmentsAsync()).Should().ContainSingle().Which.Id.Should().Be(_enrollmentId);
+        viewModel.HasEnrollment.Should().BeTrue();
+        viewModel.StrikeCount.Should().Be(0);
+        Day(viewModel, 0).IsToday.Should().BeTrue();
+        _crossMoment.Shown.Should().ContainSingle();
+        viewModel.ShiftNotice.Should().BeNullOrEmpty("undoing it would keep the program and lose its strikes");
+    }
+
+    [TestMethod]
+    public async Task StruckOut_WasSickCancelled_ShowsTheMomentAgain()
+    {
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
+        _prompts.BreakAnswer = null;
+        _crossMoment.Excuses = 1;
+        _time.Advance(TimeSpan.FromHours(2.5));
+
+        await viewModel.RefreshAsync();
+
+        _crossMoment.Shown.Should().HaveCount(2);
+        (await _repository.GetAllEnrollmentsAsync()).Single().EndReason.Should().Be(EnrollmentEndReason.Failed);
+    }
+
+    [TestMethod]
+    public async Task StruckOut_ReopenedWhileAskingAboutTheBreak_GoesBackToTheCalendar()
+    {
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
+        _prompts.WhileAskingBreak = async () =>
+        {
+            await _repository.ReopenFailedAsync(_enrollmentId, []);
+            _messenger.Send(new DataChangedMessage());
+        };
+        _crossMoment.Excuses = 1;
+        _time.Advance(TimeSpan.FromHours(2.5));
+
+        await viewModel.RefreshAsync();
+
+        _crossMoment.Shown.Should().ContainSingle("it isn't struck out any more");
+        viewModel.HasEnrollment.Should().BeTrue();
+        _settings.Values.Should().NotContainKey(ActiveEnrollmentService.StruckOutShownPrefix + _enrollmentId.ToString("D"));
+    }
+
+    [TestMethod]
     public async Task UncrossLast_WouldStrike_SaysWhichStrike()
     {
         var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
@@ -1568,6 +1619,10 @@ public sealed class ProgramCalendarViewModelTests
 
         public Task<BreakUndo> TakeBreakAsync(DateOnly from, DateOnly? until) => inner.TakeBreakAsync(from, until);
 
+        public Task<BreakOffer?> GetStruckOutBreakOfferAsync(Guid failedEnrollmentId) => inner.GetStruckOutBreakOfferAsync(failedEnrollmentId);
+
+        public Task KeepStruckOutAsync(Guid failedEnrollmentId, DateOnly from, DateOnly? until) => inner.KeepStruckOutAsync(failedEnrollmentId, from, until);
+
         public Task EndBreakAsync() => inner.EndBreakAsync();
 
         public Task UndoBreakAsync(BreakUndo undo) => inner.UndoBreakAsync(undo);
@@ -1636,7 +1691,14 @@ public sealed class ProgramCalendarViewModelTests
 
         public BreakAnswer? BreakAnswer { get; set; }
 
-        public Task<BreakAnswer?> AskBreakAsync(BreakOffer offer) => Task.FromResult(BreakAnswer);
+        /// <summary>Runs while the break dialog is open, like a sync that arrives then.</summary>
+        public Func<Task>? WhileAskingBreak { get; set; }
+
+        public async Task<BreakAnswer?> AskBreakAsync(BreakOffer offer)
+        {
+            await (WhileAskingBreak?.Invoke() ?? Task.CompletedTask);
+            return BreakAnswer;
+        }
 
         public Task<TrackingChoice?> AskTrackingAsync(TrackingChoice current, bool canTurnOffStrikes)
         {

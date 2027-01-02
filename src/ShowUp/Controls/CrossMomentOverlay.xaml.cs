@@ -147,7 +147,7 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
         StopFades();
         Confetti.Stop();
         FinishPanel.Visibility = Visibility.Collapsed;
-        StartAgainButton.Visibility = Visibility.Collapsed;
+        StartAgainButton.Visibility = ExcuseButton.Visibility = Visibility.Collapsed;
         HideCaptionFromAutomation();
 
         // The cell keeps the final X only while open; the next show starts from its own StrokesBefore.
@@ -200,7 +200,7 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
         StruckOutText.Text = caption.StruckOut ?? string.Empty;
         StruckOutText.Visibility = caption.StruckOut is null ? Visibility.Collapsed : Visibility.Visible;
         StrikeDots.Visibility = info.IsStruckOut ? Visibility.Visible : Visibility.Collapsed;
-        StartAgainButton.Visibility = Visibility.Collapsed;
+        StartAgainButton.Visibility = ExcuseButton.Visibility = Visibility.Collapsed;
         AchievementText.Text = caption.Achievement ?? string.Empty;
         AchievementText.Visibility = caption.Achievement is null ? Visibility.Collapsed : Visibility.Visible;
         FinishPanel.Visibility = Visibility.Collapsed;
@@ -316,6 +316,9 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
         {
             _dismissTimer.Stop();
             StartAgainButton.Visibility = Visibility.Visible;
+            ExcuseButton.Visibility = _info.Excuse is null ? Visibility.Collapsed : Visibility.Visible;
+            // In a low window the square makes room, or the buttons fall off the card
+            UpdateCellSize();
             StartAgainButton.Focus(FocusState.Programmatic);
         }
     }
@@ -337,6 +340,13 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
         {
             App.Current.Services.GetService<ILogger<CrossMomentOverlay>>()?.LogError(ex, "Starting the program again failed.");
         }
+    }
+
+    private void ExcuseButton_Click(object sender, RoutedEventArgs e)
+    {
+        // Before the moment closes: whoever showed it looks at the answer then
+        _info?.Excuse?.Invoke();
+        Dismiss();
     }
 
     private async void FinishProgramButton_Click(object sender, RoutedEventArgs e)

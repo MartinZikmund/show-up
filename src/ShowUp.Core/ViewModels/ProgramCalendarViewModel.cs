@@ -875,8 +875,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         ShowEmptyState = true;
     }
 
-    // The calm "Struck out" moment, once per program (any device), with Start again as its only offer. It counts as shown
-    // once it's dismissed or Start again is taken, so a moment closed by a crash shows again.
+    // The calm "Struck out" moment, once per program (any device), with Start again and, when a break could have saved
+    // it, "I was sick or away". It counts as shown once it's dismissed or answered, so a moment closed by a crash shows again.
     private async Task OfferStruckOutAsync()
     {
         if (Interlocked.Exchange(ref _offeringStruckOut, 1) == 1)
@@ -922,14 +922,59 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         {
             try
             {
-                await _crossMoment.ShowAsync(info);
-                await _enrollments.MarkStruckOutShownAsync(failedId, startedAgain: false);
+                bool excuses, kept, pending;
+                do
+                {
+                    // Asked again each time round: the days a break can reach change at midnight
+                    var offer = await _enrollments.GetStruckOutBreakOfferAsync(failedId);
+                    excuses = kept = false;
+                    pending = true;
+                    await _crossMoment.ShowAsync(offer is null ? info : info with { Excuse = () => excuses = true });
+                    if (excuses && offer is not null)
+                    {
+                        kept = await KeepStruckOutAsync(failedId, offer);
+
+                        // A sync may have reopened it or started it again while the dialog was open
+                        pending = !kept && (await _enrollments.GetStruckOutAsync())?.Program.Id == failedId;
+                    }
+                }
+                while (excuses && pending);
+
+                if (!pending)
+                {
+                    await RefreshAsync();
+                }
+                else
+                {
+                    await _enrollments.MarkStruckOutShownAsync(failedId, startedAgain: false);
+                }
             }
             finally
             {
                 Volatile.Write(ref _offeringStruckOut, 0);
             }
         });
+    }
+
+    /// <returns>False when the user thought better of it, or it can't be done any more.</returns>
+    private async Task<bool> KeepStruckOutAsync(Guid failedId, BreakOffer offer)
+    {
+        if (await _prompts.AskBreakAsync(offer) is not { } answer)
+        {
+            return false;
+        }
+
+        try
+        {
+            await _live.WriteAsync(() => _enrollments.KeepStruckOutAsync(failedId, answer.From, answer.Until));
+            return true;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException)
+        {
+            _logger.LogWarning(ex, "Keeping struck-out enrollment {EnrollmentId} failed.", failedId);
+            await _dialogs.ShowAsync(_localizer["StruckOutKeepFailedTitle"], _localizer["StruckOutKeepFailedMessage"]);
+            return false;
+        }
     }
 
     private async Task StartAgainAsync(Guid failedId)

@@ -73,8 +73,18 @@ public sealed record ScheduleBreak(DateOnly From, DateOnly? Until, int AfterShif
 /// <param name="Latest">Today, or tomorrow when today is crossed off already.</param>
 /// <param name="Missed">Days with a missed workout a backdated break would excuse, oldest first.</param>
 /// <param name="ForgivesOneAWeek">A lenient program is running: a skipped day a week costs nothing.</param>
+/// <param name="StrikesLeft">
+/// Only for a program that struck out: the strikes that stay with a break from and until these days. Three, and it stays ended.
+/// </param>
 public sealed record BreakOffer(
-    DateOnly Today, DateOnly Earliest, DateOnly Latest, IReadOnlyList<DateOnly> Missed, int EarlierBreaks, int EarlierDays, bool ForgivesOneAWeek);
+    DateOnly Today,
+    DateOnly Earliest,
+    DateOnly Latest,
+    IReadOnlyList<DateOnly> Missed,
+    int EarlierBreaks,
+    int EarlierDays,
+    bool ForgivesOneAWeek,
+    Func<DateOnly, DateOnly?, int>? StrikesLeft = null);
 
 /// <summary>What taking a break changed, to take it back right after.</summary>
 public sealed record BreakUndo(IReadOnlyDictionary<string, string> Written, int Crosses);
