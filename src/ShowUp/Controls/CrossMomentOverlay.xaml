@@ -315,7 +315,7 @@
                             Click="KeepOpenButton_Click"
                             Content="{markup:Localize Key=FinishProgramLater}" />
                     </StackPanel>
-                    <!--  Struck out waits too; its one offer is to start again from day 1  -->
+                    <!--  Struck out waits too: start again from day 1, or say what kept you away  -->
                     <Button
                         x:Name="StartAgainButton"
                         HorizontalAlignment="Center"
@@ -323,6 +323,13 @@
                         Click="StartAgainButton_Click"
                         Content="{markup:Localize Key=StruckOutStartAgain}"
                         Style="{StaticResource AccentButtonStyle}"
+                        Visibility="Collapsed" />
+                    <Button
+                        x:Name="ExcuseButton"
+                        HorizontalAlignment="Center"
+                        AutomationProperties.AutomationId="CrossMomentExcuseButton"
+                        Click="ExcuseButton_Click"
+                        Content="{markup:Localize Key=StruckOutExcuse}"
                         Visibility="Collapsed" />
                 </StackPanel>
             </ScrollViewer>

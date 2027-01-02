@@ -1,4 +1,6 @@
 using System.Globalization;
+using Microsoft.Extensions.Logging;
+using ShowUp.Core.Entitlements;
 using ShowUp.Core.Storage;
 
 namespace ShowUp.Core.Tracking;
@@ -41,13 +43,127 @@ public sealed partial class ActiveEnrollmentService
         }
 
         var first = starts.Min();
-        var earlier = all.SelectMany(a => a.Calendar.Breaks).GroupBy(b => b.From).Select(g => g.Max(b => b.DaysOn(today))).ToList();
-        return new(today, first, first > today ? first : today, missed.ToArray(), earlier.Count, earlier.Sum(), lenient);
+        var (breaks, days) = EarlierBreaks(all, today);
+        return new(today, first, first > today ? first : today, missed.ToArray(), breaks, days, lenient);
+    }
+
+    private static (int Count, int Days) EarlierBreaks(IEnumerable<ActiveEnrollment> programs, DateOnly today)
+    {
+        var earlier = programs.SelectMany(a => a.Calendar.Breaks).GroupBy(b => b.From).Select(g => g.Max(b => b.DaysOn(today))).ToList();
+        return (earlier.Count, earlier.Sum());
     }
 
     public async Task<BreakUndo> TakeBreakAsync(DateOnly from, DateOnly? until)
     {
         var today = Today;
+        ThrowIfOutOfRange(from, until, today);
+        var all = await GetAllAsync();
+        if (all.Any(a => a.Calendar.CurrentBreak is not null))
+        {
+            throw new InvalidOperationException("Already on a break.");
+        }
+
+        var written = await PlanBreakAsync(all, from, until, today);
+        if (written.Count == 0)
+        {
+            throw new InvalidOperationException("No running program has a day the break could cover.");
+        }
+
+        await WriteBreaksAsync(written);
+        return new(written, await CountCrossesAsync());
+    }
+
+    public async Task<BreakOffer?> GetStruckOutBreakOfferAsync(Guid failedEnrollmentId)
+    {
+        var today = Today;
+        if (await ExcusableAsync(failedEnrollmentId, today) is not { } excusable)
+        {
+            return null;
+        }
+
+        var (failed, earliest, strikesLeft) = excusable;
+        var missed = (await StatusesAsync(failed)).Where(d => d.Date >= earliest && d.IsMissed(today)).Select(d => d.Date).ToArray();
+        var (breaks, days) = EarlierBreaks([failed, .. await GetAllAsync()], today);
+        return new(
+            today, earliest, today, missed, breaks, days, failed.Enrollment.Mode == TrackingMode.Lenient, (from, until) => strikesLeft(from, until).Count);
+    }
+
+    public async Task KeepStruckOutAsync(Guid failedEnrollmentId, DateOnly from, DateOnly? until)
+    {
+        var today = Today;
+        ThrowIfOutOfRange(from, until, today);
+        await _strikeGate.WaitAsync();
+        try
+        {
+            if (await ExcusableAsync(failedEnrollmentId, today) is not { } excusable
+                || excusable.StrikesLeft(from, until) is not { Count: < StrikeCalculator.Limit } left)
+            {
+                throw new InvalidOperationException($"Enrollment {failedEnrollmentId} stays struck out.");
+            }
+
+            var (failed, earliest, _) = excusable;
+            var written = await PlanBreakAsync(await GetAllAsync(), from, until, today);
+            var start = from > earliest ? from : earliest;
+            written[BreakKey(failed.Id, start)] = new ScheduleBreak(start, until, failed.Calendar.Shifts.Count).Format();
+            if (!await _repository.ReopenFailedAsync(failed.Id, left))
+            {
+                throw new InvalidOperationException($"Enrollment {failedEnrollmentId} is not struck out any more.");
+            }
+
+            _logger.LogInformation("Enrollment {EnrollmentId} goes on after a break, with {Strikes} strikes.", failed.Id, left.Count);
+            var marker = StruckOutShownPrefix + failed.Id.ToString("D");
+            if (await _settings.GetAsync(marker) is not null)
+            {
+                await _settings.SetAsync(marker, StruckOutReopened);
+            }
+
+            _preferences.SelectedEnrollmentId = failed.Id;
+            await WriteBreaksAsync(written);
+        }
+        finally
+        {
+            _strikeGate.Release();
+        }
+    }
+
+    // A struck-out program a break can still save, the first day it can start and the strikes each break would leave.
+    private async Task<(ActiveEnrollment Failed, DateOnly Earliest, Func<DateOnly, DateOnly?, IReadOnlyList<int>> StrikesLeft)?> ExcusableAsync(
+        Guid failedEnrollmentId, DateOnly today)
+    {
+        var running = await GetAllAsync();
+        var history = await GetHistoryAsync();
+        if (history.FirstOrDefault(e => e.Id == failedEnrollmentId) is not { Enrollment: { EndReason: EnrollmentEndReason.Failed, EndedAt: not null } } failed
+            || StartedAgain(failed, history)
+            || await _settings.GetAsync(StruckOutShownPrefix + failed.Id.ToString("D")) == StruckOutStartedAgain
+            || running.Count >= FeatureGate.MaxActivePrograms(_entitlements.IsPro)
+            || (failed.Program.IsCustom && !FeatureGate.CanUse(ProFeature.CustomSchedules, _entitlements.IsPro))
+            || running.Any(a => a.Calendar.CurrentBreak is not null)
+            || await EarliestBreakAsync(failed, today) is not { } earliest)
+        {
+            return null;
+        }
+
+        var workouts = (await _catalog.GetCatalogAsync()).WorkoutsById;
+        var completions = await _repository.GetCompletionsAsync(failed.Id);
+        var crossed = completions.Select(c => (c.DayIndex, c.SessionIndex)).ToHashSet();
+        var rules = TrackingRules.AtEnd(failed.Enrollment, _time);
+
+        return StrikesLeft(earliest, null).Count < StrikeCalculator.Limit ? (failed, earliest, StrikesLeft) : null;
+
+        // Counted again on the calendar with the break in it: the days it moved are strikes on other dates, or not at all
+        IReadOnlyList<int> StrikesLeft(DateOnly from, DateOnly? until)
+        {
+            var before = failed.Calendar;
+            var start = from > earliest ? from : earliest;
+            IReadOnlyList<ScheduleBreak> breaks = until < start ? before.Breaks : [.. before.Breaks, new(start, until, before.Shifts.Count)];
+            EnrollmentCalendar calendar = new(failed.Enrollment.StartDate, before.DayCount, before.Shifts, breaks, today);
+            var days = ProgressCalculator.Build(failed.Track, workouts, calendar, crossed);
+            return [.. StrikeCalculator.Of(days, completions, rules).Days.Select(d => d.DayIndex)];
+        }
+    }
+
+    private static void ThrowIfOutOfRange(DateOnly from, DateOnly? until, DateOnly today)
+    {
         ArgumentOutOfRangeException.ThrowIfLessThan(from, today.AddDays(-ScheduleBreak.MaxDaysBack));
         ArgumentOutOfRangeException.ThrowIfGreaterThan(from, today.AddDays(1));
         if (until is { } end)
@@ -55,15 +171,13 @@ public sealed partial class ActiveEnrollmentService
             ArgumentOutOfRangeException.ThrowIfLessThan(end, from, nameof(until));
             ArgumentOutOfRangeException.ThrowIfGreaterThan(end, from.AddDays(ScheduleBreak.MaxDays - 1), nameof(until));
         }
+    }
 
-        var all = await GetAllAsync();
-        if (all.Any(a => a.Calendar.CurrentBreak is not null))
-        {
-            throw new InvalidOperationException("Already on a break.");
-        }
-
+    // What to store for each program the break can hold back.
+    private async Task<Dictionary<string, string>> PlanBreakAsync(IReadOnlyList<ActiveEnrollment> programs, DateOnly from, DateOnly? until, DateOnly today)
+    {
         Dictionary<string, string> written = [];
-        foreach (var active in all)
+        foreach (var active in programs)
         {
             if (await EarliestBreakAsync(active, today) is not { } earliest)
             {
@@ -77,13 +191,7 @@ public sealed partial class ActiveEnrollmentService
             }
         }
 
-        if (written.Count == 0)
-        {
-            throw new InvalidOperationException("No running program has a day the break could cover.");
-        }
-
-        await WriteBreaksAsync(written);
-        return new(written, await CountCrossesAsync());
+        return written;
     }
 
     public async Task EndBreakAsync()

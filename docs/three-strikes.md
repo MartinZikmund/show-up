@@ -90,8 +90,19 @@ Calendar from showing. A read-only program is skipped (its strikes are paused, a
 
 Then the calm **Struck out** moment: the cross moment overlay (no new overlay) with the third strike's day, three dots
 where the X would be, "Struck out" and a line that the crosses stay in History. No party popper, no paper bits, no tick;
-with animations off it just appears. Its one button is **Start again**; like a finished program it waits for an answer, and
-a tap or Esc dismisses it. There is no "keep going": a struck-out program stays ended.
+with animations off it just appears. Its main button is **Start again**; like a finished program it waits for an answer, and
+a tap or Esc dismisses it. There is no "keep going" without a reason.
+
+**I was sick or away** is the second button, for someone who was too sick to tell the app. It opens the break dialog
+([breaks.md](./breaks.md)) with the missed days filled in and the same rules: a real reason, the user's word, a week back at
+most. *Keep my program* (`KeepStruckOutAsync`) takes the break and the program goes on:
+
+- The strikes are counted again on the calendar with the break in it, as of the day the program ended. Three left, and it stays
+  ended; the dialog says so. The ones that are left stay for good, and counting goes on from today.
+- It can't be undone. Undo would put the missed days back without their strikes.
+- Cancelling brings the moment back.
+- The button is there only while a break can help (`GetStruckOutBreakOfferAsync`): not when the strikes are more than a week
+  old, after *Start again*, during a break, or on Free with another program running.
 
 **Start again** (`StartAgainAsync`) starts the same program and track (latest revision) from day 1 today, with the same
 mode and three strikes on, and selects it. Free with another program running can't, and goes to Programs instead.

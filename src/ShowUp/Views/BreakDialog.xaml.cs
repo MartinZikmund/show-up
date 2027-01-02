@@ -2,6 +2,7 @@ using System.ComponentModel;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Media;
 using ShowUp.Core.ViewModels;
+using ShowUp.Services.Localization;
 
 namespace ShowUp.Views;
 
@@ -18,6 +19,19 @@ public sealed partial class BreakDialog : ContentDialog
         GraceText.Visibility = VisibleWhen(viewModel.ForgivesOneAWeek);
         EarlierText.Text = viewModel.EarlierText;
         EarlierText.Visibility = VisibleWhen(viewModel.EarlierText.Length > 0);
+        if (viewModel.IsStruckOut)
+        {
+            // Asks about what happened, not about what's going on
+            Title = Localizer.Instance["StruckOutExcuse"];
+            Reasons.Header = Localizer.Instance["StruckOutReasonHeader"];
+            SickReason.Content = Localizer.Instance["StruckOutReasonSick"];
+            AwayReason.Content = Localizer.Instance["StruckOutReasonAway"];
+            NotFeelingLikeItReason.Content = Localizer.Instance["StruckOutReasonNotFeelingLikeIt"];
+            KnowsReturn.Content = Localizer.Instance["StruckOutKnowsReturn"];
+            PrimaryButtonText = Localizer.Instance["StruckOutKeep"];
+            PepTalkText.Text = Localizer.Instance["StruckOutPepTalk"];
+        }
+
         viewModel.PropertyChanged += ViewModel_PropertyChanged;
         Unloaded += (_, _) => viewModel.PropertyChanged -= ViewModel_PropertyChanged;
         Apply();
@@ -51,6 +65,7 @@ public sealed partial class BreakDialog : ContentDialog
             MissedText.Text = ViewModel.MissedText;
             WordText.Text = ViewModel.WordText;
             GivesWord.IsChecked = ViewModel.GivesWord;
+            StaysStruckOutText.Visibility = VisibleWhen(ViewModel.StaysStruckOut);
         }
         finally
         {

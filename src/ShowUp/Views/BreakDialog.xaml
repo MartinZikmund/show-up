@@ -13,9 +13,18 @@
             AutomationProperties.AutomationId="BreakReasons"
             Header="{markup:Localize Key=BreakReasonHeader}"
             SelectionChanged="Reasons_SelectionChanged">
-            <RadioButton AutomationProperties.AutomationId="BreakReasonSick" Content="{markup:Localize Key=BreakReasonSick}" />
-            <RadioButton AutomationProperties.AutomationId="BreakReasonAway" Content="{markup:Localize Key=BreakReasonAway}" />
-            <RadioButton AutomationProperties.AutomationId="BreakReasonNotFeelingLikeIt" Content="{markup:Localize Key=BreakReasonNotFeelingLikeIt}" />
+            <RadioButton
+                x:Name="SickReason"
+                AutomationProperties.AutomationId="BreakReasonSick"
+                Content="{markup:Localize Key=BreakReasonSick}" />
+            <RadioButton
+                x:Name="AwayReason"
+                AutomationProperties.AutomationId="BreakReasonAway"
+                Content="{markup:Localize Key=BreakReasonAway}" />
+            <RadioButton
+                x:Name="NotFeelingLikeItReason"
+                AutomationProperties.AutomationId="BreakReasonNotFeelingLikeIt"
+                Content="{markup:Localize Key=BreakReasonNotFeelingLikeIt}" />
         </RadioButtons>
 
         <!--  The honest answer: no break, no scolding  -->
@@ -29,7 +38,10 @@
                 Style="{StaticResource BodyStrongTextBlockStyle}"
                 Text="{markup:Localize Key=BreakPepTalkTitle}"
                 TextWrapping="Wrap" />
-            <TextBlock Text="{markup:Localize Key=BreakPepTalkText}" TextWrapping="Wrap" />
+            <TextBlock
+                x:Name="PepTalkText"
+                Text="{markup:Localize Key=BreakPepTalkText}"
+                TextWrapping="Wrap" />
             <TextBlock
                 x:Name="GraceText"
                 Foreground="{ThemeResource MutedTextBrush}"
@@ -85,6 +97,15 @@
                     Text="{markup:Localize Key=BreakWordNote}"
                     TextWrapping="Wrap" />
             </StackPanel>
+
+            <!--  A program three strikes ended: these days off don't save it  -->
+            <TextBlock
+                x:Name="StaysStruckOutText"
+                AutomationProperties.AutomationId="BreakStaysStruckOut"
+                AutomationProperties.LiveSetting="Polite"
+                Text="{markup:Localize Key=StruckOutStays}"
+                TextWrapping="Wrap"
+                Visibility="Collapsed" />
 
             <StackPanel Spacing="4">
                 <TextBlock

@@ -11,6 +11,8 @@ the day you're back. Free and Pro both have it.
   schedule is off.
 - **Coming back.** *I'm back* ends the break yesterday, so the next workout is today's. A planned break ends by itself.
 - **Undo** in the notice takes a new break back, until something is crossed off.
+- **Too late to say so.** When three strikes ended a program meanwhile, its *Struck out* moment offers *I was sick or away*
+  ([three-strikes.md](./three-strikes.md)).
 
 ## How paused looks
 
@@ -52,7 +54,8 @@ break came after it.
 
 A break starts in each program on the chosen day or later: after its last crossed day, its last break and the strikes carried
 from a pause ([three-strikes.md](./three-strikes.md)). When today is crossed off already, it starts tomorrow. Strikes on days
-the break covers go away with them, but a program that has struck out stays ended.
+the break covers go away with them. A program that has struck out only goes on through its *Struck out* moment
+(`KeepStruckOutAsync`), never because of a break taken elsewhere.
 
 Read-only programs ([multiple-programs.md](./multiple-programs.md)) are left alone; their strikes are paused anyway.
 

@@ -174,6 +174,18 @@ public interface IActiveEnrollmentService
     /// </summary>
     Task<BreakUndo> TakeBreakAsync(DateOnly from, DateOnly? until);
 
+    /// <summary>
+    /// What a break could still excuse on a struck-out program, for someone who was sick or away without saying so. Null when
+    /// even the longest one leaves three strikes, when it was started again, or when it can't run next to what's running now.
+    /// </summary>
+    Task<BreakOffer?> GetStruckOutBreakOfferAsync(Guid failedEnrollmentId);
+
+    /// <summary>
+    /// Takes that break, for every running program too, and the struck-out one goes on with the strikes that are left. Can't be
+    /// undone: the strikes would be gone. Throws <see cref="InvalidOperationException"/> when three stay.
+    /// </summary>
+    Task KeepStruckOutAsync(Guid failedEnrollmentId, DateOnly from, DateOnly? until);
+
     /// <summary>The user is back: the programs go on today.</summary>
     Task EndBreakAsync();
 
