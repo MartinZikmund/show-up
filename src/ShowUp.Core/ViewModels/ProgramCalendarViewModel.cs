@@ -922,21 +922,25 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         {
             try
             {
-                bool excuses, kept;
+                bool excuses, kept, pending;
                 do
                 {
                     // Asked again each time round: the days a break can reach change at midnight
                     var offer = await _enrollments.GetStruckOutBreakOfferAsync(failedId);
                     excuses = kept = false;
+                    pending = true;
                     await _crossMoment.ShowAsync(offer is null ? info : info with { Excuse = () => excuses = true });
                     if (excuses && offer is not null)
                     {
                         kept = await KeepStruckOutAsync(failedId, offer);
+
+                        // A sync may have reopened it or started it again while the dialog was open
+                        pending = !kept && (await _enrollments.GetStruckOutAsync())?.Program.Id == failedId;
                     }
                 }
-                while (excuses && !kept);
+                while (excuses && pending);
 
-                if (kept)
+                if (!pending)
                 {
                     await RefreshAsync();
                 }

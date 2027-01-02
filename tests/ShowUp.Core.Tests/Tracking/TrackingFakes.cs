@@ -163,11 +163,14 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         return Task.CompletedTask;
     }
 
-    public Task<bool> ReopenFailedAsync(Guid enrollmentId, IReadOnlyList<int> carried)
+    /// <summary>Where <see cref="ReopenFailedAsync"/> stores its settings; <see cref="TestEnrollments.Create"/> sets it.</summary>
+    public ISyncedSettings? Settings { get; set; }
+
+    public async Task<bool> ReopenFailedAsync(Guid enrollmentId, IReadOnlyList<int> carried, IReadOnlyDictionary<string, string>? settings = null)
     {
         if (_enrollments.FirstOrDefault(e => e.Id == enrollmentId && e.EndReason == EnrollmentEndReason.Failed) is not { } row)
         {
-            return Task.FromResult(false);
+            return false;
         }
 
         row.EndedAt = null;
@@ -176,7 +179,12 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
         row.StrikesCarried = StrikeState.FormatCarried([.. StrikeState.ParseCarried(row.StrikesCarried), .. carried]);
         row.StrikesSince = Today;
         row.StrikesPausedOn = null;
-        return Task.FromResult(true);
+        foreach (var (key, value) in settings ?? new Dictionary<string, string>())
+        {
+            await Settings!.SetAsync(key, value);
+        }
+
+        return true;
     }
 
     public Task SetStrikesAsync(Guid enrollmentId, bool on, IReadOnlyList<int>? carried = null)
@@ -419,17 +427,25 @@ internal static class TestEnrollments
         ShowUp.Core.Entitlements.IEntitlementService? entitlements = null,
         ShowUp.Services.Settings.IAppPreferences? preferences = null,
         TimeProvider? time = null,
-        ShowUp.Core.Sync.ISyncFreshness? freshness = null) =>
-        new(
+        ShowUp.Core.Sync.ISyncFreshness? freshness = null)
+    {
+        settings ??= new FakeSyncedSettings();
+        if (repository is FakeTrackingRepository fake)
+        {
+            fake.Settings = settings;
+        }
+
+        return new(
             repository,
             catalog,
-            settings ?? new FakeSyncedSettings(),
+            settings,
             preferences ?? new ShowUp.Core.Tests.ViewModels.FakeAppPreferences(),
             entitlements ?? new ShowUp.Core.Tests.Entitlements.FakeEntitlementService { IsPro = true },
             messenger,
             time ?? (repository as FakeTrackingRepository)?.Time ?? TimeProvider.System,
             Microsoft.Extensions.Logging.Abstractions.NullLogger<ActiveEnrollmentService>.Instance,
             freshness);
+    }
 }
 
 /// <summary>A device's sync freshness, moved by the test: <see cref="Synced"/> records a pass that started then.</summary>

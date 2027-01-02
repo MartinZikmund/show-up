@@ -99,8 +99,9 @@ most. *Keep my program* (`KeepStruckOutAsync`) takes the break and the program g
 
 - The strikes are counted again on the calendar with the break in it, as of the day the program ended. Three left, and it stays
   ended; the dialog says so. The ones that are left stay for good, and counting goes on from today.
+- The break and the reopening are stored together, so a crash or a full disk never leaves one without the other.
 - It can't be undone. Undo would put the missed days back without their strikes.
-- Cancelling brings the moment back.
+- Cancelling brings the moment back, unless a sync reopened the program or started it again meanwhile.
 - The button is there only while a break can help (`GetStruckOutBreakOfferAsync`): not when the strikes are more than a week
   old, after *Start again*, during a break, or on Free with another program running.
 

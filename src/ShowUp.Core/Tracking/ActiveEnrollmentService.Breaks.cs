@@ -105,20 +105,21 @@ public sealed partial class ActiveEnrollmentService
             var written = await PlanBreakAsync(await GetAllAsync(), from, until, today);
             var start = from > earliest ? from : earliest;
             written[BreakKey(failed.Id, start)] = new ScheduleBreak(start, until, failed.Calendar.Shifts.Count).Format();
-            if (!await _repository.ReopenFailedAsync(failed.Id, left))
+            var marker = StruckOutShownPrefix + failed.Id.ToString("D");
+            if (await _settings.GetAsync(marker) is not null)
+            {
+                written[marker] = StruckOutReopened;
+            }
+
+            // Together: reopened without its break, the missed days would stay missed and couldn't be excused any more
+            if (!await _repository.ReopenFailedAsync(failed.Id, left, written))
             {
                 throw new InvalidOperationException($"Enrollment {failedEnrollmentId} is not struck out any more.");
             }
 
             _logger.LogInformation("Enrollment {EnrollmentId} goes on after a break, with {Strikes} strikes.", failed.Id, left.Count);
-            var marker = StruckOutShownPrefix + failed.Id.ToString("D");
-            if (await _settings.GetAsync(marker) is not null)
-            {
-                await _settings.SetAsync(marker, StruckOutReopened);
-            }
-
             _preferences.SelectedEnrollmentId = failed.Id;
-            await WriteBreaksAsync(written);
+            NotifyChanged();
         }
         finally
         {
@@ -146,7 +147,11 @@ public sealed partial class ActiveEnrollmentService
         var workouts = (await _catalog.GetCatalogAsync()).WorkoutsById;
         var completions = await _repository.GetCompletionsAsync(failed.Id);
         var crossed = completions.Select(c => (c.DayIndex, c.SessionIndex)).ToHashSet();
-        var rules = TrackingRules.AtEnd(failed.Enrollment, _time);
+        var lastStrike = StrikeState.ParseCarried(failed.Enrollment.StrikesAtEnd)
+            .Where(day => day < failed.Calendar.DayCount)
+            .Select(day => (DateOnly?)failed.Calendar.DateOf(day))
+            .Max();
+        var rules = TrackingRules.AtEnd(failed.Enrollment, _time, lastStrike: lastStrike);
 
         return StrikesLeft(earliest, null).Count < StrikeCalculator.Limit ? (failed, earliest, StrikesLeft) : null;
 

@@ -35,14 +35,16 @@ public sealed class TrackingRules(ModeTimeline modes, DateTime localNow, DayOfWe
     public static TrackingRules For(ActiveEnrollment enrollment, TimeProvider time) => For(enrollment.Enrollment, time);
 
     /// <summary>The rules as they stood when the enrollment ended (now while it runs), so days after its end never count.</summary>
-    public static TrackingRules AtEnd(EnrollmentEntity enrollment, TimeProvider time, CultureInfo? culture = null)
+    /// <param name="lastStrike">The last day that counted when it struck out: closed here too, even where the end is still before its noon.</param>
+    public static TrackingRules AtEnd(EnrollmentEntity enrollment, TimeProvider time, CultureInfo? culture = null, DateOnly? lastStrike = null)
     {
         ArgumentNullException.ThrowIfNull(enrollment);
         var now = time.GetLocalNow().DateTime;
         var end = enrollment.EndedAt is { } ended ? TimeZoneInfo.ConvertTime(ended, time.LocalTimeZone).DateTime : now;
+        end = end < now ? end : now;
         return new(
             ModeTimeline.Of(enrollment),
-            end < now ? end : now,
+            lastStrike is { } strike && StrikeCloseOf(strike) > end ? StrikeCloseOf(strike) : end,
             enrollment.WeekStart ?? (culture ?? CultureInfo.CurrentCulture).DateTimeFormat.FirstDayOfWeek,
             StrikeState.Of(enrollment));
     }

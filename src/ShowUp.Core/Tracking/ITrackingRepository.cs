@@ -52,8 +52,9 @@ public interface ITrackingRepository
     /// pause: the strike day indexes as of the end are carried and strikes count from today, so days it spent wrongly ended
     /// never count. Only a <see cref="EnrollmentEndReason.Failed"/> one; anything else is left alone.
     /// </summary>
+    /// <param name="settings">Synced settings stored in the same transaction (the break it goes on after), only when it's reopened.</param>
     /// <returns>Whether this call reopened it.</returns>
-    Task<bool> ReopenFailedAsync(Guid enrollmentId, IReadOnlyList<int> carried);
+    Task<bool> ReopenFailedAsync(Guid enrollmentId, IReadOnlyList<int> carried, IReadOnlyDictionary<string, string>? settings = null);
 
     /// <summary>
     /// Turns three strikes on from today, or off. Off is like a pause: the strike day indexes so far are carried (kept for good)

@@ -93,6 +93,28 @@ public abstract class SqliteRepositoryBase(ShowUpDatabase db, TimeProvider time,
         db.NotifyLocalChange();
     }
 
+    protected static string SettingKeyOf(string key) => $"k:{key}";
+
+    /// <summary>Stores a synced setting inside a transaction, so it can be saved together with other rows.</summary>
+    protected void SetSetting(SQLiteConnection connection, string key, string value)
+    {
+        string subject = SettingKeyOf(key);
+        var existing = NewestFirst(Query<SyncedSettingEntity>(connection, s => s.SubjectKey == subject)).ToList();
+        if (existing.Count == 0)
+        {
+            Insert(connection, Stamp(new SyncedSettingEntity { SubjectKey = subject, Key = key, Value = value }));
+            return;
+        }
+
+        if (existing[0].Value != value)
+        {
+            existing[0].Value = value;
+            Touch(connection, existing[0]);
+        }
+
+        Tombstone(connection, existing.Skip(1));
+    }
+
     /// <summary>Tombstones rows that share a key with the kept one (two devices can write the same key before they sync).</summary>
     protected void Tombstone(SQLiteConnection connection, IEnumerable<SyncableEntity> rows)
     {
