@@ -317,6 +317,8 @@ public sealed partial class CrossMomentOverlay : UserControl, ICrossMoment
             _dismissTimer.Stop();
             StartAgainButton.Visibility = Visibility.Visible;
             ExcuseButton.Visibility = _info.Excuse is null ? Visibility.Collapsed : Visibility.Visible;
+            // In a low window the square makes room, or the buttons fall off the card
+            UpdateCellSize();
             StartAgainButton.Focus(FocusState.Programmatic);
         }
     }
