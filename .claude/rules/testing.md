@@ -17,3 +17,4 @@ The runner is MTP, not VSTest — **don't pass VSTest-only flags** like `--nolog
 - Name tests `Method_Scenario_ExpectedResult`; structure them Arrange / Act / Assert. Use `[TestMethod]` and `[DataRow]` for parameterized cases.
 - **Prefer small hand-written fakes/stubs** for collaborators (clearer and refactor-stable); reach for **Moq** only when a hand-written fake is impractical.
 - Assert with **AwesomeAssertions** (`result.Should().Be(...)`).
+- **`WeakReferenceMessenger` holds recipients weakly.** When a test sends a message to a view model it no longer uses, end it with `GC.KeepAlive(viewModel)`. A Release build may otherwise collect the view model before `Send`, and the test fails now and then.
