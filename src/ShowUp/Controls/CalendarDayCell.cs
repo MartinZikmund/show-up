@@ -25,6 +25,7 @@ public enum CalendarCellAction
 /// One day of the calendar: a card until it is crossed, then painted in the program's colour. Code-driven rather than x:Bind so a recycled cell lands its marks instantly,
 /// and only a change to the same day animates.
 /// </summary>
+[TemplatePart(Name = "PART_Card", Type = typeof(Grid))]
 [TemplatePart(Name = "PART_Content", Type = typeof(Grid))]
 [TemplatePart(Name = "PART_Shake", Type = typeof(TranslateTransform))]
 [TemplatePart(Name = "PART_DayNumber", Type = typeof(TextBlock))]
@@ -64,6 +65,7 @@ public sealed partial class CalendarDayCell : Button
     private readonly MenuFlyoutItem _uncrossItem;
     private readonly MenuFlyoutItem _bonusItem;
     private readonly MenuFlyoutItem _detailsItem;
+    private Grid? _card;
     private Grid? _content;
     private TranslateTransform? _shake;
     private TextBlock? _dayNumber;
@@ -163,6 +165,7 @@ public sealed partial class CalendarDayCell : Button
     protected override void OnApplyTemplate()
     {
         base.OnApplyTemplate();
+        _card = GetTemplateChild("PART_Card") as Grid;
         _content = GetTemplateChild("PART_Content") as Grid;
         _shake = GetTemplateChild("PART_Shake") as TranslateTransform;
         _dayNumber = GetTemplateChild("PART_DayNumber") as TextBlock;
@@ -310,8 +313,8 @@ public sealed partial class CalendarDayCell : Button
             _fillHover!.Fill = textBrush;
             _fillHover.Visibility = Visibility.Visible;
             _result!.Background = fillBrush;
-            Background = fillBrush;
-            BorderBrush = fillBrush;
+            _card!.Background = fillBrush;
+            _card.BorderBrush = fillBrush;
             _cross!.MarkerBrush = new SolidColorBrush(ink.Ink);
             _today!.BorderBrush = textBrush;
             _strikeRing!.BorderBrush = textBrush;
@@ -325,16 +328,16 @@ public sealed partial class CalendarDayCell : Button
 
         // Their styles hold the normal colours, so clearing brings those back and keeps them following the theme
         _fillHover!.Visibility = Visibility.Collapsed;
-        ClearValue(BackgroundProperty);
-        _result!.ClearValue(Border.BackgroundProperty);
+        _card!.Restore(Panel.BackgroundProperty);
+        _result!.Restore(Border.BackgroundProperty);
         if (day.IsMissed)
         {
             // Its own dashed outline replaces the card's
-            BorderBrush = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
+            _card.BorderBrush = new SolidColorBrush(Microsoft.UI.Colors.Transparent);
         }
         else
         {
-            ClearValue(BorderBrushProperty);
+            _card.Restore(Grid.BorderBrushProperty);
         }
 
         if (day is { IsPaused: true, IsComplete: false } && !IsHighContrast)
@@ -344,14 +347,14 @@ public sealed partial class CalendarDayCell : Button
         }
         else
         {
-            _cross!.ClearValue(MarkerCrossControl.MarkerBrushProperty);
+            _cross!.Restore(MarkerCrossControl.MarkerBrushProperty);
         }
 
-        _today!.ClearValue(Border.BorderBrushProperty);
-        _strikeRing!.ClearValue(Border.BorderBrushProperty);
+        _today!.Restore(Border.BorderBrushProperty);
+        _strikeRing!.Restore(Border.BorderBrushProperty);
         foreach (var block in TextBlocks)
         {
-            block.ClearValue(TextBlock.ForegroundProperty);
+            block.Restore(TextBlock.ForegroundProperty);
         }
     }
 

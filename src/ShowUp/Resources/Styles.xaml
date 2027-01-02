@@ -356,6 +356,10 @@
     </Style>
 
     <!--  Colours a crossed day overrides from code; as styles, clearing the override brings them back  -->
+    <Style x:Key="CalendarDayCardStyle" TargetType="Grid">
+        <Setter Property="Background" Value="{ThemeResource CalendarCellBackgroundBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CalendarCellBorderBrush}" />
+    </Style>
     <Style x:Key="CalendarDayStrikeRingStyle" TargetType="Border">
         <Setter Property="BorderBrush" Value="{ThemeResource StrikeBrush}" />
     </Style>
@@ -374,8 +378,6 @@
 
     <!--  One day of the calendar; parts are filled from code (CalendarDayCell.cs)  -->
     <Style TargetType="controls:CalendarDayCell">
-        <Setter Property="Background" Value="{ThemeResource CalendarCellBackgroundBrush}" />
-        <Setter Property="BorderBrush" Value="{ThemeResource CalendarCellBorderBrush}" />
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="{ThemeResource ControlCornerRadius}" />
         <Setter Property="Padding" Value="0" />
@@ -387,12 +389,11 @@
             <Setter.Value>
                 <ControlTemplate TargetType="controls:CalendarDayCell">
                     <Grid
-                        x:Name="RootGrid"
-                        Background="{TemplateBinding Background}"
+                        x:Name="PART_Card"
                         BackgroundSizing="OuterBorderEdge"
-                        BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="{TemplateBinding CornerRadius}">
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Style="{StaticResource CalendarDayCardStyle}">
                         <Grid.RenderTransform>
                             <TranslateTransform x:Name="PART_Shake" />
                         </Grid.RenderTransform>
@@ -419,7 +420,8 @@
                             x:Name="PART_Cross"
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
-                            AutomationProperties.AccessibilityView="Raw" />
+                            AutomationProperties.AccessibilityView="Raw"
+                            Style="{StaticResource MarkerCrossStyle}" />
                         <Grid x:Name="PART_Content" Padding="8,4,8,4">
                             <Grid.RowDefinitions>
                                 <RowDefinition Height="Auto" />
