@@ -259,6 +259,30 @@ public sealed class StrikeSyncTests
     }
 
     [TestMethod]
+    public async Task WesternDevice_ShowsTheStruckOutMomentWithAllThreeStrikes()
+    {
+        var prague = Device("prague", zone: TimeZoneInfo.FindSystemTimeZoneById("Europe/Prague"));
+        var newYork = Device("ny", zone: TimeZoneInfo.FindSystemTimeZoneById("America/New_York"));
+        var program = (await _catalog.GetProgramAsync("s"))!;
+        var today = DateOnly.FromDateTime(prague.Sim.Clock.GetLocalNow().DateTime);
+        var active = await prague.Service.EnrollAsync(program, program.Tracks[0], today, TrackingMode.Strict, strikes: true);
+        await SyncAsync(prague);
+
+        // Day 2 (Dec 12) closes Dec 13 12:00 in Prague, 6:00 in New York.
+        _world.Advance(new DateTimeOffset(2026, 12, 13, 11, 10, 0, TimeSpan.Zero) - _world.ServerClock.GetUtcNow());
+        await SyncAsync(prague);
+        (await prague.Service.StrikeOutAsync()).Should().Equal([active.Id]);
+        await SyncAsync(prague);
+        await SyncAsync(newYork);
+        _world.Advance(TimeSpan.FromHours(30));
+
+        var struck = (await newYork.Service.GetStruckOutAsync())!;
+
+        struck.Strikes.Days.Select(d => d.DayIndex).Should().Equal(0, 1, 2);
+        struck.Strikes.Final.Should().NotBeNull("without it the moment never shows");
+    }
+
+    [TestMethod]
     public async Task PhoneWithOnTimeCrosses_ReopensOnThePullThatBringsTheEnd()
     {
         var phone = Device("phone");
