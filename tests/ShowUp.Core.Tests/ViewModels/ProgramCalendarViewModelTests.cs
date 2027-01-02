@@ -1167,6 +1167,38 @@ public sealed class ProgramCalendarViewModelTests
     }
 
     [TestMethod]
+    public async Task StruckOut_WasSick_GoesOnWithoutTheStrikes()
+    {
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
+        _prompts.BreakAnswer = new(_today.AddDays(-3), _today.AddDays(-1));
+        _crossMoment.Excuses = 1;
+        _time.Advance(TimeSpan.FromHours(2.5));
+
+        await viewModel.RefreshAsync();
+
+        (await _repository.GetActiveEnrollmentsAsync()).Should().ContainSingle().Which.Id.Should().Be(_enrollmentId);
+        viewModel.HasEnrollment.Should().BeTrue();
+        viewModel.StrikeCount.Should().Be(0);
+        Day(viewModel, 0).IsToday.Should().BeTrue();
+        _crossMoment.Shown.Should().ContainSingle();
+        viewModel.ShiftNotice.Should().BeNullOrEmpty("undoing it would keep the program and lose its strikes");
+    }
+
+    [TestMethod]
+    public async Task StruckOut_WasSickCancelled_ShowsTheMomentAgain()
+    {
+        var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
+        _prompts.BreakAnswer = null;
+        _crossMoment.Excuses = 1;
+        _time.Advance(TimeSpan.FromHours(2.5));
+
+        await viewModel.RefreshAsync();
+
+        _crossMoment.Shown.Should().HaveCount(2);
+        (await _repository.GetAllEnrollmentsAsync()).Single().EndReason.Should().Be(EnrollmentEndReason.Failed);
+    }
+
+    [TestMethod]
     public async Task UncrossLast_WouldStrike_SaysWhichStrike()
     {
         var viewModel = await LoadStrikesAsync(_today.AddDays(-3), TrackingMode.Strict, "run", "run", "run", "run", "run");
@@ -1567,6 +1599,10 @@ public sealed class ProgramCalendarViewModelTests
         public Task<BreakOffer?> GetBreakOfferAsync() => inner.GetBreakOfferAsync();
 
         public Task<BreakUndo> TakeBreakAsync(DateOnly from, DateOnly? until) => inner.TakeBreakAsync(from, until);
+
+        public Task<BreakOffer?> GetStruckOutBreakOfferAsync(Guid failedEnrollmentId) => inner.GetStruckOutBreakOfferAsync(failedEnrollmentId);
+
+        public Task KeepStruckOutAsync(Guid failedEnrollmentId, DateOnly from, DateOnly? until) => inner.KeepStruckOutAsync(failedEnrollmentId, from, until);
 
         public Task EndBreakAsync() => inner.EndBreakAsync();
 

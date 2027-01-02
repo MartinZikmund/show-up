@@ -316,6 +316,10 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
 
     public Task<BreakUndo> TakeBreakAsync(DateOnly from, DateOnly? until) => Task.FromResult(new BreakUndo(new Dictionary<string, string>(), 0));
 
+    public Task<BreakOffer?> GetStruckOutBreakOfferAsync(Guid failedEnrollmentId) => Task.FromResult<BreakOffer?>(null);
+
+    public Task KeepStruckOutAsync(Guid failedEnrollmentId, DateOnly from, DateOnly? until) => Task.CompletedTask;
+
     public Task EndBreakAsync() => Task.CompletedTask;
 
     public Task UndoBreakAsync(BreakUndo undo) => Task.CompletedTask;
