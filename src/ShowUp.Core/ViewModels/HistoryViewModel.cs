@@ -389,7 +389,7 @@ public partial class HistoryViewModel : ViewModelBase
                 ? _localizer["HistoryNotStarted"].Value
                 : _localizer["TodayDayFormat", reached, calendar.DayCount].Value;
         }
-        else if (status == HistoryStatus.StruckOut && StrikeCalculator.Of(statuses, completions, TrackingRules.AtEnd(enrollment, _time)).Final is { } final)
+        else if (status == HistoryStatus.StruckOut && StrikeCalculator.Of(statuses, completions, TrackingRules.AtEnd(active, _time)).Final is { } final)
         {
             progress = _localizer["HistoryStruckOutDayFormat", final.DayIndex + 1, calendar.DayCount].Value;
         }

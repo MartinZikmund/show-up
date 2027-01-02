@@ -125,7 +125,7 @@ public partial class PastProgramViewModel : ViewModelBase
         var results = (await _journal.GetHeadlineResultsAsync(record.Id)).ToLookup(r => r.DayIndex);
         var note = await _journal.GetProgramNoteAsync(record.Id);
         var statuses = ProgressCalculator.Build(record.Track, workouts, record.Calendar, completions.Select(c => (c.DayIndex, c.SessionIndex)).ToHashSet());
-        var rules = TrackingRules.AtEnd(record.Enrollment, _time);
+        var rules = TrackingRules.AtEnd(record, _time);
         var strikes = StrikeCalculator.Of(statuses, completions, rules);
 
         var trackDays = _catalog.GetTrackDays(record.Track);

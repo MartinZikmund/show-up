@@ -484,7 +484,7 @@ public sealed partial class ActiveEnrollmentService : IActiveEnrollmentService
             }
 
             var (statuses, completions) = await DaysAsync(failed);
-            return new(failed, statuses, StrikeCalculator.Of(statuses, completions, TrackingRules.AtEnd(failed.Enrollment, _time)));
+            return new(failed, statuses, StrikeCalculator.Of(statuses, completions, TrackingRules.AtEnd(failed, _time)));
         }
 
         return null;

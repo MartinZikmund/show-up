@@ -108,6 +108,9 @@ most. *Keep my program* (`KeepStruckOutAsync`) takes the break and the program g
 **Start again** (`StartAgainAsync`) starts the same program and track (latest revision) from day 1 today, with the same
 mode and three strikes on, and selects it. Free with another program running can't, and goes to Programs instead.
 
+Whoever looks at an ended program (the moment, History, its calendar) counts its strikes through `TrackingRules.AtEnd`, which
+treats the last stored strike day as closed in every time zone: 12:05 in Prague is still 6:05 in New York.
+
 The moment shows once per program for the user, not per device. `GetStruckOutAsync` finds it; once it's dismissed or Start
 again is taken, `MarkStruckOutShownAsync` writes the synced setting `struck-out-shown:{enrollmentId}` (`seen`, or `start-again`,
 which a later dismissal doesn't overwrite). A moment closed by a crash shows again. A program already started again (or the

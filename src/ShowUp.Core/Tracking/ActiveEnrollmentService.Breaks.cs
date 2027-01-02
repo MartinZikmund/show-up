@@ -147,11 +147,7 @@ public sealed partial class ActiveEnrollmentService
         var workouts = (await _catalog.GetCatalogAsync()).WorkoutsById;
         var completions = await _repository.GetCompletionsAsync(failed.Id);
         var crossed = completions.Select(c => (c.DayIndex, c.SessionIndex)).ToHashSet();
-        var lastStrike = StrikeState.ParseCarried(failed.Enrollment.StrikesAtEnd)
-            .Where(day => day < failed.Calendar.DayCount)
-            .Select(day => (DateOnly?)failed.Calendar.DateOf(day))
-            .Max();
-        var rules = TrackingRules.AtEnd(failed.Enrollment, _time, lastStrike: lastStrike);
+        var rules = TrackingRules.AtEnd(failed, _time);
 
         return StrikesLeft(earliest, null).Count < StrikeCalculator.Limit ? (failed, earliest, StrikesLeft) : null;
 

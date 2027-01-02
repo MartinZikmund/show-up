@@ -34,17 +34,25 @@ public sealed class TrackingRules(ModeTimeline modes, DateTime localNow, DayOfWe
 
     public static TrackingRules For(ActiveEnrollment enrollment, TimeProvider time) => For(enrollment.Enrollment, time);
 
-    /// <summary>The rules as they stood when the enrollment ended (now while it runs), so days after its end never count.</summary>
-    /// <param name="lastStrike">The last day that counted when it struck out: closed here too, even where the end is still before its noon.</param>
-    public static TrackingRules AtEnd(EnrollmentEntity enrollment, TimeProvider time, CultureInfo? culture = null, DateOnly? lastStrike = null)
+    /// <summary>
+    /// The rules as they stood when the program ended (now while it runs), so days after its end never count. The last day that
+    /// struck it out is closed here too, even on a device further west where the end was still before that day's cut-off.
+    /// </summary>
+    public static TrackingRules AtEnd(ActiveEnrollment program, TimeProvider time, CultureInfo? culture = null)
     {
-        ArgumentNullException.ThrowIfNull(enrollment);
+        ArgumentNullException.ThrowIfNull(program);
+        var (enrollment, calendar) = (program.Enrollment, program.Calendar);
         var now = time.GetLocalNow().DateTime;
         var end = enrollment.EndedAt is { } ended ? TimeZoneInfo.ConvertTime(ended, time.LocalTimeZone).DateTime : now;
         end = end < now ? end : now;
+        var closedUntil = StrikeState.ParseCarried(enrollment.StrikesAtEnd)
+            .Where(day => day < calendar.DayCount)
+            .Select(day => StrikeCloseOf(calendar.DateOf(day)))
+            .Append(end)
+            .Max();
         return new(
             ModeTimeline.Of(enrollment),
-            lastStrike is { } strike && StrikeCloseOf(strike) > end ? StrikeCloseOf(strike) : end,
+            closedUntil,
             enrollment.WeekStart ?? (culture ?? CultureInfo.CurrentCulture).DateTimeFormat.FirstDayOfWeek,
             StrikeState.Of(enrollment));
     }
