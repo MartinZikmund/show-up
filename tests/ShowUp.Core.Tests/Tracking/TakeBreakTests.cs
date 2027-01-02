@@ -264,6 +264,26 @@ public sealed class TakeBreakTests
     }
 
     [TestMethod]
+    public async Task KeepStruckOut_InAZoneFurtherWest_StillCountsTheLastStrike()
+    {
+        // Struck out at 12:05 in Prague, when it's 6:05 in New York and the last missed day is still open there.
+        _time.SetLocalTimeZone(TimeZoneInfo.FindSystemTimeZoneById("Europe/Prague"));
+        var id = await StartAsync(mode: TrackingMode.Strict, strikes: true);
+        await CrossAsync(id, 3);
+        _time.AdjustTime(new DateTimeOffset(_start.AddDays(7).ToDateTime(new TimeOnly(11, 5)), TimeSpan.Zero));
+        (await _service.StrikeOutAsync()).Should().Equal(id);
+        _time.SetLocalTimeZone(TimeZoneInfo.FindSystemTimeZoneById("America/New_York"));
+
+        var offer = (await _service.GetStruckOutBreakOfferAsync(id))!;
+        offer.StrikesLeft!(_start.AddDays(3), _start.AddDays(3)).Should().Be(3);
+        offer.StrikesLeft!(_start.AddDays(3), _start.AddDays(4)).Should().Be(2);
+        var act = () => _service.KeepStruckOutAsync(id, _start.AddDays(3), _start.AddDays(3));
+
+        await act.Should().ThrowAsync<InvalidOperationException>();
+        (await _service.GetAllAsync()).Should().BeEmpty();
+    }
+
+    [TestMethod]
     public async Task KeepStruckOut_StillSick_WaitsUntilBack()
     {
         var id = await StrikeOutAsync(today: 6);

@@ -1,6 +1,9 @@
 using AwesomeAssertions;
+using CommunityToolkit.Mvvm.Messaging;
 using ShowUp.Core.Storage;
+using ShowUp.Core.Tests.Tracking;
 using ShowUp.Core.Tracking;
+using SQLite;
 
 namespace ShowUp.Core.Tests.Storage;
 
@@ -203,6 +206,28 @@ public class SqliteTrackingRepositoryTests : StorageTestBase
         (await repo.ReopenFailedAsync(stopped.Id, [])).Should().BeFalse();
 
         (await repo.GetActiveEnrollmentsAsync()).Should().ContainSingle().Which.Id.Should().Be(failed.Id);
+    }
+
+    [TestMethod]
+    public async Task KeepStruckOut_BreakCantBeStored_StaysStruckOutAndCanBeTriedAgain()
+    {
+        FakeCatalogService catalog = new(TestCatalog.Program("p", 1, [.. Enumerable.Repeat("run", 20)]));
+        var service = TestEnrollments.Create(CreateRepository(), catalog, new WeakReferenceMessenger(), CreateSettings(), time: Time);
+        var program = (await catalog.GetProgramAsync("p"))!;
+        var id = (await service.EnrollAsync(program, program.Tracks[0], _today, TrackingMode.Strict, strikes: true)).Id;
+        Time.Advance(TimeSpan.FromDays(3));
+        (await service.StrikeOutAsync()).Should().Equal(id);
+        var connection = await Db.GetConnectionAsync();
+        await connection.ExecuteAsync(
+            """CREATE TRIGGER "Full" BEFORE INSERT ON "SyncedSettingEntity" BEGIN SELECT RAISE(ABORT, 'disk full'); END""");
+
+        var keep = () => service.KeepStruckOutAsync(id, _today, _today.AddDays(2));
+        await keep.Should().ThrowAsync<SQLiteException>();
+        (await service.GetAllAsync()).Should().BeEmpty("going on without the break would leave the missed days where they are");
+
+        await connection.ExecuteAsync("""DROP TRIGGER "Full" """);
+        await keep();
+        (await service.GetAllAsync()).Should().ContainSingle().Which.Calendar.DateOf(0).Should().Be(_today.AddDays(3));
     }
 
     [TestMethod]
