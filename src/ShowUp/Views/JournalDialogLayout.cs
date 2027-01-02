@@ -8,7 +8,8 @@ internal static class JournalDialogLayout
     // A 480 px dialog less the dialog's own 24 px padding each side.
     private const double ContentWidth = 432;
 
-    public static void Apply(ContentDialog dialog, StackPanel content) => dialog.Loaded += (_, _) => Update(dialog, content);
+    // Loading, not Loaded: once the dialog was laid out, going full size leaves its buttons where they were.
+    public static void Apply(ContentDialog dialog, StackPanel content) => dialog.Loading += (_, _) => Update(dialog, content);
 
     private static void Update(ContentDialog dialog, StackPanel content)
     {
