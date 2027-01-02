@@ -1003,6 +1003,9 @@
   <data name="MetricUnitMi" xml:space="preserve">
     <value>mi</value>
   </data>
+  <data name="MetricLastFormat" xml:space="preserve">
+    <value>Naposledy: {0}</value>
+  </data>
   <data name="MetricDurationError" xml:space="preserve">
     <value>Zadejte minuty:sekundy, třeba 12:30</value>
   </data>

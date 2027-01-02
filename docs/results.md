@@ -12,6 +12,13 @@ Some programs ask you to write numbers down: the Insanity Fit Test (reps for 8 m
 
 Everything is saved only on an explicit Save; Cancel discards the edits.
 
+## The number to beat
+
+Each box shows what its metric gave the last time ("Last: 40"), in the results dialog and in day detail, and a screen reader reads
+it with the box. It comes from the same tables as the results page (`ResultsTable.LastBefore`), so the two always agree: the latest
+earlier value in this program, bonus workouts included. A metric skipped last time shows the one before. A bonus workout belongs to
+no program, so it looks through all running ones. Earlier runs of the same program don't count.
+
 ## Inputs
 
 | Unit | Input | Stored as |

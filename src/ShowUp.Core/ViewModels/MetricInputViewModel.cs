@@ -16,7 +16,7 @@ public sealed partial class MetricInputViewModel : ObservableObject
     private readonly string _initialText = "";
     private readonly UnitSystem _system;
 
-    public MetricInputViewModel(WorkoutMetric metric, MetricValue? initial, IStringLocalizer localizer, UnitSystem system)
+    public MetricInputViewModel(WorkoutMetric metric, MetricValue? initial, IStringLocalizer localizer, UnitSystem system, MetricValue? previous = null)
     {
         ArgumentNullException.ThrowIfNull(metric);
         ArgumentNullException.ThrowIfNull(localizer);
@@ -25,7 +25,8 @@ public sealed partial class MetricInputViewModel : ObservableObject
         _initial = initial ?? default;
         UnitHint = MetricUnits.Label(metric.Unit, system, localizer);
         var hint = metric.Unit == MetricUnit.Duration ? PlaceholderText : UnitHint;
-        AccessibleName = hint.Length == 0 ? metric.Name : $"{metric.Name} ({hint})";
+        PreviousText = previous is { IsEmpty: false } last ? localizer["MetricLastFormat", MetricFormat.Value(metric.Unit, last, system)] : "";
+        AccessibleName = (hint.Length == 0 ? metric.Name : $"{metric.Name} ({hint})") + (HasPrevious ? $", {PreviousText}" : "");
         DurationError = localizer["MetricDurationError"];
 
         if (IsNumberInput)
@@ -43,7 +44,12 @@ public sealed partial class MetricInputViewModel : ObservableObject
 
     public string Name => Metric.Name;
 
-    /// <summary>The metric's name with its unit, for screen readers.</summary>
+    /// <summary>"Last: 40", the number to beat; empty when it was never logged before.</summary>
+    public string PreviousText { get; }
+
+    public bool HasPrevious => PreviousText.Length > 0;
+
+    /// <summary>The metric's name with its unit and its last value, for screen readers.</summary>
     public string AccessibleName { get; }
 
     public string UnitHint { get; }
@@ -130,7 +136,7 @@ public sealed class ResultsEditorViewModel
     {
         ArgumentNullException.ThrowIfNull(sheet);
         Sheet = sheet;
-        Inputs = [.. (sheet.Workout.Metrics ?? []).Select(m => new MetricInputViewModel(m, sheet.Values.TryGetValue(m.Id, out var v) ? v : null, localizer, system))];
+        Inputs = [.. (sheet.Workout.Metrics ?? []).Select(m => new MetricInputViewModel(m, sheet.Values.TryGetValue(m.Id, out var v) ? v : null, localizer, system, sheet.Previous.TryGetValue(m.Id, out var last) ? last : null))];
     }
 
     public ResultsSheet Sheet { get; }

@@ -1003,6 +1003,9 @@
   <data name="MetricUnitMi" xml:space="preserve">
     <value>mi</value>
   </data>
+  <data name="MetricLastFormat" xml:space="preserve">
+    <value>Last: {0}</value>
+  </data>
   <data name="MetricDurationError" xml:space="preserve">
     <value>Use minutes:seconds, like 12:30</value>
   </data>
