@@ -72,8 +72,18 @@ public sealed record HistoryProgramViewModel(
         _ => HistoryStatus.Finished,
     };
 
-    /// <summary>"Started 11/1/2026", or from when to when.</summary>
-    internal static string DatesOf(EnrollmentEntity enrollment, IStringLocalizer localizer, TimeProvider time)
+    /// <summary>"Started 11/1/2026", or from when to when, and how many of the days were a break.</summary>
+    internal static string DatesOf(ActiveEnrollment active, IStringLocalizer localizer, TimeProvider time)
+    {
+        var dates = DatesOf(active.Enrollment, localizer, time);
+        var today = DateOnly.FromDateTime(time.GetLocalNow().DateTime);
+
+        // Days off so far: a planned break counts up like an open one
+        var off = active.Calendar.Breaks.Sum(b => b.DaysOff(today));
+        return off == 0 ? dates : $"{dates} · {localizer.Format("BreakDays", off)}";
+    }
+
+    private static string DatesOf(EnrollmentEntity enrollment, IStringLocalizer localizer, TimeProvider time)
     {
         var started = enrollment.StartDate.ToString("d", CultureInfo.CurrentCulture);
         if (enrollment.EndedAt is not { } moment)
@@ -396,11 +406,11 @@ public partial class HistoryViewModel : ViewModelBase
             active.Program.Name,
             active.Program.AccentColor,
             status,
-            _localizer["HistoryStatus" + status].Value,
+            _localizer[isActive && calendar.IsOnBreak(today) ? "HistoryStatusPaused" : "HistoryStatus" + status].Value,
             progress,
             _localizer["HistoryCrossedFormat", crossed].Value,
             _localizer["CalendarLongestStreakFormat", best].Value,
-            HistoryProgramViewModel.DatesOf(enrollment, _localizer, _time),
+            HistoryProgramViewModel.DatesOf(active, _localizer, _time),
             hasResults,
             _localizer["HistoryCalendarNameFormat", active.Program.Name].Value,
             _localizer["HistoryResultsNameFormat", active.Program.Name].Value,

@@ -333,7 +333,7 @@ internal sealed class FakeTrackingRepository(TimeProvider time) : ITrackingRepos
     public Task<IReadOnlyList<ScheduleShift>> GetShiftsAsync(Guid enrollmentId) =>
         Task.FromResult<IReadOnlyList<ScheduleShift>>([.. _shifts.Where(s => s.Enrollment == enrollmentId).Select(s => s.Shift)]);
 
-    public Task ShiftScheduleAsync(Guid enrollmentId, DateOnly fromDate, int days, int dayCount)
+    public Task ShiftScheduleAsync(Guid enrollmentId, DateOnly fromDate, int days, int dayCount, IReadOnlyList<ScheduleBreak>? breaks = null)
     {
         if (FailShifts)
         {

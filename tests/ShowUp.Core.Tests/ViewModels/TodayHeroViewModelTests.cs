@@ -62,6 +62,23 @@ public sealed class TodayHeroViewModelTests
     }
 
     [TestMethod]
+    public async Task Hero_OnABreak_WaitsUntilImBack()
+    {
+        var viewModel = await LoadAsync(_today, "run", "run");
+        await _service!.TakeBreakAsync(_today, null);
+        await viewModel.RefreshAsync();
+        var hero = viewModel.Hero!;
+        hero.State.Should().Be(HeroState.OnBreak);
+        hero.Title.Should().Be("BreakTitle");
+        hero.DayText.Should().Be("BreakDayFormat(1)");
+        hero.CrossCommand.CanExecute(null).Should().BeFalse();
+
+        await hero.EndBreakCommand.ExecuteAsync(null);
+
+        hero.State.Should().Be(HeroState.Ready);
+    }
+
+    [TestMethod]
     public async Task Hero_FirstOfTwoDone_OffersTheSecond()
     {
         var hero = (await LoadAsync(_today, "run+abs")).Hero!;

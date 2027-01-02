@@ -50,6 +50,17 @@ public sealed partial class TodayProgramViewModel(Guid enrollmentId) : Observabl
     [ObservableProperty]
     public partial bool IsOffSchedule { get; internal set; }
 
+    /// <summary>On a break; shown instead of <see cref="IsOffSchedule"/>.</summary>
+    [ObservableProperty]
+    public partial bool IsPaused { get; internal set; }
+
+    /// <summary>"Paused" or "Nothing scheduled today", with a sentence under it.</summary>
+    [ObservableProperty]
+    public partial string OffScheduleTitle { get; internal set; } = "";
+
+    [ObservableProperty]
+    public partial string OffScheduleMessage { get; internal set; } = "";
+
     /// <summary>Pro lapsed and this isn't the primary program: shown, not crossed.</summary>
     [ObservableProperty]
     public partial bool IsReadOnly { get; internal set; }

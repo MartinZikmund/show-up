@@ -37,4 +37,17 @@ public sealed class DayInkTests
 
         ColorContrast.Ratio(ink.Ink, ink.Fill!.Value).Should().BeGreaterThanOrEqualTo(4.5);
     }
+
+    [TestMethod]
+    [DataRow(true)]
+    [DataRow(false)]
+    public void Paused_IsGreyAndReadable(bool isDark)
+    {
+        var ink = DayInk.Paused(isDark);
+
+        var fill = ink.Fill!.Value;
+        fill.R.Should().Be(fill.G).And.Be(fill.B);
+        ColorContrast.Ratio(ink.Text!.Value, fill).Should().BeGreaterThanOrEqualTo(4.5);
+        ColorContrast.Ratio(ink.Ink, fill).Should().BeGreaterThanOrEqualTo(4.5);
+    }
 }

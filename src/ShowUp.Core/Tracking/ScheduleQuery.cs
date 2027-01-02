@@ -15,6 +15,9 @@ public sealed record DueProgram(
 
     public IReadOnlyList<CompletedSession> DayCompletions => DayIndex is { } i ? [.. Completions.Where(c => c.DayIndex == i)] : [];
 
+    /// <summary>The date is a day off (docs/breaks.md); an open break covers every later date too.</summary>
+    public bool IsOnBreak => Active.Calendar.IsOnBreak(Today);
+
     /// <summary>A required session on the day is still open.</summary>
     public bool HasOpenSessions => Day is { CountsAsRest: false, Progress: not DayProgress.Complete };
 }

@@ -67,7 +67,6 @@
         SizeChanged="Root_SizeChanged">
         <controls:TintedPhoto
             x:Name="Photo"
-            AccentColor="{x:Bind Hero.AccentColor, Mode=OneWay}"
             CornerRadius="{ThemeResource OverlayCornerRadius}"
             PhotoKey="{x:Bind Hero.PhotoKey, Mode=OneWay}"
             ShadeStyle="Hero" />
@@ -264,6 +263,12 @@
                 </Grid>
             </Grid>
         </Grid>
+
+        <!--  On a break: instead of the cross and the text  -->
+        <controls:PausedHero
+            x:Name="Paused"
+            Hero="{x:Bind Hero, Mode=OneWay}"
+            Visibility="Collapsed" />
 
         <!--  A finger draws here instead of scrolling the page  -->
         <controls:InkPad

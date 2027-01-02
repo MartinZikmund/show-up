@@ -1,0 +1,104 @@
+﻿<ContentDialog
+    x:Class="ShowUp.Views.BreakDialog"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:markup="using:ShowUp.Markup"
+    Title="{markup:Localize Key=BreakTake}"
+    AutomationProperties.AutomationId="BreakDialog"
+    CloseButtonText="{markup:Localize Key=Cancel}"
+    PrimaryButtonText="{markup:Localize Key=BreakConfirm}">
+    <StackPanel MaxWidth="440" Spacing="16">
+        <RadioButtons
+            x:Name="Reasons"
+            AutomationProperties.AutomationId="BreakReasons"
+            Header="{markup:Localize Key=BreakReasonHeader}"
+            SelectionChanged="Reasons_SelectionChanged">
+            <RadioButton AutomationProperties.AutomationId="BreakReasonSick" Content="{markup:Localize Key=BreakReasonSick}" />
+            <RadioButton AutomationProperties.AutomationId="BreakReasonAway" Content="{markup:Localize Key=BreakReasonAway}" />
+            <RadioButton AutomationProperties.AutomationId="BreakReasonNotFeelingLikeIt" Content="{markup:Localize Key=BreakReasonNotFeelingLikeIt}" />
+        </RadioButtons>
+
+        <!--  The honest answer: no break, no scolding  -->
+        <StackPanel
+            x:Name="PepTalk"
+            AutomationProperties.AutomationId="BreakPepTalk"
+            AutomationProperties.LiveSetting="Polite"
+            Spacing="8"
+            Visibility="Collapsed">
+            <TextBlock
+                Style="{StaticResource BodyStrongTextBlockStyle}"
+                Text="{markup:Localize Key=BreakPepTalkTitle}"
+                TextWrapping="Wrap" />
+            <TextBlock Text="{markup:Localize Key=BreakPepTalkText}" TextWrapping="Wrap" />
+            <TextBlock
+                x:Name="GraceText"
+                Foreground="{ThemeResource MutedTextBrush}"
+                Text="{markup:Localize Key=BreakPepTalkGrace}"
+                TextWrapping="Wrap" />
+        </StackPanel>
+
+        <StackPanel
+            x:Name="Plan"
+            Spacing="16"
+            Visibility="Collapsed">
+            <ComboBox
+                x:Name="FromPicker"
+                HorizontalAlignment="Stretch"
+                AutomationProperties.AutomationId="BreakFromPicker"
+                Header="{markup:Localize Key=BreakFrom}"
+                SelectionChanged="FromPicker_SelectionChanged" />
+            <StackPanel Spacing="8">
+                <CheckBox
+                    x:Name="KnowsReturn"
+                    AutomationProperties.AutomationId="BreakKnowsReturn"
+                    Click="KnowsReturn_Click"
+                    Content="{markup:Localize Key=BreakKnowsReturn}" />
+                <CalendarDatePicker
+                    x:Name="ReturnPicker"
+                    HorizontalAlignment="Stretch"
+                    AutomationProperties.AutomationId="BreakReturnPicker"
+                    DateChanged="ReturnPicker_DateChanged"
+                    Header="{markup:Localize Key=BreakReturn}"
+                    Loaded="ReturnPicker_Loaded"
+                    Visibility="Collapsed" />
+            </StackPanel>
+
+            <!--  Workouts already missed take the user's word  -->
+            <StackPanel
+                x:Name="Word"
+                Spacing="4"
+                Visibility="Collapsed">
+                <TextBlock
+                    x:Name="MissedText"
+                    AutomationProperties.AutomationId="BreakMissedText"
+                    AutomationProperties.LiveSetting="Polite"
+                    TextWrapping="Wrap" />
+                <CheckBox
+                    x:Name="GivesWord"
+                    AutomationProperties.AutomationId="BreakGivesWord"
+                    Click="GivesWord_Click">
+                    <TextBlock x:Name="WordText" TextWrapping="Wrap" />
+                </CheckBox>
+                <TextBlock
+                    Foreground="{ThemeResource MutedTextBrush}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Text="{markup:Localize Key=BreakWordNote}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+
+            <StackPanel Spacing="4">
+                <TextBlock
+                    x:Name="EarlierText"
+                    AutomationProperties.AutomationId="BreakEarlierText"
+                    Foreground="{ThemeResource MutedTextBrush}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    TextWrapping="Wrap" />
+                <TextBlock
+                    Foreground="{ThemeResource MutedTextBrush}"
+                    Style="{StaticResource CaptionTextBlockStyle}"
+                    Text="{markup:Localize Key=BreakNote}"
+                    TextWrapping="Wrap" />
+            </StackPanel>
+        </StackPanel>
+    </StackPanel>
+</ContentDialog>

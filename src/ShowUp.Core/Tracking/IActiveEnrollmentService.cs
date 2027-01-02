@@ -165,6 +165,24 @@ public interface IActiveEnrollmentService
     /// </summary>
     Task RemoveLatestShiftAsync(Guid enrollmentId, ScheduleShift shift);
 
+    /// <summary>What a break could cover now; null during one, or when no running program has anything left to hold back.</summary>
+    Task<BreakOffer?> GetBreakOfferAsync();
+
+    /// <summary>
+    /// Holds every running program back from <paramref name="from"/> to <paramref name="until"/> (null: until
+    /// <see cref="EndBreakAsync"/>), each only after its last crossed day.
+    /// </summary>
+    Task<BreakUndo> TakeBreakAsync(DateOnly from, DateOnly? until);
+
+    /// <summary>The user is back: the programs go on today.</summary>
+    Task EndBreakAsync();
+
+    /// <summary>Takes a break back right after it was taken. Throws <see cref="InvalidOperationException"/> once anything was crossed or changed.</summary>
+    Task UndoBreakAsync(BreakUndo undo);
+
+    /// <summary>Nothing was crossed and no break changed since it was taken.</summary>
+    Task<bool> CanUndoBreakAsync(BreakUndo undo);
+
     /// <summary>Bonus workouts on any day in the range, with or without an enrollment.</summary>
     Task<IReadOnlyList<BonusWorkoutEntity>> GetBonusWorkoutsAsync(DateOnly from, DateOnly to);
 

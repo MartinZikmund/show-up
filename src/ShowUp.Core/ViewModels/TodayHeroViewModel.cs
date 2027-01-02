@@ -20,6 +20,9 @@ public enum HeroState
     /// <summary>Nothing scheduled today: before the start, after the end, or a gap from a shift.</summary>
     OffSchedule,
 
+    /// <summary>Sick or away (docs/breaks.md): the program waits.</summary>
+    OnBreak,
+
     /// <summary>Pro lapsed and this isn't the primary program.</summary>
     ReadOnly,
 }
@@ -33,10 +36,11 @@ public sealed partial class TodayHeroViewModel : ObservableObject
     private Action? _updateAgain;
     private int? _resultSession;
 
-    internal TodayHeroViewModel(TodayProgramViewModel program, Func<Task> undo, Func<int, Task> logResults)
+    internal TodayHeroViewModel(TodayProgramViewModel program, Func<Task> undo, Func<Task> endBreak, Func<int, Task> logResults)
     {
         Program = program;
         CrossCommand = new AsyncRelayCommand(() => _next?.CrossCommand.ExecuteAsync(null) ?? Task.CompletedTask, () => _next is not null && !IsReadOnly);
+        EndBreakCommand = new AsyncRelayCommand(endBreak);
         UndoCommand = new AsyncRelayCommand(undo, () => CanUndo);
         LogResultsCommand = new AsyncRelayCommand(() => _resultSession is { } session ? logResults(session) : Task.CompletedTask, () => CanLogResults);
         SwitchCommand = new RelayCommand(Switch, () => _other is not null && !IsReadOnly);
@@ -51,10 +55,12 @@ public sealed partial class TodayHeroViewModel : ObservableObject
     public Guid EnrollmentId => Program.EnrollmentId;
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(IsReadOnly))]
+    [NotifyPropertyChangedFor(nameof(IsReadOnly), nameof(IsOnBreak))]
     public partial HeroState State { get; private set; }
 
     public bool IsReadOnly => State == HeroState.ReadOnly;
+
+    public bool IsOnBreak => State == HeroState.OnBreak;
 
     /// <summary>The cross is being drawn on the photo right now.</summary>
     [ObservableProperty]
@@ -123,6 +129,9 @@ public sealed partial class TodayHeroViewModel : ObservableObject
     /// <summary>Takes the latest cross of today back, after asking.</summary>
     public IAsyncRelayCommand UndoCommand { get; }
 
+    /// <summary>"I'm back": the program goes on today.</summary>
+    public IAsyncRelayCommand EndBreakCommand { get; }
+
     public IAsyncRelayCommand LogResultsCommand { get; }
 
     public IAsyncRelayCommand WatchCommand { get; }
@@ -152,6 +161,7 @@ public sealed partial class TodayHeroViewModel : ObservableObject
         {
             HeroState.Rest => (localizer["TodayRestDayTitle"].Value, localizer["TodayRestDayMessage"].Value),
             HeroState.OffSchedule => (localizer["TodayOffScheduleTitle"].Value, localizer["TodayOffScheduleMessage"].Value),
+            HeroState.OnBreak => (localizer["BreakTitle"].Value, BreakText.Waiting(active.Calendar.CurrentBreak, localizer)),
             HeroState.ReadOnly => (named.Count > 0 ? NamesOf(named) : active.Program.Name, localizer["ProgramReadOnlyMessage"].Value),
             _ => (NamesOf(named), ""),
         };
@@ -159,13 +169,15 @@ public sealed partial class TodayHeroViewModel : ObservableObject
         var hasWorkout = State is HeroState.Ready or HeroState.PartlyDone or HeroState.Done;
         var minutes = named.Sum(s => s.DurationMinutes ?? 0);
         DurationText = hasWorkout && minutes > 0 ? localizer["TodayDurationFormat", minutes].Value : "";
-        DayText = Program.DayText;
+        DayText = State == HeroState.OnBreak && active.Calendar.CurrentBreak is { } pause
+            ? localizer["BreakDayFormat", pause.DaysOff(due.Today)].Value
+            : Program.DayText;
         ProgressText = hasWorkout && day is { RequiredCount: > 1 }
             ? localizer["TodayProgressFormat", day.RequiredCount - open.Count(s => !s.IsOptional), day.RequiredCount].Value
             : "";
         OptionalText = _next is { IsOptional: true } && State is HeroState.Done or HeroState.Rest ? _next?.CrossAutomationName ?? "" : "";
 
-        SwitchText = _other is not null && State is not (HeroState.ReadOnly or HeroState.OffSchedule) ? localizer["TodaySwitchFormat", _other.Name].Value : "";
+        SwitchText = _other is not null && State is not (HeroState.ReadOnly or HeroState.OffSchedule or HeroState.OnBreak) ? localizer["TodaySwitchFormat", _other.Name].Value : "";
 
         var toGo = due.Statuses.Count(s => s.Date >= due.Today && !s.CountsAsRest && s.Progress != DayProgress.Complete);
         ToGoText = toGo > 0 ? localizer.Format("TodayToGo", toGo) : "";
@@ -207,6 +219,7 @@ public sealed partial class TodayHeroViewModel : ObservableObject
     private static HeroState StateOf(DueProgram due) => due switch
     {
         { IsReadOnly: true } => HeroState.ReadOnly,
+        { Day: null, IsOnBreak: true } => HeroState.OnBreak,
         { Day: null } => HeroState.OffSchedule,
         { Day.CountsAsRest: true } => HeroState.Rest,
         { Day.Progress: DayProgress.Complete } => HeroState.Done,

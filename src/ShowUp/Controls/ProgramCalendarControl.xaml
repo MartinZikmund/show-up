@@ -116,6 +116,17 @@
                             </AppBarButton>
                             <!--  Ending the program is always behind the three dots, so it can't be hit by accident  -->
                             <CommandBar.SecondaryCommands>
+                                <AppBarButton
+                                    x:Name="BreakCommand"
+                                    AutomationProperties.AutomationId="CalendarBreakButton"
+                                    AutomationProperties.Name="{x:Bind ViewModel.BreakCommandText, Mode=OneWay}"
+                                    Command="{x:Bind ViewModel.ToggleBreakCommand, Mode=OneWay}"
+                                    IsEnabled="{x:Bind ViewModel.HasEnrollment, Mode=OneWay}"
+                                    Label="{x:Bind ViewModel.BreakCommandText, Mode=OneWay}">
+                                    <AppBarButton.Icon>
+                                        <FontIcon Glyph="&#xE708;" />
+                                    </AppBarButton.Icon>
+                                </AppBarButton>
                                 <AppBarSeparator x:Name="StopSeparator" />
                                 <AppBarButton
                                     x:Name="StopCommand"
@@ -286,6 +297,10 @@
                     </Grid>
 
                     <StackPanel Spacing="8" Visibility="{x:Bind ViewModel.IsWeekView, Mode=OneWay}">
+                        <controls:BreakBand
+                            AutomationProperties.AutomationId="CalendarShownWeekBreak"
+                            Text="{x:Bind ViewModel.ShownWeek.BreakText, Mode=OneWay}"
+                            Visibility="{x:Bind ViewModel.ShownWeek.HasBreak, Mode=OneWay}" />
                         <controls:CalendarWeekdayRow Labels="{x:Bind ViewModel.ShownWeek.WeekdayLabels, Mode=OneWay}" />
                         <controls:CalendarWeekCells
                             x:Name="ShownWeekCells"
@@ -368,7 +383,7 @@
                                                                         StrokeThickness="2"
                                                                         Visibility="{x:Bind IsToday, Mode=OneWay}" />
                                                                     <Rectangle
-                                                                        Fill="{x:Bind controls:CalendarDayCell.FillBrush(AccentColor), Mode=OneWay}"
+                                                                        Fill="{x:Bind controls:CalendarDayCell.FillBrush(AccentColor, IsPaused), Mode=OneWay}"
                                                                         RadiusX="2"
                                                                         RadiusY="2"
                                                                         Visibility="{x:Bind IsComplete, Mode=OneWay}" />
@@ -404,6 +419,7 @@
                                         <Grid.RowDefinitions>
                                             <RowDefinition Height="Auto" />
                                             <RowDefinition Height="Auto" />
+                                            <RowDefinition Height="Auto" />
                                         </Grid.RowDefinitions>
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="40" />
@@ -425,9 +441,16 @@
                                                 Foreground="{ThemeResource MutedTextBrush}"
                                                 Text="{x:Bind PhaseDoneText, Mode=OneWay}" />
                                         </StackPanel>
+                                        <controls:BreakBand
+                                            Grid.Row="1"
+                                            Grid.Column="1"
+                                            Margin="0,8,0,4"
+                                            AutomationProperties.AutomationId="CalendarBreak"
+                                            Text="{x:Bind BreakText, Mode=OneWay}"
+                                            Visibility="{x:Bind HasBreak, Mode=OneWay}" />
                                         <!--  Not a tab stop: Tab must land on a day, where the arrow keys work  -->
                                         <Button
-                                            Grid.Row="1"
+                                            Grid.Row="2"
                                             Width="40"
                                             MinHeight="40"
                                             Padding="0"
@@ -442,7 +465,7 @@
                                             <TextBlock Style="{StaticResource DisplayNumberTextBlockStyle}" Text="{x:Bind WeekNumber}" />
                                         </Button>
                                         <controls:CalendarWeekCells
-                                            Grid.Row="1"
+                                            Grid.Row="2"
                                             Grid.Column="1"
                                             Days="{x:Bind Days, Mode=OneTime}" />
                                     </Grid>

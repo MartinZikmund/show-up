@@ -11,7 +11,7 @@ using ShowUp.Services.Settings;
 
 namespace ShowUp.Core.Tracking;
 
-public sealed class ActiveEnrollmentService : IActiveEnrollmentService
+public sealed partial class ActiveEnrollmentService : IActiveEnrollmentService
 {
     /// <summary>Synced: the program a lapsed user keeps is the same on every device.</summary>
     public const string PrimaryKey = "primary-enrollment";
@@ -43,6 +43,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
     private volatile Snapshot _snapshot = new([], null);
     private int _version;
     private int _loadedVersion = -1;
+    private DateOnly _loadedOn;
 
     public ActiveEnrollmentService(
         ITrackingRepository repository,
@@ -82,11 +83,14 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         try
         {
             // A write during the load bumps the version, so the next call loads again.
+            // An open break grows by a day at midnight, so yesterday's calendars are stale.
             var version = Volatile.Read(ref _version);
-            if (_loadedVersion != version)
+            var today = Today;
+            if (_loadedVersion != version || _loadedOn != today)
             {
                 _snapshot = new(await LoadAsync(await _repository.GetActiveEnrollmentsAsync()), ParseId(await _settings.GetAsync(PrimaryKey)));
                 _loadedVersion = version;
+                _loadedOn = today;
             }
 
             return _snapshot.All;
@@ -566,12 +570,17 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
     public async Task ShiftAsync(Guid enrollmentId, DateOnly fromDate, int days)
     {
         var active = await RequireWritableAsync(enrollmentId);
+        if (active.Calendar.CurrentBreak is not null)
+        {
+            throw new InvalidOperationException("The schedule can't shift during a break.");
+        }
+
         if (!TrackingRules.For(active, _time).CanShift(await StatusesAsync(active)))
         {
             throw new InvalidOperationException("Strict tracking doesn't shift over a missed day.");
         }
 
-        await _repository.ShiftScheduleAsync(active.Id, fromDate, days, active.Calendar.DayCount);
+        await _repository.ShiftScheduleAsync(active.Id, fromDate, days, active.Calendar.DayCount, active.Calendar.Breaks);
         NotifyChanged();
     }
 
@@ -599,6 +608,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
         }
 
         await _repository.RemoveEndedEnrollmentAsync(enrollmentId);
+        await ForgetBreaksAsync(enrollmentId);
         NotifyChanged();
     }
 
@@ -694,6 +704,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
     private async Task<IReadOnlyList<ActiveEnrollment>> LoadAsync(IReadOnlyList<EnrollmentEntity> enrollments)
     {
         List<ActiveEnrollment> result = [];
+        var breaks = await LoadBreaksAsync();
         foreach (var enrollment in enrollments.OrderByDescending(e => e.CreatedAt))
         {
             var program = await _catalog.GetProgramAsync(enrollment.ProgramId, enrollment.ProgramRevision);
@@ -719,7 +730,7 @@ public sealed class ActiveEnrollmentService : IActiveEnrollmentService
             }
 
             var shifts = await _repository.GetShiftsAsync(enrollment.Id);
-            result.Add(new(enrollment, program, track, new EnrollmentCalendar(enrollment.StartDate, dayCount, shifts)));
+            result.Add(new(enrollment, program, track, CalendarOf(enrollment, dayCount, shifts, breaks[enrollment.Id])));
         }
 
         return result;

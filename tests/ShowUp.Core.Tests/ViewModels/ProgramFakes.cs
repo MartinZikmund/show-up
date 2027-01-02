@@ -312,6 +312,16 @@ internal sealed class RecordingEnrollmentService : IActiveEnrollmentService
 
     public Task RemoveLatestShiftAsync(Guid enrollmentId, ScheduleShift shift) => Task.CompletedTask;
 
+    public Task<BreakOffer?> GetBreakOfferAsync() => Task.FromResult<BreakOffer?>(null);
+
+    public Task<BreakUndo> TakeBreakAsync(DateOnly from, DateOnly? until) => Task.FromResult(new BreakUndo(new Dictionary<string, string>(), 0));
+
+    public Task EndBreakAsync() => Task.CompletedTask;
+
+    public Task UndoBreakAsync(BreakUndo undo) => Task.CompletedTask;
+
+    public Task<bool> CanUndoBreakAsync(BreakUndo undo) => Task.FromResult(false);
+
     public Task RemoveFromHistoryAsync(Guid enrollmentId) => Task.CompletedTask;
 
     public Exception? CatchUpFailure { get; set; }

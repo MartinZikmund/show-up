@@ -52,6 +52,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     private StrikeTally _strikes = StrikeTally.None;
     private int _checkStruckOut = 1;
     private (Guid EnrollmentId, ScheduleShift Shift)? _undoableShift;
+    private BreakUndo? _undoableBreak;
+    private string _breakNotice = "";
     private DateTime _loadedAt;
     private bool _syncingSelection;
     private readonly LiveRefresher _live;
@@ -183,6 +185,14 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
     [ObservableProperty]
     public partial string ShiftNotice { get; private set; } = "";
+
+    /// <summary>On a break, or one starts tomorrow.</summary>
+    [ObservableProperty]
+    public partial bool HasBreak { get; private set; }
+
+    /// <summary>"Take a break", "I'm back" during one, or "Cancel the break" before it starts.</summary>
+    [ObservableProperty]
+    public partial string BreakCommandText { get; private set; } = "";
 
     /// <summary>Pro lapsed and this isn't the primary program: shown, not crossed.</summary>
     [ObservableProperty]
@@ -415,6 +425,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             _strikes = StrikeCalculator.Of(statuses, completions, rules);
             var completionsByDay = completions.ToLookup(c => c.DayIndex);
             var bonusesByDate = bonuses.GroupBy(b => b.Date).ToDictionary(g => g.Key, g => g.Count());
+            var pausedBy = active.Calendar.IsOnBreak(today) ? active.Calendar.CurrentBreak : null;
             foreach (var status in statuses)
             {
                 _days[status.DayIndex].Update(
@@ -426,10 +437,11 @@ public partial class ProgramCalendarViewModel : ViewModelBase
                     rules.CanCross(status.Date),
                     _strikes.NumberOf(status.DayIndex),
                     active.Program.AccentColor,
-                    ResultText(results[status.DayIndex]));
+                    ResultText(results[status.DayIndex]),
+                    pausedBy: pausedBy);
             }
 
-            UpdateWeeks();
+            UpdateWeeks(active.Calendar, today);
             if (followsToday)
             {
                 ShowWeek(CurrentWeekIndex);
@@ -441,7 +453,14 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             ProgramName = active.Program.Name;
             SyncPrograms(all, active);
             IsReadOnly = _enrollments.IsReadOnly(active);
-            UpdateShiftNotice(active, statuses, rules);
+            await UpdateShiftNoticeAsync(active, statuses, rules);
+            HasBreak = active.Calendar.CurrentBreak is not null;
+            BreakCommandText = _localizer[active.Calendar.CurrentBreak switch
+            {
+                null => "BreakTake",
+                var b when b.From > today => "BreakCancel",
+                _ => "BreakEnd",
+            }].Value;
             CanFinish = MilestoneDetector.IsProgramComplete(statuses);
             Mode = rules.Mode;
             ModeText = _localizer[Mode == TrackingMode.Strict ? "TrackingModeStrict" : "TrackingModeLenient"].Value;
@@ -473,7 +492,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
 
         if (!Rules.CanCross(day.Date) || IsReadOnly)
         {
-            day.Refuse(LockReason(day.Date));
+            day.Refuse(LockReason(day));
             return;
         }
 
@@ -513,10 +532,11 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         }
     }
 
-    private string LockReason(DateOnly date) =>
+    private string LockReason(CalendarDayViewModel day) =>
         IsReadOnly ? _localizer["ProgramReadOnlyMessage"]
-        : date > Rules.Today ? _localizer["CalendarLockedUntilFormat", CalendarDayViewModel.FormatDate(date, _localizer)]
-        : _localizer["CalendarLockedStrictFormat", CalendarDayViewModel.FormatDate(date.AddDays(1), _localizer)];
+        : day is { IsPaused: true, IsFuture: true } ? _localizer["BreakDayLocked"]
+        : day.IsFuture ? _localizer["CalendarLockedUntilFormat", CalendarDayViewModel.FormatDate(day.Date, _localizer)]
+        : _localizer["CalendarLockedStrictFormat", CalendarDayViewModel.FormatDate(day.Date.AddDays(1), _localizer)];
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     private async Task UncrossLastAsync(CalendarDayViewModel? day)
@@ -644,6 +664,12 @@ public partial class ProgramCalendarViewModel : ViewModelBase
             return;
         }
 
+        if (HasBreak)
+        {
+            await _dialogs.ShowAsync(_localizer["BreakTitle"], _localizer["BreakNoShift"]);
+            return;
+        }
+
         if (!Rules.CanShift(_statuses))
         {
             await _dialogs.ShowAsync(_localizer["ShiftStrictTitle"], _localizer["ShiftStrictMessage"]);
@@ -665,6 +691,7 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         try
         {
             await _live.WriteAsync(() => _enrollments.ShiftAsync(active.Id, Today, answer.Days));
+            _undoableBreak = null;
             _undoableShift = (await _enrollments.GetAsync(active.Id))?.Calendar.Shifts.LastOrDefault() is { } shift ? (active.Id, shift) : null;
         }
         catch (InvalidOperationException)
@@ -676,8 +703,62 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         await RefreshAsync();
     }
 
+    /// <summary>Takes a break for every running program, or ends the one that's on.</summary>
     [RelayCommand]
-    private Task UndoShiftAsync() => _undoableShift is { } undo ? RemoveShiftAsync(undo.EnrollmentId, undo.Shift) : Task.CompletedTask;
+    private async Task ToggleBreakAsync()
+    {
+        if (HasBreak)
+        {
+            await _live.WriteAsync(_enrollments.EndBreakAsync);
+            await RefreshAsync();
+            return;
+        }
+
+        if (await _enrollments.GetBreakOfferAsync() is not { } offer)
+        {
+            await _dialogs.ShowAsync(_localizer["BreakUnavailableTitle"], _localizer["BreakUnavailableMessage"]);
+            return;
+        }
+
+        if (await _prompts.AskBreakAsync(offer) is not { } answer)
+        {
+            return;
+        }
+
+        try
+        {
+            await _live.WriteAsync(async () => _undoableBreak = await _enrollments.TakeBreakAsync(answer.From, answer.Until));
+            _breakNotice = answer.Until is { } until
+                ? _localizer["BreakDonePlannedFormat", answer.From.ToShortDayMonth(), until.ToShortDayMonth()].Value
+                : _localizer["BreakDoneOpenFormat", answer.From.ToShortDayMonth()].Value;
+            _undoableShift = null;
+        }
+        catch (Exception ex) when (ex is InvalidOperationException or ArgumentOutOfRangeException)
+        {
+            // Midnight passed, or another device changed the program, while the dialog was open.
+            await _dialogs.ShowAsync(_localizer["BreakUnavailableTitle"], _localizer["BreakUnavailableMessage"]);
+        }
+
+        await RefreshAsync();
+    }
+
+    private async Task UndoBreakAsync(BreakUndo undo)
+    {
+        _undoableBreak = null;
+        try
+        {
+            await _live.WriteAsync(() => _enrollments.UndoBreakAsync(undo));
+        }
+        catch (InvalidOperationException)
+        {
+            await _dialogs.ShowAsync(_localizer["BreakUndoFailedTitle"], _localizer["BreakUndoFailedMessage"]);
+        }
+
+        await RefreshAsync();
+    }
+
+    [RelayCommand]
+    private Task UndoShiftAsync() => _undoableBreak is { } pause ? UndoBreakAsync(pause) : _undoableShift is { } undo ? RemoveShiftAsync(undo.EnrollmentId, undo.Shift) : Task.CompletedTask;
 
     private async Task RemoveShiftAsync(Guid enrollmentId, ScheduleShift shift)
     {
@@ -698,13 +779,22 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     {
         if (!value)
         {
+            _undoableBreak = null;
             _undoableShift = null;
         }
     }
 
     // Undo goes away by itself once it can't work: another shift, a moved day crossed, another program.
-    private void UpdateShiftNotice(ActiveEnrollment active, IReadOnlyList<DayStatus> statuses, TrackingRules rules)
+    private async Task UpdateShiftNoticeAsync(ActiveEnrollment active, IReadOnlyList<DayStatus> statuses, TrackingRules rules)
     {
+        if (_undoableBreak is { } pause && await _enrollments.CanUndoBreakAsync(pause))
+        {
+            ShiftNotice = _breakNotice;
+            ShowShiftNotice = true;
+            return;
+        }
+
+        _undoableBreak = null;
         if (_undoableShift is { } undo && undo.EnrollmentId == active.Id && !IsReadOnly
             && active.Calendar.Shifts.LastOrDefault() == undo.Shift && rules.CanRemoveLatestShift(active.Calendar, statuses))
         {
@@ -756,6 +846,8 @@ public partial class ProgramCalendarViewModel : ViewModelBase
     {
         _active = null;
         ShowShiftNotice = false;
+        HasBreak = false;
+        BreakCommandText = "";
         _days = [];
         _statuses = [];
         _completions = [];
@@ -893,9 +985,9 @@ public partial class ProgramCalendarViewModel : ViewModelBase
         NextWeekCommand.NotifyCanExecuteChanged();
     }
 
-    private void UpdateWeeks()
+    private void UpdateWeeks(EnrollmentCalendar calendar, DateOnly today)
     {
-        CalendarWeeks.Update(Weeks, _localizer);
+        CalendarWeeks.Update(Weeks, _localizer, calendar, today);
         DoneText = CalendarWeeks.DoneOf([.. _days.Where(d => !d.IsRestDay)], _localizer);
         AllWeeksText = _localizer.Format("CalendarAllWeeks", Weeks.Count);
         IReadOnlyList<string> headers = CalendarWeeks.HeadersOf(Weeks);

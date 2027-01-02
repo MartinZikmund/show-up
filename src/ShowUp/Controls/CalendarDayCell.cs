@@ -156,9 +156,9 @@ public sealed partial class CalendarDayCell : Button
     }
 
     /// <summary>A small mark for a crossed day: the program's colour, deep enough to see on a light page; the system highlight in high contrast.</summary>
-    public static Brush FillBrush(string accentColor) => IsHighContrast
+    public static Brush FillBrush(string accentColor, bool isPaused) => IsHighContrast
         ? (Brush)Application.Current.Resources["SystemColorHighlightColorBrush"]
-        : new SolidColorBrush(ProgramPalette.For(accentColor).Deep);
+        : new SolidColorBrush(isPaused ? Microsoft.UI.Colors.Gray : ProgramPalette.For(accentColor).Deep);
 
     protected override void OnApplyTemplate()
     {
@@ -302,7 +302,8 @@ public sealed partial class CalendarDayCell : Button
     // High contrast never fills: the card, the system colours and the X say it.
     private void ApplyColors(CalendarDayViewModel day)
     {
-        var ink = DayInk.For(MarkerInk.Current, day.AccentColor, ActualTheme == ElementTheme.Dark);
+        var isDark = ActualTheme == ElementTheme.Dark;
+        var ink = day.IsPaused ? DayInk.Paused(isDark) : DayInk.For(MarkerInk.Current, day.AccentColor, isDark);
         if (day.IsComplete && !HoldsMarks && !IsHighContrast && HasMarks(day) && ink is { Fill: { } fill, Text: { } text })
         {
             SolidColorBrush textBrush = new(text), fillBrush = new(fill);
@@ -336,7 +337,16 @@ public sealed partial class CalendarDayCell : Button
             ClearValue(BorderBrushProperty);
         }
 
-        _cross!.ClearValue(MarkerCrossControl.MarkerBrushProperty);
+        if (day is { IsPaused: true, IsComplete: false } && !IsHighContrast)
+        {
+            // Partly crossed: no colour here either
+            _cross!.MarkerBrush = new SolidColorBrush(Microsoft.UI.Colors.Gray);
+        }
+        else
+        {
+            _cross!.ClearValue(MarkerCrossControl.MarkerBrushProperty);
+        }
+
         _today!.ClearValue(Border.BorderBrushProperty);
         _strikeRing!.ClearValue(Border.BorderBrushProperty);
         foreach (var block in TextBlocks)
@@ -384,7 +394,7 @@ public sealed partial class CalendarDayCell : Button
         _title.TextWrapping = narrow ? TextWrapping.NoWrap : TextWrapping.Wrap;
         _result!.Visibility = Visible(day.ResultText.Length > 0 && !_isCompact && !_isLarge);
 
-        string[] hidden = [.. showTitle && !day.IsMissed ? (string[])[] : [day.Title], .. showDate ? (string[])[] : [day.DateLabel]];
+        string[] hidden = [.. showTitle && !day.IsMissed ? (string[])[] : [day.Title], .. showDate || day.DateLabel.Length == 0 ? (string[])[] : [day.DateLabel]];
         ToolTipService.SetToolTip(this, hidden.Length > 0 ? string.Join(", ", hidden) : null);
 
         // A phone has room for a dot, not for the sticker

@@ -93,7 +93,7 @@ public interface ITrackingRepository
     Task<IReadOnlyList<ScheduleShift>> GetShiftsAsync(Guid enrollmentId);
 
     /// <summary>Shifts the schedule by 1 to 30 days; a day that is already crossed never moves.</summary>
-    Task ShiftScheduleAsync(Guid enrollmentId, DateOnly fromDate, int days, int dayCount);
+    Task ShiftScheduleAsync(Guid enrollmentId, DateOnly fromDate, int days, int dayCount, IReadOnlyList<ScheduleBreak>? breaks = null);
 
     /// <summary>
     /// Deletes an ended enrollment with everything recorded in it (bonus workouts stay). Throws <see cref="InvalidOperationException"/>

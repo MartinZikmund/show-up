@@ -57,6 +57,19 @@ public sealed class HistoryViewModelTests
     }
 
     [TestMethod]
+    public async Task Program_WithABreak_SaysHowManyDays()
+    {
+        await _repository.EnrollAsync("new", 1, "t", _today.AddDays(-3));
+        var viewModel = Create();
+        await _service.TakeBreakAsync(_today.AddDays(-2), null);
+
+        await viewModel.LoadAsync();
+
+        viewModel.Programs.Single().DatesText.Should().EndWith(" · BreakDays_Other(3)");
+        viewModel.Programs.Single().StatusText.Should().Be("HistoryStatusPaused");
+    }
+
+    [TestMethod]
     public async Task OpenPast_EndedProgram_OpensItsCalendar()
     {
         var viewModel = await LoadWithEndedProgramAsync();

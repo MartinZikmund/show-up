@@ -16,6 +16,7 @@ One page per topic. Keep it that way.
 - [accessibility.md](./accessibility.md) — keyboard in the calendar, screen readers, reduced motion, measured contrast, and what has not been checked.
 - [achievements.md](./achievements.md) — badges worked out from your crosses: the set, backfill rules, earned dates and the cross moment announcement.
 - [accounts.md](./accounts.md) — optional email-code sign-in, the Settings account card, user scoping, claiming signed-out progress, deleting the account from inside the app and the simulated sign-in for debug builds.
+- [breaks.md](./breaks.md) — Take a break when sick or away: what a break does to the schedule, why misusing it feels wrong, and how it syncs.
 - [calendar.md](./calendar.md) — the program calendar page: the enrollment service, tap-to-cross flow, and the reusable grid control.
 - [catalog.md](./catalog.md) — how the bundled workout programs are verified, the file format, optional sessions, and held programs.
 - [catalog-delivery.md](./catalog-delivery.md) — over-the-air catalog updates: the check, validation, the local cache, pinned revisions and remote hero images.

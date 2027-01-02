@@ -91,15 +91,12 @@ public sealed partial class ProgramCalendarControl : UserControl
     {
         var narrow = e.NewSize.Width < NarrowWidth;
         var (from, to) = narrow ? (Commands.PrimaryCommands, Commands.SecondaryCommands) : (Commands.SecondaryCommands, Commands.PrimaryCommands);
-        var moving = from.Where(c => c != StopSeparator && c != StopCommand).ToList();
+        var moving = from.Where(c => c != StopSeparator && c != StopCommand && c != BreakCommand).ToList();
         for (int i = 0; i < moving.Count; i++)
         {
             from.Remove(moving[i]);
             to.Insert(narrow ? i : to.Count, moving[i]);
         }
-
-        // Nothing to separate it from while the other commands are outside the menu
-        StopSeparator.Visibility = narrow ? Visibility.Visible : Visibility.Collapsed;
     }
 
     // Today's day waits for its cross while that is still on the photo

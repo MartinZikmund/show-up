@@ -534,6 +534,104 @@ public sealed class ProgramCalendarViewModelTests
     }
 
     [TestMethod]
+    public async Task ToggleBreak_Backdated_ShowsItAndUndoTakesItBack()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-2), "run", "run", "run", "run");
+        viewModel.BreakCommandText.Should().Be("BreakTake");
+        _prompts.BreakAnswer = new(_today.AddDays(-2), null);
+
+        await viewModel.ToggleBreakCommand.ExecuteAsync(null);
+
+        viewModel.HasBreak.Should().BeTrue();
+        viewModel.BreakCommandText.Should().Be("BreakEnd");
+        viewModel.ShowShiftNotice.Should().BeTrue();
+        Day(viewModel, 0).Date.Should().Be(_today.AddDays(1));
+        viewModel.Weeks[0].BreakText.Should().StartWith("BreakOpenFormat(");
+
+        await viewModel.UndoShiftCommand.ExecuteAsync(null);
+
+        viewModel.HasBreak.Should().BeFalse();
+        viewModel.ShowShiftNotice.Should().BeFalse();
+        viewModel.Weeks[0].HasBreak.Should().BeFalse();
+        Day(viewModel, 0).Date.Should().Be(_today.AddDays(-2));
+    }
+
+    [TestMethod]
+    public async Task OpenBreak_PausesEveryDayAndHidesTheDatesToCome()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-2), "run", "run", "run", "run");
+        await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 0));
+        _prompts.BreakAnswer = new(_today.AddDays(-1), null);
+
+        await viewModel.ToggleBreakCommand.ExecuteAsync(null);
+
+        viewModel.Weeks.SelectMany(w => w.Days).Should().OnlyContain(d => d.IsPaused);
+        Day(viewModel, 0).DateLabel.Should().NotBeEmpty("a day that was done keeps its date");
+        Day(viewModel, 1).DateLabel.Should().BeEmpty("nobody knows when it will be");
+        Day(viewModel, 1).WeekdayLabel.Should().BeEmpty();
+        Day(viewModel, 1).AutomationName.Should().EndWith("CalendarDayPaused");
+
+        await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 1));
+        Day(viewModel, 1).LockReason.Should().Be("BreakDayLocked");
+
+        await viewModel.ToggleBreakCommand.ExecuteAsync(null);
+
+        viewModel.Weeks.SelectMany(w => w.Days).Should().OnlyContain(d => !d.IsPaused);
+        Day(viewModel, 1).IsToday.Should().BeTrue();
+    }
+
+    [TestMethod]
+    public async Task PlannedBreak_KeepsTheDatesItWillGoOnWith()
+    {
+        var viewModel = await LoadAsync(_today, "run", "run");
+        _prompts.BreakAnswer = new(_today, _today.AddDays(2));
+
+        await viewModel.ToggleBreakCommand.ExecuteAsync(null);
+
+        Day(viewModel, 0).IsPaused.Should().BeTrue();
+        Day(viewModel, 0).DateLabel.Should().NotBeEmpty();
+        Day(viewModel, 0).WeekdayLabel.Should().NotBeEmpty();
+    }
+
+    [TestMethod]
+    public async Task ToggleBreak_OnABreak_EndsItAndTheProgramGoesOnToday()
+    {
+        var viewModel = await LoadAsync(_today.AddDays(-2), "run", "run", "run", "run");
+        _prompts.BreakAnswer = new(_today.AddDays(-2), null);
+        await viewModel.ToggleBreakCommand.ExecuteAsync(null);
+
+        await viewModel.ToggleBreakCommand.ExecuteAsync(null);
+
+        viewModel.HasBreak.Should().BeFalse();
+        Day(viewModel, 0).IsToday.Should().BeTrue();
+        viewModel.Weeks[0].BreakText.Should().StartWith("BreakRangeFormat(");
+    }
+
+    [TestMethod]
+    public async Task ToggleBreak_EverythingCrossed_ExplainsWithoutAsking()
+    {
+        var viewModel = await LoadAsync(_today, "run");
+        await viewModel.CrossNextCommand.ExecuteAsync(Day(viewModel, 0));
+
+        await viewModel.ToggleBreakCommand.ExecuteAsync(null);
+
+        _dialogs.Shown.Should().Equal("BreakUnavailableTitle");
+    }
+
+    [TestMethod]
+    public async Task ShiftSchedule_OnABreak_ExplainsWithoutAsking()
+    {
+        var viewModel = await LoadAsync(_today, "run", "run");
+        _prompts.BreakAnswer = new(_today, null);
+        await viewModel.ToggleBreakCommand.ExecuteAsync(null);
+
+        await viewModel.ShiftScheduleCommand.ExecuteAsync(null);
+
+        _prompts.ShiftAsks.Should().Be(0);
+        _dialogs.Shown.Should().Equal("BreakTitle");
+    }
+
+    [TestMethod]
     public async Task ShiftSchedule_NothingLeftToShift_ShowsMessage()
     {
         _prompts.ShiftDays = 2;
@@ -1466,6 +1564,16 @@ public sealed class ProgramCalendarViewModelTests
 
         public Task ShiftAsync(Guid enrollmentId, DateOnly fromDate, int days) => Write(() => inner.ShiftAsync(enrollmentId, fromDate, days));
 
+        public Task<BreakOffer?> GetBreakOfferAsync() => inner.GetBreakOfferAsync();
+
+        public Task<BreakUndo> TakeBreakAsync(DateOnly from, DateOnly? until) => inner.TakeBreakAsync(from, until);
+
+        public Task EndBreakAsync() => inner.EndBreakAsync();
+
+        public Task UndoBreakAsync(BreakUndo undo) => inner.UndoBreakAsync(undo);
+
+        public Task<bool> CanUndoBreakAsync(BreakUndo undo) => inner.CanUndoBreakAsync(undo);
+
         public Task RemoveLatestShiftAsync(Guid enrollmentId, ScheduleShift shift) => Write(() => inner.RemoveLatestShiftAsync(enrollmentId, shift));
 
         public Task RemoveFromHistoryAsync(Guid enrollmentId) => Write(() => inner.RemoveFromHistoryAsync(enrollmentId));
@@ -1525,6 +1633,10 @@ public sealed class ProgramCalendarViewModelTests
             Offered = (earlier, canRemoveLatest);
             return Task.FromResult<ShiftAnswer?>(RemoveShift ? new(RemoveLatest: true) : ShiftDays is { } days ? new(days) : null);
         }
+
+        public BreakAnswer? BreakAnswer { get; set; }
+
+        public Task<BreakAnswer?> AskBreakAsync(BreakOffer offer) => Task.FromResult(BreakAnswer);
 
         public Task<TrackingChoice?> AskTrackingAsync(TrackingChoice current, bool canTurnOffStrikes)
         {

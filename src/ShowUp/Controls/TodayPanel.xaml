@@ -83,13 +83,41 @@
                             <TextBlock
                                 AutomationProperties.AutomationId="TodayOffScheduleTitle"
                                 Style="{StaticResource DisplayNumberTextBlockStyle}"
-                                Text="{markup:Localize Key=TodayOffScheduleTitle}" />
+                                Text="{x:Bind OffScheduleTitle, Mode=OneWay}" />
                             <TextBlock
                                 Foreground="{ThemeResource MutedTextBrush}"
                                 Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{markup:Localize Key=TodayOffScheduleMessage}"
+                                Text="{x:Bind OffScheduleMessage, Mode=OneWay}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
+                    </Border>
+
+                    <!--  On a break  -->
+                    <Border
+                        Padding="16"
+                        Background="{ThemeResource CalendarCellBackgroundBrush}"
+                        BorderBrush="{ThemeResource CalendarCellBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="{ThemeResource OverlayCornerRadius}"
+                        Visibility="{x:Bind IsPaused, Mode=OneWay}">
+                        <Grid ColumnSpacing="12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <controls:PauseSign
+                                Width="24"
+                                Height="24"
+                                VerticalAlignment="Top"
+                                Foreground="{ThemeResource TextFillColorPrimaryBrush}" />
+                            <StackPanel Grid.Column="1" Spacing="4">
+                                <TextBlock
+                                    AutomationProperties.AutomationId="TodayProgramPausedTitle"
+                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                    Text="{x:Bind OffScheduleTitle, Mode=OneWay}" />
+                                <TextBlock Text="{x:Bind OffScheduleMessage, Mode=OneWay}" TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Grid>
                     </Border>
 
                     <!--  Rest day: calm  -->
